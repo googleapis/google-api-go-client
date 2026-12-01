@@ -255,6 +255,62 @@ func (s ComputeFlightEmissionsResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ComputeScope3DetailedFlightEmissionsRequest: Input definition for the
+// ComputeScope3DetailedFlightEmissions request.
+type ComputeScope3DetailedFlightEmissionsRequest struct {
+	// Flights: Required. Flights to return detailed emission estimates for.
+	Flights []*Scope3FlightSegment `json:"flights,omitempty"`
+	// ModelVersion: Optional. The model version under which emission estimates for
+	// all flights in this request were computed.
+	ModelVersion *ModelVersion `json:"modelVersion,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Flights") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Flights") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ComputeScope3DetailedFlightEmissionsRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod ComputeScope3DetailedFlightEmissionsRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ComputeScope3DetailedFlightEmissionsResponse: Output definition for the
+// ComputeScope3DetailedFlightEmissions response.
+type ComputeScope3DetailedFlightEmissionsResponse struct {
+	// FlightsDetailedEmissions: List of flight segments with detailed emission
+	// estimates.
+	FlightsDetailedEmissions []*Scope3FlightWithDetailedEmissions `json:"flightsDetailedEmissions,omitempty"`
+	// ModelVersion: The model version under which emission estimates for all
+	// flights in this response were computed.
+	ModelVersion *ModelVersion `json:"modelVersion,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "FlightsDetailedEmissions")
+	// to unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "FlightsDetailedEmissions") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ComputeScope3DetailedFlightEmissionsResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod ComputeScope3DetailedFlightEmissionsResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // ComputeScope3FlightEmissionsRequest: A list of flight segments to request
 // the Scope 3 emissions for.
 type ComputeScope3FlightEmissionsRequest struct {
@@ -953,6 +1009,35 @@ func (s ModelVersion) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// Scope3EmissionsMetadata: Additional metadata about the Scope 3 flight
+// emissions calculation.
+type Scope3EmissionsMetadata struct {
+	// EmissionsProvenance: Details about the provenance of data used to calculate
+	// the emissions data, including the contributing factors with their data
+	// sources.
+	EmissionsProvenance *EmissionsProvenance `json:"emissionsProvenance,omitempty"`
+	// TimWebsiteEmissionsCalculatorUrl: Output only. Link to the
+	// `travelimpactmodel.org` Emissions Calculator website. Example:
+	// https://travelimpactmodel.org/lookup/scope3-flight?itinerary=ZRH-BOS-LX-52-20241225-1.
+	TimWebsiteEmissionsCalculatorUrl string `json:"timWebsiteEmissionsCalculatorUrl,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "EmissionsProvenance") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "EmissionsProvenance") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Scope3EmissionsMetadata) MarshalJSON() ([]byte, error) {
+	type NoMethod Scope3EmissionsMetadata
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // Scope3FlightEmissions: Scope 3 flight with emission estimates.
 type Scope3FlightEmissions struct {
 	// Flight: Identifier. Matches the flight identifiers in the request.
@@ -1070,6 +1155,32 @@ type Scope3FlightSegment struct {
 
 func (s Scope3FlightSegment) MarshalJSON() ([]byte, error) {
 	type NoMethod Scope3FlightSegment
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// Scope3FlightWithDetailedEmissions: Scope 3 flight segment with detailed
+// emission estimates.
+type Scope3FlightWithDetailedEmissions struct {
+	// EmissionsMetadata: Additional metadata about the flight emissions
+	// calculation, including data provenance and external references.
+	EmissionsMetadata *Scope3EmissionsMetadata `json:"emissionsMetadata,omitempty"`
+	// FlightEmissions: All the flight emissions data.
+	FlightEmissions *Scope3FlightEmissions `json:"flightEmissions,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "EmissionsMetadata") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "EmissionsMetadata") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Scope3FlightWithDetailedEmissions) MarshalJSON() ([]byte, error) {
+	type NoMethod Scope3FlightWithDetailedEmissions
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -1361,6 +1472,138 @@ func (c *FlightsComputeFlightEmissionsCall) Do(opts ...googleapi.CallOption) (*C
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "travelimpactmodel.flights.computeFlightEmissions", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type FlightsComputeScope3DetailedFlightEmissionsCall struct {
+	s                                           *Service
+	computescope3detailedflightemissionsrequest *ComputeScope3DetailedFlightEmissionsRequest
+	urlParams_                                  gensupport.URLParams
+	ctx_                                        context.Context
+	header_                                     http.Header
+}
+
+// ComputeScope3DetailedFlightEmissions: Retrieves detailed GHG emissions
+// estimates for a set of flight segments for Scope 3 reporting. The response
+// will contain all entries that match the input Scope3FlightSegment flight
+// segments, in the same order provided. For each flight segment, the estimates
+// will be computed using the following cascading logic (using the first one
+// that is available): 1. TIM-based emissions given origin, destination,
+// carrier, flightNumber, departureDate, and cabinClass. 2. Typical flight
+// emissions given origin, destination, year in departureDate, and cabinClass.
+// 3. Distance-based emissions calculated using distanceKm, year in
+// departureDate, and cabinClass. Detailed Flight Emissions are transparent
+// per-passenger greenhouse gas emission estimates supplemented by
+// comprehensive metadata detailing the calculation methodology, emissions
+// breakdown, contrail impact, and data provenance. They are available only for
+// Tier 1 emissions (TIM-based). Details on how emission estimates are computed
+// are in GitHub (https://github.com/google/travel-impact-model). If there is a
+// future flight requested in this calendar year, we do not support Tier 1
+// emissions and will fallback to Tier 2 or 3 emissions. If the requested
+// future flight is not in this calendar year, we will return an empty
+// response. We recommend that for future flights, computeFlightEmissions API
+// is used instead. If there are no estimates available for a certain flight
+// with any of the three methods, the response will return a
+// Scope3FlightWithDetailedEmissions object with empty emission fields. The
+// request will still be considered successful. Generally, missing emissions
+// estimates occur when the flight is unknown to the server (e.g. no specific
+// flight exists, or typical flight emissions are not available for the
+// requested pair). The request will fail with an `INVALID_ARGUMENT` error with
+// a message describing the issue if: * The request contains more than 100
+// flight legs. * The input flight leg is missing one or more identifiers. For
+// example, missing origin/destination without a valid distance for TIM-based
+// or typical flight emissions, or missing distance for distance-based
+// emissions. * The flight date is before 2019 (Scope 3 data is only available
+// for 2019 and after). * The flight distance is 0 or lower. * Missing cabin
+// class. Because the request is processed with fallback logic, it is possible
+// that misconfigured requests return valid emissions estimates using fallback
+// methods. Consequently, one should check the source of the returned emissions
+// (source) to confirm the results are as expected.
+func (r *FlightsService) ComputeScope3DetailedFlightEmissions(computescope3detailedflightemissionsrequest *ComputeScope3DetailedFlightEmissionsRequest) *FlightsComputeScope3DetailedFlightEmissionsCall {
+	c := &FlightsComputeScope3DetailedFlightEmissionsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.computescope3detailedflightemissionsrequest = computescope3detailedflightemissionsrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *FlightsComputeScope3DetailedFlightEmissionsCall) Fields(s ...googleapi.Field) *FlightsComputeScope3DetailedFlightEmissionsCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *FlightsComputeScope3DetailedFlightEmissionsCall) Context(ctx context.Context) *FlightsComputeScope3DetailedFlightEmissionsCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *FlightsComputeScope3DetailedFlightEmissionsCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *FlightsComputeScope3DetailedFlightEmissionsCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.computescope3detailedflightemissionsrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/flights:computeScope3DetailedFlightEmissions")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "travelimpactmodel.flights.computeScope3DetailedFlightEmissions", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "travelimpactmodel.flights.computeScope3DetailedFlightEmissions" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *ComputeScope3DetailedFlightEmissionsResponse.ServerResponse.Header or (if a
+// response was returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *FlightsComputeScope3DetailedFlightEmissionsCall) Do(opts ...googleapi.CallOption) (*ComputeScope3DetailedFlightEmissionsResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &ComputeScope3DetailedFlightEmissionsResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "travelimpactmodel.flights.computeScope3DetailedFlightEmissions", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 

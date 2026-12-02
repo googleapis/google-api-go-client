@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"golang.org/x/oauth2"
@@ -21,9 +22,13 @@ import (
 	htransport "google.golang.org/api/transport/http"
 )
 
+const (
+	iamCredentialsEndpointTemplate = "https://iamcredentials.UNIVERSE_DOMAIN"
+	iamCredentialsMTLSEndpoint     = "https://iamcredentials.mtls.googleapis.com"
+	oauth2Endpoint                 = "https://oauth2.googleapis.com"
+)
+
 var (
-	iamCredentailsEndpoint                      = "https://iamcredentials.googleapis.com"
-	oauth2Endpoint                              = "https://oauth2.googleapis.com"
 	errMissingTargetPrincipal                   = errors.New("impersonate: a target service account must be provided")
 	errMissingScopes                            = errors.New("impersonate: scopes must be provided")
 	errLifetimeOverMax                          = errors.New("impersonate: max lifetime is 12 hours")
@@ -57,10 +62,18 @@ type CredentialsConfig struct {
 
 // defaultClientOptions ensures the base credentials will work with the IAM
 // Credentials API if no scope or audience is set by the user.
-func defaultClientOptions() []option.ClientOption {
+func defaultClientOptions(opts []option.ClientOption) []option.ClientOption {
+	var ds internal.DialSettings
+	for _, opt := range opts {
+		opt.Apply(&ds)
+	}
+	ud := ds.GetUniverseDomain()
 	return []option.ClientOption{
-		internaloption.WithDefaultAudience("https://iamcredentials.googleapis.com/"),
+		internaloption.WithDefaultEndpointTemplate(iamCredentialsEndpointTemplate),
+		internaloption.WithDefaultMTLSEndpoint(iamCredentialsMTLSEndpoint),
+		internaloption.WithDefaultAudience(fmt.Sprintf("https://iamcredentials.%s/", ud)),
 		internaloption.WithDefaultScopes("https://www.googleapis.com/auth/cloud-platform"),
+		internaloption.EnableNewAuthLibrary(),
 	}
 }
 
@@ -88,11 +101,12 @@ func CredentialsTokenSource(ctx context.Context, config CredentialsConfig, opts 
 		isStaticToken = true
 	}
 
-	clientOpts := append(defaultClientOptions(), opts...)
-	client, _, err := htransport.NewClient(ctx, clientOpts...)
+	clientOpts := append(defaultClientOptions(opts), opts...)
+	client, endpoint, err := htransport.NewClient(ctx, clientOpts...)
 	if err != nil {
 		return nil, err
 	}
+	endpoint = strings.TrimRight(endpoint, "/")
 	// If a subject is specified a domain-wide delegation auth-flow is initiated
 	// to impersonate as the provided subject (user).
 	if config.Subject != "" {
@@ -103,11 +117,12 @@ func CredentialsTokenSource(ctx context.Context, config CredentialsConfig, opts 
 		if !settings.IsUniverseDomainGDU() {
 			return nil, errUniverseNotSupportedDomainWideDelegation
 		}
-		return user(ctx, config, client, lifetime, isStaticToken)
+		return user(ctx, config, client, endpoint, lifetime, isStaticToken)
 	}
 
 	its := impersonatedTokenSource{
 		client:          client,
+		endpoint:        endpoint,
 		targetPrincipal: config.TargetPrincipal,
 		lifetime:        fmt.Sprintf("%.fs", lifetime.Seconds()),
 	}
@@ -155,7 +170,8 @@ type generateAccessTokenResp struct {
 }
 
 type impersonatedTokenSource struct {
-	client *http.Client
+	client   *http.Client
+	endpoint string
 
 	targetPrincipal string
 	lifetime        string
@@ -174,7 +190,7 @@ func (i impersonatedTokenSource) Token() (*oauth2.Token, error) {
 	if err != nil {
 		return nil, fmt.Errorf("impersonate: unable to marshal request: %v", err)
 	}
-	url := fmt.Sprintf("%s/v1/%s:generateAccessToken", iamCredentailsEndpoint, formatIAMServiceAccountName(i.targetPrincipal))
+	url := fmt.Sprintf("%s/v1/%s:generateAccessToken", i.endpoint, formatIAMServiceAccountName(i.targetPrincipal))
 	req, err := http.NewRequest("POST", url, bytes.NewReader(b))
 	if err != nil {
 		return nil, fmt.Errorf("impersonate: unable to create request: %v", err)

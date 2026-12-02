@@ -21,7 +21,11 @@ func TestIDTokenSource(t *testing.T) {
 		name            string
 		aud             string
 		targetPrincipal string
+		opts            []option.ClientOption
+		envUD           string
 		wantErr         bool
+		wantHost        string
+		wantPath        string
 	}{
 		{
 			name:            "missing aud",
@@ -38,15 +42,50 @@ func TestIDTokenSource(t *testing.T) {
 			aud:             "http://example.com/",
 			targetPrincipal: "foo@project-id.iam.gserviceaccount.com",
 			wantErr:         false,
+			wantHost:        "iamcredentials.googleapis.com",
+			wantPath:        "/v1/projects/-/serviceAccounts/foo@project-id.iam.gserviceaccount.com:generateIdToken",
+		},
+		{
+			name:            "custom universe domain option",
+			aud:             "http://example.com/",
+			targetPrincipal: "foo@project-id.iam.gserviceaccount.com",
+			opts:            []option.ClientOption{option.WithUniverseDomain("example.com")},
+			wantErr:         false,
+			wantHost:        "iamcredentials.example.com",
+			wantPath:        "/v1/projects/-/serviceAccounts/foo@project-id.iam.gserviceaccount.com:generateIdToken",
+		},
+		{
+			name:            "custom universe domain env",
+			aud:             "http://example.com/",
+			targetPrincipal: "foo@project-id.iam.gserviceaccount.com",
+			envUD:           "env.example.com",
+			wantErr:         false,
+			wantHost:        "iamcredentials.env.example.com",
+			wantPath:        "/v1/projects/-/serviceAccounts/foo@project-id.iam.gserviceaccount.com:generateIdToken",
+		},
+		{
+			name:            "custom endpoint with trailing slash",
+			aud:             "http://example.com/",
+			targetPrincipal: "foo@project-id.iam.gserviceaccount.com",
+			opts:            []option.ClientOption{option.WithEndpoint("https://custom.iamcredentials.local/")},
+			wantErr:         false,
+			wantHost:        "custom.iamcredentials.local",
+			wantPath:        "/v1/projects/-/serviceAccounts/foo@project-id.iam.gserviceaccount.com:generateIdToken",
 		},
 	}
 
 	for _, tt := range tests {
 		name := tt.name
 		t.Run(name, func(t *testing.T) {
+			if tt.envUD != "" {
+				t.Setenv("GOOGLE_CLOUD_UNIVERSE_DOMAIN", tt.envUD)
+			}
 			idTok := "id-token"
+			var gotHost, gotPath string
 			client := &http.Client{
 				Transport: RoundTripFn(func(req *http.Request) *http.Response {
+					gotHost = req.URL.Host
+					gotPath = req.URL.Path
 					resp := generateIDTokenResponse{
 						Token: idTok,
 					}
@@ -61,10 +100,11 @@ func TestIDTokenSource(t *testing.T) {
 					}
 				}),
 			}
+			opts := append([]option.ClientOption{option.WithHTTPClient(client)}, tt.opts...)
 			ts, err := IDTokenSource(ctx, IDTokenConfig{
 				Audience:        tt.aud,
 				TargetPrincipal: tt.targetPrincipal,
-			}, option.WithHTTPClient(client))
+			}, opts...)
 			if tt.wantErr && err != nil {
 				return
 			}
@@ -77,6 +117,12 @@ func TestIDTokenSource(t *testing.T) {
 			}
 			if tok.AccessToken != idTok {
 				t.Fatalf("got %q, want %q", tok.AccessToken, idTok)
+			}
+			if tt.wantHost != "" && gotHost != tt.wantHost {
+				t.Fatalf("request host: got %q, want %q", gotHost, tt.wantHost)
+			}
+			if tt.wantPath != "" && gotPath != tt.wantPath {
+				t.Fatalf("request path: got %q, want %q", gotPath, tt.wantPath)
 			}
 		})
 	}

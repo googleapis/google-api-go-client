@@ -31,10 +31,13 @@ const quotaProjectEnvVar = "GOOGLE_CLOUD_QUOTA_PROJECT"
 // Creds returns credential information obtained from DialSettings, or if none, then
 // it returns default credential information.
 func Creds(ctx context.Context, ds *DialSettings) (*google.Credentials, error) {
+	var creds *google.Credentials
+	var err error
 	if ds.IsNewAuthLibraryEnabled() {
-		return credsNewAuth(ds)
+		creds, err = credsNewAuth(ds)
+	} else {
+		creds, err = baseCreds(ctx, ds)
 	}
-	creds, err := baseCreds(ctx, ds)
 	if err != nil {
 		return nil, err
 	}

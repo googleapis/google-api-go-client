@@ -7,6 +7,7 @@ package idtoken
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"io"
 	"net/http"
@@ -14,6 +15,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"google.golang.org/api/internal/credentialstype"
 	"google.golang.org/api/option"
@@ -143,10 +145,21 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 		"credential_source": {"file": "/tmp/unused"}
 	}`)
 
+	headerBytes, _ := json.Marshal(map[string]string{"alg": "RS256", "typ": "JWT"})
+	claimsBytes, _ := json.Marshal(map[string]interface{}{
+		"aud": "https://aud.example.com",
+		"exp": time.Now().Add(time.Hour).Unix(),
+		"iat": time.Now().Unix(),
+	})
+	fakeIDToken := base64.RawURLEncoding.EncodeToString(headerBytes) + "." +
+		base64.RawURLEncoding.EncodeToString(claimsBytes) + "." +
+		base64.RawURLEncoding.EncodeToString([]byte("sig"))
+
 	tests := []struct {
 		name        string
 		opts        []ClientOption
 		envUD       string
+		newAuth     bool
 		wantHost    string
 		wantErr     bool
 		errContains string
@@ -227,11 +240,21 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 			wantHost: "custom.iamcredentials.local",
 		},
 		{
+			name: "new auth SA non-GDU option routes to universe iamcredentials",
+			opts: []ClientOption{
+				option.WithAuthCredentialsJSON(ServiceAccount, tpcSAJSON),
+				option.WithUniverseDomain("example.com"),
+			},
+			newAuth:  true,
+			wantHost: "iamcredentials.example.com",
+		},
+		{
 			name: "new auth SA GDU creds with TPC universe option rejected",
 			opts: []ClientOption{
 				option.WithAuthCredentialsJSON(ServiceAccount, saKeyData),
 				option.WithUniverseDomain("example.com"),
 			},
+			newAuth:     true,
 			wantErr:     true,
 			errContains: "universe domain",
 		},
@@ -240,6 +263,7 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 			opts: []ClientOption{
 				option.WithAuthCredentialsJSON(ServiceAccount, tpcSAJSON),
 			},
+			newAuth:     true,
 			wantErr:     true,
 			errContains: "universe domain",
 		},
@@ -247,6 +271,13 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			if tt.newAuth {
+				t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_ENABLE_NEW_AUTH_LIB", "true")
+				t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB", "false")
+			} else {
+				t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_ENABLE_NEW_AUTH_LIB", "false")
+				t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB", "true")
+			}
 			if tt.envUD != "" {
 				t.Setenv("GOOGLE_CLOUD_UNIVERSE_DOMAIN", tt.envUD)
 			}
@@ -254,7 +285,7 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 			client := &http.Client{
 				Transport: RoundTripFn(func(req *http.Request) *http.Response {
 					gotHost = req.URL.Host
-					b, err := json.Marshal(map[string]string{"token": "fake-id-token"})
+					b, err := json.Marshal(map[string]string{"token": fakeIDToken})
 					if err != nil {
 						t.Fatalf("json.Marshal: %v", err)
 					}
@@ -286,8 +317,8 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Token() unexpected error: %v", err)
 			}
-			if tok.AccessToken != "fake-id-token" {
-				t.Fatalf("tok.AccessToken = %q, want %q", tok.AccessToken, "fake-id-token")
+			if tok.AccessToken != fakeIDToken {
+				t.Fatalf("tok.AccessToken = %q, want %q", tok.AccessToken, fakeIDToken)
 			}
 			if gotHost != tt.wantHost {
 				t.Fatalf("request host = %q, want %q", gotHost, tt.wantHost)

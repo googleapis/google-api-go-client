@@ -204,9 +204,11 @@ type NotificationSetting struct {
 	NotificationTypes []string `json:"notificationTypes,omitempty"`
 	// PubsubTopic: Optional. The Google Pub/Sub topic that will receive
 	// notifications when locations managed by this account are updated. If unset,
-	// no notifications will be posted. The account
-	// mybusiness-api-pubsub@system.gserviceaccount.com must have at least Publish
-	// permissions on the Pub/Sub topic.
+	// no notifications will be posted. The topic must belong to the Google Cloud
+	// project that owns the OAuth 2.0 client making the request. This applies only
+	// to the topic: subscriptions that read from it can be in any project. The
+	// account mybusiness-api-pubsub@system.gserviceaccount.com must have at least
+	// Publish permissions on the Pub/Sub topic.
 	PubsubTopic string `json:"pubsubTopic,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.

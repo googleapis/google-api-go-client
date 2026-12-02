@@ -288,7 +288,7 @@ type PlaceActionLink struct {
 	//   "SHOP_ONLINE" - The action type is shopping, that can be delivery and/or
 	// pickup.
 	//   "SOLOPRENEUR_APPOINTMENT" - The action type is booking an appointment with
-	// a Solopneuer partner.
+	// a solopreneur partner.
 	PlaceActionType string `json:"placeActionType,omitempty"`
 	// ProviderType: Output only. Specifies the provider type.
 	//
@@ -346,7 +346,7 @@ type PlaceActionTypeMetadata struct {
 	//   "SHOP_ONLINE" - The action type is shopping, that can be delivery and/or
 	// pickup.
 	//   "SOLOPRENEUR_APPOINTMENT" - The action type is booking an appointment with
-	// a Solopneuer partner.
+	// a solopreneur partner.
 	PlaceActionType string `json:"placeActionType,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "DisplayName") to
 	// unconditionally include in API requests. By default, fields with empty or

@@ -9698,15 +9698,18 @@ func (r *CustomersChromeBrowsersService) List(parent string) *CustomersChromeBro
 // functions is supported with AND operator. String type, Integer type fields
 // and enum type fields support `=` and `:` operators. The timestamp type
 // fields support `=`, `<=` and `>=` operators. Timestamps expect an RFC-3339
-// formatted string enclosed in double quotes (e.g.,
-// "2012-04-21T11:30:00-04:00"). Wildcard `*` is only supported for
-// `machine_name`, `annotated_asset_id`, and `browser_version`. In addition,
-// global string literal filtering without a field name is supported: a single
-// term (e.g., `ABC`) matches if any indexed string field contains `ABC`, and
-// multiple terms joined by `AND` or whitespace (e.g., `machine AND 73` or
-// `machine 73`) match browsers where every term appears in at least one
-// indexed string field (whereas a single quoted phrase like "machine 73"
-// matches the contiguous phrase within a single field).
+// formatted string (e.g., "2012-04-21T11:30:00-04:00"). Values can be
+// enclosed in double quotes or single quotes, or be left unquoted; quote
+// values that contain whitespace or special characters. Empty or blank values
+// (such as "" or `”`) and values containing double quote characters are not
+// supported. Wildcard `*` is only supported for `machine_name`,
+// `annotated_asset_id`, and `browser_version`. In addition, global string
+// literal filtering without a field name is supported: a single term (e.g.,
+// `ABC`) matches if any indexed string field contains `ABC`, and multiple
+// terms joined by `AND` or whitespace (e.g., `machine AND 73` or `machine 73`)
+// match browsers where every term appears in at least one indexed string field
+// (whereas a single quoted phrase like "machine 73" matches the contiguous
+// phrase within a single field).
 func (c *CustomersChromeBrowsersListCall) Filter(filter string) *CustomersChromeBrowsersListCall {
 	c.urlParams_.Set("filter", filter)
 	return c

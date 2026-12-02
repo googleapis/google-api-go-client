@@ -92,9 +92,13 @@ func NewClient(ctx context.Context, audience string, opts ...ClientOption) (*htt
 	if err != nil {
 		return nil, err
 	}
-	// Skip DialSettings validation so added TokenSource will not conflict with user
+	// Skip DialSettings validation so added credentials will not conflict with user
 	// provided credentials.
-	opts = append(opts, option.WithTokenSource(ts), internaloption.SkipDialSettingsValidation())
+	ud := ds.GetUniverseDomain()
+	opts = append(opts, option.WithCredentials(&google.Credentials{
+		TokenSource:            ts,
+		UniverseDomainProvider: func() (string, error) { return ud, nil },
+	}), internaloption.SkipDialSettingsValidation())
 	defaultTrans := http.DefaultTransport
 	if trans, ok := defaultTrans.(*http.Transport); ok {
 		defaultTrans = trans.Clone()
@@ -160,21 +164,53 @@ func newTokenSourceNewAuth(ctx context.Context, audience string, ds *internal.Di
 		}
 	}
 
+	clientUD := ds.GetUniverseDomain()
+	if len(credsJSON) > 0 {
+		credUD, err := credentialUniverseDomain(credsJSON, ds.GetDefaultUniverseDomain())
+		if err != nil {
+			return nil, err
+		}
+		if credUD != clientUD {
+			return nil, fmt.Errorf("idtoken: configured universe domain (%q) does not match credentials universe domain (%q)", clientUD, credUD)
+		}
+	}
+
+	client := ds.HTTPClient
+	if client == nil {
+		if ctxClient, ok := ctx.Value(oauth2.HTTPClient).(*http.Client); ok && ctxClient != nil {
+			client = ctxClient
+		}
+	}
+
 	creds, err := newidtoken.NewCredentials(&newidtoken.Options{
 		Audience:        audience,
 		CustomClaims:    ds.CustomClaims,
 		CredentialsJSON: credsJSON, // Pass the bytes to avoid re-reading the file.
-		Client:          oauth2.NewClient(ctx, nil),
+		Client:          client,
+		UniverseDomain:  clientUD,
 		Logger:          ds.Logger,
 	})
 	if err != nil {
 		return nil, err
 	}
+	if len(credsJSON) == 0 {
+		credUD, err := creds.UniverseDomain(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if credUD != "" && credUD != clientUD {
+			return nil, fmt.Errorf("idtoken: configured universe domain (%q) does not match credentials universe domain (%q)", clientUD, credUD)
+		}
+	}
 	return oauth2adapt.TokenSourceFromTokenProvider(creds), nil
 }
 
 func newTokenSource(ctx context.Context, audience string, ds *internal.DialSettings) (oauth2.TokenSource, error) {
-	creds, err := internal.Creds(ctx, ds)
+	credsDS := *ds
+	if len(credsDS.Scopes) == 0 && len(credsDS.DefaultScopes) == 0 && len(credsDS.Audiences) == 0 && credsDS.DefaultAudience == "" {
+		credsDS.DefaultScopes = []string{"https://www.googleapis.com/auth/cloud-platform"}
+	}
+	creds, err := internal.Creds(ctx, &credsDS)
 	if err != nil {
 		return nil, err
 	}
@@ -184,6 +220,14 @@ func newTokenSource(ctx context.Context, audience string, ds *internal.DialSetti
 	// If internal.Creds did not return a response with JSON fallback to the
 	// metadata service as the creds.TokenSource is not an ID token.
 	if metadata.OnGCE() {
+		clientUD := ds.GetUniverseDomain()
+		credUD, err := creds.GetUniverseDomain()
+		if err != nil {
+			return nil, err
+		}
+		if credUD != "" && credUD != clientUD {
+			return nil, fmt.Errorf("idtoken: configured universe domain (%q) does not match credentials universe domain (%q)", clientUD, credUD)
+		}
 		return computeTokenSource(audience, ds)
 	}
 	return nil, fmt.Errorf("idtoken: couldn't find any credentials")
@@ -194,8 +238,36 @@ func tokenSourceFromBytes(ctx context.Context, data []byte, audience string, ds 
 	if err != nil {
 		return nil, err
 	}
+	clientUD := ds.GetUniverseDomain()
+	credUD, err := credentialUniverseDomain(data, ds.GetDefaultUniverseDomain())
+	if err != nil {
+		return nil, err
+	}
+	if credUD != clientUD {
+		return nil, fmt.Errorf("idtoken: configured universe domain (%q) does not match credentials universe domain (%q)", clientUD, credUD)
+	}
 	switch credType {
 	case ServiceAccount:
+		if clientUD != ds.GetDefaultUniverseDomain() {
+			if len(ds.CustomClaims) > 0 {
+				return nil, fmt.Errorf("idtoken: WithCustomClaims is not supported for non-default universe domains")
+			}
+			var sa struct {
+				ClientEmail string `json:"client_email"`
+			}
+			if err := json.Unmarshal(data, &sa); err != nil {
+				return nil, err
+			}
+			if sa.ClientEmail == "" {
+				return nil, fmt.Errorf("idtoken: service account credentials missing client_email")
+			}
+			config := impersonate.IDTokenConfig{
+				Audience:        audience,
+				TargetPrincipal: sa.ClientEmail,
+				IncludeEmail:    true,
+			}
+			return impersonate.IDTokenSource(ctx, config, impersonateClientOptions(data, clientUD, ds)...)
+		}
 		cfg, err := google.JWTConfigFromJSON(data, ds.GetScopes()...)
 		if err != nil {
 			return nil, err
@@ -237,13 +309,7 @@ func tokenSourceFromBytes(ctx context.Context, data []byte, audience string, ds 
 			return nil, err
 		}
 
-		var opts []option.ClientOption
-		opts = append(opts, option.WithCredentialsJSON(baseData))
-		if ds.HTTPClient != nil {
-			opts = append(opts, option.WithHTTPClient(ds.HTTPClient))
-		}
-
-		ts, err := impersonate.IDTokenSource(ctx, config, opts...)
+		ts, err := impersonate.IDTokenSource(ctx, config, impersonateClientOptions(baseData, clientUD, ds)...)
 		if err != nil {
 			return nil, err
 		}
@@ -251,6 +317,58 @@ func tokenSourceFromBytes(ctx context.Context, data []byte, audience string, ds 
 	default:
 		return nil, fmt.Errorf("idtoken: unsupported credentials type: %q", credType)
 	}
+}
+
+func impersonateClientOptions(credsJSON []byte, universeDomain string, ds *internal.DialSettings) []option.ClientOption {
+	opts := []option.ClientOption{
+		option.WithCredentialsJSON(credsJSON),
+		option.WithUniverseDomain(universeDomain),
+	}
+	if ds.HTTPClient != nil {
+		opts = append(opts, option.WithHTTPClient(ds.HTTPClient))
+	}
+	if ds.Endpoint != "" {
+		opts = append(opts, option.WithEndpoint(ds.Endpoint))
+	}
+	if ds.Logger != nil {
+		opts = append(opts, option.WithLogger(ds.Logger))
+	}
+	return opts
+}
+
+func credentialUniverseDomain(data []byte, defaultUD string) (string, error) {
+	ud, err := parseExplicitUniverseDomain(data)
+	if err != nil {
+		return "", err
+	}
+	if ud == "" {
+		return defaultUD, nil
+	}
+	return ud, nil
+}
+
+func parseExplicitUniverseDomain(data []byte) (string, error) {
+	var f struct {
+		Type              string          `json:"type"`
+		UniverseDomain    string          `json:"universe_domain"`
+		SourceCredentials json.RawMessage `json:"source_credentials"`
+	}
+	if err := json.Unmarshal(data, &f); err != nil {
+		return "", err
+	}
+	if credentialstype.CredType(f.Type) == ImpersonatedServiceAccount && len(f.SourceCredentials) > 0 {
+		srcUD, err := parseExplicitUniverseDomain(f.SourceCredentials)
+		if err != nil {
+			return "", err
+		}
+		if f.UniverseDomain != "" && srcUD != "" && f.UniverseDomain != srcUD {
+			return "", fmt.Errorf("idtoken: impersonated credentials universe domain (%q) does not match source_credentials universe domain (%q)", f.UniverseDomain, srcUD)
+		}
+		if f.UniverseDomain == "" {
+			return srcUD, nil
+		}
+	}
+	return f.UniverseDomain, nil
 }
 
 // baseDataForImpersonation extracts or recreates non-impersonated credentials
@@ -266,6 +384,7 @@ func baseDataForImpersonation(credType credentialstype.CredType, data []byte) ([
 	var baseData []byte
 	if credType == ImpersonatedServiceAccount {
 		type source struct {
+			UniverseDomain    string          `json:"universe_domain"`
 			SourceCredentials json.RawMessage `json:"source_credentials"`
 		}
 		var s source
@@ -273,6 +392,20 @@ func baseDataForImpersonation(credType credentialstype.CredType, data []byte) ([
 			return nil, err
 		}
 		baseData = s.SourceCredentials
+		if s.UniverseDomain != "" && len(baseData) > 0 {
+			var srcMap map[string]interface{}
+			if err := json.Unmarshal(baseData, &srcMap); err != nil {
+				return nil, err
+			}
+			if ud, ok := srcMap["universe_domain"].(string); !ok || ud == "" {
+				srcMap["universe_domain"] = s.UniverseDomain
+				var err error
+				baseData, err = json.Marshal(srcMap)
+				if err != nil {
+					return nil, err
+				}
+			}
+		}
 	} else {
 		// For ExternalAccount, we remove the service_account_impersonation_url
 		var m map[string]interface{}

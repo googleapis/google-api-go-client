@@ -49,21 +49,25 @@ func TestImpersonatedCredentials(t *testing.T) {
 	tests := []struct {
 		name           string
 		baseSALocation string
+		credType       option.CredentialsType
 		delgates       []string
 	}{
 		{
 			name:           "SA -> SA",
 			baseSALocation: os.Getenv(envReaderCredentialFile),
+			credType:       option.ServiceAccount,
 			delgates:       []string{},
 		},
 		{
 			name:           "SA -> Delegate -> SA",
 			baseSALocation: os.Getenv(envBaseSACredentialFile),
+			credType:       option.ServiceAccount,
 			delgates:       []string{os.Getenv(envReaderSA)},
 		},
 		{
 			name:           "User Credential -> Delegate -> SA",
 			baseSALocation: os.Getenv(envUserCredentialFile),
+			credType:       option.AuthorizedUser,
 			delgates:       []string{os.Getenv(envReaderSA)},
 		},
 	}
@@ -71,7 +75,7 @@ func TestImpersonatedCredentials(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			svc, err := storage.NewService(ctx,
-				option.WithAuthCredentialsFile(option.ServiceAccount, tt.baseSALocation),
+				option.WithAuthCredentialsFile(tt.credType, tt.baseSALocation),
 				option.ImpersonateCredentials(writerSA, tt.delgates...),
 			)
 			if err != nil {

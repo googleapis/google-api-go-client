@@ -6569,6 +6569,7 @@ type CreateSdfDownloadTaskRequest struct {
 	//   "SDF_VERSION_9_2" - SDF version 9.2.
 	//   "SDF_VERSION_10" - SDF version 10.
 	//   "SDF_VERSION_10_1" - SDF version 10.1.
+	//   "SDF_VERSION_11" - SDF version 11.
 	Version string `json:"version,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AdvertiserId") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -14635,6 +14636,7 @@ type SdfConfig struct {
 	//   "SDF_VERSION_9_2" - SDF version 9.2.
 	//   "SDF_VERSION_10" - SDF version 10.
 	//   "SDF_VERSION_10_1" - SDF version 10.1.
+	//   "SDF_VERSION_11" - SDF version 11.
 	Version string `json:"version,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AdminEmail") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -14700,6 +14702,7 @@ type SdfDownloadTaskMetadata struct {
 	//   "SDF_VERSION_9_2" - SDF version 9.2.
 	//   "SDF_VERSION_10" - SDF version 10.
 	//   "SDF_VERSION_10_1" - SDF version 10.1.
+	//   "SDF_VERSION_11" - SDF version 11.
 	Version string `json:"version,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "CreateTime") to
 	// unconditionally include in API requests. By default, fields with empty or

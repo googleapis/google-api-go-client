@@ -535,7 +535,9 @@ type GoogleChromeManagementV1AppDetails struct {
 	// HomepageUri: Output only. Home page or Website uri.
 	HomepageUri string `json:"homepageUri,omitempty"`
 	// IconUri: Output only. A link to an image that can be used as an icon for the
-	// product.
+	// product. For Chrome Web Store items, the link is temporary and may stop
+	// working after some time. Don't store it; get the app details again for a
+	// current link.
 	IconUri string `json:"iconUri,omitempty"`
 	// IsPaidApp: Output only. Indicates if the app has to be paid for OR has paid
 	// content.
@@ -1071,7 +1073,8 @@ type GoogleChromeManagementV1ChromeAppRequest struct {
 	// DisplayName: Output only. App's display name.
 	DisplayName string `json:"displayName,omitempty"`
 	// IconUri: Output only. A link to an image that can be used as an icon for the
-	// product.
+	// product. The link is temporary and may stop working after some time. Don't
+	// store it; request the data again for a current link.
 	IconUri string `json:"iconUri,omitempty"`
 	// LatestRequestTime: Output only. The timestamp of the most recently made
 	// request for this app.

@@ -261,7 +261,12 @@ type ComputeScope3DetailedFlightEmissionsRequest struct {
 	// Flights: Required. Flights to return detailed emission estimates for.
 	Flights []*Scope3FlightSegment `json:"flights,omitempty"`
 	// ModelVersion: Optional. The model version under which emission estimates for
-	// all flights in this request were computed.
+	// all flights in this request were computed. If not specified, the latest
+	// supported Scope 3 model version is used. Only the major version is used to
+	// match the Scope 3 model version (e.g. `{"major": 2}`); minor, patch, and
+	// dated fields are ignored. See TIM versioning
+	// (https://github.com/google/travel-impact-model/blob/main/projects/scope3_cat6_flight_emissions.md#tim-versioning)
+	// for available Scope 3 model versions.
 	ModelVersion *ModelVersion `json:"modelVersion,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Flights") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -317,7 +322,12 @@ type ComputeScope3FlightEmissionsRequest struct {
 	// Flights: Required. Flights to return emission estimates for.
 	Flights []*Scope3FlightSegment `json:"flights,omitempty"`
 	// ModelVersion: Optional. The model version under which emission estimates for
-	// all flights in this request were computed.
+	// all flights in this request were computed. If not specified, the latest
+	// supported Scope 3 model version is used. Only the major version is used to
+	// match the Scope 3 model version (e.g. `{"major": 2}`); minor, patch, and
+	// dated fields are ignored. See TIM versioning
+	// (https://github.com/google/travel-impact-model/blob/main/projects/scope3_cat6_flight_emissions.md#tim-versioning)
+	// for available Scope 3 model versions.
 	ModelVersion *ModelVersion `json:"modelVersion,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Flights") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -1050,11 +1060,11 @@ type Scope3FlightEmissions struct {
 	// Possible values:
 	//   "SCOPE3_DATA_TYPE_UNSPECIFIED" - Unspecified data type.
 	//   "TIM_EMISSIONS" - TIM-based emissions given origin, destination, carrier,
-	// flight number, departure date, and year.
+	// flight number, departure date, and year (Tier 1).
 	//   "TYPICAL_FLIGHT_EMISSIONS" - Typical flight emissions given origin,
-	// destination, and year.
+	// destination, and year (Tier 2).
 	//   "DISTANCE_BASED_EMISSIONS" - Distance-based emissions based on the
-	// distance traveled and year.
+	// distance traveled and year (Tier 3).
 	Source string `json:"source,omitempty"`
 	// TtwEmissionsGramsPerPax: Optional. Tank-to-wake flight emissions per
 	// passenger based on the requested info.
@@ -1118,10 +1128,12 @@ type Scope3FlightSegment struct {
 	// origin and destination airports. Otherwise, we will use the distance-based
 	// emissions model if the flight distance is provided.
 	Destination string `json:"destination,omitempty"`
-	// DistanceKm: Optional. Distance in kilometers, e.g. `2423`, from [`1`,
-	// `1e12`) km. This is used to match a flight to distance-based emissions when
-	// origin and destination are not provided or there are no matching typical
-	// flights.
+	// DistanceKm: Optional. Distance in kilometers, e.g. `2423`, from `1`, `1e12`)
+	// km. This is used to match a flight to distance-based emissions when origin
+	// and destination are not provided or there are no matching TIM-based or
+	// typical flight emissions. Note that distance is not computed from [origin
+	// and destination, so this field must be explicitly provided if you want to
+	// request or fall back to distance-based emissions.
 	DistanceKm int64 `json:"distanceKm,omitempty,string"`
 	// FlightNumber: Optional. Up to 4-digit flight number
 	// (https://en.wikipedia.org/wiki/Flight_number), e.g. `71`, from [1, 9999].
@@ -1489,36 +1501,40 @@ type FlightsComputeScope3DetailedFlightEmissionsCall struct {
 // segments, in the same order provided. For each flight segment, the estimates
 // will be computed using the following cascading logic (using the first one
 // that is available): 1. TIM-based emissions given origin, destination,
-// carrier, flightNumber, departureDate, and cabinClass. 2. Typical flight
-// emissions given origin, destination, year in departureDate, and cabinClass.
-// 3. Distance-based emissions calculated using distanceKm, year in
-// departureDate, and cabinClass. Detailed Flight Emissions are transparent
-// per-passenger greenhouse gas emission estimates supplemented by
+// carrier, flightNumber, departureDate, and cabinClass (Tier 1). 2. Typical
+// flight emissions given origin, destination, year in departureDate, and
+// cabinClass (Tier 2). 3. Distance-based emissions calculated using
+// distanceKm, year in departureDate, and cabinClass (Tier 3). Note that
+// distanceKm must be explicitly provided to allow fallback to Tier 3 (it is
+// not computed from origin and destination). Detailed Flight Emissions are
+// transparent per-passenger greenhouse gas emission estimates supplemented by
 // comprehensive metadata detailing the calculation methodology, emissions
-// breakdown, contrail impact, and data provenance. They are available only for
-// Tier 1 emissions (TIM-based). Details on how emission estimates are computed
-// are in GitHub (https://github.com/google/travel-impact-model). If there is a
-// future flight requested in this calendar year, we do not support Tier 1
-// emissions and will fallback to Tier 2 or 3 emissions. If the requested
-// future flight is not in this calendar year, we will return an empty
-// response. We recommend that for future flights, computeFlightEmissions API
-// is used instead. If there are no estimates available for a certain flight
-// with any of the three methods, the response will return a
-// Scope3FlightWithDetailedEmissions object with empty emission fields. The
-// request will still be considered successful. Generally, missing emissions
-// estimates occur when the flight is unknown to the server (e.g. no specific
-// flight exists, or typical flight emissions are not available for the
-// requested pair). The request will fail with an `INVALID_ARGUMENT` error with
-// a message describing the issue if: * The request contains more than 100
-// flight legs. * The input flight leg is missing one or more identifiers. For
-// example, missing origin/destination without a valid distance for TIM-based
-// or typical flight emissions, or missing distance for distance-based
-// emissions. * The flight date is before 2019 (Scope 3 data is only available
-// for 2019 and after). * The flight distance is 0 or lower. * Missing cabin
-// class. Because the request is processed with fallback logic, it is possible
-// that misconfigured requests return valid emissions estimates using fallback
-// methods. Consequently, one should check the source of the returned emissions
-// (source) to confirm the results are as expected.
+// breakdown, and data provenance. They are available only for Tier 1 emissions
+// (TIM-based). Details on how emission estimates are computed are available on
+// GitHub (https://github.com/google/travel-impact-model). If there is a future
+// flight requested in this calendar year, we do not support Tier 1 emissions
+// and will fallback to Tier 2 or 3 emissions. If the requested future flight
+// is not in this calendar year, we will return an empty response. We recommend
+// that for future flights, computeDetailedFlightEmissions API is used instead.
+// If there are no estimates available for a certain flight with any of the
+// three methods, the response will return a Scope3FlightWithDetailedEmissions
+// object with empty emission fields. The request will still be considered
+// successful. Generally, missing emissions estimates occur when the flight is
+// unknown to the server (e.g. no specific flight exists, or typical flight
+// emissions are not available for the requested origin/destination pair). The
+// request will fail with an `INVALID_ARGUMENT` error with a message describing
+// the issue if: * The request contains more than 100 flight segments. * The
+// input flight segment is missing one or more identifiers. For example,
+// missing origin/destination without a valid distance for TIM_EMISSIONS or
+// TYPICAL_FLIGHT_EMISSIONS type matching, or missing distance for a
+// DISTANCE_BASED_EMISSIONS type matching (if you want to fallback to
+// distance-based emissions or want a distance-based emissions estimate, you
+// need to specify a distance). * The flight date is before 2019 (Scope 3 data
+// is only available for 2019 and after). * The flight distance is 0 or lower.
+// * Missing cabin class. Because the request is processed with fallback logic,
+// it is possible that misconfigured requests return valid emissions estimates
+// using fallback methods. Consequently, one should check the source of the
+// returned emissions (source) to confirm the results are as expected.
 func (r *FlightsService) ComputeScope3DetailedFlightEmissions(computescope3detailedflightemissionsrequest *ComputeScope3DetailedFlightEmissionsRequest) *FlightsComputeScope3DetailedFlightEmissionsCall {
 	c := &FlightsComputeScope3DetailedFlightEmissionsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.computescope3detailedflightemissionsrequest = computescope3detailedflightemissionsrequest
@@ -1620,10 +1636,12 @@ type FlightsComputeScope3FlightEmissionsCall struct {
 // that match the input Scope3FlightSegment flight segments, in the same order
 // provided. The estimates will be computed using the following cascading logic
 // (using the first one that is available): 1. TIM-based emissions given
-// origin, destination, carrier, flightNumber, departureDate, and cabinClass.
-// 2. Typical flight emissions given origin, destination, year in
-// departureDate, and cabinClass. 3. Distance-based emissions calculated using
-// distanceKm, year in departureDate, and cabinClass. If there is a future
+// origin, destination, carrier, flightNumber, departureDate, and cabinClass
+// (Tier 1). 2. Typical flight emissions given origin, destination, year in
+// departureDate, and cabinClass (Tier 2). 3. Distance-based emissions
+// calculated using distanceKm, year in departureDate, and cabinClass (Tier 3).
+// Note that distanceKm must be explicitly provided to allow fallback to Tier 3
+// (it is not computed from origin and destination). If there is a future
 // flight requested in this calendar year, we do not support Tier 1 emissions
 // and will fallback to Tier 2 or 3 emissions. If the requested future flight
 // is in not in this calendar year, we will return an empty response. We
@@ -1633,25 +1651,25 @@ type FlightsComputeScope3FlightEmissionsCall struct {
 // object with empty emission fields. The request will still be considered
 // successful. Generally, missing emissions estimates occur when the flight is
 // unknown to the server (e.g. no specific flight exists, or typical flight
-// emissions are not available for the requested pair). The request will fail
-// with an `INVALID_ARGUMENT` error if: * The request contains more than 1,000
-// flight legs. * The input flight leg is missing one or more identifiers. For
-// example, missing origin/destination without a valid distance for
-// TIM_EMISSIONS or TYPICAL_FLIGHT_EMISSIONS type matching, or missing distance
-// for a DISTANCE_BASED_EMISSIONS type matching (if you want to fallback to
-// distance-based emissions or want a distance-based emissions estimate, you
-// need to specify a distance). * The flight date is before 2019 (Scope 3 data
-// is only available for 2019 and after). * The flight distance is 0 or lower.
-// * Missing cabin class. Because the request is processed with fallback logic,
-// it is possible that misconfigured requests return valid emissions estimates
-// using fallback methods. For example, if a request has the wrong flight
-// number but specifies the origin and destination, the request will still
-// succeed, but the returned emissions will be based solely on the typical
-// flight emissions. Similarly, if a request is missing the origin for a
-// typical flight emissions request, but specifies a valid distance, the
-// request could succeed based solely on the distance-based emissions.
-// Consequently, one should check the source of the returned emissions (source)
-// to confirm the results are as expected.
+// emissions are not available for the requested origin/destination pair). The
+// request will fail with an `INVALID_ARGUMENT` error if: * The request
+// contains more than 1,000 flight segments. * The input flight segment is
+// missing one or more identifiers. For example, missing origin/destination
+// without a valid distance for TIM_EMISSIONS or TYPICAL_FLIGHT_EMISSIONS type
+// matching, or missing distance for a DISTANCE_BASED_EMISSIONS type matching
+// (if you want to fallback to distance-based emissions or want a
+// distance-based emissions estimate, you need to specify a distance). * The
+// flight date is before 2019 (Scope 3 data is only available for 2019 and
+// after). * The flight distance is 0 or lower. * Missing cabin class. Because
+// the request is processed with fallback logic, it is possible that
+// misconfigured requests return valid emissions estimates using fallback
+// methods. For example, if a request has the wrong flight number but specifies
+// the origin and destination, the request will still succeed, but the returned
+// emissions will be based solely on the typical flight emissions. Similarly,
+// if a request is missing the origin for a typical flight emissions request,
+// but specifies a valid distance, the request could succeed based solely on
+// the distance-based emissions. Consequently, one should check the source of
+// the returned emissions (source) to confirm the results are as expected.
 func (r *FlightsService) ComputeScope3FlightEmissions(computescope3flightemissionsrequest *ComputeScope3FlightEmissionsRequest) *FlightsComputeScope3FlightEmissionsCall {
 	c := &FlightsComputeScope3FlightEmissionsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.computescope3flightemissionsrequest = computescope3flightemissionsrequest

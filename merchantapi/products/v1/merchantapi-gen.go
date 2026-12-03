@@ -2854,9 +2854,11 @@ func (s *ProductWeight) UnmarshalJSON(data []byte) error {
 
 // QuestionAndAnswer: The question and answer for the product.
 type QuestionAndAnswer struct {
-	// Answer: Required. The answer text.
+	// Answer: Required. The answer
+	// (https://support.google.com/merchants/answer/17085211) text.
 	Answer string `json:"answer,omitempty"`
-	// Question: Required. The question text.
+	// Question: Required. The question
+	// (https://support.google.com/merchants/answer/17085211) text.
 	Question string `json:"question,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Answer") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -2878,19 +2880,24 @@ func (s QuestionAndAnswer) MarshalJSON() ([]byte, error) {
 
 // RelatedProduct: Specifies how other products are related to this product.
 type RelatedProduct struct {
-	// Id: Required. The identifier of the related product.
+	// Id: Required. The identifier
+	// (https://support.google.com/merchants/answer/17085213) of the related
+	// product.
 	Id string `json:"id,omitempty"`
-	// IdType: Required. The type of the identifier of the related product. For
-	// example, GTIN (https://support.google.com/merchants/answer/6219078) or
-	// product ID (https://support.google.com/merchants/answer/6324405).
+	// IdType: Required. The type of the identifier
+	// (https://support.google.com/merchants/answer/17085213) of the related
+	// product. For example, GTIN
+	// (https://support.google.com/merchants/answer/6219078) or product ID
+	// (https://support.google.com/merchants/answer/6324405).
 	//
 	// Possible values:
 	//   "ID_TYPE_UNSPECIFIED" - The identifier type is unspecified.
 	//   "GTIN" - The identifier is a GTIN.
 	//   "ID" - The identifier is a product ID in the feed.
 	IdType string `json:"idType,omitempty"`
-	// RelationshipType: Required. The type of the relationship between this
-	// product and the related product.
+	// RelationshipType: Required. The type of the relationship
+	// (https://support.google.com/merchants/answer/17085213) between this product
+	// and the related product.
 	//
 	// Possible values:
 	//   "RELATIONSHIP_TYPE_UNSPECIFIED" - The relationship type is unspecified.
@@ -3429,11 +3436,13 @@ func (s *UnitPricingMeasure) UnmarshalJSON(data []byte) error {
 
 // VariantOption: Additional product variants for the product.
 type VariantOption struct {
-	// Name: Required. The name of the variant. For example, "Color", "Memory",
-	// "Size", "Length"
+	// Name: Required. The name of the variant
+	// (https://support.google.com/merchants/answer/17085214). For example,
+	// "Color", "Memory", "Size", "Length"
 	Name string `json:"name,omitempty"`
-	// Value: Required. The value of the variant. For example, "Red", "128GB",
-	// "XL", "100cm"
+	// Value: Required. The value of the variant
+	// (https://support.google.com/merchants/answer/17085214). For example, "Red",
+	// "128GB", "XL", "100cm"
 	Value string `json:"value,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
 	// include in API requests. By default, fields with empty or default values are

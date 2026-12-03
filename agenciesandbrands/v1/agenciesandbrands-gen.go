@@ -449,7 +449,8 @@ type Field struct {
 	//   "MOBILE_OS" - Mobile operating system.
 	//   "MONTH" - Month.
 	//   "PACKAGE_FEE_VISIBILITY" - The visibility of the package fee (e.g.
-	// disclosed or non-disclosed).
+	// disclosed or non-disclosed). For curation partners, this is only populated
+	// if they are the owner of the package.
 	//   "PLACEMENT_ID" - Placement ID.
 	//   "PLATFORM" - Platform, e.g. "desktop" vs. "mobile".
 	//   "PUBLISHER_DOMAIN" - Publisher domain.
@@ -879,7 +880,8 @@ type ReportDefinition struct {
 	//   "MOBILE_OS" - Mobile operating system.
 	//   "MONTH" - Month.
 	//   "PACKAGE_FEE_VISIBILITY" - The visibility of the package fee (e.g.
-	// disclosed or non-disclosed).
+	// disclosed or non-disclosed). For curation partners, this is only populated
+	// if they are the owner of the package.
 	//   "PLACEMENT_ID" - Placement ID.
 	//   "PLATFORM" - Platform, e.g. "desktop" vs. "mobile".
 	//   "PUBLISHER_DOMAIN" - Publisher domain.

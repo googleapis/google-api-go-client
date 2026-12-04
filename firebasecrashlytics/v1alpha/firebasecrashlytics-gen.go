@@ -758,26 +758,25 @@ type GenerateAlertPolicyRequest struct {
 	//   "ALERT_TYPE_NEW_ISSUE" - Alert for newly detected issues.
 	//   "ALERT_TYPE_REGRESSED_ISSUE" - Alert for regressed (reopened) issues.
 	AlertType string `json:"alertType,omitempty"`
-	// ChannelFormat: Optional. Channel format to generate the alert policy for,
-	// which determines both the template format and language. `EMAIL` always uses
-	// the requester's language preference with a rich HTML template, and
-	// `INTEGRATION` always uses en-US with a concise Markdown template. Defaults
-	// to EMAIL behavior when unspecified.
+	// ChannelFormat: Optional. Channel format to generate the alert policy for.
+	// `EMAIL` renders a rich HTML template (using `language`, defaulting to the
+	// requester's language preference), and `INTEGRATION` always uses en-US with a
+	// concise Markdown template. Defaults to EMAIL behavior when unspecified.
 	//
 	// Possible values:
 	//   "CHANNEL_FORMAT_UNSPECIFIED" - Unspecified format. Defaults to EMAIL
 	// behavior.
-	//   "EMAIL" - Format for email notifications. Uses the requester's language
-	// preference and renders a rich HTML template.
-	//   "INTEGRATION" - Format for external integration channels, such as Slack,
-	// Jira, and PagerDuty. Always uses en-US and renders a concise Markdown
-	// template.
+	//   "EMAIL" - Format for email notifications (including email-based
+	// integrations such as PagerDuty). Renders a rich HTML template in the
+	// requested `language`.
+	//   "INTEGRATION" - Format for external integration channels that do not
+	// render HTML, such as Slack and Jira. Always uses en-US and renders a concise
+	// Markdown template.
 	ChannelFormat string `json:"channelFormat,omitempty"`
-	// Language: Optional. Deprecated: Prefer `channel_format`, which determines
-	// both the template format and language (`EMAIL` always uses the requester's
-	// language preference with a rich HTML template, and `INTEGRATION` always uses
-	// en-US with a concise Markdown template). Optional. Language to use for the
-	// alert policy. Defaults to USER_PREFERENCE.
+	// Language: Optional. Language to use for the alert policy. Defaults to
+	// USER_PREFERENCE for `EMAIL` policies (can be set to `EN_US` for shared email
+	// channels such as PagerDuty email integrations). `INTEGRATION` policies
+	// always use `en-US`.
 	//
 	// Possible values:
 	//   "USER_PREFERENCE" - Use the requester's language preference, falling back

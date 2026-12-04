@@ -24,7 +24,6 @@ import (
 
 const (
 	iamCredentialsEndpointTemplate = "https://iamcredentials.UNIVERSE_DOMAIN"
-	iamCredentialsMTLSEndpoint     = "https://iamcredentials.mtls.googleapis.com"
 	oauth2Endpoint                 = "https://oauth2.googleapis.com"
 )
 
@@ -70,7 +69,6 @@ func defaultClientOptions(opts []option.ClientOption) []option.ClientOption {
 	ud := ds.GetUniverseDomain()
 	return []option.ClientOption{
 		internaloption.WithDefaultEndpointTemplate(iamCredentialsEndpointTemplate),
-		internaloption.WithDefaultMTLSEndpoint(iamCredentialsMTLSEndpoint),
 		internaloption.WithDefaultAudience(fmt.Sprintf("https://iamcredentials.%s/", ud)),
 		internaloption.WithDefaultScopes("https://www.googleapis.com/auth/cloud-platform"),
 		internaloption.EnableNewAuthLibrary(),
@@ -106,7 +104,6 @@ func CredentialsTokenSource(ctx context.Context, config CredentialsConfig, opts 
 	if err != nil {
 		return nil, err
 	}
-	endpoint = strings.TrimRight(endpoint, "/")
 	// If a subject is specified a domain-wide delegation auth-flow is initiated
 	// to impersonate as the provided subject (user).
 	if config.Subject != "" {
@@ -179,6 +176,12 @@ type impersonatedTokenSource struct {
 	delegates       []string
 }
 
+// iamCredentialsURL builds an IAM Credentials API URL from a base endpoint,
+// trimming any trailing slash so appending "/v1/..." does not produce "//".
+func iamCredentialsURL(endpoint, targetPrincipal, method string) string {
+	return fmt.Sprintf("%s/v1/%s:%s", strings.TrimRight(endpoint, "/"), formatIAMServiceAccountName(targetPrincipal), method)
+}
+
 // Token returns an impersonated Token.
 func (i impersonatedTokenSource) Token() (*oauth2.Token, error) {
 	reqBody := generateAccessTokenReq{
@@ -190,7 +193,7 @@ func (i impersonatedTokenSource) Token() (*oauth2.Token, error) {
 	if err != nil {
 		return nil, fmt.Errorf("impersonate: unable to marshal request: %v", err)
 	}
-	url := fmt.Sprintf("%s/v1/%s:generateAccessToken", i.endpoint, formatIAMServiceAccountName(i.targetPrincipal))
+	url := iamCredentialsURL(i.endpoint, i.targetPrincipal, "generateAccessToken")
 	req, err := http.NewRequest("POST", url, bytes.NewReader(b))
 	if err != nil {
 		return nil, fmt.Errorf("impersonate: unable to create request: %v", err)

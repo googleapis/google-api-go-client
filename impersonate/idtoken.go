@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"strings"
 	"time"
 
 	"golang.org/x/oauth2"
@@ -57,7 +56,7 @@ func IDTokenSource(ctx context.Context, config IDTokenConfig, opts ...option.Cli
 
 	its := impersonatedIDTokenSource{
 		client:          client,
-		endpoint:        strings.TrimRight(endpoint, "/"),
+		endpoint:        endpoint,
 		targetPrincipal: config.TargetPrincipal,
 		audience:        config.Audience,
 		includeEmail:    config.IncludeEmail,
@@ -100,7 +99,7 @@ func (i impersonatedIDTokenSource) Token() (*oauth2.Token, error) {
 		return nil, fmt.Errorf("impersonate: unable to marshal request: %v", err)
 	}
 
-	url := fmt.Sprintf("%s/v1/%s:generateIdToken", i.endpoint, formatIAMServiceAccountName(i.targetPrincipal))
+	url := iamCredentialsURL(i.endpoint, i.targetPrincipal, "generateIdToken")
 	req, err := http.NewRequest("POST", url, bytes.NewReader(bodyBytes))
 	if err != nil {
 		return nil, fmt.Errorf("impersonate: unable to create request: %v", err)

@@ -38,10 +38,6 @@ func TokenSource(ctx context.Context, ts oauth2.TokenSource, config *Config) (oa
 	if len(config.Scopes) == 0 {
 		return nil, fmt.Errorf("impersonate: scopes must be provided")
 	}
-	ud := config.UniverseDomain
-	if ud == "" {
-		ud = "googleapis.com"
-	}
 	its := impersonatedTokenSource{
 		ctx:  ctx,
 		ts:   ts,
@@ -49,7 +45,7 @@ func TokenSource(ctx context.Context, ts oauth2.TokenSource, config *Config) (oa
 		// Default to the longest acceptable value of one hour as the token will
 		// be refreshed automatically.
 		lifetime:       "3600s",
-		universeDomain: ud,
+		universeDomain: config.UniverseDomain,
 	}
 
 	its.delegates = make([]string, len(config.Delegates))
@@ -88,6 +84,13 @@ type impersonatedTokenSource struct {
 	universeDomain string
 }
 
+func (i impersonatedTokenSource) getUniverseDomain() string {
+	if i.universeDomain == "" {
+		return "googleapis.com"
+	}
+	return i.universeDomain
+}
+
 // Token returns an impersonated Token.
 func (i impersonatedTokenSource) Token() (*oauth2.Token, error) {
 	hc := oauth2.NewClient(i.ctx, i.ts)
@@ -100,7 +103,7 @@ func (i impersonatedTokenSource) Token() (*oauth2.Token, error) {
 	if err != nil {
 		return nil, fmt.Errorf("impersonate: unable to marshal request: %v", err)
 	}
-	url := fmt.Sprintf("https://iamcredentials.%s/v1/%s:generateAccessToken", i.universeDomain, i.name)
+	url := fmt.Sprintf("https://iamcredentials.%s/v1/%s:generateAccessToken", i.getUniverseDomain(), i.name)
 	req, err := http.NewRequest("POST", url, bytes.NewReader(b))
 	if err != nil {
 		return nil, fmt.Errorf("impersonate: unable to create request: %v", err)

@@ -116,7 +116,7 @@ func (u userTokenSource) signJWT() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("impersonate: unable to marshal request: %v", err)
 	}
-	reqURL := fmt.Sprintf("%s/v1/%s:signJwt", u.endpoint, formatIAMServiceAccountName(u.targetPrincipal))
+	reqURL := iamCredentialsURL(u.endpoint, u.targetPrincipal, "signJwt")
 	req, err := http.NewRequest("POST", reqURL, bytes.NewReader(bodyBytes))
 	if err != nil {
 		return "", fmt.Errorf("impersonate: unable to create request: %v", err)

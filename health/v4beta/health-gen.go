@@ -1791,6 +1791,9 @@ type DailyRollupDataPoint struct {
 	// `hydration-log` data type, or when requested explicitly using the
 	// `hydration-log` rollup type identifier.
 	HydrationLog *HydrationLogRollupValue `json:"hydrationLog,omitempty"`
+	// MindfulnessSession: Returned by default when rolling up data points from the
+	// `mindfulness-session` data type.
+	MindfulnessSession *MindfulnessSessionRollupValue `json:"mindfulnessSession,omitempty"`
 	// NutritionLog: Returned by default when rolling up data points from the
 	// `nutrition-log` data type, or when requested explicitly using the
 	// `nutrition-log` rollup type identifier.
@@ -1804,13 +1807,25 @@ type DailyRollupDataPoint struct {
 	// `run-vo2-max` data type, or when requested explicitly using the
 	// `run-vo2-max` rollup type identifier.
 	RunVo2Max *RunVO2MaxRollupValue `json:"runVo2Max,omitempty"`
+	// RunningVerticalOscillation: Returned by default when rolling up data points
+	// from the `running-vertical-oscillation` data type.
+	RunningVerticalOscillation *RunningVerticalOscillationRollupValue `json:"runningVerticalOscillation,omitempty"`
 	// SedentaryPeriod: Returned by default when rolling up data points from the
 	// `sedentary-period` data type, or when requested explicitly using the
 	// `sedentary-period` rollup type identifier.
 	SedentaryPeriod *SedentaryPeriodRollupValue `json:"sedentaryPeriod,omitempty"`
+	// Speed: Returned by default when rolling up data points from the `speed` data
+	// type.
+	Speed *SpeedRollupValue `json:"speed,omitempty"`
+	// StepCadence: Returned by default when rolling up data points from the
+	// `step-cadence` data type.
+	StepCadence *StepCadenceRollupValue `json:"stepCadence,omitempty"`
 	// Steps: Returned by default when rolling up data points from the `steps` data
 	// type, or when requested explicitly using the `steps` rollup type identifier.
 	Steps *StepsRollupValue `json:"steps,omitempty"`
+	// StrideLength: Returned by default when rolling up data points from the
+	// `stride-length` data type.
+	StrideLength *StrideLengthRollupValue `json:"strideLength,omitempty"`
 	// SwimLengthsData: Returned by default when rolling up data points from the
 	// `swim-lengths-data` data type, or when requested explicitly using the
 	// `swim-lengths-data` rollup type identifier.
@@ -2029,6 +2044,9 @@ type DataPoint struct {
 	// HeartRate: Optional. Data for points in the `heart-rate` sample data type
 	// collection.
 	HeartRate *HeartRate `json:"heartRate,omitempty"`
+	// HeartRateNotification: Optional. Data for points in the
+	// `heart-rate-notification` interval data type collection.
+	HeartRateNotification *HeartRateNotification `json:"heartRateNotification,omitempty"`
 	// HeartRateVariability: Optional. Data for points in the
 	// `heart-rate-variability` sample data type collection.
 	HeartRateVariability *HeartRateVariability `json:"heartRateVariability,omitempty"`
@@ -2044,6 +2062,9 @@ type DataPoint struct {
 	// MenstrualPeriod: Optional. Data for points in the `menstrual-period`
 	// interval data type collection.
 	MenstrualPeriod *MenstrualPeriod `json:"menstrualPeriod,omitempty"`
+	// MindfulnessSession: Optional. Data for points in the `mindfulness-session`
+	// session data type collection.
+	MindfulnessSession *MindfulnessSession `json:"mindfulnessSession,omitempty"`
 	// Moods: Optional. Data for points in the `moods` sample data type collection.
 	Moods *Moods `json:"moods,omitempty"`
 	// Name: Identifier. Data point name, only supported for the subset of
@@ -2056,9 +2077,8 @@ type DataPoint struct {
 	// numeric Health User ID, which can be retrieved by calling GetIdentity (see
 	// Identity.health_user_id). The `{data_type}` ID corresponds to the kebab-case
 	// version of the field names in the DataPoint data union field, e.g.
-	// `heart-rate` for the `heart_rate` field. The `{data_point}` ID can be
-	// client-provided or system-generated. If client-provided, it must be a string
-	// of 4-63 characters, containing only lowercase letters, numbers, and hyphens.
+	// `heart-rate` for the `heart_rate` field. The `{data_point}` ID is
+	// system-generated.
 	Name string `json:"name,omitempty"`
 	// NutritionLog: Optional. Data for points in the `nutrition-log` session data
 	// type collection.
@@ -2075,6 +2095,9 @@ type DataPoint struct {
 	// RunVo2Max: Optional. Data for points in the `run-vo2-max` sample data type
 	// collection.
 	RunVo2Max *RunVO2Max `json:"runVo2Max,omitempty"`
+	// RunningVerticalOscillation: Optional. Data for points in the
+	// `running-vertical-oscillation` sample data type collection.
+	RunningVerticalOscillation *RunningVerticalOscillation `json:"runningVerticalOscillation,omitempty"`
 	// SedentaryPeriod: Optional. Data for points in the `sedentary-period`
 	// interval data type collection.
 	SedentaryPeriod *SedentaryPeriod `json:"sedentaryPeriod,omitempty"`
@@ -2084,9 +2107,17 @@ type DataPoint struct {
 	// Sleep: Optional. Data for points in the `sleep` session data type
 	// collection.
 	Sleep *Sleep `json:"sleep,omitempty"`
+	// Speed: Optional. Data for points in the `speed` sample data type collection.
+	Speed *Speed `json:"speed,omitempty"`
+	// StepCadence: Optional. Data for points in the `step-cadence` sample data
+	// type collection.
+	StepCadence *StepCadence `json:"stepCadence,omitempty"`
 	// Steps: Optional. Data for points in the `steps` interval data type
 	// collection.
 	Steps *Steps `json:"steps,omitempty"`
+	// StrideLength: Optional. Data for points in the `stride-length` sample data
+	// type collection.
+	StrideLength *StrideLength `json:"strideLength,omitempty"`
 	// SwimLengthsData: Optional. Data for points in the `swim-lengths-data`
 	// interval data type collection.
 	SwimLengthsData *SwimLengthsData `json:"swimLengthsData,omitempty"`
@@ -2595,126 +2626,277 @@ type Exercise struct {
 	//
 	// Possible values:
 	//   "EXERCISE_TYPE_UNSPECIFIED" - Exercise type is unspecified.
+	//   "ACTIVITY" - General physical activity type.
+	//   "AEROBATICS" - Aerobatics type.
 	//   "AEROBIC_WORKOUT" - Aerobic workout type.
+	//   "AFROBEATS" - Afrobeats type.
+	//   "AIKIDO" - Aikido type.
+	//   "AQUATHLON" - Aquathlon type.
+	//   "AQUA_CYCLING" - Aqua cycling type.
 	//   "ARCHERY" - Archery type.
 	//   "ASSAULT_BIKE" - Assault bike type.
+	//   "ATV_RIDING" - ATV riding type.
+	//   "AXE_THROWING" - Axe throwing type.
+	//   "BABY_CARRYING" - Baby carrying type.
+	//   "BACHATA" - Bachata type.
+	//   "BACKCOUNTRY_SKIING" - Backcountry skiing type.
 	//   "BACKPACKING" - Backpacking type.
 	//   "BADMINTON" - Badminton type.
 	//   "BALLET" - Ballet type.
 	//   "BALLROOM_DANCE" - Ballroom dance type.
+	//   "BARRE3" - Barre3 type.
 	//   "BARRE_CLASS" - Barre class type.
+	//   "BARRYS" - Barry's type.
 	//   "BASEBALL" - Baseball type.
 	//   "BASKETBALL" - Basketball type.
+	//   "BATTLE_ROPES" - Battle ropes type.
+	//   "BELLY_DANCE" - Belly dance type.
+	//   "BHANGRA" - Bhangra type.
+	//   "BIATHLON" - Biathlon type.
+	//   "BIKEPACKING" - Bikepacking type.
 	//   "BIKING" - Biking type.
 	//   "BILLIARDS" - Billiards type.
+	//   "BLIND_FOOTBALL" - Blind football type.
+	//   "BMX" - BMX type.
+	//   "BOBSLEIGH" - Bobsleigh type.
+	//   "BOCCE_BALL" - Bocce ball type.
+	//   "BODYBOARDING" - Bodyboarding type.
+	//   "BODY_FIT_TRAINING" - Body Fit Training type.
 	//   "BODY_WEIGHT" - Body weight type.
+	//   "BOLLYWOOD_DANCE" - Bollywood dance type.
+	//   "BOLLYX" - BollyX type.
 	//   "BOOTCAMP" - Bootcamp type.
+	//   "BOULDERING" - Bouldering type.
+	//   "BOULES" - Boules type.
 	//   "BOWLING" - Bowling type.
 	//   "BOXING" - Boxing type.
 	//   "BREAKDANCING" - Breakdancing type.
 	//   "CALISTHENICS" - Calisthenics type.
+	//   "CAMOGIE" - Camogie type.
+	//   "CANICROSS" - Canicross type.
 	//   "CANOEING" - Canoeing type.
+	//   "CANOE_POLO" - Canoe polo type.
+	//   "CANYONING" - Canyoning type.
+	//   "CAPOEIRA" - Capoeira type.
+	//   "CARDIO_KICKBOXING" - Cardio kickboxing type.
 	//   "CARDIO_SCULPT" - Cardio sculpt type.
 	//   "CARDIO_WORKOUT" - Cardio workout type.
 	//   "CARPENTRY" - Carpentry type.
+	//   "CATCH_WRESTLING" - Catch wrestling type.
+	//   "CAVING" - Caving type.
 	//   "CHEERLEADING" - Cheerleading type.
+	//   "CHILDCARE" - Childcare type.
 	//   "CIRCUIT_TRAINING" - Circuit training type.
 	//   "CLEANING" - Cleaning type.
 	//   "CLIMBING" - Climbing type.
+	//   "CLOGGING" - Clogging type.
+	//   "CLUB_PILATES" - Club Pilates type.
+	//   "COLD_PLUNGE" - Cold plunge type.
+	//   "CONTEMPORARY_DANCE" - Contemporary dance type.
+	//   "CONTRAST_THERAPY" - Contrast therapy type.
+	//   "COOKING" - Cooking type.
+	//   "COREPOWER_YOGA" - CorePower Yoga type.
 	//   "CORE_TRAINING" - Core training type.
+	//   "CORNHOLE" - Cornhole type.
+	//   "COUNTRY_TWO_STEP" - Country two-step type.
 	//   "CRICKET" - Cricket type.
 	//   "CROQUET" - Croquet type.
 	//   "CROSS_COUNTRY_SKI" - Cross country ski type.
 	//   "CROSS_TRAINING" - Cross training type.
 	//   "CROSSFIT" - Crossfit type.
 	//   "CURLING" - Curling type.
+	//   "CYCLOCROSS" - Cyclocross type.
+	//   "DANCEHALL_DANCE" - Dancehall dance type.
+	//   "DANCE_CARDIO" - Dance cardio fitness workout type.
 	//   "DANCING" - Dancing type.
+	//   "DARTS" - Darts type.
+	//   "DEEP_WATER_SOLOING" - Deep water soloing type.
+	//   "DISC_GOLF" - Disc golf type.
 	//   "DIVING" - Diving type.
+	//   "DODGEBALL" - Dodgeball type.
+	//   "DOG_WALKING" - Dog walking type.
+	//   "DOWNHILL_SKI" - Downhill or alpine skiing type.
+	//   "DRAGON_BOATING" - Dragon boating type.
+	//   "DRIVING" - Driving type.
+	//   "DRIVING_RANGE" - Driving range type.
+	//   "DRY_TOOLING" - Dry tooling type.
+	//   "DUATHLON" - Duathlon type.
 	//   "ELECTRIC_BIKE" - Electric bike type.
 	//   "ELECTRIC_SCOOTER" - Electric scooter type.
 	//   "ELLIPTICAL" - Elliptical type.
 	//   "EQUESTRIAN_SPORTS" - Equestrian sports type.
+	//   "ESPORTS" - eSports type.
 	//   "EXERCISE_CLASS" - Exercise class type.
+	//   "F45_TRAINING" - F45 Training type.
 	//   "FENCING" - Fencing type.
 	//   "FIELD_HOCKEY" - Field hockey type.
+	//   "FIGURE_SKATING" - Figure skating type.
 	//   "FISHING" - Fishing type.
 	//   "FITNESS_GAMING" - Fitness gaming type.
+	//   "FLAG_FOOTBALL" - Flag football type.
+	//   "FLAMENCO" - Flamenco type.
+	//   "FLOORBALL" - Floorball type.
+	//   "FOAM_ROLLING" - Foam rolling type.
 	//   "FOILING" - Foiling type.
 	//   "FOOTBALL_AMERICAN" - Football american type.
 	//   "FOOTBALL_AUSTRALIAN" - Football australian type.
+	//   "FREEDIVING" - Freediving type.
 	//   "FREE_WEIGHTS" - Free weights type.
 	//   "FRISBEE_PLAYING_GENERAL" - Frisbee playing general type.
+	//   "FRONTENIS" - Frontenis type.
 	//   "FUNCTIONAL_STRENGTH_TRAINING" - Functional strength training type.
+	//   "FUTSAL" - Futsal type.
+	//   "GAELIC_FOOTBALL" - Gaelic football type.
 	//   "GARDENING" - Gardening type.
+	//   "GOALBALL" - Goalball type.
 	//   "GOLF" - Golf type.
+	//   "GO_KARTING" - Go-karting type.
+	//   "GRAVEL_BIKING" - Gravel biking type.
+	//   "GROCERY_SHOPPING" - Grocery shopping type.
 	//   "GYMNASTICS" - Gymnastics type.
 	//   "HANDBALL" - Handball type.
 	//   "HAND_CYCLING" - Hand cycling type.
+	//   "HEELS_DANCE" - Heels dance type.
+	//   "HEMA" - HEMA type.
 	//   "HIIT" - Hiit type.
 	//   "HIKING" - Hiking type.
 	//   "HIP_HOP" - Hip hop type.
 	//   "HOCKEY" - Hockey type.
 	//   "HOEING" - Hoeing type.
+	//   "HOME_IMPROVEMENT" - Home improvement type.
+	//   "HORSEBACK_RIDING" - Horseback riding type.
+	//   "HORSESHOES" - Horseshoes type.
 	//   "HOUSEHOLD_CHORES" - Household chores type.
+	//   "HOUSE_DANCE" - House dance type.
+	//   "HOUSE_MOVING" - House moving type.
 	//   "HUNTING" - Hunting type.
+	//   "HURLING" - Hurling type.
+	//   "HYROX" - HYROX type.
+	//   "ICE_CLIMBING" - Ice climbing type.
 	//   "ICE_SKATING" - Ice skating type.
 	//   "INCLINE_RUN" - Incline run type.
 	//   "INCLINE_WALK" - Incline walk type.
 	//   "INDOOR_CLIMBING" - Indoor climbing type.
 	//   "INTERVAL_WORKOUT" - Interval workout type.
+	//   "ISOMETRIC_TRAINING" - Isometric training type.
 	//   "JAZZ_DANCE" - Jazz dance type.
+	//   "JET_SKIING" - Jet skiing type.
 	//   "JIU_JITSU" - Jiu jitsu type.
+	//   "JUDO" - Judo type.
 	//   "JUMPING_ROPE" - Jumping rope type.
+	//   "KABADDI" - Kabaddi type.
 	//   "KARATE" - Karate type.
 	//   "KAYAKING" - Kayaking type.
+	//   "KENDO" - Kendo type.
 	//   "KICKBOXING" - Kickboxing type.
 	//   "KITESURFING" - Kitesurfing type.
+	//   "KIZOMBA" - Kizomba type.
+	//   "KNEEBOARDING" - Kneeboarding type.
+	//   "KRAV_MAGA" - Krav maga type.
+	//   "KRUMPING" - Krumping type.
+	//   "KUNG_FU" - Kung fu type.
+	//   "KYUDO" - Kyudo type.
 	//   "LACROSSE" - Lacrosse type.
+	//   "LATIN_BALLROOM" - Latin ballroom type.
+	//   "LAUNDRY" - Laundry type.
+	//   "LAWN_BOWLING" - Lawn bowling type.
+	//   "LES_MILLS_BODY_COMBAT" - LES MILLS Body Combat type.
+	//   "LES_MILLS_THE_TRIP" - LES MILLS The Trip type.
+	//   "LETHWEI" - Lethwei type.
+	//   "LINE_DANCING" - Line dancing type.
+	//   "LUGE" - Luge type.
+	//   "LYRICAL_DANCE" - Lyrical dance type.
 	//   "MARTIAL_ARTS" - Martial arts type.
+	//   "MAT_PILATES" - Mat pilates type.
 	//   "MEDITATE" - Meditate type.
+	//   "MERENGUE" - Merengue type.
+	//   "MIXED_MARTIAL_ARTS" - Mixed martial arts type.
+	//   "MOBILITY_TRAINING" - Mobility training type.
 	//   "MODERN_DANCE" - Modern dance type.
 	//   "MOTOCROSS" - Motocross type.
 	//   "MOTORCYCLE" - Motorcycle type.
+	//   "MOUNTAINEERING" - Mountaineering type.
 	//   "MOUNTAIN_BIKE" - Mountain bike type.
 	//   "MOWING_LAWN" - Mowing lawn type.
 	//   "MUAY_THAI" - Muay thai type.
 	//   "MULTISPORT" - Multisport type.
 	//   "MUSICAL_PERFORMANCE" - Musical performance type.
+	//   "MUSICAL_THEATRE_DANCE" - Musical theatre dance type.
+	//   "NETBALL" - Netball type.
 	//   "NORDIC_WALKING" - Nordic walking type.
+	//   "OBSTACLE_COURSE_RACING" - Obstacle course racing type.
+	//   "OLYMPIC_WEIGHTLIFTING" - Olympic weightlifting type.
+	//   "ONE_REBEL" - 1Rebel type.
+	//   "ORANGETHEORY" - Orangetheory type.
 	//   "ORIENTEERING" - Orienteering type.
 	//   "OTHER" - Other type.
 	//   "OUTDOOR_BIKE" - Outdoor bike type.
 	//   "OUTDOOR_WORKOUT" - Outdoor workout type.
+	//   "OUTRIGGER_CANOEING" - Outrigger canoeing type.
 	//   "PADDLEBOARDING" - Paddleboarding type.
 	//   "PADEL" - Padel type.
 	//   "PAINTING" - Painting type.
 	//   "PARAGLIDING" - Paragliding type.
+	//   "PARA_ICE_HOCKEY" - Para ice hockey type.
 	//   "PARKOUR" - Parkour type.
+	//   "PETANQUE" - Petanque type.
+	//   "PHYSICAL_THERAPY" - Physical therapy type.
 	//   "PICKELBALL" - Pickelball type.
 	//   "PILATES" - Pilates type.
+	//   "PILATES_REFORMER" - Pilates reformer type.
+	//   "PLATFORM_TENNIS" - Platform tennis type.
+	//   "PLYOMETRICS" - Plyometrics type.
+	//   "POLE_FITNESS" - Pole fitness type.
 	//   "POLO" - Polo type.
+	//   "POPPING_AND_LOCKING" - Popping and locking type.
 	//   "POWERLIFTING" - Powerlifting type.
 	//   "POWER_WALKING" - Power walking type.
+	//   "PRANAYAMA" - Pranayama type.
+	//   "PURE_BARRE" - Pure Barre type.
+	//   "PVOLVE" - Pvolve type.
+	//   "RACE_CAR_DRIVING" - Race car driving type.
+	//   "RACE_WALKING" - Race walking type.
+	//   "RACING_WHEELCHAIR" - Racing wheelchair type.
+	//   "RACKETLON" - Racketlon type.
 	//   "RACKET_SPORTS" - Racket sports type.
 	//   "RACQUETBALL" - Racquetball type.
 	//   "RESISTANCE_BANDS" - Resistance bands type.
 	//   "ROCK_CLIMBING" - Rock climbing type.
 	//   "ROLLERBLADING" - Rollerblading type.
 	//   "ROLLER_SKATING" - Roller skating type.
+	//   "ROLLER_SKIING" - Roller skiing type.
 	//   "ROWING" - Rowing type.
 	//   "ROWING_MACHINE" - Rowing machine type.
+	//   "ROW_HOUSE" - Row House type.
 	//   "RUCKING" - Rucking type.
 	//   "RUGBY" - Rugby type.
+	//   "RUMBLE_BOXING" - Rumble Boxing type.
 	//   "RUNNING" - Running type.
 	//   "SAILING" - Sailing type.
+	//   "SALSA" - Salsa type.
+	//   "SAMBO" - Sambo type.
+	//   "SANDBAG_TRAINING" - Sandbag training type.
+	//   "SAUNA" - Sauna type.
+	//   "SAVATE" - Savate type.
 	//   "SCOOTERING" - Scootering type.
 	//   "SCUBA_DIVING" - Scuba diving type.
+	//   "SEPAK_TAKRAW" - Sepak takraw type.
 	//   "SHOOTING" - Shooting type.
 	//   "SHOVELING" - Shoveling type.
+	//   "SHOWERING" - Showering type.
+	//   "SHUFFLE_DANCE" - Shuffle dance type.
 	//   "SKATEBOARDING" - Skateboarding type.
 	//   "SKATING" - Skating type.
+	//   "SKELETON" - Skeleton type.
 	//   "SKIING" - Skiing type.
+	//   "SKIJORING" - Skijoring type.
+	//   "SKIMBOARDING" - Skimboarding type.
+	//   "SKI_ERG" - SkiErg type.
 	//   "SKYDIVING" - Skydiving type.
+	//   "SKYRUNNING" - Skyrunning type.
+	//   "SLACKLINING" - Slacklining type.
+	//   "SLEDDING" - Sledding type.
+	//   "SLED_PUSH" - Sled push type.
 	//   "SNORKELING" - Snorkeling type.
 	//   "SNOWBOARDING" - Snowboarding type.
 	//   "SNOWMOBILING" - Snowmobiling type.
@@ -2722,38 +2904,65 @@ type Exercise struct {
 	//   "SNOW_SPORT" - Snow sport type.
 	//   "SOCCER" - Soccer type.
 	//   "SOFTBALL" - Softball type.
+	//   "SOLIDCORE" - Solidcore type.
+	//   "SOMATIC_MOVEMENT" - Somatic movement type.
+	//   "SOULCYCLE" - SoulCycle type.
+	//   "SPEARFISHING" - Spearfishing type.
 	//   "SPEED_SKATING" - Speed skating type.
+	//   "SPIKEBALL" - Spikeball type.
 	//   "SPINNING" - Spinning type.
+	//   "SPLITBOARDING" - Splitboarding type.
 	//   "SPORT" - Sport type.
 	//   "SQUASH" - Squash type.
 	//   "STAIRCLIMBER" - Stairclimber type.
 	//   "STATIONARY_BIKE" - Stationary bike type.
+	//   "STEAM_ROOM" - Steam room type.
+	//   "STEP_AEROBICS" - Step aerobics type.
 	//   "STEP_TRAINING" - Step training type.
 	//   "STRENGTH_TRAINING" - Strength training type.
 	//   "STRETCHING" - Stretching type.
+	//   "STROLLER_FITNESS" - Stroller-based fitness workout type.
+	//   "STROLLER_RUN" - Stroller run type.
 	//   "STROLLER_WALK" - Stroller walk type.
+	//   "SUMO_WRESTLING" - Sumo wrestling type.
 	//   "SURFING" - Surfing type.
+	//   "SURFSKI" - Surfski type.
 	//   "SWIMMING" - Swimming type.
 	//   "SWIMMING_OPEN_WATER" - Swimming open water type.
 	//   "SWIMMING_POOL" - Swimming pool type.
+	//   "SWIM_RUN" - Swim run type.
+	//   "SWING_DANCE" - Swing dance type.
 	//   "SYNCHRONIZED_SWIMMING" - Synchronized swimming type.
 	//   "TABATA_WORKOUT" - Tabata workout type.
 	//   "TABLE_TENNIS" - Table tennis type.
 	//   "TAEKWONDO" - Taekwondo type.
 	//   "TAI_CHI" - Tai chi type.
 	//   "TANGO" - Tango type.
+	//   "TAP_DANCE" - Tap dance type.
+	//   "TCHOUKBALL" - Tchoukball type.
+	//   "TECHNICAL_DIVING" - Technical diving type.
 	//   "TENNIS" - Tennis type.
+	//   "TITLE_BOXING_CLUB" - TITLE Boxing Club type.
 	//   "TRACK_AND_FIELD" - Track and field type.
+	//   "TRACK_CYCLING" - Track cycling type.
+	//   "TRACK_RUN" - Track running type.
 	//   "TRAIL_RUN" - Trail run type.
+	//   "TRAIN_TRAVEL" - Train travel type.
 	//   "TRAMPOLINE" - Trampoline type.
 	//   "TREADMILL" - Treadmill type.
 	//   "TREADMILL_WALK" - Treadmill walk type.
+	//   "TRIATHLON" - Triathlon type.
 	//   "TRX" - Trx type.
 	//   "ULTIMATE_FRISBEE" - Ultimate frisbee type.
+	//   "ULTRA_RUNNING" - Ultra running type.
 	//   "UNICYCLING" - Unicycling type.
+	//   "VIA_FERRATA" - Via ferrata type.
+	//   "VOGUING" - Voguing type.
 	//   "VOLLEYBALL" - Volleyball type.
 	//   "VOLLEYBALL_BEACH" - Volleyball beach type.
+	//   "VR_FITNESS" - VR fitness type.
 	//   "WAKEBOARDING" - Wakeboarding type.
+	//   "WAKESURFING" - Wakesurfing type.
 	//   "WALKING" - Walking type.
 	//   "WALK_WITH_WEIGHTS" - Walk with weights type.
 	//   "WATER_AEROBICS" - Water aerobics type.
@@ -2761,20 +2970,35 @@ type Exercise struct {
 	//   "WATER_POLO" - Water polo type.
 	//   "WATER_SKIING" - Water skiing type.
 	//   "WATER_SPORT" - Water sport type.
+	//   "WATER_TUBING" - Water tubing type.
 	//   "WATER_VOLLEYBALL" - Water volleyball type.
 	//   "WEEDING" - Weeding type.
 	//   "WEIGHTLIFTING" - Weightlifting type.
 	//   "WEIGHT_MACHINES" - Weight machines type.
 	//   "WEIGHTS" - Weights type.
 	//   "WHEELCHAIR" - Wheelchair type.
+	//   "WHEELCHAIR_BASKETBALL" - Wheelchair basketball type.
+	//   "WHEELCHAIR_RACKET_SPORTS" - Wheelchair racket sports type.
+	//   "WHEELCHAIR_RUGBY" - Wheelchair rugby type.
+	//   "WHEELCHAIR_TENNIS" - Wheelchair tennis type.
+	//   "WHITEWATER_RAFTING" - Whitewater rafting type.
 	//   "WINDSURFING" - Windsurfing type.
+	//   "WING_CHUN" - Wing chun type.
 	//   "WORKOUT" - Workout type.
 	//   "WRESTLING" - Wrestling type.
+	//   "Y7_STUDIO" - Y7 Studio type.
+	//   "YARD_WORK" - General outdoor yard maintenance type.
 	//   "YOGA" - Yoga type.
+	//   "YOGA_ACRO" - Acro yoga type.
+	//   "YOGA_AERIAL" - Aerial yoga type.
+	//   "YOGA_ASHTANGA" - Ashtanga yoga type.
 	//   "YOGA_BIKRAM" - Yoga bikram type.
 	//   "YOGA_HATHA" - Yoga hatha type.
+	//   "YOGA_KUNDALINI" - Kundalini yoga type.
 	//   "YOGA_POWER" - Yoga power type.
+	//   "YOGA_RESTORATIVE" - Restorative yoga type.
 	//   "YOGA_VINYASA" - Yoga vinyasa type.
+	//   "YOGA_YIN" - Yin yoga type.
 	//   "ZUMBA" - Zumba type.
 	ExerciseType string `json:"exerciseType,omitempty"`
 	// Interval: Required. Observed exercise interval
@@ -3366,6 +3590,47 @@ func (s HeartRateMetadata) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// HeartRateNotification: A high or low heart rate notification: an alert sent
+// to the user when their heart rate stayed above their high threshold or below
+// their low threshold while they were inactive.
+type HeartRateNotification struct {
+	// Interval: Required. The start and end time of the heart rate episode that
+	// triggered the notification.
+	Interval *ObservationTimeInterval `json:"interval,omitempty"`
+	// NotificationType: Required. Whether the notification was triggered by a high
+	// or a low heart rate.
+	//
+	// Possible values:
+	//   "HEART_RATE_NOTIFICATION_TYPE_UNSPECIFIED" - Unspecified heart rate
+	// notification type.
+	//   "HIGH" - The heart rate was above the high heart rate threshold.
+	//   "LOW" - The heart rate was below the low heart rate threshold.
+	NotificationType string `json:"notificationType,omitempty"`
+	// ThresholdBeatsPerMinute: Required. The heart rate threshold, in beats per
+	// minute, that the heart rate went above (for a high notification) or below
+	// (for a low notification).
+	ThresholdBeatsPerMinute int64 `json:"thresholdBeatsPerMinute,omitempty,string"`
+	// TriggerValueBeatsPerMinute: Required. The heart rate, in beats per minute,
+	// that triggered the notification.
+	TriggerValueBeatsPerMinute int64 `json:"triggerValueBeatsPerMinute,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "Interval") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Interval") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s HeartRateNotification) MarshalJSON() ([]byte, error) {
+	type NoMethod HeartRateNotification
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // HeartRateRollupValue: Represents the result of the rollup of the heart rate
 // data type.
 type HeartRateRollupValue struct {
@@ -3409,6 +3674,36 @@ func (s *HeartRateRollupValue) UnmarshalJSON(data []byte) error {
 	s.BeatsPerMinuteMax = float64(s1.BeatsPerMinuteMax)
 	s.BeatsPerMinuteMin = float64(s1.BeatsPerMinuteMin)
 	return nil
+}
+
+// HeartRateSummary: Heart rate summary for the duration of a mindfulness
+// session.
+type HeartRateSummary struct {
+	// AverageBeatsPerMinute: Required. Average heart rate during the session, in
+	// beats per minute.
+	AverageBeatsPerMinute int64 `json:"averageBeatsPerMinute,omitempty,string"`
+	// EndBeatsPerMinute: Required. Heart rate at the end of the session, in beats
+	// per minute.
+	EndBeatsPerMinute int64 `json:"endBeatsPerMinute,omitempty,string"`
+	// StartBeatsPerMinute: Required. Heart rate at the start of the session, in
+	// beats per minute.
+	StartBeatsPerMinute int64 `json:"startBeatsPerMinute,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "AverageBeatsPerMinute") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AverageBeatsPerMinute") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s HeartRateSummary) MarshalJSON() ([]byte, error) {
+	type NoMethod HeartRateSummary
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
 // HeartRateVariability: Captures user's heart rate variability (HRV) as
@@ -4186,6 +4481,59 @@ func (s *MetricsSummary) UnmarshalJSON(data []byte) error {
 	s.RunVo2Max = float64(s1.RunVo2Max)
 	s.TotalSwimLengths = float64(s1.TotalSwimLengths)
 	return nil
+}
+
+// MindfulnessSession: A mindfulness session, such as a meditation or a guided
+// breathing exercise.
+type MindfulnessSession struct {
+	// HeartRateSummary: Optional. Heart rate summary for the duration of the
+	// session.
+	HeartRateSummary *HeartRateSummary `json:"heartRateSummary,omitempty"`
+	// Interval: Required. Observed interval.
+	Interval *SessionTimeInterval `json:"interval,omitempty"`
+	// PauseIntervals: Optional. Time intervals during which the user paused the
+	// session. `start_time` is always set. `end_time` is unset if the session
+	// ended while paused.
+	PauseIntervals []*Interval `json:"pauseIntervals,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "HeartRateSummary") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "HeartRateSummary") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s MindfulnessSession) MarshalJSON() ([]byte, error) {
+	type NoMethod MindfulnessSession
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// MindfulnessSessionRollupValue: Represents the result of the rollup of the
+// mindfulness session data type.
+type MindfulnessSessionRollupValue struct {
+	// SessionCount: Number of mindfulness sessions in the interval.
+	SessionCount int64 `json:"sessionCount,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "SessionCount") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "SessionCount") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s MindfulnessSessionRollupValue) MarshalJSON() ([]byte, error) {
+	type NoMethod MindfulnessSessionRollupValue
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
 // MobilityMetrics: Mobility workouts specific metrics
@@ -5041,9 +5389,8 @@ type ReconciledDataPoint struct {
 	// numeric Health User ID, which can be retrieved by calling GetIdentity (see
 	// Identity.health_user_id). The `{data_type}` ID corresponds to the kebab-case
 	// version of the field names in the DataPoint data union field, e.g.
-	// `heart-rate` for the `heart_rate` field. The `{data_point}` ID can be
-	// client-provided or system-generated. If client-provided, it must be a string
-	// of 4-63 characters, containing only lowercase letters, numbers, and hyphens.
+	// `heart-rate` for the `heart_rate` field. The `{data_point}` ID is
+	// system-generated.
 	DataPointName string `json:"dataPointName,omitempty"`
 	// Distance: Data for points in the `distance` interval data type collection.
 	Distance *Distance `json:"distance,omitempty"`
@@ -5061,6 +5408,9 @@ type ReconciledDataPoint struct {
 	// HydrationLog: Data for points in the `hydration-log` session data type
 	// collection.
 	HydrationLog *HydrationLog `json:"hydrationLog,omitempty"`
+	// MindfulnessSession: Data for points in the `mindfulness-session` session
+	// data type collection.
+	MindfulnessSession *MindfulnessSession `json:"mindfulnessSession,omitempty"`
 	// NutritionLog: Data for points in the `nutrition-log` session data type
 	// collection.
 	NutritionLog *NutritionLog `json:"nutritionLog,omitempty"`
@@ -5072,6 +5422,9 @@ type ReconciledDataPoint struct {
 	RespiratoryRateSleepSummary *RespiratoryRateSleepSummary `json:"respiratoryRateSleepSummary,omitempty"`
 	// RunVo2Max: Data for points in the `run-vo2-max` sample data type collection.
 	RunVo2Max *RunVO2Max `json:"runVo2Max,omitempty"`
+	// RunningVerticalOscillation: Data for points in the
+	// `running-vertical-oscillation` sample data type collection.
+	RunningVerticalOscillation *RunningVerticalOscillation `json:"runningVerticalOscillation,omitempty"`
 	// SedentaryPeriod: Data for points in the `sedentary-period` interval data
 	// type collection.
 	SedentaryPeriod *SedentaryPeriod `json:"sedentaryPeriod,omitempty"`
@@ -5080,8 +5433,16 @@ type ReconciledDataPoint struct {
 	SkinTemperatureSensors *SkinTemperatureSensors `json:"skinTemperatureSensors,omitempty"`
 	// Sleep: Data for points in the `sleep` session data type collection.
 	Sleep *Sleep `json:"sleep,omitempty"`
+	// Speed: Data for points in the `speed` sample data type collection.
+	Speed *Speed `json:"speed,omitempty"`
+	// StepCadence: Data for points in the `step-cadence` sample data type
+	// collection.
+	StepCadence *StepCadence `json:"stepCadence,omitempty"`
 	// Steps: Data for points in the `steps` interval data type collection.
 	Steps *Steps `json:"steps,omitempty"`
+	// StrideLength: Data for points in the `stride-length` sample data type
+	// collection.
+	StrideLength *StrideLength `json:"strideLength,omitempty"`
 	// SwimLengthsData: Data for points in the `swim-lengths-data` interval data
 	// type collection.
 	SwimLengthsData *SwimLengthsData `json:"swimLengthsData,omitempty"`
@@ -5379,6 +5740,9 @@ type RollupDataPoint struct {
 	// `hydration-log` data type, or when requested explicitly using the
 	// `hydration-log` rollup type identifier.
 	HydrationLog *HydrationLogRollupValue `json:"hydrationLog,omitempty"`
+	// MindfulnessSession: Returned by default when rolling up data points from the
+	// `mindfulness-session` data type.
+	MindfulnessSession *MindfulnessSessionRollupValue `json:"mindfulnessSession,omitempty"`
 	// NutritionLog: Returned by default when rolling up data points from the
 	// `nutrition-log` data type, or when requested explicitly using the
 	// `nutrition-log` rollup type identifier.
@@ -5387,15 +5751,27 @@ type RollupDataPoint struct {
 	// `run-vo2-max` data type, or when requested explicitly using the
 	// `run-vo2-max` rollup type identifier.
 	RunVo2Max *RunVO2MaxRollupValue `json:"runVo2Max,omitempty"`
+	// RunningVerticalOscillation: Returned by default when rolling up data points
+	// from the `running-vertical-oscillation` data type.
+	RunningVerticalOscillation *RunningVerticalOscillationRollupValue `json:"runningVerticalOscillation,omitempty"`
 	// SedentaryPeriod: Returned by default when rolling up data points from the
 	// `sedentary-period` data type, or when requested explicitly using the
 	// `sedentary-period` rollup type identifier.
 	SedentaryPeriod *SedentaryPeriodRollupValue `json:"sedentaryPeriod,omitempty"`
+	// Speed: Returned by default when rolling up data points from the `speed` data
+	// type.
+	Speed *SpeedRollupValue `json:"speed,omitempty"`
 	// StartTime: Start time of the window this value aggregates over
 	StartTime string `json:"startTime,omitempty"`
+	// StepCadence: Returned by default when rolling up data points from the
+	// `step-cadence` data type.
+	StepCadence *StepCadenceRollupValue `json:"stepCadence,omitempty"`
 	// Steps: Returned by default when rolling up data points from the `steps` data
 	// type, or when requested explicitly using the `steps` rollup type identifier.
 	Steps *StepsRollupValue `json:"steps,omitempty"`
+	// StrideLength: Returned by default when rolling up data points from the
+	// `stride-length` data type.
+	StrideLength *StrideLengthRollupValue `json:"strideLength,omitempty"`
 	// SwimLengthsData: Returned by default when rolling up data points from the
 	// `swim-lengths-data` data type, or when requested explicitly using the
 	// `swim-lengths-data` rollup type identifier.
@@ -5512,6 +5888,86 @@ func (s *RunVO2MaxRollupValue) UnmarshalJSON(data []byte) error {
 	s.RateAvg = float64(s1.RateAvg)
 	s.RateMax = float64(s1.RateMax)
 	s.RateMin = float64(s1.RateMin)
+	return nil
+}
+
+// RunningVerticalOscillation: A measurement of the user's running vertical
+// oscillation, the vertical distance the user's center of mass moves with each
+// step while running. A data point can hold the average over a short period,
+// for example one second.
+type RunningVerticalOscillation struct {
+	// Millimeters: Required. Running vertical oscillation in millimeters.
+	Millimeters float64 `json:"millimeters,omitempty"`
+	// SampleTime: Required. The time at which the running vertical oscillation was
+	// measured.
+	SampleTime *ObservationSampleTime `json:"sampleTime,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Millimeters") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Millimeters") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s RunningVerticalOscillation) MarshalJSON() ([]byte, error) {
+	type NoMethod RunningVerticalOscillation
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *RunningVerticalOscillation) UnmarshalJSON(data []byte) error {
+	type NoMethod RunningVerticalOscillation
+	var s1 struct {
+		Millimeters gensupport.JSONFloat64 `json:"millimeters"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.Millimeters = float64(s1.Millimeters)
+	return nil
+}
+
+// RunningVerticalOscillationRollupValue: Represents the result of the rollup
+// of the running vertical oscillation data type.
+type RunningVerticalOscillationRollupValue struct {
+	// MillimetersAvg: Average running vertical oscillation in the interval, in
+	// millimeters.
+	MillimetersAvg float64 `json:"millimetersAvg,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "MillimetersAvg") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "MillimetersAvg") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s RunningVerticalOscillationRollupValue) MarshalJSON() ([]byte, error) {
+	type NoMethod RunningVerticalOscillationRollupValue
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *RunningVerticalOscillationRollupValue) UnmarshalJSON(data []byte) error {
+	type NoMethod RunningVerticalOscillationRollupValue
+	var s1 struct {
+		MillimetersAvg gensupport.JSONFloat64 `json:"millimetersAvg"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.MillimetersAvg = float64(s1.MillimetersAvg)
 	return nil
 }
 
@@ -5734,7 +6190,8 @@ type Settings struct {
 	// settings.
 	//
 	// Possible values:
-	//   "DISTANCE_UNIT_UNSPECIFIED" - Distance unit is not specified.
+	//   "DISTANCE_UNIT_UNSPECIFIED" - Distance unit is not specified. Not
+	// supported when updating settings.
 	//   "DISTANCE_UNIT_MILES" - Distance unit is miles.
 	//   "DISTANCE_UNIT_KILOMETERS" - Distance unit is kilometers.
 	DistanceUnit string `json:"distanceUnit,omitempty"`
@@ -5748,7 +6205,8 @@ type Settings struct {
 	// settings.
 	//
 	// Possible values:
-	//   "GLUCOSE_UNIT_UNSPECIFIED" - Glucose unit is not specified.
+	//   "GLUCOSE_UNIT_UNSPECIFIED" - Glucose unit is not specified. Not supported
+	// when updating settings.
 	//   "GLUCOSE_UNIT_MG_DL" - Glucose unit is mg/dL.
 	//   "GLUCOSE_UNIT_MMOL_L" - Glucose unit is mmol/l.
 	GlucoseUnit string `json:"glucoseUnit,omitempty"`
@@ -5756,7 +6214,8 @@ type Settings struct {
 	// settings.
 	//
 	// Possible values:
-	//   "HEIGHT_UNIT_UNSPECIFIED" - Height unit is not specified.
+	//   "HEIGHT_UNIT_UNSPECIFIED" - Height unit is not specified. Not supported
+	// when updating settings.
 	//   "HEIGHT_UNIT_INCHES" - Height unit is inches.
 	//   "HEIGHT_UNIT_CENTIMETERS" - Height unit is cm.
 	HeightUnit string `json:"heightUnit,omitempty"`
@@ -5800,7 +6259,8 @@ type Settings struct {
 	// settings.
 	//
 	// Possible values:
-	//   "SWIM_UNIT_UNSPECIFIED" - Swim unit is not specified.
+	//   "SWIM_UNIT_UNSPECIFIED" - Swim unit is not specified. Not supported when
+	// updating settings.
 	//   "SWIM_UNIT_METERS" - Swim unit is meters.
 	//   "SWIM_UNIT_YARDS" - Swim unit is yards.
 	SwimUnit string `json:"swimUnit,omitempty"`
@@ -5808,7 +6268,8 @@ type Settings struct {
 	// account settings.
 	//
 	// Possible values:
-	//   "TEMPERATURE_UNIT_UNSPECIFIED" - Temperature unit is not specified.
+	//   "TEMPERATURE_UNIT_UNSPECIFIED" - Temperature unit is not specified. Not
+	// supported when updating settings.
 	//   "TEMPERATURE_UNIT_CELSIUS" - Temperature unit is Celsius.
 	//   "TEMPERATURE_UNIT_FAHRENHEIT" - Temperature unit is Fahrenheit.
 	TemperatureUnit string `json:"temperatureUnit,omitempty"`
@@ -5823,7 +6284,8 @@ type Settings struct {
 	// settings.
 	//
 	// Possible values:
-	//   "WATER_UNIT_UNSPECIFIED" - Water unit is not specified.
+	//   "WATER_UNIT_UNSPECIFIED" - Water unit is not specified. Not supported when
+	// updating settings.
 	//   "WATER_UNIT_ML" - Water unit is milliliters.
 	//   "WATER_UNIT_FL_OZ" - Water unit is fluid ounces.
 	//   "WATER_UNIT_CUP" - Water unit is cups.
@@ -5832,7 +6294,8 @@ type Settings struct {
 	// settings.
 	//
 	// Possible values:
-	//   "WEIGHT_UNIT_UNSPECIFIED" - Weight unit is not specified.
+	//   "WEIGHT_UNIT_UNSPECIFIED" - Weight unit is not specified. Not supported
+	// when updating settings.
 	//   "WEIGHT_UNIT_POUNDS" - Weight unit is pounds.
 	//   "WEIGHT_UNIT_STONE" - Weight unit is stones.
 	//   "WEIGHT_UNIT_KILOGRAMS" - Weight unit is kilograms.
@@ -6081,6 +6544,68 @@ func (s SleepSummary) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// Speed: An instantaneous measurement of the user's speed.
+type Speed struct {
+	// MillimetersPerSecond: Required. Speed in millimeters per second.
+	MillimetersPerSecond int64 `json:"millimetersPerSecond,omitempty,string"`
+	// SampleTime: Required. The time at which the speed was measured.
+	SampleTime *ObservationSampleTime `json:"sampleTime,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "MillimetersPerSecond") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "MillimetersPerSecond") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Speed) MarshalJSON() ([]byte, error) {
+	type NoMethod Speed
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// SpeedRollupValue: Represents the result of the rollup of the speed data
+// type.
+type SpeedRollupValue struct {
+	// MillimetersPerSecondAvg: Average speed in the interval, in millimeters per
+	// second.
+	MillimetersPerSecondAvg float64 `json:"millimetersPerSecondAvg,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "MillimetersPerSecondAvg") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "MillimetersPerSecondAvg") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s SpeedRollupValue) MarshalJSON() ([]byte, error) {
+	type NoMethod SpeedRollupValue
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *SpeedRollupValue) UnmarshalJSON(data []byte) error {
+	type NoMethod SpeedRollupValue
+	var s1 struct {
+		MillimetersPerSecondAvg gensupport.JSONFloat64 `json:"millimetersPerSecondAvg"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.MillimetersPerSecondAvg = float64(s1.MillimetersPerSecondAvg)
+	return nil
+}
+
 // SplitSummary: Represents splits or laps recorded within an exercise. Lap
 // events partition a workout into segments based on criteria like distance,
 // time, or calories.
@@ -6194,6 +6719,69 @@ func (s Status) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// StepCadence: An instantaneous measurement of the user's step cadence, the
+// frequency of their foot strikes.
+type StepCadence struct {
+	// SampleTime: Required. The time at which the step cadence was measured.
+	SampleTime *ObservationSampleTime `json:"sampleTime,omitempty"`
+	// StepsPerMinute: Required. Step cadence in steps per minute.
+	StepsPerMinute int64 `json:"stepsPerMinute,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "SampleTime") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "SampleTime") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s StepCadence) MarshalJSON() ([]byte, error) {
+	type NoMethod StepCadence
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// StepCadenceRollupValue: Represents the result of the rollup of the step
+// cadence data type.
+type StepCadenceRollupValue struct {
+	// StepsPerMinuteAvg: Average step cadence in the interval, in steps per
+	// minute.
+	StepsPerMinuteAvg float64 `json:"stepsPerMinuteAvg,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "StepsPerMinuteAvg") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "StepsPerMinuteAvg") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s StepCadenceRollupValue) MarshalJSON() ([]byte, error) {
+	type NoMethod StepCadenceRollupValue
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *StepCadenceRollupValue) UnmarshalJSON(data []byte) error {
+	type NoMethod StepCadenceRollupValue
+	var s1 struct {
+		StepsPerMinuteAvg gensupport.JSONFloat64 `json:"stepsPerMinuteAvg"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.StepsPerMinuteAvg = float64(s1.StepsPerMinuteAvg)
+	return nil
+}
+
 // Steps: Step count over the time interval.
 type Steps struct {
 	// Count: Required. Number of steps in the recorded interval. Must be in the
@@ -6240,6 +6828,68 @@ type StepsRollupValue struct {
 func (s StepsRollupValue) MarshalJSON() ([]byte, error) {
 	type NoMethod StepsRollupValue
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// StrideLength: An instantaneous measurement of the user's stride length, the
+// distance covered by a single stride.
+type StrideLength struct {
+	// Millimeters: Required. Stride length in millimeters.
+	Millimeters int64 `json:"millimeters,omitempty,string"`
+	// SampleTime: Required. The time at which the stride length was measured.
+	SampleTime *ObservationSampleTime `json:"sampleTime,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Millimeters") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Millimeters") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s StrideLength) MarshalJSON() ([]byte, error) {
+	type NoMethod StrideLength
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// StrideLengthRollupValue: Represents the result of the rollup of the stride
+// length data type.
+type StrideLengthRollupValue struct {
+	// MillimetersAvg: Average stride length in the interval, in millimeters.
+	MillimetersAvg float64 `json:"millimetersAvg,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "MillimetersAvg") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "MillimetersAvg") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s StrideLengthRollupValue) MarshalJSON() ([]byte, error) {
+	type NoMethod StrideLengthRollupValue
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *StrideLengthRollupValue) UnmarshalJSON(data []byte) error {
+	type NoMethod StrideLengthRollupValue
+	var s1 struct {
+		MillimetersAvg gensupport.JSONFloat64 `json:"millimetersAvg"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.MillimetersAvg = float64(s1.MillimetersAvg)
+	return nil
 }
 
 // Subscriber: -- Resource Messages -- A subscriber receives notifications from
@@ -8912,7 +9562,9 @@ type UsersUpdateSettingsCall struct {
 	header_    http.Header
 }
 
-// UpdateSettings: Updates the user's settings details.
+// UpdateSettings: Updates the user's settings details. Setting enum fields to
+// `*_UNSPECIFIED` values is not supported and returns an `INVALID_ARGUMENT`
+// error.
 //
 //   - name: Identifier. The resource name of this Settings resource. Format:
 //     `users/{user}/settings` Example: `users/1234567890/settings` or
@@ -9911,9 +10563,7 @@ type UsersDataTypesDataPointsPatchCall struct {
 //     GetIdentity (see Identity.health_user_id). The `{data_type}` ID
 //     corresponds to the kebab-case version of the field names in the DataPoint
 //     data union field, e.g. `heart-rate` for the `heart_rate` field. The
-//     `{data_point}` ID can be client-provided or system-generated. If
-//     client-provided, it must be a string of 4-63 characters, containing only
-//     lowercase letters, numbers, and hyphens.
+//     `{data_point}` ID is system-generated.
 func (r *UsersDataTypesDataPointsService) Patch(name string, datapoint *DataPoint) *UsersDataTypesDataPointsPatchCall {
 	c := &UsersDataTypesDataPointsPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.name = name

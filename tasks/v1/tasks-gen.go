@@ -230,7 +230,7 @@ type DriveResourceInfo struct {
 	DriveFileId string `json:"driveFileId,omitempty"`
 	// ResourceKey: Output only. Resource key required to access files shared via a
 	// shared link. Not required for all files. See also
-	// developers.google.com/drive/api/guides/resource-keys.
+	// https://developers.google.com/drive/api/guides/resource-keys.
 	ResourceKey string `json:"resourceKey,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "DriveFileId") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -273,6 +273,7 @@ func (s SpaceInfo) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// Task: A task in a task list.
 type Task struct {
 	// AssignmentInfo: Output only. Context information for assigned tasks. A task
 	// can be assigned to a user, currently possible from surfaces like Docs and
@@ -383,6 +384,7 @@ func (s TaskLinks) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// TaskList: A list of tasks.
 type TaskList struct {
 	// Etag: ETag of the resource.
 	Etag string `json:"etag,omitempty"`
@@ -420,6 +422,7 @@ func (s TaskList) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// TaskLists: A page of task lists.
 type TaskLists struct {
 	// Etag: ETag of the resource.
 	Etag string `json:"etag,omitempty"`
@@ -451,6 +454,7 @@ func (s TaskLists) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// Tasks: A page of tasks.
 type Tasks struct {
 	// Etag: ETag of the resource.
 	Etag string `json:"etag,omitempty"`

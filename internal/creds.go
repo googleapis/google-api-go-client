@@ -31,10 +31,13 @@ const quotaProjectEnvVar = "GOOGLE_CLOUD_QUOTA_PROJECT"
 // Creds returns credential information obtained from DialSettings, or if none, then
 // it returns default credential information.
 func Creds(ctx context.Context, ds *DialSettings) (*google.Credentials, error) {
+	var creds *google.Credentials
+	var err error
 	if ds.IsNewAuthLibraryEnabled() {
-		return credsNewAuth(ds)
+		creds, err = credsNewAuth(ds)
+	} else {
+		creds, err = baseCreds(ctx, ds)
 	}
-	creds, err := baseCreds(ctx, ds)
 	if err != nil {
 		return nil, err
 	}
@@ -304,16 +307,29 @@ func GetQuotaProject(creds *google.Credentials, clientOpt string) string {
 }
 
 func impersonateCredentials(ctx context.Context, creds *google.Credentials, ds *DialSettings) (*google.Credentials, error) {
-	if len(ds.ImpersonationConfig.Scopes) == 0 {
-		ds.ImpersonationConfig.Scopes = ds.GetScopes()
+	cfg := *ds.ImpersonationConfig
+	if len(cfg.Scopes) == 0 {
+		cfg.Scopes = ds.GetScopes()
 	}
-	ts, err := impersonate.TokenSource(ctx, creds.TokenSource, ds.ImpersonationConfig)
+	clientUD := ds.GetUniverseDomain()
+	if creds != nil && (len(creds.JSON) > 0 || creds.UniverseDomainProvider != nil) {
+		credUD, err := creds.GetUniverseDomain()
+		if err != nil {
+			return nil, err
+		}
+		if credUD != "" && credUD != clientUD {
+			return nil, fmt.Errorf("impersonate: configured universe domain (%q) does not match credentials universe domain (%q)", clientUD, credUD)
+		}
+	}
+	cfg.UniverseDomain = clientUD
+	ts, err := impersonate.TokenSource(ctx, creds.TokenSource, &cfg)
 	if err != nil {
 		return nil, err
 	}
 	return &google.Credentials{
-		TokenSource: ts,
-		ProjectID:   creds.ProjectID,
+		TokenSource:            ts,
+		ProjectID:              creds.ProjectID,
+		UniverseDomainProvider: func() (string, error) { return clientUD, nil },
 	}, nil
 }
 

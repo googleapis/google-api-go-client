@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"golang.org/x/oauth2"
@@ -48,14 +49,15 @@ func IDTokenSource(ctx context.Context, config IDTokenConfig, opts ...option.Cli
 		return nil, fmt.Errorf("impersonate: a target service account must be provided")
 	}
 
-	clientOpts := append(defaultClientOptions(), opts...)
-	client, _, err := htransport.NewClient(ctx, clientOpts...)
+	clientOpts := append(defaultClientOptions(opts), opts...)
+	client, endpoint, err := htransport.NewClient(ctx, clientOpts...)
 	if err != nil {
 		return nil, err
 	}
 
 	its := impersonatedIDTokenSource{
 		client:          client,
+		endpoint:        strings.TrimRight(endpoint, "/"),
 		targetPrincipal: config.TargetPrincipal,
 		audience:        config.Audience,
 		includeEmail:    config.IncludeEmail,
@@ -77,7 +79,8 @@ type generateIDTokenResponse struct {
 }
 
 type impersonatedIDTokenSource struct {
-	client *http.Client
+	client   *http.Client
+	endpoint string
 
 	targetPrincipal string
 	audience        string
@@ -97,7 +100,7 @@ func (i impersonatedIDTokenSource) Token() (*oauth2.Token, error) {
 		return nil, fmt.Errorf("impersonate: unable to marshal request: %v", err)
 	}
 
-	url := fmt.Sprintf("%s/v1/%s:generateIdToken", iamCredentailsEndpoint, formatIAMServiceAccountName(i.targetPrincipal))
+	url := fmt.Sprintf("%s/v1/%s:generateIdToken", i.endpoint, formatIAMServiceAccountName(i.targetPrincipal))
 	req, err := http.NewRequest("POST", url, bytes.NewReader(bodyBytes))
 	if err != nil {
 		return nil, fmt.Errorf("impersonate: unable to create request: %v", err)

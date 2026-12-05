@@ -676,15 +676,16 @@ func (s AccessPolicy) MarshalJSON() ([]byte, error) {
 
 // Activity: An `activity` resource contains information about an action that a
 // particular channel, or user, has taken on YouTube. The actions reported in
-// activity feeds include sharing a video, uploading a video, and so forth.
-// Each `activity` resource identifies the type of action, the channel
-// associated with the action, and the resource(s) associated with the action,
-// such as the video that was rated or uploaded.
+// activity feeds include uploading a video, subscribing to a channel, and
+// adding a video to a playlist. Each `activity` resource identifies the type
+// of action, the channel associated with the action, and the resource(s)
+// associated with the action, such as the uploaded video or subscribed
+// channel.
 type Activity struct {
 	// ContentDetails: The `contentDetails` object contains information about the
 	// content associated with the activity. For example, if the `snippet.type`
-	// value is `videoRated`, then the `contentDetails` object's content identifies
-	// the rated video.
+	// value is `upload`, then the `contentDetails` object identifies the uploaded
+	// video.
 	ContentDetails *ActivityContentDetails `json:"contentDetails,omitempty"`
 	// Etag: Etag of this resource
 	Etag string `json:"etag,omitempty"`
@@ -694,7 +695,7 @@ type Activity struct {
 	// "youtube#activity".
 	Kind string `json:"kind,omitempty"`
 	// Snippet: The `snippet` object contains basic details about the activity,
-	// including the activity's type and group ID.
+	// including the activity's type, title, description, and thumbnails.
 	Snippet *ActivitySnippet `json:"snippet,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ContentDetails") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -745,7 +746,7 @@ type ActivityContentDetails struct {
 	Social *ActivityContentDetailsSocial `json:"social,omitempty"`
 	// Subscription: The `subscription` object contains information about a channel
 	// that a user subscribed to. This property is only present if the
-	// `snippet.type` is `subscription`.
+	// `snippet.type` is `subscription` and the channel's subscriptions are public.
 	Subscription *ActivityContentDetailsSubscription `json:"subscription,omitempty"`
 	// Upload: The `upload` object contains information about the uploaded video.
 	// This property is only present if the `snippet.type` is `upload`.
@@ -771,7 +772,7 @@ func (s ActivityContentDetails) MarshalJSON() ([]byte, error) {
 // ActivityContentDetailsBulletin: Details about a channel bulletin post.
 type ActivityContentDetailsBulletin struct {
 	// ResourceId: The `resourceId` object contains information that identifies the
-	// resource associated with a bulletin post. @mutable youtube.activities.insert
+	// resource associated with a bulletin post.
 	ResourceId *ResourceId `json:"resourceId,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ResourceId") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -1039,8 +1040,9 @@ type ActivityListResponse struct {
 	// Etag: Etag of this resource.
 	Etag string `json:"etag,omitempty"`
 	// EventId: Serialized EventId of the request which produced this response.
-	EventId string      `json:"eventId,omitempty"`
-	Items   []*Activity `json:"items,omitempty"`
+	EventId string `json:"eventId,omitempty"`
+	// Items: A list of activities that match the request criteria.
+	Items []*Activity `json:"items,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#activityListResponse".
 	Kind string `json:"kind,omitempty"`
@@ -1077,7 +1079,7 @@ func (s ActivityListResponse) MarshalJSON() ([]byte, error) {
 }
 
 // ActivitySnippet: Basic details about an activity, including title,
-// description, thumbnails, activity type and group. Next ID: 12
+// description, thumbnails, and activity type.
 type ActivitySnippet struct {
 	// ChannelId: The ID that YouTube uses to uniquely identify the channel
 	// associated with the activity.
@@ -1085,7 +1087,7 @@ type ActivitySnippet struct {
 	// ChannelTitle: Channel title for the channel responsible for this activity
 	ChannelTitle string `json:"channelTitle,omitempty"`
 	// Description: The description of the resource primarily associated with the
-	// activity. @mutable youtube.activities.insert
+	// activity.
 	Description string `json:"description,omitempty"`
 	// GroupId: The group ID associated with the activity. A group ID identifies
 	// user events that are associated with the same user and resource. For
@@ -1163,12 +1165,15 @@ func (s AvailabilityConfig) MarshalJSON() ([]byte, error) {
 // AvailabilityConfigGlobalConfig: Video is available in all regions except the
 // ones specified in the excluded_region_codes list.
 type AvailabilityConfigGlobalConfig struct {
-	// ExcludedRegionCodes: Optional. Regions where video is blocked
+	// ExcludedRegionCodes: Optional. Regions where the video is blocked, specified
+	// as uppercase two-letter ISO 3166-1 alpha-2 country codes.
 	ExcludedRegionCodes []string `json:"excludedRegionCodes,omitempty"`
-	// Interval: Default time window where video is available for all non-blocked
-	// regions Not supported for upcoming / active live broadcasts. If start time
-	// is unspecified, video is already available If end time is unspecified, video
-	// is available forever Specified start and end times cannot be more than five
+	// Interval: Default time window when the video is available for all
+	// non-blocked regions. Required for VODs and completed live broadcasts (pass
+	// an empty `{}` object for immediate, indefinite availability); not supported
+	// for upcoming or active live broadcasts. If the start time is unspecified,
+	// the video is available immediately. If the end time is unspecified, the
+	// video is available indefinitely. Start and end times can't be more than five
 	// years in the future.
 	Interval *Interval `json:"interval,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ExcludedRegionCodes") to
@@ -1192,9 +1197,9 @@ func (s AvailabilityConfigGlobalConfig) MarshalJSON() ([]byte, error) {
 // AvailabilityConfigRegionsConfig: Video is available in the specified regions
 // only.
 type AvailabilityConfigRegionsConfig struct {
-	// RegionIntervals: Required. List of regions and time windows where video is
-	// available. If a region is specified multiple times, the union of all
-	// intervals is used.
+	// RegionIntervals: Required. A list of regions and time windows where the
+	// video is available. If a region is specified multiple times, the union of
+	// all intervals is used.
 	RegionIntervals []*AvailabilityConfigRegionsConfigRegionInterval `json:"regionIntervals,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "RegionIntervals") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -1217,12 +1222,16 @@ func (s AvailabilityConfigRegionsConfig) MarshalJSON() ([]byte, error) {
 // AvailabilityConfigRegionsConfigRegionInterval: Region and time window where
 // video is available for the region.
 type AvailabilityConfigRegionsConfigRegionInterval struct {
-	// Interval: Time window where video is available for the region. Not supported
-	// for upcoming / active live broadcasts. If start time is unspecified, video
-	// is already available If end time is unspecified, video is available forever
-	// Specified start and end times cannot be more than five years in the future.
+	// Interval: Time window when the video is available for the region. Required
+	// for VODs and completed live broadcasts (pass an empty `{}` object for
+	// immediate, indefinite availability); not supported for upcoming or active
+	// live broadcasts. If the start time is unspecified, the video is available
+	// immediately. If the end time is unspecified, the video is available
+	// indefinitely. Start and end times can't be more than five years in the
+	// future.
 	Interval *Interval `json:"interval,omitempty"`
-	// RegionCode: Required. Region where video is available
+	// RegionCode: Required. Region where the video is available, specified as an
+	// uppercase two-letter ISO 3166-1 alpha-2 country code.
 	RegionCode string `json:"regionCode,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Interval") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -1242,12 +1251,7 @@ func (s AvailabilityConfigRegionsConfigRegionInterval) MarshalJSON() ([]byte, er
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// BatchGetStatsResponse: Response for the Videos.stats API. Returns VideoStat
-// information about a batch of videos. VideoStat contains a subset of the
-// information in Video that is relevant to statistics and content details.
-// BatchGetStats is intentionally not atomic to provide a better user
-// experience. BatchGetStatsResponse returns a summary to help users understand
-// the outcome of the operation.
+// BatchGetStatsResponse: Returns video statistics for the requested videos.
 type BatchGetStatsResponse struct {
 	// Etag: Etag of this resource.
 	Etag string `json:"etag,omitempty"`
@@ -1278,11 +1282,17 @@ func (s BatchGetStatsResponse) MarshalJSON() ([]byte, error) {
 }
 
 // BrandPartner: Details about the brand partner linked to the video for
-// Creator Initiated Linking (CIL). Next ID: 6
+// Creator Initiated Brand Partner Access (CI BPA).
 type BrandPartner struct {
-	// ChannelHandle: Required. Channel handle, must begin with "@"
+	// ChannelHandle: Optional. Input only. Channel handle (must begin with "@").
+	// Set either `channelId` or `channelHandle` when linking a brand partner. This
+	// field is accepted on write requests only; responses return `channelId`.
 	ChannelHandle string `json:"channelHandle,omitempty"`
-	// ChannelId: Required. External Channel ID, must begin with "UC"
+	// ChannelId: Optional. External channel ID (must begin with "UC"). Set
+	// either `channelId` or `channelHandle` when linking a brand partner (only
+	// `channelId` is returned in responses). Omitting both (or omitting the
+	// `brandPartner` object from the request body) when updating the
+	// `brandPartner` part removes an existing link.
 	ChannelId string `json:"channelId,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ChannelHandle") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -1454,19 +1464,27 @@ func (s CaptionSnippet) MarshalJSON() ([]byte, error) {
 
 // CdnSettings: Brief description of the live stream cdn settings.
 type CdnSettings struct {
-	// Format: The format of the video stream that you are sending to Youtube.
+	// Format: Deprecated: No longer supported; any supplied value is ignored. Use
+	// `cdn.frameRate` and `cdn.resolution` instead to specify the frame rate and
+	// resolution separately.
 	Format string `json:"format,omitempty"`
-	// FrameRate: The frame rate of the inbound video data.
+	// FrameRate: The frame rate of the inbound video data. Set this property to
+	// `variable` to have YouTube automatically detect your streamed video's frame
+	// rate; when using `variable`, you must also set `cdn.resolution` to
+	// `variable`. The `60fps` value is only valid when `cdn.resolution` is `720p`,
+	// `1080p`, `1440p`, or `2160p`. See the YouTube Help Center for recommended
+	// encoder settings (https://support.google.com/youtube/answer/2853702).
 	//
 	// Possible values:
 	//   "30fps"
 	//   "60fps"
 	//   "variable"
 	FrameRate string `json:"frameRate,omitempty"`
-	// IngestionInfo: The ingestionInfo object contains information that YouTube
-	// provides that you need to transmit your RTMP or HTTP stream to YouTube.
+	// IngestionInfo: Output only. The `ingestionInfo` object contains information
+	// that YouTube provides that you need to transmit your stream to YouTube.
 	IngestionInfo *IngestionInfo `json:"ingestionInfo,omitempty"`
-	// IngestionType:  The method or protocol used to transmit the video stream.
+	// IngestionType: The method or protocol used to transmit the video stream. The
+	// `rtmp` value includes RTMPS.
 	//
 	// Possible values:
 	//   "rtmp"
@@ -1474,7 +1492,13 @@ type CdnSettings struct {
 	//   "webrtc"
 	//   "hls"
 	IngestionType string `json:"ingestionType,omitempty"`
-	// Resolution: The resolution of the inbound video data.
+	// Resolution: The resolution of the inbound video data. Set this property to
+	// `variable` to have YouTube automatically detect your streamed video's
+	// resolution; when using `variable`, you must also set `cdn.frameRate` to
+	// `variable`. Setting `cdn.frameRate` to `60fps` requires a resolution of
+	// `720p`, `1080p`, `1440p`, or `2160p`. See the YouTube Help Center for
+	// recommended encoder settings
+	// (https://support.google.com/youtube/answer/2853702).
 	//
 	// Possible values:
 	//   "240p"
@@ -1506,8 +1530,12 @@ func (s CdnSettings) MarshalJSON() ([]byte, error) {
 
 // Channel: A *channel* resource contains information about a YouTube channel.
 type Channel struct {
-	// AuditDetails: The auditionDetails object encapsulates channel data that is
-	// relevant for YouTube Partners during the audition process.
+	// AuditDetails: Encapsulates channel data that is relevant for YouTube
+	// Partners during the audit process. Accessing this object requires
+	// authorization from the channel owner with the `youtubepartner-channel-audit`
+	// OAuth scope, which is revoked when an audit decision is made or two weeks
+	// after authorization. Requests for unowned channels return an empty
+	// `auditDetails` object.
 	AuditDetails *ChannelAuditDetails `json:"auditDetails,omitempty"`
 	// BrandingSettings: The brandingSettings object encapsulates information about
 	// the branding of the channel.
@@ -1515,8 +1543,11 @@ type Channel struct {
 	// ContentDetails: The contentDetails object encapsulates information about the
 	// channel's content.
 	ContentDetails *ChannelContentDetails `json:"contentDetails,omitempty"`
-	// ContentOwnerDetails: The contentOwnerDetails object encapsulates channel
-	// data that is relevant for YouTube Partners linked with the channel.
+	// ContentOwnerDetails: Encapsulates channel data that is relevant for YouTube
+	// Partners linked with the channel. This object's fields are populated only
+	// when the request sets the `onBehalfOfContentOwner` parameter and is
+	// authorized by the linked content owner; other requests return an empty
+	// `contentOwnerDetails` object.
 	ContentOwnerDetails *ChannelContentOwnerDetails `json:"contentOwnerDetails,omitempty"`
 	// ConversionPings: The conversionPings object encapsulates information about
 	// conversion pings that need to be respected by the channel.
@@ -1528,7 +1559,10 @@ type Channel struct {
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#channel".
 	Kind string `json:"kind,omitempty"`
-	// Localizations: Localizations for different languages
+	// Localizations: Encapsulates translations of the channel's metadata. The
+	// property value is a map of string keys to objects. Each key is a BCP-47
+	// language tag (https://www.rfc-editor.org/info/bcp47) that identifies a
+	// language to which the channel's metadata has been translated.
 	Localizations map[string]ChannelLocalization `json:"localizations,omitempty"`
 	// Snippet: The snippet object contains basic details about the channel, such
 	// as its title, description, and thumbnail images.
@@ -1538,8 +1572,11 @@ type Channel struct {
 	// Status: The status object encapsulates information about the privacy status
 	// of the channel.
 	Status *ChannelStatus `json:"status,omitempty"`
-	// TopicDetails: The topicDetails object encapsulates information about
-	// Freebase topics associated with the channel.
+	// TopicDetails: Encapsulates information about topics associated with the
+	// channel. Freebase topic IDs (`topicDetails.topicIds`) were deprecated on
+	// November 10, 2016, as announced in the API revision history
+	// (https://developers.google.com/youtube/data/revision_history#release_notes_11_10_2016);
+	// use `topicDetails.topicCategories` instead.
 	TopicDetails *ChannelTopicDetails `json:"topicDetails,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -1562,17 +1599,18 @@ func (s Channel) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// ChannelAuditDetails: The auditDetails object encapsulates channel data that
-// is relevant for YouTube Partners during the audit process.
+// ChannelAuditDetails: Encapsulates channel data that is relevant for YouTube
+// Partners during the audit process.
 type ChannelAuditDetails struct {
-	// CommunityGuidelinesGoodStanding: Whether or not the channel respects the
-	// community guidelines.
+	// CommunityGuidelinesGoodStanding: Whether the channel respects the community
+	// guidelines (`true` indicates good standing).
 	CommunityGuidelinesGoodStanding bool `json:"communityGuidelinesGoodStanding,omitempty"`
-	// ContentIdClaimsGoodStanding: Whether or not the channel has any unresolved
-	// claims.
+	// ContentIdClaimsGoodStanding: Whether the channel has any unresolved Content
+	// ID claims (`true` indicates no unresolved claims). This property always
+	// returns `true`.
 	ContentIdClaimsGoodStanding bool `json:"contentIdClaimsGoodStanding,omitempty"`
-	// CopyrightStrikesGoodStanding: Whether or not the channel has any copyright
-	// strikes.
+	// CopyrightStrikesGoodStanding: Whether the channel has any copyright strikes
+	// (`true` indicates no copyright strikes).
 	CopyrightStrikesGoodStanding bool `json:"copyrightStrikesGoodStanding,omitempty"`
 	// ForceSendFields is a list of field names (e.g.
 	// "CommunityGuidelinesGoodStanding") to unconditionally include in API
@@ -1653,6 +1691,12 @@ func (s ChannelBrandingSettings) MarshalJSON() ([]byte, error) {
 
 // ChannelContentDetails: Details about the content of a channel.
 type ChannelContentDetails struct {
+	// RelatedPlaylists: Encapsulates information about the playlists associated
+	// with the channel, such as its uploaded or liked videos. Retrieve playlist
+	// metadata with `playlists.list`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/playlists/list)
+	// or the videos in a playlist with `playlistItems.list`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/playlistItems/list).
 	RelatedPlaylists *ChannelContentDetailsRelatedPlaylists `json:"relatedPlaylists,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "RelatedPlaylists") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -1672,6 +1716,12 @@ func (s ChannelContentDetails) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ChannelContentDetailsRelatedPlaylists: Encapsulates information about the
+// playlists associated with the channel, such as its uploaded or liked videos.
+// Retrieve playlist metadata with `playlists.list`
+// (https://developers.google.com/youtube/data/reference/rest/v3/playlists/list)
+// or the videos in a playlist with `playlistItems.list`
+// (https://developers.google.com/youtube/data/reference/rest/v3/playlistItems/list).
 type ChannelContentDetailsRelatedPlaylists struct {
 	// Favorites: The ID of the playlist that contains the channel"s favorite
 	// videos. Use the `playlistItems.insert`
@@ -1680,14 +1730,15 @@ type ChannelContentDetailsRelatedPlaylists struct {
 	// (https://developers.google.com/youtube/data/reference/rest/v3/playlistItems/delete)
 	// to add or remove items from that list.
 	Favorites string `json:"favorites,omitempty"`
-	// Likes: The ID of the playlist that contains the channel"s liked videos. Use
+	// Likes: The ID of the playlist that contains the channel's liked videos. Use
 	// the `playlistItems.insert`
 	// (https://developers.google.com/youtube/data/reference/rest/v3/playlistItems/insert)
 	// and `playlistItems.delete`
 	// (https://developers.google.com/youtube/data/reference/rest/v3/playlistItems/delete)
-	// to add or remove items from that list.
+	// methods to add or remove items from that list. Populated with "LL" only
+	// for the channel owner (empty string for other callers).
 	Likes string `json:"likes,omitempty"`
-	// Uploads: The ID of the playlist that contains the channel"s uploaded videos.
+	// Uploads: The ID of the playlist that contains the channel's uploaded videos.
 	// Use the `videos.insert`
 	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/insert)
 	// method to upload new videos and the `videos.delete`
@@ -1818,8 +1869,9 @@ type ChannelListResponse struct {
 	// Etag: Etag of this resource.
 	Etag string `json:"etag,omitempty"`
 	// EventId: Serialized EventId of the request which produced this response.
-	EventId string     `json:"eventId,omitempty"`
-	Items   []*Channel `json:"items,omitempty"`
+	EventId string `json:"eventId,omitempty"`
+	// Items: A list of channels that match the request criteria.
+	Items []*Channel `json:"items,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#channelListResponse".
 	Kind string `json:"kind,omitempty"`
@@ -1828,11 +1880,12 @@ type ChannelListResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// PageInfo: General pagination information.
 	PageInfo *PageInfo `json:"pageInfo,omitempty"`
-	// PrevPageToken: The token that can be used as the value of the pageToken
-	// parameter to retrieve the previous page in the result set.
+	// PrevPageToken: The token that can be used as the value of the `pageToken`
+	// parameter to retrieve the previous page in the result set. The
+	// `channels.list` method doesn't populate this property.
 	PrevPageToken   string           `json:"prevPageToken,omitempty"`
 	TokenPagination *TokenPagination `json:"tokenPagination,omitempty"`
-	// VisitorId: The visitorId identifies the visitor.
+	// VisitorId: Identifies the visitor.
 	VisitorId string `json:"visitorId,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -1855,11 +1908,11 @@ func (s ChannelListResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// ChannelLocalization: Channel localization setting
+// ChannelLocalization: Channel localization setting.
 type ChannelLocalization struct {
-	// Description: The localized strings for channel's description.
+	// Description: The localized channel description.
 	Description string `json:"description,omitempty"`
-	// Title: The localized strings for channel's title.
+	// Title: The localized channel title.
 	Title string `json:"title,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Description") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -1886,7 +1939,7 @@ type ChannelProfileDetails struct {
 	ChannelUrl string `json:"channelUrl,omitempty"`
 	// DisplayName: The channel's display name.
 	DisplayName string `json:"displayName,omitempty"`
-	// ProfileImageUrl: The channels's avatar URL.
+	// ProfileImageUrl: The channel's avatar URL.
 	ProfileImageUrl string `json:"profileImageUrl,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ChannelId") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -1906,10 +1959,14 @@ func (s ChannelProfileDetails) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ChannelSection: A `channelSection` resource contains information about a set
+// of videos that a channel has chosen to feature. For example, a section can
+// feature a channel's latest uploads, most popular uploads, or videos from one
+// or more playlists. A channel can create a maximum of 10 channel sections.
 type ChannelSection struct {
-	// ContentDetails: The contentDetails object contains details about the channel
-	// section content, such as a list of playlists or channels featured in the
-	// section.
+	// ContentDetails: The `contentDetails` object contains details about the
+	// channel section's content, such as a list of playlists or channels featured
+	// in the section.
 	ContentDetails *ChannelSectionContentDetails `json:"contentDetails,omitempty"`
 	// Etag: Etag of this resource.
 	Etag string `json:"etag,omitempty"`
@@ -1920,8 +1977,8 @@ type ChannelSection struct {
 	Kind string `json:"kind,omitempty"`
 	// Localizations: Localizations for different languages
 	Localizations map[string]ChannelSectionLocalization `json:"localizations,omitempty"`
-	// Snippet: The snippet object contains basic details about the channel
-	// section, such as its type, style and title.
+	// Snippet: The `snippet` object contains basic details about the channel
+	// section, such as its type, title, and position.
 	Snippet *ChannelSectionSnippet `json:"snippet,omitempty"`
 	// Targeting: The targeting object contains basic targeting settings about the
 	// channel section.
@@ -1947,13 +2004,22 @@ func (s ChannelSection) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// ChannelSectionContentDetails: Details about a channelsection, including
-// playlists and channels.
+// ChannelSectionContentDetails: Details about a channel section, including
+// featured playlists and channels.
 type ChannelSectionContentDetails struct {
-	// Channels: The channel ids for type multiple_channels.
+	// Channels: A list of 1 to 100 unique public channel IDs featured in a channel
+	// section. Specify this property only when `snippet.type` is
+	// `multipleChannels`. The API returns `channelsNotExpected` for
+	// `singlePlaylist` and `multiplePlaylists` sections and ignores the property
+	// for other section types.
 	Channels []string `json:"channels,omitempty"`
-	// Playlists: The playlist ids for type single_playlist and multiple_playlists.
-	// For singlePlaylist, only one playlistId is allowed.
+	// Playlists: A list of one or more unique public playlist IDs featured in a
+	// channel section. Specify this property only when `snippet.type` is
+	// `singlePlaylist` or `multiplePlaylists`. The API returns
+	// `playlistsNotExpected` for `multipleChannels` sections and ignores the
+	// property for other section types. For `singlePlaylist`, specify exactly one
+	// playlist ID. For `multiplePlaylists`, specify between 1 and 100 playlist
+	// IDs.
 	Playlists []string `json:"playlists,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Channels") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -1978,7 +2044,7 @@ type ChannelSectionListResponse struct {
 	Etag string `json:"etag,omitempty"`
 	// EventId: Serialized EventId of the request which produced this response.
 	EventId string `json:"eventId,omitempty"`
-	// Items: A list of ChannelSections that match the request criteria.
+	// Items: A list of channel sections that match the request criteria.
 	Items []*ChannelSection `json:"items,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#channelSectionListResponse".
@@ -2029,17 +2095,24 @@ func (s ChannelSectionLocalization) MarshalJSON() ([]byte, error) {
 }
 
 // ChannelSectionSnippet: Basic details about a channel section, including
-// title, style and position.
+// title and position.
 type ChannelSectionSnippet struct {
-	// ChannelId: The ID that YouTube uses to uniquely identify the channel that
-	// published the channel section.
+	// ChannelId: Output only. The ID that YouTube uses to uniquely identify the
+	// channel that published the channel section.
 	ChannelId string `json:"channelId,omitempty"`
 	// DefaultLanguage: The language of the channel section's default title and
 	// description.
 	DefaultLanguage string `json:"defaultLanguage,omitempty"`
 	// Localized: Localized title, read-only.
 	Localized *ChannelSectionLocalization `json:"localized,omitempty"`
-	// Position: The position of the channel section in the channel.
+	// Position: The section's position on the channel page. This property uses a
+	// 0-based index, where `0` identifies the first section, `1` identifies the
+	// second section, and so forth. When omitted in a `channelSections.insert`
+	// request, the new section is appended to the end of the channel's sections;
+	// however, if the channel already has sections, the insert response returns
+	// the first existing section (`position` `0`) instead of the newly created
+	// section. When omitted in a `channelSections.update` request, the section
+	// keeps its existing position.
 	Position *int64 `json:"position,omitempty"`
 	// Style: The style of the channel section.
 	//
@@ -2048,10 +2121,14 @@ type ChannelSectionSnippet struct {
 	//   "horizontalRow"
 	//   "verticalList"
 	Style string `json:"style,omitempty"`
-	// Title: The channel section's title for multiple_playlists and
-	// multiple_channels.
+	// Title: The section's title. This property should be set when `snippet.type`
+	// is `multiplePlaylists` or `multipleChannels` and has a maximum length of 100
+	// bytes.
 	Title string `json:"title,omitempty"`
-	// Type: The type of the channel section.
+	// Type: The channel section's type. `channelsectionTypeUndefined` is returned
+	// in read responses for channel section types that the API doesn't represent
+	// and can't be set in `channelSections.insert` or `channelSections.update`
+	// requests.
 	//
 	// Possible values:
 	//   "channelsectionTypeUndefined"
@@ -2118,18 +2195,24 @@ func (s ChannelSectionTargeting) MarshalJSON() ([]byte, error) {
 
 // ChannelSettings: Branding properties for the channel view.
 type ChannelSettings struct {
-	// Country: The country of the channel.
-	Country         string `json:"country,omitempty"`
+	// Country: The country with which the channel is associated.
+	Country string `json:"country,omitempty"`
+	// DefaultLanguage: The default language of the channel's title and
+	// description. When updating `brandingSettings`, omitting this property sets
+	// the default language to "en".
 	DefaultLanguage string `json:"defaultLanguage,omitempty"`
 	// DefaultTab: Which content tab users should see when viewing the channel.
 	DefaultTab string `json:"defaultTab,omitempty"`
-	// Description: Specifies the channel description.
+	// Description: Specifies the channel description. The property value has a
+	// maximum length of 1,000 characters.
 	Description string `json:"description,omitempty"`
 	// FeaturedChannelsTitle: Title for the featured channels tab.
 	FeaturedChannelsTitle string `json:"featuredChannelsTitle,omitempty"`
 	// FeaturedChannelsUrls: The list of featured channels.
 	FeaturedChannelsUrls []string `json:"featuredChannelsUrls,omitempty"`
-	// Keywords: Lists keywords associated with the channel, comma-separated.
+	// Keywords: Lists keywords associated with the channel, separated by spaces.
+	// Use quotation marks around multi-word keywords. The property value has a
+	// maximum length of 500 characters.
 	Keywords string `json:"keywords,omitempty"`
 	// ModerateComments: Whether user-submitted comments left on the channel page
 	// need to be approved by the channel owner to be publicly visible.
@@ -2140,13 +2223,15 @@ type ChannelSettings struct {
 	ShowBrowseView bool `json:"showBrowseView,omitempty"`
 	// ShowRelatedChannels: Whether related channels should be proposed.
 	ShowRelatedChannels bool `json:"showRelatedChannels,omitempty"`
-	// Title: Specifies the channel title.
+	// Title: The channel's title. When updating `brandingSettings`, the API
+	// ignores this field; update the title in YouTube Studio instead.
 	Title string `json:"title,omitempty"`
-	// TrackingAnalyticsAccountId: The ID for a Google Analytics account to track
-	// and measure traffic to the channels.
+	// TrackingAnalyticsAccountId: The ID for a Google Analytics
+	// (https://marketingplatform.google.com/about/analytics/) account to track and
+	// measure traffic to the channel.
 	TrackingAnalyticsAccountId string `json:"trackingAnalyticsAccountId,omitempty"`
-	// UnsubscribedTrailer: The trailer of the channel, for users that are not
-	// subscribers.
+	// UnsubscribedTrailer: The video ID of the trailer that plays on the channel
+	// page for users who aren't subscribed to the channel.
 	UnsubscribedTrailer string `json:"unsubscribedTrailer,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Country") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -2169,31 +2254,35 @@ func (s ChannelSettings) MarshalJSON() ([]byte, error) {
 // ChannelSnippet: Basic details about a channel, including title, description
 // and thumbnails.
 type ChannelSnippet struct {
-	// Country: The country of the channel.
+	// Country: The country with which the channel is associated. Set this value
+	// using `brandingSettings.channel.country`.
 	Country string `json:"country,omitempty"`
-	// CustomUrl: The custom url of the channel.
+	// CustomUrl: The channel's custom URL (`@handle` or legacy custom URL). The
+	// YouTube Help Center (https://support.google.com/youtube/answer/2657968)
+	// explains custom URLs and handles.
 	CustomUrl string `json:"customUrl,omitempty"`
 	// DefaultLanguage: The language of the channel's default title and
 	// description.
 	DefaultLanguage string `json:"defaultLanguage,omitempty"`
-	// Description: The description of the channel.
+	// Description: The description of the channel. The property value has a
+	// maximum length of 1,000 characters.
 	Description string `json:"description,omitempty"`
-	// Localized: Localized title and description, read-only.
+	// Localized: Localized title and description, read-only. This object contains
+	// the localized metadata for the language requested in the `hl` parameter, or
+	// falls back to the channel's `defaultLanguage` if no matching localization
+	// exists in `localizations`.
 	Localized *ChannelLocalization `json:"localized,omitempty"`
 	// PublishedAt: The date and time that the channel was created.
 	PublishedAt string `json:"publishedAt,omitempty"`
 	// Thumbnails: A map of thumbnail images associated with the channel. For each
 	// object in the map, the key is the name of the thumbnail image, and the value
-	// is an object that contains other information about the thumbnail. When
-	// displaying thumbnails in your application, make sure that your code uses the
-	// image URLs exactly as they are returned in API responses. For example, your
-	// application should not use the http domain instead of the https domain in a
-	// URL returned in an API response. Beginning in July 2018, channel thumbnail
-	// URLs will only be available in the https domain, which is how the URLs
-	// appear in API responses. After that time, you might see broken images in
-	// your application if it tries to load YouTube images from the http domain.
-	// Thumbnail images might be empty for newly created channels and might take up
-	// to one day to populate.
+	// is an object that contains other information about the thumbnail. Valid key
+	// values are `default` (88px wide and 88px tall), `medium` (240px wide and
+	// 240px tall), and `high` (800px wide and 800px tall). When displaying
+	// thumbnails in your application, use the image URLs exactly as returned in
+	// API responses. Channel thumbnail URLs use the `https` domain; loading them
+	// over `http` might fail. Thumbnail images might be empty for newly created
+	// channels and can take up to one day to populate.
 	Thumbnails *ThumbnailDetails `json:"thumbnails,omitempty"`
 	// Title: The channel's title.
 	Title string `json:"title,omitempty"`
@@ -2218,14 +2307,22 @@ func (s ChannelSnippet) MarshalJSON() ([]byte, error) {
 // ChannelStatistics: Statistics about a channel: number of subscribers, number
 // of videos in the channel, etc.
 type ChannelStatistics struct {
-	// CommentCount: The number of comments for the channel.
+	// CommentCount: Deprecated: This property isn't populated.
 	CommentCount uint64 `json:"commentCount,omitempty,string"`
-	// HiddenSubscriberCount: Whether or not the number of subscribers is shown for
-	// this user.
+	// HiddenSubscriberCount: Indicates whether the channel's subscriber count is
+	// hidden from public view (`true` means the subscriber count is hidden).
 	HiddenSubscriberCount bool `json:"hiddenSubscriberCount,omitempty"`
-	// SubscriberCount: The number of subscribers that the channel has.
+	// SubscriberCount: The number of subscribers that the channel has. This value
+	// is rounded down to three significant figures, as explained in the API
+	// revision history
+	// (https://developers.google.com/youtube/data/revision_history#release_notes_09_10_2019)
+	// and the YouTube Help Center
+	// (https://support.google.com/youtube/answer/6051134). If
+	// `hiddenSubscriberCount` is `true`, this value is returned only to the
+	// channel owner.
 	SubscriberCount uint64 `json:"subscriberCount,omitempty,string"`
-	// VideoCount: The number of videos uploaded to the channel.
+	// VideoCount: The number of public videos uploaded to the channel. Private and
+	// unlisted videos aren't included, even when requested by the channel owner.
 	VideoCount uint64 `json:"videoCount,omitempty,string"`
 	// ViewCount: The sum of the number of times all the videos in all formats have
 	// been viewed for a channel. For all video formats (long-form, Live, and
@@ -2255,30 +2352,56 @@ func (s ChannelStatistics) MarshalJSON() ([]byte, error) {
 
 // ChannelStatus: JSON template for the status part of a channel.
 type ChannelStatus struct {
-	// IsChannelMonetizationEnabled: Whether the channel is considered ypp
-	// monetization enabled. See go/yppornot for more details.
 	IsChannelMonetizationEnabled bool `json:"isChannelMonetizationEnabled,omitempty"`
-	// IsLinked: If true, then the user is linked to either a YouTube username or
-	// G+ account. Otherwise, the user doesn't have a public YouTube identity.
+	// IsLinked: Indicates whether the user is linked to a YouTube channel
+	// identity. For existing channels, this property is always `true`.
 	IsLinked bool `json:"isLinked,omitempty"`
-	// LongUploadsStatus: The long uploads status of this channel. See
-	// https://support.google.com/youtube/answer/71673 for more information.
+	// LongUploadsStatus: The long uploads status of this channel, indicating
+	// whether it can upload videos longer than 15 minutes. An `allowed` channel
+	// can upload longer videos. An `eligible` channel can upload longer videos
+	// after the owner verifies their account at youtube.com/verify
+	// (https://www.youtube.com/verify). A `disallowed` channel isn't eligible to
+	// upload longer videos and can't unlock the feature through account
+	// verification (for example, due to account eligibility restrictions or a
+	// copyright or Community Guidelines
+	// (https://www.youtube.com/t/community_guidelines) strike). Requests not
+	// authorized by the channel owner always return `longUploadsUnspecified`. See
+	// the YouTube Help Center (https://support.google.com/youtube/answer/71673)
+	// for details.
 	//
 	// Possible values:
-	//   "longUploadsUnspecified"
-	//   "allowed"
-	//   "eligible"
-	//   "disallowed"
+	//   "longUploadsUnspecified" - The long upload status isn't available or the
+	// request isn't authorized by the channel owner.
+	//   "allowed" - The channel can upload videos longer than 15 minutes.
+	//   "eligible" - The channel can upload videos longer than 15 minutes after
+	// the owner verifies their account at https://www.youtube.com/verify.
+	//   "disallowed" - The channel isn't eligible to upload videos longer than 15
+	// minutes and can't unlock the feature through account verification.
 	LongUploadsStatus string `json:"longUploadsStatus,omitempty"`
-	MadeForKids       bool   `json:"madeForKids,omitempty"`
-	// PrivacyStatus: Privacy status of the channel.
+	// MadeForKids: Indicates whether the channel is designated as child-directed,
+	// and contains the channel's "made for kids" status as determined by the
+	// creator's setting (`selfDeclaredMadeForKids`) or YouTube's determination.
+	// See the YouTube Help Center
+	// (https://support.google.com/youtube/answer/9527654) for details. This
+	// property is read-only.
+	MadeForKids bool `json:"madeForKids,omitempty"`
+	// PrivacyStatus: Privacy status of the channel. Although the shared enum
+	// includes `unlisted`, channels only use `public` and `private`. Private
+	// channels are returned only to the channel owner or authorized delegates.
 	//
 	// Possible values:
 	//   "public"
 	//   "unlisted"
 	//   "private"
-	PrivacyStatus           string `json:"privacyStatus,omitempty"`
-	SelfDeclaredMadeForKids bool   `json:"selfDeclaredMadeForKids,omitempty"`
+	PrivacyStatus string `json:"privacyStatus,omitempty"`
+	// SelfDeclaredMadeForKids: In a `channels.list` response, this property
+	// indicates whether the channel owner designated the channel as
+	// child-directed. In a `channels.update`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/channels/update)
+	// request, set this property to designate the channel as "made for kids"
+	// (`true`) or not (`false`). This property is writable and is returned only to
+	// an authorized owner of the channel.
+	SelfDeclaredMadeForKids bool `json:"selfDeclaredMadeForKids,omitempty"`
 	// ForceSendFields is a list of field names (e.g.
 	// "IsChannelMonetizationEnabled") to unconditionally include in API requests.
 	// By default, fields with empty or default values are omitted from API
@@ -2425,13 +2548,16 @@ func (s ChannelToStoreLinkDetailsMerchantAffiliateProgramDetails) MarshalJSON() 
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// ChannelTopicDetails: Freebase topic information related to the channel.
+// ChannelTopicDetails: Wikipedia topic information related to the channel.
 type ChannelTopicDetails struct {
 	// TopicCategories: A list of Wikipedia URLs that describe the channel's
 	// content.
 	TopicCategories []string `json:"topicCategories,omitempty"`
-	// TopicIds: A list of Freebase topic IDs associated with the channel. You can
-	// retrieve information about each topic using the Freebase Topic API.
+	// TopicIds: Deprecated: A list of Freebase topic IDs associated with the
+	// channel. Freebase topic IDs were deprecated on November 10, 2016, as
+	// announced in the API revision history
+	// (https://developers.google.com/youtube/data/revision_history#release_notes_11_10_2016);
+	// use `topicCategories` instead.
 	TopicIds []string `json:"topicIds,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "TopicCategories") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -2451,7 +2577,11 @@ func (s ChannelTopicDetails) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// Comment: A *comment* represents a single YouTube comment.
+// Comment: A `comment` resource contains information about a single YouTube
+// comment on a video or a post. The comment can be a top-level comment or a
+// reply to a top-level comment. Comments on posts are in a pilot phase with
+// access limited to select launch partners (approved Google Cloud projects).
+// Broader public API access is planned for General Availability in 2027.
 type Comment struct {
 	// Etag: Etag of this resource.
 	Etag string `json:"etag,omitempty"`
@@ -2460,7 +2590,7 @@ type Comment struct {
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#comment".
 	Kind string `json:"kind,omitempty"`
-	// Snippet: The snippet object contains basic details about the comment.
+	// Snippet: The `snippet` object contains basic details about the comment.
 	Snippet *CommentSnippet `json:"snippet,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -2485,22 +2615,20 @@ func (s Comment) MarshalJSON() ([]byte, error) {
 
 type CommentListResponse struct {
 	// Etag: Etag of this resource.
-	Etag string `json:"etag,omitempty"`
-	// EventId: Serialized EventId of the request which produced this response.
+	Etag    string `json:"etag,omitempty"`
 	EventId string `json:"eventId,omitempty"`
 	// Items: A list of comments that match the request criteria.
 	Items []*Comment `json:"items,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#commentListResponse".
 	Kind string `json:"kind,omitempty"`
-	// NextPageToken: The token that can be used as the value of the pageToken
+	// NextPageToken: The token that can be used as the value of the `pageToken`
 	// parameter to retrieve the next page in the result set.
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// PageInfo: General pagination information.
 	PageInfo        *PageInfo        `json:"pageInfo,omitempty"`
 	TokenPagination *TokenPagination `json:"tokenPagination,omitempty"`
-	// VisitorId: The visitorId identifies the visitor.
-	VisitorId string `json:"visitorId,omitempty"`
+	VisitorId       string           `json:"visitorId,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
 	googleapi.ServerResponse `json:"-"`
@@ -2524,56 +2652,61 @@ func (s CommentListResponse) MarshalJSON() ([]byte, error) {
 
 // CommentSnippet: Basic details about a comment, such as its author and text.
 type CommentSnippet struct {
+	// AuthorChannelId: Encapsulates information about the comment author's YouTube
+	// channel, if available.
 	AuthorChannelId *CommentSnippetAuthorChannelId `json:"authorChannelId,omitempty"`
-	// AuthorChannelUrl: Link to the author's YouTube channel, if any.
+	// AuthorChannelUrl: The URL of the comment author's YouTube channel, if
+	// available.
 	AuthorChannelUrl string `json:"authorChannelUrl,omitempty"`
-	// AuthorDisplayName: The name of the user who posted the comment.
+	// AuthorDisplayName: The display name of the user who posted the comment.
 	AuthorDisplayName string `json:"authorDisplayName,omitempty"`
 	// AuthorProfileImageUrl: The URL for the avatar of the user who posted the
 	// comment.
 	AuthorProfileImageUrl string `json:"authorProfileImageUrl,omitempty"`
-	// CanRate: Whether the current viewer can rate this comment.
+	// CanRate: Indicates whether the viewer can rate the comment.
 	CanRate bool `json:"canRate,omitempty"`
-	// ChannelId: The id of the corresponding YouTube channel. In case of a channel
-	// comment this is the channel the comment refers to. In case of a video or
-	// post comment it's the video/post's channel.
+	// ChannelId: The ID of the YouTube channel associated with the comment (the
+	// channel that owns the video or post the comment refers to).
 	ChannelId string `json:"channelId,omitempty"`
 	// ImageUrl: Output only. The URL of the image or animated GIF attached to the
 	// comment, if any. This property is only present when a comment contains an
 	// image or GIF. The URL is served as a signed link with a six-hour time to
 	// live (TTL) and expires six hours after retrieval.
 	ImageUrl string `json:"imageUrl,omitempty"`
-	// LikeCount: The total number of likes this comment has received.
+	// LikeCount: The total number of likes (positive ratings) the comment has
+	// received.
 	LikeCount int64 `json:"likeCount,omitempty"`
-	// ModerationStatus: The comment's moderation status. Will not be set if the
-	// comments were requested through the id filter.
+	// ModerationStatus: The comment's moderation status. This property is
+	// populated whenever a returned comment is held for review (`heldForReview`)
+	// or flagged as spam (`likelySpam`), and is omitted for published comments.
 	//
 	// Possible values:
 	//   "published" - The comment is available for public display.
 	//   "heldForReview" - The comment is awaiting review by a moderator.
-	//   "likelySpam"
+	//   "likelySpam" - The comment is classified as likely spam. This value can't
+	// be set using `comments.setModerationStatus`.
 	//   "rejected" - The comment is unfit for display.
 	ModerationStatus string `json:"moderationStatus,omitempty"`
-	// ParentId: The unique id of the top-level comment, only set for replies.
+	// ParentId: The unique ID of the parent top-level comment. This property is
+	// only set if the comment was submitted as a reply to another comment.
 	ParentId string `json:"parentId,omitempty"`
 	// PublishedAt: The date and time when the comment was originally published.
 	PublishedAt string `json:"publishedAt,omitempty"`
-	// TextDisplay: The comment's text. The format is either plain text or HTML
-	// dependent on what has been requested. Even the plain text representation may
-	// differ from the text originally posted in that it may replace video links
-	// with video titles etc.
+	// TextDisplay: The comment's text, formatted as either HTML or plain text
+	// depending on the `textFormat` parameter in `comments.list` and
+	// `commentThreads.list` requests (or plain text in `comments.insert` and
+	// `comments.update` responses).
 	TextDisplay string `json:"textDisplay,omitempty"`
-	// TextOriginal: The comment's original raw text as initially posted or last
-	// updated. The original text will only be returned if it is accessible to the
-	// viewer, which is only guaranteed if the viewer is the comment's author.
+	// TextOriginal: The original, raw text of the comment as initially posted or
+	// last updated.
 	TextOriginal string `json:"textOriginal,omitempty"`
 	// UpdatedAt: The date and time when the comment was last updated.
 	UpdatedAt string `json:"updatedAt,omitempty"`
-	// VideoId: The ID of the video the comment refers to, if any.
+	// VideoId: The ID of the video the comment refers to, if any. The API returns
+	// this field only for comments in a `commentThread` resource, in
+	// `snippet.topLevelComment` and `replies.comments[]`.
 	VideoId string `json:"videoId,omitempty"`
-	// ViewerRating: The rating the viewer has given to this comment. For the time
-	// being this will never return RATE_TYPE_DISLIKE and instead return
-	// RATE_TYPE_NONE. This may change in the future.
+	// ViewerRating: The rating the viewer has given to this comment.
 	//
 	// Possible values:
 	//   "none" - The entity has not been rated.
@@ -2598,10 +2731,10 @@ func (s CommentSnippet) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// CommentSnippetAuthorChannelId: Contains the id of the author's YouTube
-// channel, if any.
+// CommentSnippetAuthorChannelId: Encapsulates information about the comment
+// author's YouTube channel.
 type CommentSnippetAuthorChannelId struct {
-	// Value: The id of the author's YouTube channel.
+	// Value: The ID of the comment author's YouTube channel, if available.
 	Value string `json:"value,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Value") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -2621,9 +2754,20 @@ func (s CommentSnippetAuthorChannelId) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// CommentThread: A *comment thread* represents information that applies to a
-// top level comment and all its replies. It can also include the top level
-// comment itself and some of the replies.
+// CommentThread: A `commentThread` resource contains information about a
+// YouTube comment thread, which comprises a top-level comment and replies, if
+// any exist, to that comment. A `commentThread` resource represents comments
+// on a video or a post. Both the top-level comment and the replies are
+// `comment`
+// (https://developers.google.com/youtube/data/reference/rest/v3/comments)
+// resources nested inside the `commentThread` resource. A `commentThread`
+// resource doesn't necessarily contain all replies to a comment; call the
+// `comments.list`
+// (https://developers.google.com/youtube/data/reference/rest/v3/comments/list)
+// method to retrieve all replies for a particular comment. Some comments don't
+// have replies. Comments on posts are in a pilot phase with access limited to
+// select launch partners (approved Google Cloud projects). Broader public API
+// access is planned for General Availability in 2027.
 type CommentThread struct {
 	// Etag: Etag of this resource.
 	Etag string `json:"etag,omitempty"`
@@ -2632,11 +2776,14 @@ type CommentThread struct {
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#commentThread".
 	Kind string `json:"kind,omitempty"`
-	// Replies: The replies object contains a limited number of replies (if any) to
-	// the top level comment found in the snippet.
+	// Replies: The `replies` object contains a limited number of replies, if any
+	// exist, to the top-level comment in the `snippet` object.
 	Replies *CommentThreadReplies `json:"replies,omitempty"`
-	// Snippet: The snippet object contains basic details about the comment thread
-	// and also the top level comment.
+	// Snippet: The `snippet` object contains basic details about the comment
+	// thread. It also contains the thread's top-level comment, which is a
+	// `comment`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/comments)
+	// resource.
 	Snippet *CommentThreadSnippet `json:"snippet,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -2669,10 +2816,14 @@ type CommentThreadListResponse struct {
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#commentThreadListResponse".
 	Kind string `json:"kind,omitempty"`
-	// NextPageToken: The token that can be used as the value of the pageToken
+	// NextPageToken: The token that can be used as the value of the `pageToken`
 	// parameter to retrieve the next page in the result set.
 	NextPageToken string `json:"nextPageToken,omitempty"`
-	// PageInfo: General pagination information.
+	// PageInfo: Encapsulates paging information for the result set. In
+	// `commentThreads.list` responses, `pageInfo.totalResults` is the number of
+	// items in the current response, not the total number of matching comment
+	// threads, and `pageInfo.resultsPerPage` is the `maxResults` value clamped to
+	// the range 1 to 100.
 	PageInfo        *PageInfo        `json:"pageInfo,omitempty"`
 	TokenPagination *TokenPagination `json:"tokenPagination,omitempty"`
 	// VisitorId: The visitorId identifies the visitor.
@@ -2698,12 +2849,16 @@ func (s CommentThreadListResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// CommentThreadReplies: Comments written in (direct or indirect) reply to the
-// top level comment.
+// CommentThreadReplies: Comments written in direct or indirect reply to the
+// top-level comment.
 type CommentThreadReplies struct {
-	// Comments: A limited number of replies. Unless the number of replies returned
-	// equals total_reply_count in the snippet the returned replies are only a
-	// subset of the total number of replies.
+	// Comments: A list of one or more replies to the top-level comment. The list
+	// contains a limited number of replies (at most 5). Unless the number of
+	// returned items equals `snippet.totalReplyCount`, the list is only a subset
+	// of the total replies. To retrieve all replies for the top-level comment,
+	// call `comments.list`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/comments/list)
+	// and set the `parentId` parameter to the top-level comment's ID.
 	Comments []*Comment `json:"comments,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Comments") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -2725,20 +2880,20 @@ func (s CommentThreadReplies) MarshalJSON() ([]byte, error) {
 
 // CommentThreadSnippet: Basic details about a comment thread.
 type CommentThreadSnippet struct {
-	// CanReply: Whether the current viewer of the thread can reply to it. This is
-	// viewer specific - other viewers may see a different value for this field.
+	// CanReply: Indicates whether the viewer can reply to the thread. This value
+	// is viewer-specific; other viewers might see a different value.
 	CanReply bool `json:"canReply,omitempty"`
-	// ChannelId: The YouTube channel the comments in the thread refer to or the
-	// channel with the video the comments refer to. If neither video_id nor
-	// post_id is set the comments refer to the channel itself.
+	// ChannelId: The YouTube channel associated with the comments in the thread.
+	// The `snippet.videoId` or `snippet.postId` property identifies the video or
+	// post.
 	ChannelId string `json:"channelId,omitempty"`
-	// IsPublic: Whether the thread (and therefore all its comments) is visible to
-	// all YouTube users.
+	// IsPublic: Indicates whether the thread, including all of its comments and
+	// replies, is visible to all YouTube users. Always `true`.
 	IsPublic bool `json:"isPublic,omitempty"`
-	// TopLevelComment: The top level comment of this thread.
+	// TopLevelComment: The thread's top-level comment.
 	TopLevelComment *Comment `json:"topLevelComment,omitempty"`
-	// TotalReplyCount: The total number of replies (not including the top level
-	// comment).
+	// TotalReplyCount: The total number of replies submitted in response to the
+	// top-level comment (excluding the top-level comment itself).
 	TotalReplyCount int64 `json:"totalReplyCount,omitempty"`
 	// VideoId: The ID of the video the comments refer to, if any.
 	VideoId string `json:"videoId,omitempty"`
@@ -2849,11 +3004,10 @@ type ContentRating struct {
 	//   "bmukk16" - 16+
 	//   "bmukkUnrated"
 	BmukkRating string `json:"bmukkRating,omitempty"`
-	// CatvRating: Rating system for Canadian TV - Canadian TV Classification
-	// System The video's rating from the Canadian Radio-Television and
+	// CatvRating: The video's rating from the Canadian Radio-Television and
 	// Telecommunications Commission (CRTC) for Canadian English-language
 	// broadcasts. For more information, see the Canadian Broadcast Standards
-	// Council website.
+	// Council (https://www.cbsc.ca/tools/ratings-classifications) website.
 	//
 	// Possible values:
 	//   "catvUnspecified"
@@ -2869,7 +3023,7 @@ type ContentRating struct {
 	// CatvfrRating: The video's rating from the Canadian Radio-Television and
 	// Telecommunications Commission (CRTC) for Canadian French-language
 	// broadcasts. For more information, see the Canadian Broadcast Standards
-	// Council website.
+	// Council (https://www.cbsc.ca/fr/les-outils/classifications) website.
 	//
 	// Possible values:
 	//   "catvfrUnspecified"
@@ -2909,7 +3063,7 @@ type ContentRating struct {
 	//   "cccUnrated"
 	CccRating string `json:"cccRating,omitempty"`
 	// CceRating: The video's rating from Portugal's Comissão de Classificação
-	// de Espect´culos.
+	// de Espectáculos.
 	//
 	// Possible values:
 	//   "cceUnspecified"
@@ -2967,7 +3121,7 @@ type ContentRating struct {
 	//   "cnaUnrated"
 	CnaRating string `json:"cnaRating,omitempty"`
 	// CncRating: Rating system in France - Commission de classification
-	// cinematographique
+	// cinématographique.
 	//
 	// Possible values:
 	//   "cncUnspecified"
@@ -2981,7 +3135,7 @@ type ContentRating struct {
 	//   "cncUnrated"
 	CncRating string `json:"cncRating,omitempty"`
 	// CsaRating: The video's rating from France's Conseil supérieur de
-	// l’audiovisuel, which rates broadcast content.
+	// l'audiovisuel, which rates broadcast content.
 	//
 	// Possible values:
 	//   "csaUnspecified"
@@ -3018,7 +3172,7 @@ type ContentRating struct {
 	//   "czfilmUnrated"
 	CzfilmRating string `json:"czfilmRating,omitempty"`
 	// DjctqRating: The video's Departamento de Justiça, Classificação,
-	// Qualificação e Títulos (DJCQT - Brazil) rating.
+	// Qualificação e Títulos (DJCTQ - Brazil) rating.
 	//
 	// Possible values:
 	//   "djctqUnspecified"
@@ -3046,13 +3200,12 @@ type ContentRating struct {
 	//   "djctq1618"
 	//   "djctqUnrated"
 	DjctqRating string `json:"djctqRating,omitempty"`
-	// DjctqRatingReasons: Reasons that explain why the video received its DJCQT
+	// DjctqRatingReasons: Reasons that explain why the video received its DJCTQ
 	// (Brazil) rating.
 	//
 	// Possible values:
 	//   "djctqRatingReasonUnspecified"
-	//   "djctqViolence" - Brazil rating content descriptors. See
-	// http://go/brazilratings section F. Violência (Violence)
+	//   "djctqViolence" - Violência (Violence)
 	//   "djctqExtremeViolence" - Violência extrema (Extreme violence)
 	//   "djctqSexualContent" - Conteúdo sexual (Sexual content)
 	//   "djctqNudity" - Nudez (Nudity)
@@ -3071,7 +3224,7 @@ type ContentRating struct {
 	//   "djctqFantasyViolence" - Fantasia Violência (Fantasy Violence)
 	DjctqRatingReasons []string `json:"djctqRatingReasons,omitempty"`
 	// EcbmctRating: Rating system in Turkey - Evaluation and Classification Board
-	// of the Ministry of Culture and Tourism
+	// of the Ministry of Culture and Tourism.
 	//
 	// Possible values:
 	//   "ecbmctUnspecified"
@@ -3145,8 +3298,10 @@ type ContentRating struct {
 	//   "fcoIii" - III
 	//   "fcoUnrated"
 	FcoRating string `json:"fcoRating,omitempty"`
-	// FmocRating: This property has been deprecated. Use the
-	// contentDetails.contentRating.cncRating instead.
+	// FmocRating: Deprecated: As of November 4, 2015, use
+	// `contentDetails.contentRating.cncRating` instead. The video's Centre
+	// national du cinéma et de l'image animée (French Ministry of Culture)
+	// rating.
 	//
 	// Possible values:
 	//   "fmocUnspecified"
@@ -3232,7 +3387,7 @@ type ContentRating struct {
 	//   "icaaUnrated"
 	IcaaRating string `json:"icaaRating,omitempty"`
 	// IfcoRating: The video's Irish Film Classification Office (IFCO - Ireland)
-	// rating. See the IFCO website for more information.
+	// rating. See the IFCO (https://www.ifco.ie/) website for more information.
 	//
 	// Possible values:
 	//   "ifcoUnspecified"
@@ -3346,7 +3501,7 @@ type ContentRating struct {
 	//   "mccyp15" - 15
 	//   "mccypUnrated"
 	MccypRating string `json:"mccypRating,omitempty"`
-	// McstRating: The video's rating system for Vietnam - MCST
+	// McstRating: The video's rating system for Vietnam - MCST.
 	//
 	// Possible values:
 	//   "mcstUnspecified"
@@ -3360,7 +3515,7 @@ type ContentRating struct {
 	//   "mcstUnrated"
 	McstRating string `json:"mcstRating,omitempty"`
 	// MdaRating: The video's rating from Singapore's Media Development Authority
-	// (MDA) and, specifically, it's Board of Film Censors (BFC).
+	// (MDA) and, specifically, its Board of Film Censors (BFC).
 	//
 	// Possible values:
 	//   "mdaUnspecified"
@@ -3399,10 +3554,7 @@ type ContentRating struct {
 	//   "meku18" - 18
 	//   "mekuUnrated"
 	MekuRating string `json:"mekuRating,omitempty"`
-	// MenaMpaaRating: The rating system for MENA countries, a clone of MPAA. It is
-	// needed to prevent titles go live w/o additional QC check, since some of them
-	// can be inappropriate for the countries at all. See b/33408548 for more
-	// details.
+	// MenaMpaaRating: The rating system for MENA countries, a clone of MPAA.
 	//
 	// Possible values:
 	//   "menaMpaaUnspecified"
@@ -3410,8 +3562,7 @@ type ContentRating struct {
 	//   "menaMpaaPg" - PG
 	//   "menaMpaaPg13" - PG-13
 	//   "menaMpaaR" - R
-	//   "menaMpaaUnrated" - To keep the same enum values as MPAA's items have,
-	// skip NC_17.
+	//   "menaMpaaUnrated"
 	MenaMpaaRating string `json:"menaMpaaRating,omitempty"`
 	// MibacRating: The video's rating from the Ministero dei Beni e delle
 	// Attività Culturali e del Turismo (Italy).
@@ -3463,11 +3614,12 @@ type ContentRating struct {
 	//   "mpaaPg13" - PG-13
 	//   "mpaaR" - R
 	//   "mpaaNc17" - NC-17
-	//   "mpaaX" - ! X
+	//   "mpaaX" - X
 	//   "mpaaUnrated"
 	MpaaRating string `json:"mpaaRating,omitempty"`
-	// MpaatRating: The rating system for trailer, DVD, and Ad in the US. See
-	// http://movielabs.com/md/ratings/v2.3/html/US_MPAAT_Ratings.html.
+	// MpaatRating: The rating system for trailer, DVD, and Ad in the US. See US
+	// MPAAT Ratings
+	// (https://movielabs.com/md/ratings/v2.3/html/US_MPAAT_Ratings.html).
 	//
 	// Possible values:
 	//   "mpaatUnspecified"
@@ -3512,7 +3664,8 @@ type ContentRating struct {
 	//   "nbcpl18plus"
 	//   "nbcplUnrated"
 	NbcplRating string `json:"nbcplRating,omitempty"`
-	// NfrcRating: The video's rating from the Bulgarian National Film Center.
+	// NfrcRating: The video's rating from the Bulgarian National Film Center
+	// (https://www.nfc.bg/).
 	//
 	// Possible values:
 	//   "nfrcUnspecified"
@@ -3537,7 +3690,7 @@ type ContentRating struct {
 	//   "nfvcbRe" - RE
 	//   "nfvcbUnrated"
 	NfvcbRating string `json:"nfvcbRating,omitempty"`
-	// NkclvRating: The video's rating from the Nacionãlais Kino centrs (National
+	// NkclvRating: The video's rating from the Nacionālais Kino centrs (National
 	// Film Centre of Latvia).
 	//
 	// Possible values:
@@ -3545,7 +3698,7 @@ type ContentRating struct {
 	//   "nkclvU" - U
 	//   "nkclv7plus" - 7+
 	//   "nkclv12plus" - 12+
-	//   "nkclv16plus" - ! 16+
+	//   "nkclv16plus" - 16+
 	//   "nkclv18plus" - 18+
 	//   "nkclvUnrated"
 	NkclvRating string `json:"nkclvRating,omitempty"`
@@ -3719,24 +3872,36 @@ func (s ContentRating) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// Cuepoint: Note that there may be a 5-second end-point resolution issue. For
-// instance, if a cuepoint comes in for 22:03:27, we may stuff the cuepoint
-// into 22:03:25 or 22:03:30, depending. This is an artifact of HLS.
+// Cuepoint: Represents an ad cuepoint inserted into a live broadcast. Because
+// of HLS segment boundaries, the actual insertion point can shift by up to 5
+// seconds from the requested time.
 type Cuepoint struct {
+	// CueType: Required. The cuepoint type. Valid value is `cueTypeAd` (inserts an
+	// ad break).
+	//
 	// Possible values:
 	//   "cueTypeUnspecified"
 	//   "cueTypeAd"
 	CueType string `json:"cueType,omitempty"`
-	// DurationSecs: The duration of this cuepoint.
-	DurationSecs int64  `json:"durationSecs,omitempty"`
-	Etag         string `json:"etag,omitempty"`
-	// Id: The identifier for cuepoint resource.
+	// DurationSecs: Duration of the cuepoint in seconds. Defaults to `30` for
+	// broadcasts with fixed-duration ad breaks and `60` otherwise.
+	DurationSecs int64 `json:"durationSecs,omitempty"`
+	// Etag: Etag of this resource.
+	Etag string `json:"etag,omitempty"`
+	// Id: Output only. Unique identifier assigned by YouTube for the inserted
+	// cuepoint resource.
 	Id string `json:"id,omitempty"`
-	// InsertionOffsetTimeMs: The time when the cuepoint should be inserted by
-	// offset to the broadcast actual start time.
+	// InsertionOffsetTimeMs: Non-negative offset in milliseconds from the
+	// beginning of the broadcast's monitor stream (including the `testing` phase,
+	// if applicable) at which to insert the cuepoint; see Setting time offsets
+	// (https://developers.google.com/youtube/data/live/getting-started#Setting_Time_Offsets).
+	// Setting this field (including `0`) requires `enableMonitorStream` to be
+	// `true`. Omit both `insertionOffsetTimeMs` and `walltimeMs` to insert the
+	// cuepoint immediately without requiring a monitor stream. Mutually exclusive
+	// with `walltimeMs`.
 	InsertionOffsetTimeMs int64 `json:"insertionOffsetTimeMs,omitempty,string"`
-	// WalltimeMs: The wall clock time at which the cuepoint should be inserted.
-	// Only one of insertion_offset_time_ms and walltime_ms may be set at a time.
+	// WalltimeMs: Unix epoch time in milliseconds (`> 0`) at which to insert the
+	// cuepoint. Mutually exclusive with `insertionOffsetTimeMs`.
 	WalltimeMs uint64 `json:"walltimeMs,omitempty,string"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -3759,14 +3924,20 @@ func (s Cuepoint) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// CuepointSchedule: Schedule to insert cuepoints into a broadcast by ads
-// automator.
+// CuepointSchedule: Schedule for inserting automated midroll ad cuepoints into
+// a broadcast.
 type CuepointSchedule struct {
-	// Enabled: This field is semantically required. If it is set false or not set,
-	// other fields in this message will be ignored.
+	// Enabled: Whether automated midroll ad insertion is enabled (`false` by
+	// default). Required when updating `monetizationDetails` with
+	// `adsMonetizationStatus` set to `on`, except for pause-only updates that
+	// specify only `cuepointSchedule.pauseAdsUntil`. If `false`, other
+	// `cuepointSchedule` fields must be omitted.
 	Enabled bool `json:"enabled,omitempty"`
-	// PauseAdsUntil: If set, automatic cuepoint insertion is paused until this
-	// timestamp ("No Ad Zone"). The value is specified in ISO 8601 format.
+	// PauseAdsUntil: Pauses automatic cuepoint insertion until this timestamp, in
+	// ISO 8601 (https://www.w3.org/TR/NOTE-datetime) format. The timestamp can be
+	// at most 10 minutes in the future and is valid only while the broadcast is
+	// `live` and ads automation is enabled. Setting an empty string or a past
+	// timestamp resumes automatic cuepoint insertion.
 	PauseAdsUntil string `json:"pauseAdsUntil,omitempty"`
 	// RepeatIntervalSecs: Interval frequency in seconds that api uses to insert
 	// cuepoints automatically.
@@ -3775,10 +3946,9 @@ type CuepointSchedule struct {
 	//
 	// Possible values:
 	//   "scheduleStrategyUnspecified"
-	//   "concurrent" - Strategy to schedule cuepoints at one time for all viewers.
-	//   "nonConcurrent" - Strategy to schedule cuepoints at an increased rate to
-	// allow viewers to receive cuepoints when eligible. See
-	// go/lcr-non-concurrent-ads for more details.
+	//   "concurrent" - Schedules cuepoints at the same time for all viewers.
+	//   "nonConcurrent" - Schedules cuepoints at an increased rate so viewers
+	// receive cuepoints when eligible.
 	ScheduleStrategy string `json:"scheduleStrategy,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Enabled") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -3954,8 +4124,14 @@ func (s I18nLanguageSnippet) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// I18nRegion: A *i18nRegion* resource identifies a region where YouTube is
-// available.
+// I18nRegion: An `i18nRegion` resource identifies a geographic area that a
+// YouTube user can select as the preferred content region, also called a
+// content locale. On the YouTube website, a content region can be selected
+// automatically from heuristics such as the YouTube domain or the user's IP
+// location, or manually from the YouTube site footer. Each `i18nRegion`
+// resource identifies a region code and a name. Use the region code as the
+// value of the `regionCode` parameter when calling API methods such as
+// `search.list`, `videos.list`, and `videoCategories.list`.
 type I18nRegion struct {
 	// Etag: Etag of this resource.
 	Etag string `json:"etag,omitempty"`
@@ -3964,7 +4140,7 @@ type I18nRegion struct {
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#i18nRegion".
 	Kind string `json:"kind,omitempty"`
-	// Snippet: The snippet object contains basic details about the i18n region,
+	// Snippet: The `snippet` object contains basic details about the i18n region,
 	// such as region code and human-readable name.
 	Snippet *I18nRegionSnippet `json:"snippet,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Etag") to unconditionally
@@ -3987,17 +4163,14 @@ func (s I18nRegion) MarshalJSON() ([]byte, error) {
 
 type I18nRegionListResponse struct {
 	// Etag: Etag of this resource.
-	Etag string `json:"etag,omitempty"`
-	// EventId: Serialized EventId of the request which produced this response.
+	Etag    string `json:"etag,omitempty"`
 	EventId string `json:"eventId,omitempty"`
-	// Items: A list of regions where YouTube is available. In this map, the i18n
-	// region ID is the map key, and its value is the corresponding i18nRegion
-	// resource.
+	// Items: A list of regions where YouTube is available.
 	Items []*I18nRegion `json:"items,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#i18nRegionListResponse".
 	Kind string `json:"kind,omitempty"`
-	// VisitorId: The visitorId identifies the visitor.
+	// VisitorId: Identifies the visitor.
 	VisitorId string `json:"visitorId,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -4051,8 +4224,9 @@ type ImageSettings struct {
 	// watch page. The image should be 1200px by 615px, with a maximum file size of
 	// 128k.
 	BackgroundImageUrl *LocalizedProperty `json:"backgroundImageUrl,omitempty"`
-	// BannerExternalUrl: This is generated when a ChannelBanner.Insert request has
-	// succeeded for the given channel.
+	// BannerExternalUrl: This value is generated when a `channelBanners.insert`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/channelBanners/insert)
+	// request succeeds for the channel.
 	BannerExternalUrl string `json:"bannerExternalUrl,omitempty"`
 	// BannerImageUrl: Banner image. Desktop size (1060x175).
 	BannerImageUrl string `json:"bannerImageUrl,omitempty"`
@@ -4125,28 +4299,33 @@ func (s ImageSettings) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// IngestionInfo: Describes information necessary for ingesting an RTMP, HTTP,
-// or SRT stream.
+// IngestionInfo: Describes information necessary for ingesting an RTMP, DASH,
+// or HLS stream.
 type IngestionInfo struct {
-	// BackupIngestionAddress: The backup ingestion URL that you should use to
-	// stream video to YouTube. You have the option of simultaneously streaming the
-	// content that you are sending to the ingestionAddress to this URL.
+	// BackupIngestionAddress: Output only. The backup ingestion URL that you
+	// should use to stream video to YouTube if you use RTMP, DASH, or HLS. You
+	// have the option of simultaneously streaming the content that you are sending
+	// to `ingestionAddress` to this URL.
 	BackupIngestionAddress string `json:"backupIngestionAddress,omitempty"`
-	// IngestionAddress: The primary ingestion URL that you should use to stream
-	// video to YouTube. You must stream video to this URL. Depending on which
-	// application or tool you use to encode your video stream, you may need to
-	// enter the stream URL and stream name separately or you may need to
-	// concatenate them in the following format: *STREAM_URL/STREAM_NAME*
+	// IngestionAddress: Output only. The primary ingestion URL that you should use
+	// to stream video to YouTube if you use RTMP, DASH, or HLS. You must stream
+	// video to this URL. Depending on which application or tool you use to encode
+	// your video stream, you may need to enter the stream URL and stream name
+	// separately or concatenate them in the format `STREAM_URL/STREAM_NAME`.
 	IngestionAddress string `json:"ingestionAddress,omitempty"`
-	// RtmpsBackupIngestionAddress: This ingestion url may be used instead of
-	// backupIngestionAddress in order to stream via RTMPS. Not applicable to
-	// non-RTMP streams.
+	// RtmpsBackupIngestionAddress: Output only. The backup ingestion URL that you
+	// should use to stream video to YouTube instead of `backupIngestionAddress`
+	// when streaming using RTMPS. Not applicable to non-RTMP streams.
 	RtmpsBackupIngestionAddress string `json:"rtmpsBackupIngestionAddress,omitempty"`
-	// RtmpsIngestionAddress: This ingestion url may be used instead of
-	// ingestionAddress in order to stream via RTMPS. Not applicable to non-RTMP
-	// streams.
+	// RtmpsIngestionAddress: Output only. The primary ingestion URL that you
+	// should use to stream video to YouTube instead of `ingestionAddress` when
+	// streaming using RTMPS. Not applicable to non-RTMP streams. Depending on
+	// which application or tool you use to encode your video stream, you may need
+	// to enter the stream URL and stream name separately or concatenate them in
+	// the format `STREAM_URL/STREAM_NAME`.
 	RtmpsIngestionAddress string `json:"rtmpsIngestionAddress,omitempty"`
-	// StreamName: The stream name that YouTube assigns to the video stream.
+	// StreamName: Output only. The stream name that YouTube assigns to the video
+	// stream.
 	StreamName string `json:"streamName,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "BackupIngestionAddress") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -4197,22 +4376,27 @@ func (s Interval) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// InvideoBranding: Describes an invideo branding.
+// InvideoBranding: A `watermark` resource (`InvideoBranding`) identifies an
+// image that displays during playbacks of a channel's videos, along with the
+// timing details that control when and how long it appears and an optional
+// target channel that it links to.
 type InvideoBranding struct {
-	// ImageBytes: The bytes the uploaded image. Only used in api to youtube
-	// communication.
+	// ImageBytes: Ignored in API requests. To set a watermark image, upload the
+	// image as media content with `watermarks.set`.
 	ImageBytes string `json:"imageBytes,omitempty"`
-	// ImageUrl: The url of the uploaded image. Only used in apiary to api
-	// communication.
+	// ImageUrl: The URL of the uploaded watermark image. Ignored in
+	// `watermarks.set` requests; upload the image as media content instead.
 	ImageUrl string `json:"imageUrl,omitempty"`
 	// Position: The spatial position within the video where the branding watermark
 	// will be displayed.
 	Position *InvideoPosition `json:"position,omitempty"`
-	// TargetChannelId: The channel to which this branding links. If not present it
-	// defaults to the current channel.
+	// TargetChannelId: The YouTube channel ID of the channel that the watermark
+	// image links to. If omitted, the watermark links to the channel specified by
+	// the `channelId` query parameter. If set to a different channel ID, the
+	// authenticated user must also have write permission on that target channel.
 	TargetChannelId string `json:"targetChannelId,omitempty"`
-	// Timing: The temporal position within the video where watermark will be
-	// displayed.
+	// Timing: Required. The temporal position within a video where the watermark
+	// image displays.
 	Timing *InvideoTiming `json:"timing,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ImageBytes") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -4268,25 +4452,32 @@ func (s InvideoPosition) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// InvideoTiming: Describes a temporal position of a visual widget inside a
-// video.
+// InvideoTiming: Describes the temporal position of a watermark image during
+// video playback.
 type InvideoTiming struct {
-	// DurationMs: Defines the duration in milliseconds for which the promotion
-	// should be displayed. If missing, the client should use the default.
+	// DurationMs: The length of time, in milliseconds, that the watermark image
+	// displays. If specified, the value must be at least `1000` milliseconds, and
+	// when `type` is `offsetFromEnd`, `durationMs` must not exceed `offsetMs`. If
+	// omitted, the watermark remains visible until the end of the video. If the
+	// video has end screens, the watermark is hidden before they appear, even when
+	// `durationMs` is set.
 	DurationMs uint64 `json:"durationMs,omitempty,string"`
-	// OffsetMs: Defines the time at which the promotion will appear. Depending on
-	// the value of type the value of the offsetMs field will represent a time
-	// offset from the start or from the end of the video, expressed in
-	// milliseconds.
+	// OffsetMs: Required. The time offset, in milliseconds, that determines when
+	// the watermark image appears during video playback. Depending on `type`, this
+	// value represents an offset from the start (`offsetFromStart`) or end
+	// (`offsetFromEnd`) of the video. When `type` is `offsetFromEnd`, `offsetMs`
+	// must be at least `1000` milliseconds.
 	OffsetMs uint64 `json:"offsetMs,omitempty,string"`
-	// Type: Describes a timing type. If the value is offsetFromStart, then the
-	// offsetMs field represents an offset from the start of the video. If the
-	// value is offsetFromEnd, then the offsetMs field represents an offset from
-	// the end of the video.
+	// Type: Required. The timing method that determines when the watermark image
+	// appears during video playback. If the value is `offsetFromStart`, `offsetMs`
+	// represents an offset from the start of the video. If the value is
+	// `offsetFromEnd`, `offsetMs` represents an offset from the end of the video.
 	//
 	// Possible values:
-	//   "offsetFromStart"
-	//   "offsetFromEnd"
+	//   "offsetFromStart" - The `offsetMs` value specifies a time offset from the
+	// start of the video.
+	//   "offsetFromEnd" - The `offsetMs` value specifies a time offset from the
+	// end of the video.
 	Type string `json:"type,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "DurationMs") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -4347,33 +4538,32 @@ func (s LevelDetails) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// LiveBroadcast: A *liveBroadcast* resource represents an event that will be
-// streamed, via live video, on YouTube.
+// LiveBroadcast: A `liveBroadcast` resource represents an event that is
+// streamed as live video on YouTube.
 type LiveBroadcast struct {
-	// ContentDetails: The contentDetails object contains information about the
-	// event's video content, such as whether the content can be shown in an
-	// embedded video player or if it will be archived and therefore available for
-	// viewing after the event has concluded.
+	// ContentDetails: The `contentDetails` object contains information about the
+	// event's video content, such as whether the content can play in an embedded
+	// player or is recorded so viewers can watch it after the event ends.
 	ContentDetails *LiveBroadcastContentDetails `json:"contentDetails,omitempty"`
 	// Etag: Etag of this resource.
 	Etag string `json:"etag,omitempty"`
 	// Id: The ID that YouTube assigns to uniquely identify the broadcast.
 	Id string `json:"id,omitempty"`
-	// Kind: Identifies what kind of resource this is. Value: the fixed string
-	// "youtube#liveBroadcast".
+	// Kind: Output only. Identifies what kind of resource this is. Value: the
+	// fixed string "youtube#liveBroadcast".
 	Kind string `json:"kind,omitempty"`
-	// MonetizationDetails: The monetizationDetails object contains information
-	// about the event's monetization details.
+	// MonetizationDetails: The `monetizationDetails` object contains monetization
+	// details for the broadcast. This object is available only to channels
+	// eligible for monetization through the YouTube Partner Program (YPP).
 	MonetizationDetails *LiveBroadcastMonetizationDetails `json:"monetizationDetails,omitempty"`
-	// Snippet: The snippet object contains basic details about the event,
+	// Snippet: The `snippet` object contains basic details about the event,
 	// including its title, description, start time, and end time.
 	Snippet *LiveBroadcastSnippet `json:"snippet,omitempty"`
-	// Statistics: The statistics object contains info about the event's current
-	// stats. These include concurrent viewers and total chat count. Statistics can
-	// change (in either direction) during the lifetime of an event. Statistics are
-	// only returned while the event is live.
+	// Statistics: Output only. The `statistics` object contains snapshot
+	// statistics for the broadcast, such as the number of concurrent viewers.
+	// Statistics can increase or decrease over the lifetime of an event.
 	Statistics *LiveBroadcastStatistics `json:"statistics,omitempty"`
-	// Status: The status object contains information about the event's status.
+	// Status: The `status` object contains information about the event's status.
 	Status *LiveBroadcastStatus `json:"status,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -4398,80 +4588,122 @@ func (s LiveBroadcast) MarshalJSON() ([]byte, error) {
 
 // LiveBroadcastContentDetails: Detailed settings of a broadcast.
 type LiveBroadcastContentDetails struct {
-	// AvailabilityConfig: Optional. The broadcast's availability config. Used to
-	// set specific region availability or block specific regions It is optional -
-	// if not set, it is not enforced.
+	// AvailabilityConfig: Optional. The broadcast's region availability or
+	// restriction configuration. If unset, no region restriction is enforced.
+	// Setting this property requires creator geo-restriction eligibility (`403
+	// forbidden` otherwise).
 	AvailabilityConfig *AvailabilityConfig `json:"availabilityConfig,omitempty"`
-	// BoundStreamId: This value uniquely identifies the `live stream`
-	// (https://developers.google.com/youtube/data/live/reference/rest/v3/liveStreams)
+	// BoundStreamId: Output only. The unique ID of the live stream
+	// (https://developers.google.com/youtube/data/reference/rest/v3/liveStreams)
 	// bound to the broadcast.
 	BoundStreamId string `json:"boundStreamId,omitempty"`
 	// BoundStreamLastUpdateTimeMs: The date and time that the live stream
 	// referenced by boundStreamId was last updated.
 	BoundStreamLastUpdateTimeMs string `json:"boundStreamLastUpdateTimeMs,omitempty"`
+	// ClosedCaptionsType: Configures closed captioning for the broadcast. Valid
+	// values are `closedCaptionsDisabled` (the default; disables closed captions),
+	// `closedCaptionsHttpPost` (send captions using HTTP POST to the ingestion URL
+	// returned on the bound `liveStream`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/liveStreams#LiveStream.FIELDS.content_details)
+	// resource), and `closedCaptionsEmbedded` (captions encoded in the video using
+	// EIA-608 or CEA-708). This property is unsupported with `ultraLow` latency
+	// and can't be modified once `testing` or `live` starts. Omitting both
+	// `closedCaptionsType` and `enableClosedCaptions` in `liveBroadcasts.update`
+	// when `part` includes `contentDetails` disables captions before testing; once
+	// `testing` or `live` starts, omitting them fails if captions are enabled on
+	// the broadcast and succeeds if captions are already disabled.
+	//
 	// Possible values:
 	//   "closedCaptionsTypeUnspecified"
 	//   "closedCaptionsDisabled"
 	//   "closedCaptionsHttpPost"
 	//   "closedCaptionsEmbedded"
 	ClosedCaptionsType string `json:"closedCaptionsType,omitempty"`
-	// EnableAutoStart: This setting indicates whether auto start is enabled for
-	// this broadcast. The default value for this property is false. This setting
-	// can only be used by Events.
+	// EnableAutoStart: Whether the broadcast starts automatically when you begin
+	// streaming video to the bound live stream, transitioning directly to `live`
+	// without calling `liveBroadcasts.transition`. The default value is `false`.
+	// This property can be modified only before `testing` or `live` starts and
+	// while the bound ingestion is inactive. This setting can be used only for
+	// events.
 	EnableAutoStart bool `json:"enableAutoStart,omitempty"`
-	// EnableAutoStop: This setting indicates whether auto stop is enabled for this
-	// broadcast. The default value for this property is false. This setting can
-	// only be used by Events.
+	// EnableAutoStop: Whether the broadcast stops automatically about one minute
+	// after you stop streaming video to the bound live stream. The default value
+	// is `false`. This setting can be used only for events.
 	EnableAutoStop bool `json:"enableAutoStop,omitempty"`
-	// EnableClosedCaptions: This setting indicates whether HTTP POST closed
-	// captioning is enabled for this broadcast. The ingestion URL of the closed
-	// captions is returned through the liveStreams API. This is mutually exclusive
-	// with using the closed_captions_type property, and is equivalent to setting
-	// closed_captions_type to CLOSED_CAPTIONS_HTTP_POST.
+	// EnableClosedCaptions: Deprecated: Use `closedCaptionsType` instead. Whether
+	// HTTP POST closed captioning is enabled for this broadcast (`false`
+	// corresponds to `closedCaptionsDisabled`, and `true` corresponds to
+	// `closedCaptionsHttpPost`). When enabled, the captions ingestion URL is
+	// returned on the bound `liveStream`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/liveStreams#LiveStream.FIELDS.content_details)
+	// resource. Setting this to `true` is mutually exclusive with setting
+	// `closedCaptionsType` to `closedCaptionsEmbedded`. Omitting both
+	// closed-caption properties in `liveBroadcasts.update` when `part` includes
+	// `contentDetails` disables captions before testing; once `testing` or `live`
+	// starts, omitting them fails if captions are enabled on the broadcast and
+	// succeeds if captions are already disabled.
 	EnableClosedCaptions bool `json:"enableClosedCaptions,omitempty"`
-	// EnableContentEncryption: This setting indicates whether YouTube should
-	// enable content encryption for the broadcast.
+	// EnableContentEncryption: Whether YouTube enables content encryption for the
+	// broadcast. Accepted in `liveBroadcasts.insert` and returned in responses;
+	// ignored in `liveBroadcasts.update`.
 	EnableContentEncryption bool `json:"enableContentEncryption,omitempty"`
-	// EnableDvr: This setting determines whether viewers can access DVR controls
-	// while watching the video. DVR controls enable the viewer to control the
-	// video playback experience by pausing, rewinding, or fast forwarding content.
-	// The default value for this property is true. *Important:* You must set the
-	// value to true and also set the enableArchive property's value to true if you
-	// want to make playback available immediately after the broadcast ends.
+	// EnableDvr: Whether viewers can access DVR controls (pausing, rewinding, or
+	// fast forwarding) while watching the video. The default value is `true`. Set
+	// both `enableDvr` and `recordFromStart` to `true` to make playback available
+	// immediately after the broadcast ends. Omitting this property in
+	// `liveBroadcasts.update` preserves its existing value, and it can be updated
+	// while the broadcast is live.
 	EnableDvr bool `json:"enableDvr,omitempty"`
-	// EnableEmbed: This setting indicates whether the broadcast video can be
-	// played in an embedded player. If you choose to archive the video (using the
-	// enableArchive property), this setting will also apply to the archived video.
+	// EnableEmbed: Whether the broadcast video can play in an embedded player. If
+	// you also record the video (using `recordFromStart`), this setting applies to
+	// the recorded video. The default value is `true`. Omitting this property in
+	// `liveBroadcasts.update` preserves its existing value. Enabling embedding
+	// requires live embedding eligibility for the video.
 	EnableEmbed bool `json:"enableEmbed,omitempty"`
-	// EnableLowLatency: Indicates whether this broadcast has low latency enabled.
+	// EnableLowLatency: Deprecated: Use `latencyPreference` instead. Whether low
+	// latency is enabled for this broadcast. Incompatible with a nonzero
+	// `broadcastStreamDelayMs`. If both `enableLowLatency` and `latencyPreference`
+	// are set, they must match (`false` matches `normal`, `true` matches `low`,
+	// and `ultraLow` requires omitting `enableLowLatency`). Can't be modified once
+	// `testing` or `live` starts.
 	EnableLowLatency bool `json:"enableLowLatency,omitempty"`
-	// LatencyPreference: If both this and enable_low_latency are set, they must
-	// match. LATENCY_NORMAL should match enable_low_latency=false LATENCY_LOW
-	// should match enable_low_latency=true LATENCY_ULTRA_LOW should have
-	// enable_low_latency omitted.
+	// LatencyPreference: The broadcast latency mode. Valid values are `normal`
+	// (best for highest-quality viewer playback and higher resolutions), `low`
+	// (near real-time interaction with minimal buffering; doesn't support a
+	// nonzero `broadcastStreamDelayMs`), and `ultraLow` (real-time interaction;
+	// doesn't support closed captions, a nonzero `broadcastStreamDelayMs`, or
+	// resolutions above 1080p such as 1440p and 4K). If both `latencyPreference`
+	// and the deprecated `enableLowLatency` property are set, they must match
+	// (`normal` matches `false`, `low` matches `true`, and `ultraLow` requires
+	// omitting `enableLowLatency`). Can't be modified once `testing` or `live`
+	// starts.
 	//
 	// Possible values:
 	//   "latencyPreferenceUnspecified"
-	//   "normal" - Best for: highest quality viewer playbacks and higher
+	//   "normal" - Best for highest-quality viewer playback and higher
 	// resolutions.
-	//   "low" - Best for: near real-time interaction, with minimal playback
+	//   "low" - Best for near real-time interaction with minimal playback
 	// buffering.
-	//   "ultraLow" - Best for: real-time interaction Does not support: Closed
-	// captions, 1440p, and 4k resolutions
+	//   "ultraLow" - Best for real-time interaction. Doesn't support closed
+	// captions, broadcast delay, or resolutions above 1080p.
 	LatencyPreference string `json:"latencyPreference,omitempty"`
-	// Mesh: The mesh for projecting the video if projection is mesh. The mesh
-	// value must be a UTF-8 string containing the base-64 encoding of 3D mesh data
-	// that follows the Spherical Video V2 RFC specification
+	// Mesh: The projection mesh when `projection` is `mesh`. Required if and only
+	// if `projection` is `mesh` when creating a broadcast, and can't be modified
+	// once `testing` or `live` starts. The value must be a UTF-8 string containing
+	// the base64-encoded 3D mesh data following the Spherical Video V2 RFC
+	// specification
 	// (https://github.com/google/spatial-media/blob/master/docs/spherical-video-v2-rfc.md)
-	// for an mshp box, excluding the box size and type but including the following
-	// four reserved zero bytes for the version and flags.
+	// for an `mshp` box, excluding the box size and type but including the
+	// following four reserved zero bytes for the version and flags.
 	Mesh string `json:"mesh,omitempty"`
-	// MonitorStream: The monitorStream object contains information about the
+	// MonitorStream: The `monitorStream` object contains information about the
 	// monitor stream, which the broadcaster can use to review the event content
 	// before the broadcast stream is shown publicly.
 	MonitorStream *MonitorStreamInfo `json:"monitorStream,omitempty"`
-	// Projection: The projection format of this broadcast. This defaults to
-	// rectangular.
+	// Projection: The projection format of this broadcast. Valid values are
+	// `rectangular` (the default), `360`, and `mesh`. Can't be modified once
+	// `testing` or `live` starts. When updating `contentDetails` on a `360`
+	// broadcast after testing starts, continue to include `projection: "360".
 	//
 	// Possible values:
 	//   "projectionUnspecified"
@@ -4479,13 +4711,14 @@ type LiveBroadcastContentDetails struct {
 	//   "360"
 	//   "mesh"
 	Projection string `json:"projection,omitempty"`
-	// RecordFromStart: Automatically start recording after the event goes live.
-	// The default value for this property is true. *Important:* You must also set
-	// the enableDvr property's value to true if you want the playback to be
-	// available immediately after the broadcast ends. If you set this property's
-	// value to true but do not also set the enableDvr property to true, there may
-	// be a delay of around one day before the archived video will be available for
-	// playback.
+	// RecordFromStart: Whether YouTube automatically starts recording when the
+	// event goes live. The default value is `true`. Setting this property to
+	// `false` requires permission to modify recording settings (`403 forbidden`
+	// otherwise), and it can't be modified once the broadcast is `live`. Set both
+	// `recordFromStart` and `enableDvr` to `true` to make recorded playback
+	// available immediately after the broadcast ends; if `recordFromStart` is
+	// `true` and `enableDvr` is `false`, recorded playback can take up to one day
+	// to become available.
 	RecordFromStart bool `json:"recordFromStart,omitempty"`
 	// StartWithSlate: This setting indicates whether the broadcast should
 	// automatically begin with an in-stream slate
@@ -4532,12 +4765,12 @@ type LiveBroadcastListResponse struct {
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#liveBroadcastListResponse".
 	Kind string `json:"kind,omitempty"`
-	// NextPageToken: The token that can be used as the value of the pageToken
+	// NextPageToken: The token that can be used as the value of the `pageToken`
 	// parameter to retrieve the next page in the result set.
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// PageInfo: General pagination information.
 	PageInfo *PageInfo `json:"pageInfo,omitempty"`
-	// PrevPageToken: The token that can be used as the value of the pageToken
+	// PrevPageToken: The token that can be used as the value of the `pageToken`
 	// parameter to retrieve the previous page in the result set.
 	PrevPageToken   string           `json:"prevPageToken,omitempty"`
 	TokenPagination *TokenPagination `json:"tokenPagination,omitempty"`
@@ -4566,6 +4799,11 @@ func (s LiveBroadcastListResponse) MarshalJSON() ([]byte, error) {
 
 // LiveBroadcastMonetizationDetails: Monetization settings of a broadcast.
 type LiveBroadcastMonetizationDetails struct {
+	// CuepointSchedule: Automated midroll ad cuepoint schedule for the broadcast.
+	// Required when `adsMonetizationStatus` is `on`, and must be omitted when
+	// `adsMonetizationStatus` is `off`. Pause-only updates can set only
+	// `cuepointSchedule.pauseAdsUntil` without specifying `adsMonetizationStatus`
+	// or `cuepointSchedule.enabled`.
 	CuepointSchedule *CuepointSchedule `json:"cuepointSchedule,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "CuepointSchedule") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -4595,21 +4833,32 @@ type LiveBroadcastSnippet struct {
 	ActualStartTime string `json:"actualStartTime,omitempty"`
 	// CategoryId: The YouTube video category
 	// (https://developers.google.com/youtube/data/reference/rest/v3/videoCategories/list)
-	// associated with the video broadcast.
+	// associated with the broadcast. If omitted when creating a broadcast, YouTube
+	// assigns the Entertainment category.
 	CategoryId string `json:"categoryId,omitempty"`
-	// ChannelId: The ID that YouTube uses to uniquely identify the channel that is
-	// publishing the broadcast.
+	// ChannelId: Output only. The ID that YouTube uses to uniquely identify the
+	// channel that is publishing the broadcast.
 	ChannelId string `json:"channelId,omitempty"`
-	// Description: The broadcast's description. As with the title, you can set
-	// this field by modifying the broadcast resource or by setting the
+	// Description: The broadcast's description, up to 5000 characters long. You
+	// can set this field by modifying the broadcast resource or by setting the
 	// `description`
-	// (https://developers.google.com/youtube/data/reference/rest/v3/videos#snippet.description)
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos#Video.FIELDS.snippet)
 	// field of the corresponding video resource.
 	Description string `json:"description,omitempty"`
-	// IsDefaultBroadcast: Indicates whether this broadcast is the default
-	// broadcast. Internal only.
+	// IsDefaultBroadcast: Whether this broadcast is the channel's default
+	// broadcast for the deprecated Stream Now workflow. See the YouTube Live
+	// Streaming API revision history
+	// (https://developers.google.com/youtube/data/live/revision_history#release_notes_04_16_2020)
+	// for details. This field is read-only; setting it to `true` in
+	// `liveBroadcasts.insert` or changing it in `liveBroadcasts.update` returns an
+	// error.
 	IsDefaultBroadcast bool `json:"isDefaultBroadcast,omitempty"`
-	// LiveChatId: The id of the live chat for this broadcast.
+	// LiveChatId: Output only. The ID of the live chat bound to this broadcast.
+	// You can use this value with `liveChatMessages`, `liveChatModerators`, and
+	// `liveChatBans` methods to manage live chat messages (see the
+	// `liveChatMessage`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/liveChatMessages#LiveChatMessage)
+	// resource).
 	LiveChatId string `json:"liveChatId,omitempty"`
 	// PublishedAt: The date and time that the broadcast was added to YouTube's
 	// live broadcast schedule.
@@ -4619,15 +4868,16 @@ type LiveBroadcastSnippet struct {
 	// ScheduledStartTime: The date and time that the broadcast is scheduled to
 	// start.
 	ScheduledStartTime string `json:"scheduledStartTime,omitempty"`
-	// Thumbnails: A map of thumbnail images associated with the broadcast. For
-	// each nested object in this object, the key is the name of the thumbnail
-	// image, and the value is an object that contains other information about the
-	// thumbnail.
+	// Thumbnails: Output only. A map of thumbnail images associated with the
+	// broadcast. For each nested object in this object, the key is the name of the
+	// thumbnail image, and the value is an object that contains other information
+	// about the thumbnail.
 	Thumbnails *ThumbnailDetails `json:"thumbnails,omitempty"`
-	// Title: The broadcast's title. Note that the broadcast represents exactly one
-	// YouTube video. You can set this field by modifying the broadcast resource or
-	// by setting the `title`
-	// (https://developers.google.com/youtube/data/reference/rest/v3/videos#snippet.title)
+	// Title: The broadcast's title, up to 100 characters long. Required when
+	// creating a broadcast. Each broadcast represents one YouTube video, so you
+	// can set this field by modifying the broadcast resource or by setting the
+	// `title`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos#Video.FIELDS.snippet)
 	// field of the corresponding video resource.
 	Title string `json:"title,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ActualEndTime") to
@@ -4648,17 +4898,13 @@ func (s LiveBroadcastSnippet) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// LiveBroadcastStatistics: Statistics about the live broadcast. These
-// represent a snapshot of the values at the time of the request. Statistics
-// are only returned for live broadcasts.
+// LiveBroadcastStatistics: Statistics about a live broadcast, representing a
+// snapshot at the time of the request.
 type LiveBroadcastStatistics struct {
-	// ConcurrentViewers: The number of viewers currently watching the broadcast.
-	// The property and its value will be present if the broadcast has current
-	// viewers and the broadcast owner has not hidden the viewcount for the video.
-	// Note that YouTube stops tracking the number of concurrent viewers for a
-	// broadcast when the broadcast ends. So, this property would not identify the
-	// number of viewers watching an archived video of a live broadcast that
-	// already ended.
+	// ConcurrentViewers: Output only. Number of viewers watching the broadcast.
+	// Defaults to `0` when the broadcast isn't live or when view counts are hidden
+	// or unavailable. YouTube stops tracking concurrent viewers when the broadcast
+	// ends, so this property doesn't reflect viewers watching an archived replay.
 	ConcurrentViewers uint64 `json:"concurrentViewers,omitempty,string"`
 	// ForceSendFields is a list of field names (e.g. "ConcurrentViewers") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -4680,21 +4926,26 @@ func (s LiveBroadcastStatistics) MarshalJSON() ([]byte, error) {
 
 // LiveBroadcastStatus: Live broadcast state.
 type LiveBroadcastStatus struct {
-	// LifeCycleStatus: The broadcast's status. The status can be updated using the
-	// API's `liveBroadcasts.transition`
-	// (https://developers.google.com/youtube/data/live/reference/rest/v3/liveBroadcasts/transition)
-	// method.
+	// LifeCycleStatus: Output only. The broadcast's status, updated using the
+	// `liveBroadcasts.transition`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/liveBroadcasts/transition)
+	// method. Valid values are `complete` (the broadcast is finished), `created`
+	// (incomplete settings, but otherwise valid), `live` (the broadcast is visible
+	// to its audience), `liveStarting` (moving into the `live` state), `ready`
+	// (complete settings, ready to start), `revoked` (removed by admin action),
+	// `testStarting` (moving into the `testing` state), and `testing` (visible
+	// only to the partner).
 	//
 	// Possible values:
 	//   "lifeCycleStatusUnspecified" - No value or the value is unknown.
-	//   "created" - Incomplete settings, but otherwise valid
-	//   "ready" - Complete settings
-	//   "testing" - Visible only to partner, may need special UI treatment
-	//   "live" - Viper is recording; this means the "clock" is running
+	//   "created" - Incomplete settings, but otherwise valid.
+	//   "ready" - Complete settings, ready to broadcast.
+	//   "testing" - The broadcast is visible only to the partner.
+	//   "live" - The broadcast is visible to its audience.
 	//   "complete" - The broadcast is finished.
-	//   "revoked" - This broadcast was removed by admin action
-	//   "testStarting" - Transition into TESTING has been requested
-	//   "liveStarting" - Transition into LIVE has been requested
+	//   "revoked" - This broadcast was removed by admin action.
+	//   "testStarting" - A state change to testing has been requested.
+	//   "liveStarting" - A state change to live has been requested.
 	LifeCycleStatus string `json:"lifeCycleStatus,omitempty"`
 	// LiveBroadcastPriority: Priority of the live broadcast event (internal
 	// state).
@@ -4707,32 +4958,40 @@ type LiveBroadcastStatus struct {
 	//   "high" - High priority broadcast: for high profile HoAs, like PixelCorp
 	// ones.
 	LiveBroadcastPriority string `json:"liveBroadcastPriority,omitempty"`
-	// MadeForKids: Whether the broadcast is made for kids or not, decided by
-	// YouTube instead of the creator. This field is read only.
+	// MadeForKids: Whether YouTube designates the broadcast as made for kids. This
+	// field is read-only; setting it in `liveBroadcasts.insert` or changing it in
+	// `liveBroadcasts.update` returns an error.
 	MadeForKids bool `json:"madeForKids,omitempty"`
-	// PrivacyStatus: The broadcast's privacy status. Note that the broadcast
-	// represents exactly one YouTube video, so the privacy settings are identical
-	// to those supported for videos. In addition, you can set this field by
-	// modifying the broadcast resource or by setting the `privacyStatus`
-	// (https://developers.google.com/youtube/data/reference/rest/v3/videos#status.privacyStatus)
-	// field of the corresponding video resource.
+	// PrivacyStatus: The broadcast's privacy status. Each broadcast represents one
+	// YouTube video, so privacy settings match those supported for videos. You can
+	// set this field by modifying the broadcast resource or by setting the
+	// `privacyStatus`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos#Video.FIELDS.status)
+	// field of the corresponding video resource. Valid values are `private`,
+	// `public`, and `unlisted`.
 	//
 	// Possible values:
 	//   "public"
 	//   "unlisted"
 	//   "private"
 	PrivacyStatus string `json:"privacyStatus,omitempty"`
-	// RecordingStatus: The broadcast's recording status.
+	// RecordingStatus: Output only. The broadcast's recording status. Valid values
+	// are `notRecording` (the recording has not started), `recorded` (the
+	// recording is complete and can't restart), and `recording` (the recording is
+	// active).
 	//
 	// Possible values:
 	//   "liveBroadcastRecordingStatusUnspecified" - No value or the value is
 	// unknown.
-	//   "notRecording" - The recording has not yet been started.
-	//   "recording" - The recording is currently on.
-	//   "recorded" - The recording is completed, and cannot be started again.
+	//   "notRecording" - The recording has not yet started.
+	//   "recording" - The recording is active.
+	//   "recorded" - The recording is complete and can't restart.
 	RecordingStatus string `json:"recordingStatus,omitempty"`
-	// SelfDeclaredMadeForKids: This field will be set to True if the creator
-	// declares the broadcast to be kids only: go/live-cw-work.
+	// SelfDeclaredMadeForKids: Whether the creator declares the broadcast to be
+	// made for kids. You can set this value only when creating a broadcast with
+	// `liveBroadcasts.insert`; it can't be modified in `liveBroadcasts.update`. In
+	// `liveBroadcasts.list` responses, this property is returned only when the
+	// request is authorized by the channel owner.
 	SelfDeclaredMadeForKids bool `json:"selfDeclaredMadeForKids,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "LifeCycleStatus") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -4752,17 +5011,18 @@ func (s LiveBroadcastStatus) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// LiveChatBan: A `__liveChatBan__` resource represents a ban for a YouTube
-// live chat.
+// LiveChatBan: A `liveChatBan` resource identifies a YouTube user and a
+// YouTube live chat that the user is banned from participating in.
 type LiveChatBan struct {
-	// Etag: Etag of this resource.
+	// Etag: Output only. Etag of this resource.
 	Etag string `json:"etag,omitempty"`
-	// Id: The ID that YouTube assigns to uniquely identify the ban.
+	// Id: Output only. The ID that YouTube assigns to uniquely identify the ban.
 	Id string `json:"id,omitempty"`
-	// Kind: Identifies what kind of resource this is. Value: the fixed string
-	// "youtube#liveChatBan".
+	// Kind: Output only. Identifies what kind of resource this is. Value: the
+	// fixed string "youtube#liveChatBan".
 	Kind string `json:"kind,omitempty"`
-	// Snippet: The `snippet` object contains basic details about the ban.
+	// Snippet: Required. The `snippet` object identifies the banned user and
+	// contains details about the ban.
 	Snippet *LiveChatBanSnippet `json:"snippet,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -4786,13 +5046,22 @@ func (s LiveChatBan) MarshalJSON() ([]byte, error) {
 }
 
 type LiveChatBanSnippet struct {
-	// BanDurationSeconds: The duration of a ban, only filled if the ban has type
-	// TEMPORARY.
-	BanDurationSeconds uint64                 `json:"banDurationSeconds,omitempty,string"`
-	BannedUserDetails  *ChannelProfileDetails `json:"bannedUserDetails,omitempty"`
-	// LiveChatId: The chat this ban is pertinent to.
+	// BanDurationSeconds: Optional. Input only. The duration of the ban, in
+	// seconds. Set a value for this property only if the ban's type is
+	// `temporary`; the property is ignored for `permanent` bans. Acceptable values
+	// are up to `86400` (24 hours). The default value is `300` (5 minutes).
+	BanDurationSeconds uint64 `json:"banDurationSeconds,omitempty,string"`
+	// BannedUserDetails: Required. Identifies the banned user. In
+	// `liveChatBans.insert` requests, set only `channelId`; the API populates
+	// `channelUrl`, `displayName`, and `profileImageUrl` in the response.
+	BannedUserDetails *ChannelProfileDetails `json:"bannedUserDetails,omitempty"`
+	// LiveChatId: Required. Input only. The live chat to which the ban applies.
+	// The live chat ID associated with a broadcast is returned in the
+	// `liveBroadcast`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/liveBroadcasts)
+	// resource's `snippet.liveChatId` property.
 	LiveChatId string `json:"liveChatId,omitempty"`
-	// Type: The type of ban.
+	// Type: Required. The type of ban.
 	//
 	// Possible values:
 	//   "liveChatBanTypeUnspecified" - An invalid ban type.
@@ -4818,12 +5087,13 @@ func (s LiveChatBanSnippet) MarshalJSON() ([]byte, error) {
 }
 
 type LiveChatFanFundingEventDetails struct {
-	// AmountDisplayString: A rendered string that displays the fund amount and
-	// currency to the user.
+	// AmountDisplayString: A rendered string that displays the contribution amount
+	// and currency to the user.
 	AmountDisplayString string `json:"amountDisplayString,omitempty"`
-	// AmountMicros: The amount of the fund.
+	// AmountMicros: The amount of the fan funding contribution, in micros of the
+	// contribution currency.
 	AmountMicros uint64 `json:"amountMicros,omitempty,string"`
-	// Currency: The currency in which the fund was made.
+	// Currency: The currency in which the fan funding contribution was made.
 	Currency string `json:"currency,omitempty"`
 	// UserComment: The comment added by the user to this fan funding event.
 	UserComment string `json:"userComment,omitempty"`
@@ -4845,24 +5115,25 @@ func (s LiveChatFanFundingEventDetails) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// LiveChatGiftDetails: Details about the gift event, this is only set if the
-// type is `giftEvent`.
+// LiveChatGiftDetails: Details about the gift event. Only set if
+// `snippet.type` is `giftEvent`.
 type LiveChatGiftDetails struct {
-	// AltText: The alternative text to be used for accessibility.
+	// AltText: The alternative text to use for accessibility.
 	AltText string `json:"altText,omitempty"`
-	// ComboCount: The number of times the gift has been sent in a row.
+	// ComboCount: The number of times the gift has been sent in a row. Omitted
+	// when the gift is not part of a combo.
 	ComboCount int64 `json:"comboCount,omitempty"`
-	// GiftDuration: The duration of the gift.
+	// GiftDuration: The duration to display the gift.
 	GiftDuration string `json:"giftDuration,omitempty"`
 	// GiftName: The name of the gift.
 	GiftName string `json:"giftName,omitempty"`
-	// GiftUrl: The URL of the gift image.
+	// GiftUrl: The URL of the gift asset.
 	GiftUrl string `json:"giftUrl,omitempty"`
 	// HasVisualEffect: Whether the gift involves a visual effect.
 	HasVisualEffect bool `json:"hasVisualEffect,omitempty"`
-	// JewelsAmount: The value of the gift in jewels.
+	// JewelsAmount: The number of Jewels redeemed for the gift.
 	JewelsAmount int64 `json:"jewelsAmount,omitempty"`
-	// Language: The BCP-47 language code of the gift.
+	// Language: The BCP-47 language code of `altText` and `giftName`.
 	Language string `json:"language,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AltText") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -4884,18 +5155,18 @@ func (s LiveChatGiftDetails) MarshalJSON() ([]byte, error) {
 
 type LiveChatGiftMembershipReceivedDetails struct {
 	// AssociatedMembershipGiftingMessageId: The ID of the membership gifting
-	// message that is related to this gift membership. This ID will always refer
-	// to a message whose type is `membershipGiftingEvent`.
+	// message that is related to this gift membership. This ID refers to a message
+	// whose `snippet.type` is `membershipGiftingEvent`.
 	AssociatedMembershipGiftingMessageId string `json:"associatedMembershipGiftingMessageId,omitempty"`
 	// GifterChannelId: The ID of the user that made the membership gifting
 	// purchase. This matches the `snippet.authorChannelId` of the associated
 	// membership gifting message.
 	GifterChannelId string `json:"gifterChannelId,omitempty"`
-	// MemberLevelName: The name of the Level at which the viewer is a member. This
+	// MemberLevelName: The name of the level at which the viewer is a member. This
 	// matches the `snippet.membershipGiftingDetails.giftMembershipsLevelName` of
-	// the associated membership gifting message. The Level names are defined by
-	// the YouTube channel offering the Membership. In some situations this field
-	// isn't filled.
+	// the associated membership gifting message. Level names are defined by the
+	// YouTube channel offering the membership. In some situations this field isn't
+	// filled.
 	MemberLevelName string `json:"memberLevelName,omitempty"`
 	// ForceSendFields is a list of field names (e.g.
 	// "AssociatedMembershipGiftingMessageId") to unconditionally include in API
@@ -4918,16 +5189,16 @@ func (s LiveChatGiftMembershipReceivedDetails) MarshalJSON() ([]byte, error) {
 }
 
 type LiveChatMemberMilestoneChatDetails struct {
-	// MemberLevelName: The name of the Level at which the viever is a member. The
-	// Level names are defined by the YouTube channel offering the Membership. In
+	// MemberLevelName: The name of the level at which the viewer is a member.
+	// Level names are defined by the YouTube channel offering the membership. In
 	// some situations this field isn't filled.
 	MemberLevelName string `json:"memberLevelName,omitempty"`
-	// MemberMonth: The total amount of months (rounded up) the viewer has been a
+	// MemberMonth: The total number of months (rounded up) the viewer has been a
 	// member that granted them this Member Milestone Chat. This is the same number
-	// of months as is being displayed to YouTube users.
+	// of months displayed to YouTube users.
 	MemberMonth int64 `json:"memberMonth,omitempty"`
 	// UserComment: The comment added by the member to this Member Milestone Chat.
-	// This field is empty for messages without a comment from the member.
+	// Empty for messages without a comment from the member.
 	UserComment string `json:"userComment,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "MemberLevelName") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -4951,8 +5222,8 @@ type LiveChatMembershipGiftingDetails struct {
 	// GiftMembershipsCount: The number of gift memberships purchased by the user.
 	GiftMembershipsCount int64 `json:"giftMembershipsCount,omitempty"`
 	// GiftMembershipsLevelName: The name of the level of the gift memberships
-	// purchased by the user. The Level names are defined by the YouTube channel
-	// offering the Membership. In some situations this field isn't filled.
+	// purchased by the user. Level names are defined by the YouTube channel
+	// offering the membership. In some situations this field isn't filled.
 	GiftMembershipsLevelName string `json:"giftMembershipsLevelName,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "GiftMembershipsCount") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -4972,20 +5243,26 @@ func (s LiveChatMembershipGiftingDetails) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// LiveChatMessage: A *liveChatMessage* resource represents a chat message in a
-// YouTube Live Chat.
+// LiveChatMessage: A `liveChatMessage` resource represents a chat message in a
+// YouTube live chat. The resource can contain details about several types of
+// messages, such as text messages, Super Chats, Super Stickers, membership
+// events, live polls, and virtual gifts. Live chat is enabled by default for
+// live broadcasts and is available while the live broadcast is active. After
+// the broadcast ends, live chat is no longer available for that event.
 type LiveChatMessage struct {
-	// AuthorDetails: The authorDetails object contains basic details about the
-	// user that posted this message.
+	// AuthorDetails: Output only. The `authorDetails` object contains basic
+	// details about the user that posted this message.
 	AuthorDetails *LiveChatMessageAuthorDetails `json:"authorDetails,omitempty"`
-	// Etag: Etag of this resource.
+	// Etag: Output only. Etag of this resource.
 	Etag string `json:"etag,omitempty"`
-	// Id: The ID that YouTube assigns to uniquely identify the message.
+	// Id: Output only. The ID that YouTube assigns to uniquely identify the
+	// message. For `giftEvent` messages, the same ID can be reused across combo
+	// updates to increment `snippet.giftDetails.comboCount`.
 	Id string `json:"id,omitempty"`
-	// Kind: Identifies what kind of resource this is. Value: the fixed string
-	// "youtube#liveChatMessage".
+	// Kind: Output only. Identifies what kind of resource this is. Value: the
+	// fixed string "youtube#liveChatMessage".
 	Kind string `json:"kind,omitempty"`
-	// Snippet: The snippet object contains basic details about the message.
+	// Snippet: The `snippet` object contains basic details about the message.
 	Snippet *LiveChatMessageSnippet `json:"snippet,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -5009,11 +5286,11 @@ func (s LiveChatMessage) MarshalJSON() ([]byte, error) {
 }
 
 type LiveChatMessageAuthorDetails struct {
-	// ChannelId: The YouTube channel ID.
+	// ChannelId: The author's YouTube channel ID.
 	ChannelId string `json:"channelId,omitempty"`
-	// ChannelUrl: The channel's URL.
+	// ChannelUrl: The URL of the author's YouTube channel.
 	ChannelUrl string `json:"channelUrl,omitempty"`
-	// DisplayName: The channel's display name.
+	// DisplayName: The display name of the author's YouTube channel.
 	DisplayName string `json:"displayName,omitempty"`
 	// IsChatModerator: Whether the author is a moderator of the live chat.
 	IsChatModerator bool `json:"isChatModerator,omitempty"`
@@ -5023,7 +5300,7 @@ type LiveChatMessageAuthorDetails struct {
 	IsChatSponsor bool `json:"isChatSponsor,omitempty"`
 	// IsVerified: Whether the author's identity has been verified by YouTube.
 	IsVerified bool `json:"isVerified,omitempty"`
-	// ProfileImageUrl: The channels's avatar URL.
+	// ProfileImageUrl: The avatar URL of the author's YouTube channel.
 	ProfileImageUrl string `json:"profileImageUrl,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ChannelId") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -5064,23 +5341,30 @@ func (s LiveChatMessageDeletedDetails) MarshalJSON() ([]byte, error) {
 }
 
 type LiveChatMessageListResponse struct {
-	// ActivePollItem: Set when there is an active poll.
+	// ActivePollItem: The active poll, returned as a `liveChatMessage` resource
+	// whose `snippet.type` is `pollEvent`. Set when there is an active poll; at
+	// most one active poll can exist per chat.
 	ActivePollItem *LiveChatMessage `json:"activePollItem,omitempty"`
-	// Etag: Etag of this resource.
+	// Etag: Output only. Etag of this resource.
 	Etag string `json:"etag,omitempty"`
 	// EventId: Serialized EventId of the request which produced this response.
-	EventId string             `json:"eventId,omitempty"`
-	Items   []*LiveChatMessage `json:"items,omitempty"`
-	// Kind: Identifies what kind of resource this is. Value: the fixed string
-	// "youtube#liveChatMessageListResponse".
-	Kind          string `json:"kind,omitempty"`
+	EventId string `json:"eventId,omitempty"`
+	// Items: A list of messages. Each item is a `liveChatMessage` resource.
+	Items []*LiveChatMessage `json:"items,omitempty"`
+	// Kind: Output only. Identifies what kind of resource this is. Value: the
+	// fixed string "youtube#liveChatMessageListResponse".
+	Kind string `json:"kind,omitempty"`
+	// NextPageToken: The token to pass as the `pageToken` parameter to retrieve
+	// the next page of messages, or to reopen `liveChatMessages.streamList` after
+	// the server closes the stream or your client disconnects.
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// OfflineAt: The date and time when the underlying stream went offline.
 	OfflineAt string `json:"offlineAt,omitempty"`
 	// PageInfo: General pagination information.
 	PageInfo *PageInfo `json:"pageInfo,omitempty"`
-	// PollingIntervalMillis: The amount of time the client should wait before
-	// polling again.
+	// PollingIntervalMillis: The amount of time, in milliseconds, that the client
+	// should wait before polling again. Returned by `liveChatMessages.list` only;
+	// omitted by `liveChatMessages.streamList`.
 	PollingIntervalMillis int64            `json:"pollingIntervalMillis,omitempty"`
 	TokenPagination       *TokenPagination `json:"tokenPagination,omitempty"`
 	// VisitorId: Identifies the visitor.
@@ -5126,86 +5410,130 @@ func (s LiveChatMessageRetractedDetails) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// LiveChatMessageSnippet: Next ID: 35
 type LiveChatMessageSnippet struct {
-	// AuthorChannelId: The ID of the user that authored this message, this field
-	// is not always filled. textMessageEvent - the user that wrote the message
-	// fanFundingEvent - the user that funded the broadcast newSponsorEvent - the
-	// user that just became a sponsor memberMilestoneChatEvent - the member that
-	// sent the message membershipGiftingEvent - the user that made the purchase
-	// giftMembershipReceivedEvent - the user that received the gift membership
-	// messageDeletedEvent - the moderator that took the action. Unused.
-	// messageRetractedEvent - the author that retracted their message. Unused.
-	// userBannedEvent - the moderator that took the action superChatEvent - the
-	// user that made the purchase superStickerEvent - the user that made the
-	// purchase pollEvent - the user that created the poll
+	// AuthorChannelId: Output only. The ID of the user associated with authoring
+	// this message. This field is populated based on `snippet.type`: *
+	// `textMessageEvent`: The user who wrote the message. * `tombstone`: The
+	// original author of the deleted message. * `sponsorOnlyModeStartedEvent` and
+	// `sponsorOnlyModeEndedEvent`: The channel owner. * `superChatEvent`: The user
+	// who purchased the Super Chat. * `superStickerEvent`: The user who purchased
+	// the Super Sticker. * `newSponsorEvent`: The user who joined or upgraded a
+	// membership. * `memberMilestoneChatEvent`: The member who sent the milestone
+	// message. * `membershipGiftingEvent`: The user who purchased the gift
+	// memberships. * `giftMembershipReceivedEvent`: The user who received the gift
+	// membership. * `userBannedEvent`: The moderator who took the ban or timeout
+	// action. * `pollEvent`: The user who created the poll. * `giftEvent`: The
+	// user who sent the gift. * `fanFundingEvent` (deprecated): The user who
+	// funded the broadcast.
 	AuthorChannelId string `json:"authorChannelId,omitempty"`
-	// DisplayMessage: Contains a string that can be displayed to the user. If this
-	// field is not present the message is silent, at the moment only messages of
-	// type TOMBSTONE and CHAT_ENDED_EVENT are silent.
+	// DisplayMessage: Output only. Contains a string that can be displayed to
+	// users. Omitted for silent events that have no display message, such as
+	// `tombstone`, `userBannedEvent`, and `pollEvent`.
 	DisplayMessage string `json:"displayMessage,omitempty"`
-	// FanFundingEventDetails: Details about the funding event, this is only set if
-	// the type is `fanFundingEvent`.
+	// FanFundingEventDetails: Output only. Deprecated: As of February 28, 2017,
+	// `liveChatMessage` resources no longer return details for Fan Funding events.
+	// Only set if `snippet.type` is `fanFundingEvent`.
 	FanFundingEventDetails *LiveChatFanFundingEventDetails `json:"fanFundingEventDetails,omitempty"`
-	// GiftDetails: Details about the gift event, this is only set if the type is
-	// `giftEvent`.
+	// GiftDetails: Output only. Details about the gift event. Only set if
+	// `snippet.type` is `giftEvent`.
 	GiftDetails *LiveChatGiftDetails `json:"giftDetails,omitempty"`
-	// GiftMembershipReceivedDetails: Details about the Gift Membership Received
-	// event, this is only set if the type is `giftMembershipReceivedEvent`.
+	// GiftMembershipReceivedDetails: Output only. Details about the Gift
+	// Membership Received event. Only set if `snippet.type` is
+	// `giftMembershipReceivedEvent`.
 	GiftMembershipReceivedDetails *LiveChatGiftMembershipReceivedDetails `json:"giftMembershipReceivedDetails,omitempty"`
-	// HasDisplayContent: Whether the message has display content that should be
-	// displayed to users.
-	HasDisplayContent bool   `json:"hasDisplayContent,omitempty"`
-	LiveChatId        string `json:"liveChatId,omitempty"`
-	// MemberMilestoneChatDetails: Details about the Member Milestone Chat event,
-	// this is only set if the type is `memberMilestoneChatEvent`.
+	// HasDisplayContent: Output only. Whether the message has display content that
+	// should be displayed to users.
+	HasDisplayContent bool `json:"hasDisplayContent,omitempty"`
+	// LiveChatId: The ID that uniquely identifies the live chat associated with
+	// this message. The live chat ID for a broadcast appears in the liveBroadcast
+	// (https://developers.google.com/youtube/data/reference/rest/v3/liveBroadcasts#LiveBroadcast)
+	// resource's `snippet.liveChatId` property or the video
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos#Video.FIELDS.live_streaming_details)
+	// resource's `liveStreamingDetails.activeLiveChatId` property.
+	LiveChatId string `json:"liveChatId,omitempty"`
+	// MemberMilestoneChatDetails: Output only. Details about the Member Milestone
+	// Chat
+	// (https://support.google.com/youtube/answer/9072033#zippy=%2Cother-updates%2Cmonetization)
+	// event. Only set if `snippet.type` is `memberMilestoneChatEvent`.
 	MemberMilestoneChatDetails *LiveChatMemberMilestoneChatDetails `json:"memberMilestoneChatDetails,omitempty"`
-	// MembershipGiftingDetails: Details about the Membership Gifting event, this
-	// is only set if the type is `membershipGiftingEvent`.
+	// MembershipGiftingDetails: Output only. Details about the Membership Gifting
+	// event. Only set if `snippet.type` is `membershipGiftingEvent`.
 	MembershipGiftingDetails *LiveChatMembershipGiftingDetails `json:"membershipGiftingDetails,omitempty"`
 	MessageDeletedDetails    *LiveChatMessageDeletedDetails    `json:"messageDeletedDetails,omitempty"`
 	MessageRetractedDetails  *LiveChatMessageRetractedDetails  `json:"messageRetractedDetails,omitempty"`
-	// NewSponsorDetails: Details about the New Member Announcement event, this is
-	// only set if the type is `newSponsorEvent`. The term "member" replaces
-	// "sponsor".
+	// NewSponsorDetails: Output only. Details about the New Member Announcement
+	// event. Only set if `snippet.type` is `newSponsorEvent`. The term "member"
+	// replaces "sponsor".
 	NewSponsorDetails *LiveChatNewSponsorDetails `json:"newSponsorDetails,omitempty"`
-	// PollDetails: Details about the poll event, this is only set if the type is
+	// PollDetails: Details about the poll event. Only set if `snippet.type` is
 	// `pollEvent`.
 	PollDetails *LiveChatPollDetails `json:"pollDetails,omitempty"`
 	// PublishedAt: The date and time when the message was orignally published.
 	PublishedAt string `json:"publishedAt,omitempty"`
-	// SuperChatDetails: Details about the Super Chat event, this is only set if
-	// the type is `superChatEvent`.
+	// SuperChatDetails: Output only. Details about the Super Chat event. Only set
+	// if `snippet.type` is `superChatEvent`.
 	SuperChatDetails *LiveChatSuperChatDetails `json:"superChatDetails,omitempty"`
-	// SuperStickerDetails: Details about the Super Sticker event, this is only set
-	// if the type is `superStickerEvent`.
+	// SuperStickerDetails: Output only. Details about the Super Sticker event.
+	// Only set if `snippet.type` is `superStickerEvent`.
 	SuperStickerDetails *LiveChatSuperStickerDetails `json:"superStickerDetails,omitempty"`
-	// TextMessageDetails: Details about the text message, this is only set if the
-	// type is `textMessageEvent`.
+	// TextMessageDetails: Details about the text message. Only set if
+	// `snippet.type` is `textMessageEvent`.
 	TextMessageDetails *LiveChatTextMessageDetails `json:"textMessageDetails,omitempty"`
-	// Type: The type of message, this will always be present, it determines the
-	// contents of the message as well as which fields will be present.
+	// Type: The type of message. This property is always present and determines
+	// the contents of the message and which fields appear in the resource. *
+	// `textMessageEvent`: A user sent a text message. * `tombstone`: Signifies
+	// that a message used to exist with this ID and publish time, but has since
+	// been deleted. Only `snippet.liveChatId`, `snippet.type`,
+	// `snippet.authorChannelId`, and `snippet.publishedAt` are populated. Removed
+	// `superChatEvent`, `superStickerEvent`, `newSponsorEvent`,
+	// `membershipGiftingEvent`, `giftMembershipReceivedEvent`, and `giftEvent`
+	// messages are omitted instead of returning tombstones; removed
+	// `memberMilestoneChatEvent` messages return tombstones. * `fanFundingEvent`:
+	// Deprecated. As of February 28, 2017, `liveChatMessage` resources no longer
+	// return Fan Funding events. * `chatEndedEvent`: Legacy event type no longer
+	// emitted by the API. Once a live chat ends, requests return HTTP 403
+	// `liveChatEnded`. * `sponsorOnlyModeStartedEvent`: The chat entered
+	// members-only mode, restricting new messages to channel members. Includes
+	// localized text in `snippet.displayMessage`. * `sponsorOnlyModeEndedEvent`:
+	// The chat exited members-only mode, allowing non-members to send messages.
+	// Includes localized text in `snippet.displayMessage`. * `newSponsorEvent`: A
+	// viewer joined or upgraded a channel membership. `snippet.authorChannelId`
+	// and `authorDetails` identify the member. * `memberMilestoneChatEvent`: A
+	// channel member sent a Member Milestone Chat
+	// (https://support.google.com/youtube/answer/9072033#zippy=%2Cother-updates%2Cmonetization).
+	// * `membershipGiftingEvent`: A user purchased gift memberships for other
+	// viewers. * `giftMembershipReceivedEvent`: A viewer received a gift
+	// membership. * `userBannedEvent`: A moderator banned or timed out a user.
+	// `snippet.authorChannelId` and `authorDetails` identify the moderator. *
+	// `superChatEvent`: A user purchased a Super Chat. * `superStickerEvent`: A
+	// user purchased a Super Sticker. * `pollEvent`: A live poll was created or
+	// closed. * `giftEvent`: A user redeemed Jewels for a virtual gift.
 	//
 	// Possible values:
 	//   "invalidType"
-	//   "textMessageEvent"
-	//   "tombstone"
-	//   "fanFundingEvent"
-	//   "chatEndedEvent"
-	//   "sponsorOnlyModeStartedEvent"
-	//   "sponsorOnlyModeEndedEvent"
-	//   "newSponsorEvent"
-	//   "memberMilestoneChatEvent"
-	//   "membershipGiftingEvent"
-	//   "giftMembershipReceivedEvent"
+	//   "textMessageEvent" - A user sent a text message.
+	//   "tombstone" - Signifies that a message was deleted after creation.
+	//   "fanFundingEvent" - Deprecated: Fan Funding events are no longer returned.
+	//   "chatEndedEvent" - Legacy event type no longer emitted by the API.
+	//   "sponsorOnlyModeStartedEvent" - The chat entered members-only mode.
+	//   "sponsorOnlyModeEndedEvent" - The chat exited members-only mode.
+	//   "newSponsorEvent" - A viewer joined or upgraded a channel membership.
+	//   "memberMilestoneChatEvent" - A channel member sent a Member Milestone
+	// Chat.
+	//   "membershipGiftingEvent" - A user purchased gift memberships for other
+	// viewers.
+	//   "giftMembershipReceivedEvent" - A viewer received a gift membership.
 	//   "messageDeletedEvent"
 	//   "messageRetractedEvent"
-	//   "userBannedEvent"
-	//   "superChatEvent"
-	//   "superStickerEvent"
-	//   "pollEvent"
+	//   "userBannedEvent" - A moderator banned or timed out a user.
+	//   "superChatEvent" - A user purchased a Super Chat.
+	//   "superStickerEvent" - A user purchased a Super Sticker.
+	//   "pollEvent" - A live poll was created or closed.
 	//   "giftEvent" - A virtual gift sent by a viewer to support a creator.
-	Type              string                            `json:"type,omitempty"`
+	Type string `json:"type,omitempty"`
+	// UserBannedDetails: Output only. Details about a user banned or timed out
+	// from the live chat and details about the ban. Only set if `snippet.type` is
+	// `userBannedEvent`.
 	UserBannedDetails *LiveChatUserBannedMessageDetails `json:"userBannedDetails,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AuthorChannelId") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -5226,17 +5554,21 @@ func (s LiveChatMessageSnippet) MarshalJSON() ([]byte, error) {
 }
 
 // LiveChatModerator: A *liveChatModerator* resource represents a moderator for
-// a YouTube live chat. A chat moderator has the ability to ban/unban users
-// from a chat, remove message, etc.
+// a YouTube live chat. A chat moderator has the ability to ban or unban users
+// from a chat, remove messages, and perform other administrative actions for
+// the live chat.
 type LiveChatModerator struct {
-	// Etag: Etag of this resource.
+	// Etag: Output only. Etag of this resource.
 	Etag string `json:"etag,omitempty"`
-	// Id: The ID that YouTube assigns to uniquely identify the moderator.
+	// Id: Output only. The ID that YouTube assigns to uniquely identify the
+	// moderator for a specific live chat. Pass this value to
+	// `liveChatModerators.delete`.
 	Id string `json:"id,omitempty"`
-	// Kind: Identifies what kind of resource this is. Value: the fixed string
-	// "youtube#liveChatModerator".
+	// Kind: Output only. Identifies what kind of resource this is. Value: the
+	// fixed string "youtube#liveChatModerator".
 	Kind string `json:"kind,omitempty"`
-	// Snippet: The snippet object contains basic details about the moderator.
+	// Snippet: Required. The snippet object contains basic details about the
+	// moderator.
 	Snippet *LiveChatModeratorSnippet `json:"snippet,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -5302,9 +5634,19 @@ func (s LiveChatModeratorListResponse) MarshalJSON() ([]byte, error) {
 }
 
 type LiveChatModeratorSnippet struct {
-	// LiveChatId: The ID of the live chat this moderator can act on.
+	// LiveChatId: Required. Input only. The ID of a live chat on the channel that
+	// the moderator has privileges to administer. The moderator role applies to
+	// all live chats on that channel. The live chat ID associated with a broadcast
+	// is returned in the liveBroadcast
+	// (https://developers.google.com/youtube/data/reference/rest/v3/liveBroadcasts#LiveBroadcast)
+	// resource's `snippet.liveChatId` property. Specify this property in
+	// `liveChatModerators.insert` requests. API responses don't populate this
+	// property.
 	LiveChatId string `json:"liveChatId,omitempty"`
-	// ModeratorDetails: Details about the moderator.
+	// ModeratorDetails: Required. Details about the moderator. In
+	// `liveChatModerators.insert` requests, set only `channelId`; the API
+	// populates `channelUrl`, `displayName`, and `profileImageUrl` in the
+	// response.
 	ModeratorDetails *ChannelProfileDetails `json:"moderatorDetails,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "LiveChatId") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -5325,12 +5667,13 @@ func (s LiveChatModeratorSnippet) MarshalJSON() ([]byte, error) {
 }
 
 type LiveChatNewSponsorDetails struct {
-	// IsUpgrade: If the viewer just had upgraded from a lower level. For viewers
-	// that were not members at the time of purchase, this field is false.
+	// IsUpgrade: Whether the viewer upgraded from a lower membership level. Set to
+	// `true` on upgrades; omitted or `false` when the viewer wasn't a member at
+	// the time of purchase.
 	IsUpgrade bool `json:"isUpgrade,omitempty"`
-	// MemberLevelName: The name of the Level that the viewer just had joined. The
-	// Level names are defined by the YouTube channel offering the Membership. In
-	// some situations this field isn't filled.
+	// MemberLevelName: The name of the level that the viewer joined. Level names
+	// are defined by the YouTube channel offering the membership. In some
+	// situations this field isn't filled.
 	MemberLevelName string `json:"memberLevelName,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "IsUpgrade") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -5351,11 +5694,15 @@ func (s LiveChatNewSponsorDetails) MarshalJSON() ([]byte, error) {
 }
 
 type LiveChatPollDetails struct {
+	// Metadata: Metadata for the live poll, including the question and options.
 	Metadata *LiveChatPollDetailsPollMetadata `json:"metadata,omitempty"`
+	// Status: Output only. The poll's lifecycle status: `active` while open for
+	// voting, or `closed` once ended. Do not set this field when creating a poll.
+	//
 	// Possible values:
 	//   "unknown"
-	//   "active"
-	//   "closed"
+	//   "active" - The poll is open for voting.
+	//   "closed" - The poll has ended.
 	Status string `json:"status,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Metadata") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -5376,9 +5723,12 @@ func (s LiveChatPollDetails) MarshalJSON() ([]byte, error) {
 }
 
 type LiveChatPollDetailsPollMetadata struct {
-	// Options: The options will be returned in the order that is displayed in 1P
-	Options      []*LiveChatPollDetailsPollMetadataPollOption `json:"options,omitempty"`
-	QuestionText string                                       `json:"questionText,omitempty"`
+	// Options: The list of poll choices, returned in display order. When creating
+	// a poll, provide between 2 and 4 options.
+	Options []*LiveChatPollDetailsPollMetadataPollOption `json:"options,omitempty"`
+	// QuestionText: The question text for the live poll. Maximum length is 100
+	// characters.
+	QuestionText string `json:"questionText,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Options") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
 	// omitted from API requests. See
@@ -5398,8 +5748,14 @@ func (s LiveChatPollDetailsPollMetadata) MarshalJSON() ([]byte, error) {
 }
 
 type LiveChatPollDetailsPollMetadataPollOption struct {
+	// OptionText: The text displayed for this poll choice. Maximum length is 35
+	// characters.
 	OptionText string `json:"optionText,omitempty"`
-	Tally      int64  `json:"tally,omitempty,string"`
+	// Tally: Output only. The vote count for this poll option. For an active poll,
+	// present only when the request is authorized by the channel owner or a user
+	// who has voted; for a closed poll, present with the final vote count. Do not
+	// set this field when creating a poll.
+	Tally int64 `json:"tally,omitempty,string"`
 	// ForceSendFields is a list of field names (e.g. "OptionText") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -5419,16 +5775,23 @@ func (s LiveChatPollDetailsPollMetadataPollOption) MarshalJSON() ([]byte, error)
 }
 
 type LiveChatSuperChatDetails struct {
-	// AmountDisplayString: A rendered string that displays the fund amount and
-	// currency to the user.
+	// AmountDisplayString: A rendered string that displays the purchase amount and
+	// currency (for example, `$1.00`) to the user.
 	AmountDisplayString string `json:"amountDisplayString,omitempty"`
-	// AmountMicros: The amount purchased by the user, in micros (1,750,000 micros
-	// = 1.75).
+	// AmountMicros: The amount purchased by the user, in micros of the purchase
+	// currency (1,750,000 micros = 1.75).
 	AmountMicros uint64 `json:"amountMicros,omitempty,string"`
-	// Currency: The currency in which the purchase was made.
+	// Currency: The currency in which the purchase was made, specified as an ISO
+	// 4217 (https://en.wikipedia.org/wiki/ISO_4217) currency code.
 	Currency string `json:"currency,omitempty"`
-	// Tier: The tier in which the amount belongs. Lower amounts belong to lower
-	// tiers. The lowest tier is `1`.
+	// Tier: The tier for the paid message, matching the `snippet.messageType`
+	// property in a superChatEvent
+	// (https://developers.google.com/youtube/data/reference/rest/v3/superChatEvents#SuperChatEvent)
+	// resource. The tier is based on the purchase amount and determines the
+	// highlight color in the live chat UI, maximum message length, and ticker pin
+	// duration. Super Chat tiers are documented in the YouTube Help Center
+	// (https://support.google.com/youtube/answer/7277005); the lowest purchase
+	// amount is tier `1`.
 	Tier int64 `json:"tier,omitempty"`
 	// UserComment: The comment added by the user to this Super Chat event.
 	UserComment string `json:"userComment,omitempty"`
@@ -5451,18 +5814,26 @@ func (s LiveChatSuperChatDetails) MarshalJSON() ([]byte, error) {
 }
 
 type LiveChatSuperStickerDetails struct {
-	// AmountDisplayString: A rendered string that displays the fund amount and
-	// currency to the user.
+	// AmountDisplayString: A rendered string that displays the purchase amount and
+	// currency (for example, `$1.00`) to the user.
 	AmountDisplayString string `json:"amountDisplayString,omitempty"`
-	// AmountMicros: The amount purchased by the user, in micros (1,750,000 micros
-	// = 1.75).
+	// AmountMicros: The amount purchased by the user, in micros of the purchase
+	// currency (1,750,000 micros = 1.75).
 	AmountMicros uint64 `json:"amountMicros,omitempty,string"`
-	// Currency: The currency in which the purchase was made.
+	// Currency: The currency in which the purchase was made, specified as an ISO
+	// 4217 (https://en.wikipedia.org/wiki/ISO_4217) currency code.
 	Currency string `json:"currency,omitempty"`
 	// SuperStickerMetadata: Information about the Super Sticker.
 	SuperStickerMetadata *SuperStickerMetadata `json:"superStickerMetadata,omitempty"`
-	// Tier: The tier in which the amount belongs. Lower amounts belong to lower
-	// tiers. The lowest tier is `1`.
+	// Tier: The tier for the paid message, matching the `snippet.messageType`
+	// property in a superChatEvent
+	// (https://developers.google.com/youtube/data/reference/rest/v3/superChatEvents#SuperChatEvent)
+	// resource. The tier is based on the purchase amount and determines the
+	// highlight color in the live chat UI, maximum message length, and ticker pin
+	// duration. Super Chat tiers, which also cover Super Stickers, are documented
+	// in the YouTube Help Center
+	// (https://support.google.com/youtube/answer/7277005); the lowest purchase
+	// amount is tier `1`.
 	Tier int64 `json:"tier,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AmountDisplayString") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -5504,14 +5875,14 @@ func (s LiveChatTextMessageDetails) MarshalJSON() ([]byte, error) {
 }
 
 type LiveChatUserBannedMessageDetails struct {
-	// BanDurationSeconds: The duration of the ban. This property is only present
-	// if the `banType` is `temporary`.
+	// BanDurationSeconds: The duration of the ban, in seconds. This property is
+	// only present if `banType` is `temporary`.
 	BanDurationSeconds uint64 `json:"banDurationSeconds,omitempty,string"`
-	// BanType: The type of ban.
+	// BanType: The type of ban. Valid values are `permanent` and `temporary`.
 	//
 	// Possible values:
-	//   "permanent"
-	//   "temporary"
+	//   "permanent" - The user is permanently banned from the live chat.
+	//   "temporary" - The user is temporarily timed out from the live chat.
 	BanType string `json:"banType,omitempty"`
 	// BannedUserDetails: The details of the user that was banned.
 	BannedUserDetails *ChannelProfileDetails `json:"bannedUserDetails,omitempty"`
@@ -5533,26 +5904,32 @@ func (s LiveChatUserBannedMessageDetails) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// LiveStream: A live stream describes a live ingestion point.
+// LiveStream: A `liveStream` resource contains information about the video
+// stream that you are transmitting to YouTube. The stream provides the content
+// that is broadcast to YouTube users. Once created, a `liveStream` resource
+// can be bound to one or more `liveBroadcast`
+// (https://developers.google.com/youtube/data/reference/rest/v3/liveBroadcasts)
+// resources.
 type LiveStream struct {
-	// Cdn: The cdn object defines the live stream's content delivery network (CDN)
-	// settings. These settings provide details about the manner in which you
+	// Cdn: The `cdn` object defines the live stream's content delivery network
+	// (CDN) settings. These settings provide details about the manner in which you
 	// stream your content to YouTube.
 	Cdn *CdnSettings `json:"cdn,omitempty"`
-	// ContentDetails: The content_details object contains information about the
+	// ContentDetails: The `contentDetails` object contains information about the
 	// stream, including the closed captions ingestion URL.
 	ContentDetails *LiveStreamContentDetails `json:"contentDetails,omitempty"`
-	// Etag: Etag of this resource.
+	// Etag: Output only. Etag of this resource.
 	Etag string `json:"etag,omitempty"`
 	// Id: The ID that YouTube assigns to uniquely identify the stream.
 	Id string `json:"id,omitempty"`
-	// Kind: Identifies what kind of resource this is. Value: the fixed string
-	// "youtube#liveStream".
+	// Kind: Output only. Identifies what kind of resource this is. Value: the
+	// fixed string "youtube#liveStream".
 	Kind string `json:"kind,omitempty"`
-	// Snippet: The snippet object contains basic details about the stream,
+	// Snippet: The `snippet` object contains basic details about the stream,
 	// including its channel, title, and description.
 	Snippet *LiveStreamSnippet `json:"snippet,omitempty"`
-	// Status: The status object contains information about live stream's status.
+	// Status: The `status` object contains information about the live stream's
+	// status.
 	Status *LiveStreamStatus `json:"status,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -5576,18 +5953,32 @@ func (s LiveStream) MarshalJSON() ([]byte, error) {
 }
 
 type LiveStreamConfigurationIssue struct {
-	// Description: The long-form description of the issue and how to resolve it.
+	// Description: Output only. A detailed description of the issue and, when
+	// possible, how to resolve it. See Configuration Issues for LiveStream
+	// Resources
+	// (https://developers.google.com/youtube/data/reference/rest/v3/liveStreams/health_status_messages)
+	// for details.
 	Description string `json:"description,omitempty"`
-	// Reason: The short-form reason for this issue.
+	// Reason: Output only. A short description of the issue. See Configuration
+	// Issues for LiveStream Resources
+	// (https://developers.google.com/youtube/data/reference/rest/v3/liveStreams/health_status_messages)
+	// for the reason associated with each issue type.
 	Reason string `json:"reason,omitempty"`
-	// Severity: How severe this issue is to the stream.
+	// Severity: Output only. Indicates how severe the issue is to the stream.
+	// `info` means the video is broadcast to viewers with no adverse effect on
+	// performance; `warning` means the video is broadcast to viewers, but
+	// performance isn't optimal; `error` means the video can't be broadcast to
+	// viewers.
 	//
 	// Possible values:
 	//   "info"
 	//   "warning"
 	//   "error"
 	Severity string `json:"severity,omitempty"`
-	// Type: The kind of error happening.
+	// Type: Output only. Identifies the type of configuration issue affecting the
+	// stream. See Configuration Issues for LiveStream Resources
+	// (https://developers.google.com/youtube/data/reference/rest/v3/liveStreams/health_status_messages)
+	// for issue details. The `videoResolutionSuboptimal` enum value isn't emitted.
 	//
 	// Possible values:
 	//   "gopSizeOver"
@@ -5645,23 +6036,24 @@ func (s LiveStreamConfigurationIssue) MarshalJSON() ([]byte, error) {
 
 // LiveStreamContentDetails: Detailed settings of a stream.
 type LiveStreamContentDetails struct {
-	// ClosedCaptionsIngestionUrl: The ingestion URL where the closed captions of
-	// this stream are sent.
+	// ClosedCaptionsIngestionUrl: Output only. The ingestion URL where the closed
+	// captions of this stream are sent.
 	ClosedCaptionsIngestionUrl string `json:"closedCaptionsIngestionUrl,omitempty"`
 	// IsReusable: Indicates whether the stream is reusable, which means that it
 	// can be bound to multiple broadcasts. It is common for broadcasters to reuse
 	// the same stream for many different broadcasts if those broadcasts occur at
-	// different times. If you set this value to false, then the stream will not be
-	// reusable, which means that it can only be bound to one broadcast.
-	// Non-reusable streams differ from reusable streams in the following ways: * A
-	// non-reusable stream can only be bound to one broadcast. * A non-reusable
-	// stream might be deleted by an automated process after the broadcast ends. *
-	// The `liveStreams.list`
-	// (https://developers.google.com/youtube/data/live/reference/rest/v3/liveStreams/list)
-	// method does not list non-reusable streams if you call the method and set the
-	// mine parameter to true. The only way to use that method to retrieve the
-	// resource for a non-reusable stream is to use the id parameter to identify
-	// the stream.
+	// different times. The default value is `true`, and this property can't be
+	// changed after the stream is created. If you set this value to `false`, the
+	// stream isn't reusable, which means that it can only be bound to one
+	// broadcast. Non-reusable streams differ from reusable streams in the
+	// following ways: * A non-reusable stream can only be bound to one broadcast.
+	// * A non-reusable stream might be deleted by an automated process after the
+	// broadcast ends. * The `liveStreams.list`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/liveStreams/list)
+	// method doesn't list non-reusable streams if you call the method and set the
+	// `mine` parameter to `true`. The only way to retrieve the resource for a
+	// non-reusable stream using that method is to specify the stream's `id`
+	// parameter.
 	IsReusable bool `json:"isReusable,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ClosedCaptionsIngestionUrl")
 	// to unconditionally include in API requests. By default, fields with empty or
@@ -5682,11 +6074,21 @@ func (s LiveStreamContentDetails) MarshalJSON() ([]byte, error) {
 }
 
 type LiveStreamHealthStatus struct {
-	// ConfigurationIssues: The configurations issues on this stream
+	// ConfigurationIssues: Output only. A list of configuration issues affecting
+	// the stream.
 	ConfigurationIssues []*LiveStreamConfigurationIssue `json:"configurationIssues,omitempty"`
-	// LastUpdateTimeSeconds: The last time this status was updated (in seconds)
+	// LastUpdateTimeSeconds: Output only. The last time that the stream's health
+	// status was updated, as a UNIX timestamp in seconds. The API doesn't populate
+	// this field.
 	LastUpdateTimeSeconds uint64 `json:"lastUpdateTimeSeconds,omitempty,string"`
-	// Status: The status code of this stream
+	// Status: Output only. The health status code of the stream. Live health data
+	// is populated only when `status.streamStatus` is `active`; otherwise the
+	// value is `noData`. Valid values: `good` (no configuration issues with
+	// severity `warning` or worse), `ok` (one or more configuration issues with
+	// severity `warning`, and none with severity `error`), `bad` (one or more
+	// configuration issues with severity `error`), and `noData` (YouTube's live
+	// streaming servers have no health information for the stream). The `revoked`
+	// enum value isn't returned.
 	//
 	// Possible values:
 	//   "good"
@@ -5725,8 +6127,9 @@ type LiveStreamListResponse struct {
 	Kind string `json:"kind,omitempty"`
 	// NextPageToken: The token that can be used as the value of the pageToken
 	// parameter to retrieve the next page in the result set.
-	NextPageToken string    `json:"nextPageToken,omitempty"`
-	PageInfo      *PageInfo `json:"pageInfo,omitempty"`
+	NextPageToken string `json:"nextPageToken,omitempty"`
+	// PageInfo: Encapsulates paging information for the result set.
+	PageInfo *PageInfo `json:"pageInfo,omitempty"`
 	// PrevPageToken: The token that can be used as the value of the pageToken
 	// parameter to retrieve the previous page in the result set.
 	PrevPageToken   string           `json:"prevPageToken,omitempty"`
@@ -5755,17 +6158,22 @@ func (s LiveStreamListResponse) MarshalJSON() ([]byte, error) {
 }
 
 type LiveStreamSnippet struct {
-	// ChannelId: The ID that YouTube uses to uniquely identify the channel that is
-	// transmitting the stream.
+	// ChannelId: Output only. The ID that YouTube uses to uniquely identify the
+	// channel that is transmitting the stream.
 	ChannelId string `json:"channelId,omitempty"`
-	// Description: The stream's description. The value cannot be longer than 10000
-	// characters.
-	Description     string `json:"description,omitempty"`
-	IsDefaultStream bool   `json:"isDefaultStream,omitempty"`
+	// Description: The stream's description. The value can't exceed 10,000 bytes
+	// (UTF-8 encoded) and can't contain `<` or `>` characters. Leading and
+	// trailing whitespace is trimmed.
+	Description string `json:"description,omitempty"`
+	// IsDefaultStream: Output only. Deprecated: Indicates whether this stream is
+	// the channel's default stream. YouTube stopped creating default streams in
+	// October 2020, so this value is `false` for streams created after that time.
+	IsDefaultStream bool `json:"isDefaultStream,omitempty"`
 	// PublishedAt: The date and time that the stream was created.
 	PublishedAt string `json:"publishedAt,omitempty"`
 	// Title: The stream's title. The value must be between 1 and 128 characters
-	// long.
+	// long and can't contain `<` or `>` characters. Leading and trailing
+	// whitespace is trimmed.
 	Title string `json:"title,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ChannelId") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -5787,8 +6195,16 @@ func (s LiveStreamSnippet) MarshalJSON() ([]byte, error) {
 
 // LiveStreamStatus: Brief description of the live stream status.
 type LiveStreamStatus struct {
-	// HealthStatus: The health status of the stream.
+	// HealthStatus: Output only. Contains information about the live stream's
+	// health status, which helps identify, diagnose, and resolve streaming
+	// problems.
 	HealthStatus *LiveStreamHealthStatus `json:"healthStatus,omitempty"`
+	// StreamStatus: Output only. The stream's status. The API returns `ready` (the
+	// stream has valid CDN settings), `active` (YouTube is receiving data on the
+	// stream), or `inactive` (YouTube isn't receiving data on the stream). Legacy
+	// enum values `created` (stream created without valid CDN settings) and
+	// `error` (an error condition exists on the stream) aren't returned.
+	//
 	// Possible values:
 	//   "created"
 	//   "ready"
@@ -5858,16 +6274,22 @@ func (s LocalizedString) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// Member: A *member* resource represents a member for a YouTube channel. A
-// member provides recurring monetary support to a creator and receives special
-// benefits.
+// Member: A `member` resource represents a channel member for a YouTube
+// channel. A member provides recurring monetary support to a creator and
+// receives special benefits. For example, members can chat when the creator
+// turns on members-only mode for a chat. The following access restrictions
+// apply: * Access to the `members` endpoint is limited to YouTube creators who
+// have a dedicated YouTube Partner Manager. * Access requires allowlisting
+// through your YouTube Partner Manager. Because of this allowlisting process,
+// the `youtube.channel-memberships.creator` OAuth scope doesn't go through the
+// standard Google Cloud OAuth verification process.
 type Member struct {
 	// Etag: Etag of this resource.
 	Etag string `json:"etag,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#member".
 	Kind string `json:"kind,omitempty"`
-	// Snippet: The snippet object contains basic details about the member.
+	// Snippet: The `snippet` object contains basic details about the member.
 	Snippet *MemberSnippet `json:"snippet,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Etag") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -5897,9 +6319,14 @@ type MemberListResponse struct {
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#memberListResponse".
 	Kind string `json:"kind,omitempty"`
-	// NextPageToken: The token that can be used as the value of the pageToken
-	// parameter to retrieve the next page in the result set.
-	NextPageToken   string           `json:"nextPageToken,omitempty"`
+	// NextPageToken: The token that can be used as the value of the `pageToken`
+	// parameter to retrieve the next page in the result set. Tokens expire after a
+	// limited time and return HTTP 400 `invalidPageToken` if reused after
+	// expiration. If a token expires, discard it and call the API without
+	// `pageToken` to start a new request.
+	NextPageToken string `json:"nextPageToken,omitempty"`
+	// PageInfo: The `pageInfo` object encapsulates paging information for the
+	// result set.
 	PageInfo        *PageInfo        `json:"pageInfo,omitempty"`
 	TokenPagination *TokenPagination `json:"tokenPagination,omitempty"`
 	// VisitorId: The visitorId identifies the visitor.
@@ -5926,11 +6353,20 @@ func (s MemberListResponse) MarshalJSON() ([]byte, error) {
 }
 
 type MemberSnippet struct {
-	// CreatorChannelId: The id of the channel that's offering memberships.
+	// CreatorChannelId: The YouTube channel ID of the creator that offers
+	// memberships.
 	CreatorChannelId string `json:"creatorChannelId,omitempty"`
-	// MemberDetails: Details about the member.
+	// MemberDetails: Profile data about the YouTube channel paying for the
+	// membership. A channel can have members whose profile data is unavailable
+	// (for example, members who deleted their channels while still paying for
+	// memberships). API responses include `member` resources for those members to
+	// keep counts accurate, omitting `memberDetails` (so `channelId` isn't
+	// available as a unique identifier) while still populating
+	// `membershipsDetails`. When populated, `memberDetails.displayName` returns
+	// the member channel's `@handle`, and `memberDetails.channelId` uniquely
+	// identifies the member.
 	MemberDetails *ChannelProfileDetails `json:"memberDetails,omitempty"`
-	// MembershipsDetails: Details about the user's membership.
+	// MembershipsDetails: Membership details for the member channel.
 	MembershipsDetails *MembershipsDetails `json:"membershipsDetails,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "CreatorChannelId") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -5951,21 +6387,38 @@ func (s MemberSnippet) MarshalJSON() ([]byte, error) {
 }
 
 type MembershipsDetails struct {
-	// AccessibleLevels: Ids of all levels that the user has access to. This
-	// includes the currently active level and all other levels that are included
-	// because of a higher purchase.
+	// AccessibleLevels: IDs of all membership levels that the member can access,
+	// including the active level and all lower levels included through that
+	// membership.
 	AccessibleLevels []string `json:"accessibleLevels,omitempty"`
-	// HighestAccessibleLevel: Id of the highest level that the user has access to
-	// at the moment.
+	// HighestAccessibleLevel: The ID of the highest membership level that the
+	// member channel can access. Corresponds to the `id`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/membershipsLevels#id)
+	// property of a `membershipsLevel` resource.
 	HighestAccessibleLevel string `json:"highestAccessibleLevel,omitempty"`
-	// HighestAccessibleLevelDisplayName: Display name for the highest level that
-	// the user has access to at the moment.
+	// HighestAccessibleLevelDisplayName: The display name of the highest
+	// membership level that the member channel can access. Corresponds to the
+	// `snippet.levelDetails.displayName` property of a `membershipsLevel`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/membershipsLevels)
+	// resource. Omitted if the level isn't publicly available (for example, if it
+	// was rejected or removed).
 	HighestAccessibleLevelDisplayName string `json:"highestAccessibleLevelDisplayName,omitempty"`
-	// MembershipsDuration: Data about memberships duration without taking into
-	// consideration pricing levels.
+	// MembershipsDuration: Information about the overall duration of the member's
+	// membership without regard to pricing levels. The
+	// `membershipsDurationAtLevels` array contains duration details for each
+	// individual level the member can access. For example, suppose a member joins
+	// at level 1 in January through March, has no membership in April and May,
+	// restarts at level 1 in June, and upgrades to level 2 in August. An API call
+	// in October returns: ```json "membershipsDetails": { "membershipsDuration": {
+	// "memberSince": "2020-06-01T12:00:00.000000Z", "memberTotalDurationMonths": 7
+	// }, "membershipsDurationAtLevels": [ { "level": "level_1_ID", "memberSince":
+	// "2020-06-01T12:00:00.000000Z", "memberTotalDurationMonths": 7 }, { "level":
+	// "level_2_ID", "memberSince": "2020-08-01T12:00:00.000000Z",
+	// "memberTotalDurationMonths": 2 } ] } ```
 	MembershipsDuration *MembershipsDuration `json:"membershipsDuration,omitempty"`
-	// MembershipsDurationAtLevels: Data about memberships duration on particular
-	// pricing levels.
+	// MembershipsDurationAtLevels: Duration details for each membership level that
+	// the member can access. Each item covers a level included in
+	// `accessibleLevels` for which a duration summary is available.
 	MembershipsDurationAtLevels []*MembershipsDurationAtLevel `json:"membershipsDurationAtLevels,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AccessibleLevels") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -5986,12 +6439,15 @@ func (s MembershipsDetails) MarshalJSON() ([]byte, error) {
 }
 
 type MembershipsDuration struct {
-	// MemberSince: The date and time when the user became a continuous member
-	// across all levels.
+	// MemberSince: The date and time when the member's continuous active
+	// membership started across all levels, formatted in UTC ISO 8601
+	// (`YYYY-MM-DDThh:mm:ss.ssssssZ`). Different periods of that continuous
+	// membership might have been spent at different levels.
 	MemberSince string `json:"memberSince,omitempty"`
-	// MemberTotalDurationMonths: The cumulative time the user has been a member
-	// across all levels in complete months (the time is rounded down to the
-	// nearest integer).
+	// MemberTotalDurationMonths: The cumulative number of complete months (rounded
+	// down to the nearest integer) that the user has been a member across all
+	// levels. This total doesn't imply that the membership was continuous for that
+	// entire duration.
 	MemberTotalDurationMonths int64 `json:"memberTotalDurationMonths,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "MemberSince") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -6012,14 +6468,19 @@ func (s MembershipsDuration) MarshalJSON() ([]byte, error) {
 }
 
 type MembershipsDurationAtLevel struct {
-	// Level: Pricing level ID.
+	// Level: The membership level ID. Corresponds to the `id`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/membershipsLevels#id)
+	// property of a `membershipsLevel` resource.
 	Level string `json:"level,omitempty"`
-	// MemberSince: The date and time when the user became a continuous member for
-	// the given level.
+	// MemberSince: The date and time from which the member has continuously had
+	// access to the specified level, formatted in UTC ISO 8601
+	// (`YYYY-MM-DDThh:mm:ss.ssssssZ`). Different periods of access might have been
+	// spent at higher levels.
 	MemberSince string `json:"memberSince,omitempty"`
-	// MemberTotalDurationMonths: The cumulative time the user has been a member
-	// for the given level in complete months (the time is rounded down to the
-	// nearest integer).
+	// MemberTotalDurationMonths: The cumulative number of complete months (rounded
+	// down to the nearest integer) that the user has had access to the specified
+	// level, including time spent at higher levels. This total doesn't imply
+	// continuous access for that entire duration.
 	MemberTotalDurationMonths int64 `json:"memberTotalDurationMonths,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Level") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -6127,23 +6588,25 @@ func (s MembershipsLevelSnippet) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// MonitorStreamInfo: Settings and Info of the monitor stream
+// MonitorStreamInfo: Settings and details of the monitor stream.
 type MonitorStreamInfo struct {
-	// BroadcastStreamDelayMs: If you have set the `enableMonitorStream`
-	// (https://developers.google.com/youtube/data/live/reference/rest/v3/liveBroadcasts#contentDetails.monitorStream.enableMonitorStream)
-	// property to true, then this property determines the length of the live
-	// broadcast delay.
+	// BroadcastStreamDelayMs: Length of the live broadcast delay in milliseconds
+	// when `enableMonitorStream` is `true`. The default value is `0`. Nonzero
+	// delays aren't supported with `low` or `ultraLow` latency. This property is
+	// required in `liveBroadcasts.update` when `part` includes `contentDetails`
+	// and `enableMonitorStream` is `true`.
 	BroadcastStreamDelayMs int64 `json:"broadcastStreamDelayMs,omitempty"`
-	// EmbedHtml: HTML code that embeds a player that plays the monitor stream.
+	// EmbedHtml: Output only. HTML code that embeds a player for the monitor
+	// stream, populated when `enableMonitorStream` is `true`.
 	EmbedHtml string `json:"embedHtml,omitempty"`
-	// EnableMonitorStream: This value determines whether the monitor stream is
-	// enabled for the broadcast. If the monitor stream is enabled, then YouTube
-	// will broadcast the event content on a special stream intended only for the
-	// broadcaster's consumption. The broadcaster can use the stream to review the
-	// event content and also to identify the optimal times to insert cuepoints.
-	// You need to set this value to true if you intend to have a broadcast delay
-	// for your event. *Note:* This property cannot be updated once the broadcast
-	// is in the testing or live state.
+	// EnableMonitorStream: Whether the monitor stream is enabled for the
+	// broadcast. When `true` (the default), YouTube streams event content to a
+	// special stream visible only to the broadcaster so you can review the video
+	// before going live, and you must change the broadcast status to `testing`
+	// before moving to `live`. Set this to `true` to use `broadcastStreamDelayMs`.
+	// When `false`, you can move directly to `live`. This property is required in
+	// `liveBroadcasts.update` when `part` includes `contentDetails`, and can't be
+	// modified once `testing` or `live` starts.
 	EnableMonitorStream *bool `json:"enableMonitorStream,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "BroadcastStreamDelayMs") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -6188,47 +6651,46 @@ func (s PageInfo) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// Playlist: A *playlist* resource represents a YouTube playlist. A playlist is
+// Playlist: A `playlist` resource represents a YouTube playlist. A playlist is
 // a collection of videos that can be viewed sequentially and shared with other
-// users. A playlist can contain up to 200 videos, and YouTube does not limit
-// the number of playlists that each user creates. By default, playlists are
-// publicly visible to other users, but playlists can be public or private.
-// YouTube also uses playlists to identify special collections of videos for a
-// channel, such as: * uploaded videos * favorite videos * positively rated
-// (liked) videos * watch history * watch later To be more specific, these
-// lists are associated with a channel, which is a collection of a person,
-// group, or company's videos, playlists, and other YouTube information. You
-// can retrieve the playlist IDs for each of these lists from the `channel
-// resource`
-// (https://developers.google.com/youtube/data/reference/rest/v3/channels) for
-// a given channel. You can then use the `playlistItems.list`
+// users. Playlists can be `public`, `private`, or `unlisted`; playlists
+// created with the API default to `private`. YouTube also uses playlists to
+// identify special collections of videos for a channel, such as uploaded
+// videos and positively rated (liked) videos. These lists are associated with
+// a channel, and you can retrieve their playlist IDs from the channel resource
+// (https://developers.google.com/youtube/data/reference/rest/v3/channels). You
+// can call `playlistItems.list`
 // (https://developers.google.com/youtube/data/reference/rest/v3/playlistItems/list)
-// method to retrieve any of those lists. You can also add or remove items from
-// those lists by calling the `playlistItems.insert`
+// to retrieve any of those lists, and `playlistItems.insert`
 // (https://developers.google.com/youtube/data/reference/rest/v3/playlistItems/insert)
-// and `playlistItems.delete`
+// or `playlistItems.delete`
 // (https://developers.google.com/youtube/data/reference/rest/v3/playlistItems/delete)
-// methods.
+// to add or remove items from supported lists.
 type Playlist struct {
-	// ContentDetails: The contentDetails object contains information like video
-	// count.
+	// ContentDetails: Output only. The `contentDetails` object contains
+	// information about the playlist content, including the number of videos in
+	// the playlist.
 	ContentDetails *PlaylistContentDetails `json:"contentDetails,omitempty"`
 	// Etag: Etag of this resource.
 	Etag string `json:"etag,omitempty"`
 	// Id: The ID that YouTube uses to uniquely identify the playlist.
 	Id string `json:"id,omitempty"`
-	// Kind: Identifies what kind of resource this is. Value: the fixed string
-	// "youtube#playlist".
+	// Kind: Output only. Identifies what kind of resource this is. Value: the
+	// fixed string "youtube#playlist".
 	Kind string `json:"kind,omitempty"`
-	// Localizations: Localizations for different languages
+	// Localizations: The `localizations` object encapsulates translations of the
+	// playlist's metadata. Each map key is a BCP-47
+	// (https://www.rfc-editor.org/info/bcp47/) language code identifying the
+	// language of the localized title and description. Read responses include this
+	// object only when the playlist has a `defaultLanguage` or translations set.
 	Localizations map[string]PlaylistLocalization `json:"localizations,omitempty"`
-	// Player: The player object contains information that you would use to play
-	// the playlist in an embedded player.
+	// Player: Output only. The `player` object contains information that you use
+	// to play the playlist in an embedded player.
 	Player *PlaylistPlayer `json:"player,omitempty"`
-	// Snippet: The snippet object contains basic details about the playlist, such
-	// as its title and description.
+	// Snippet: The `snippet` object contains basic details about the playlist,
+	// such as its title and description.
 	Snippet *PlaylistSnippet `json:"snippet,omitempty"`
-	// Status: The status object contains status information for the playlist.
+	// Status: The `status` object contains status information for the playlist.
 	Status *PlaylistStatus `json:"status,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -6252,7 +6714,7 @@ func (s Playlist) MarshalJSON() ([]byte, error) {
 }
 
 type PlaylistContentDetails struct {
-	// ItemCount: The number of videos in the playlist.
+	// ItemCount: Output only. The number of videos in the playlist.
 	ItemCount int64 `json:"itemCount,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ItemCount") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -6272,12 +6734,17 @@ func (s PlaylistContentDetails) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// PlaylistImage: A `playlistImage` resource identifies a thumbnail image
+// associated with a playlist.
 type PlaylistImage struct {
-	// Id: Identifies this resource (playlist id and image type).
+	// Id: The ID that YouTube uses to uniquely identify the playlist image
+	// (combines the playlist ID and image type).
 	Id string `json:"id,omitempty"`
-	// Kind: Identifies what kind of resource this is. Value: the fixed string
-	// "youtube#playlistImages".
-	Kind    string                `json:"kind,omitempty"`
+	// Kind: Output only. Identifies what kind of resource this is. Value: the
+	// fixed string "youtube#playlistImage".
+	Kind string `json:"kind,omitempty"`
+	// Snippet: The `snippet` object contains basic details about the playlist
+	// image, such as its associated playlist, type, and dimensions.
 	Snippet *PlaylistImageSnippet `json:"snippet,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -6301,16 +6768,17 @@ func (s PlaylistImage) MarshalJSON() ([]byte, error) {
 }
 
 type PlaylistImageListResponse struct {
+	// Items: A list of playlist images that match the request criteria.
 	Items []*PlaylistImage `json:"items,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#playlistImageListResponse".
 	Kind string `json:"kind,omitempty"`
-	// NextPageToken: The token that can be used as the value of the pageToken
+	// NextPageToken: The token that can be used as the value of the `pageToken`
 	// parameter to retrieve the next page in the result set.
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// PageInfo: General pagination information.
 	PageInfo *PageInfo `json:"pageInfo,omitempty"`
-	// PrevPageToken: The token that can be used as the value of the pageToken
+	// PrevPageToken: The token that can be used as the value of the `pageToken`
 	// parameter to retrieve the previous page in the result set.
 	PrevPageToken string `json:"prevPageToken,omitempty"`
 
@@ -6334,36 +6802,24 @@ func (s PlaylistImageListResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// PlaylistImageSnippet: A *playlistImage* resource identifies another
-// resource, such as a image, that is associated with a playlist. In addition,
-// the playlistImage resource contains details about the included resource that
-// pertain specifically to how that resource is used in that playlist. YouTube
-// uses playlists to identify special collections of videos for a channel, such
-// as: * uploaded videos * favorite videos * positively rated (liked) videos *
-// watch history To be more specific, these lists are associated with a
-// channel, which is a collection of a person, group, or company's videos,
-// playlists, and other YouTube information. You can retrieve the playlist IDs
-// for each of these lists from the `channel resource`
-// (https://developers.google.com/youtube/data/reference/rest/v3/channels) for
-// a given channel. You can then use the `playlistImages.list`
-// (https://developers.google.com/youtube/data/reference/rest/v3/playlistImages/list)
-// method to retrieve image data for any of those playlists. You can also add
-// or remove images from those lists by calling the `playlistImages.insert`
-// (https://developers.google.com/youtube/data/reference/rest/v3/playlistImages/insert)
-// and `playlistImages.delete`
-// (https://developers.google.com/youtube/data/reference/rest/v3/playlistImages/delete)
-// methods.
+// PlaylistImageSnippet: Basic details about a playlist image, including its
+// associated playlist, type, and dimensions.
 type PlaylistImageSnippet struct {
-	// Height: The image height.
+	// Height: Read-only. The image height, in pixels. The server computes this
+	// value from the uploaded image and rejects requests that specify it on insert
+	// or update.
 	Height int64 `json:"height,omitempty"`
-	// PlaylistId: The Playlist ID of the playlist this image is associated with.
+	// PlaylistId: The ID of the playlist that this image is associated with.
 	PlaylistId string `json:"playlistId,omitempty"`
-	// Type: The image type.
+	// Type: The image type. `hero` identifies the main custom thumbnail image for
+	// the playlist.
 	//
 	// Possible values:
-	//   "hero" - The main image that will be used for this playlist.
+	//   "hero" - The main custom thumbnail image for the playlist.
 	Type string `json:"type,omitempty"`
-	// Width: The image width.
+	// Width: Read-only. The image width, in pixels. The server computes this value
+	// from the uploaded image and rejects requests that specify it on insert or
+	// update.
 	Width int64 `json:"width,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Height") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -6607,21 +7063,21 @@ type PlaylistListResponse struct {
 	Etag string `json:"etag,omitempty"`
 	// EventId: Serialized EventId of the request which produced this response.
 	EventId string `json:"eventId,omitempty"`
-	// Items: A list of playlists that match the request criteria
+	// Items: A list of playlists that match the request criteria.
 	Items []*Playlist `json:"items,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#playlistListResponse".
 	Kind string `json:"kind,omitempty"`
-	// NextPageToken: The token that can be used as the value of the pageToken
+	// NextPageToken: The token that can be used as the value of the `pageToken`
 	// parameter to retrieve the next page in the result set.
 	NextPageToken string `json:"nextPageToken,omitempty"`
-	// PageInfo: General pagination information.
+	// PageInfo: Encapsulates paging information for the result set.
 	PageInfo *PageInfo `json:"pageInfo,omitempty"`
-	// PrevPageToken: The token that can be used as the value of the pageToken
+	// PrevPageToken: The token that can be used as the value of the `pageToken`
 	// parameter to retrieve the previous page in the result set.
 	PrevPageToken   string           `json:"prevPageToken,omitempty"`
 	TokenPagination *TokenPagination `json:"tokenPagination,omitempty"`
-	// VisitorId: The visitorId identifies the visitor.
+	// VisitorId: Identifies the visitor.
 	VisitorId string `json:"visitorId,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -6646,9 +7102,9 @@ func (s PlaylistListResponse) MarshalJSON() ([]byte, error) {
 
 // PlaylistLocalization: Playlist localization setting
 type PlaylistLocalization struct {
-	// Description: The localized strings for playlist's description.
+	// Description: The localized playlist description.
 	Description string `json:"description,omitempty"`
-	// Title: The localized strings for playlist's title.
+	// Title: The localized playlist title.
 	Title string `json:"title,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Description") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -6669,7 +7125,8 @@ func (s PlaylistLocalization) MarshalJSON() ([]byte, error) {
 }
 
 type PlaylistPlayer struct {
-	// EmbedHtml: An <iframe> tag that embeds a player that will play the playlist.
+	// EmbedHtml: Output only. An `` tag that embeds a player that plays the
+	// playlist.
 	EmbedHtml string `json:"embedHtml,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "EmbedHtml") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -6692,21 +7149,33 @@ func (s PlaylistPlayer) MarshalJSON() ([]byte, error) {
 // PlaylistSnippet: Basic details about a playlist, including title,
 // description and thumbnails.
 type PlaylistSnippet struct {
-	// ChannelId: The ID that YouTube uses to uniquely identify the channel that
-	// published the playlist.
+	// ChannelId: Output only. The ID that YouTube uses to uniquely identify the
+	// channel that published the playlist.
 	ChannelId string `json:"channelId,omitempty"`
-	// ChannelTitle: The channel title of the channel that the video belongs to.
+	// ChannelTitle: Output only. The channel title of the channel that the
+	// playlist belongs to.
 	ChannelTitle string `json:"channelTitle,omitempty"`
-	// DefaultLanguage: The language of the playlist's default title and
-	// description.
+	// DefaultLanguage: The language of the text in the `playlist` resource's
+	// `snippet.title` and `snippet.description` properties, specified as a BCP-47
+	// (https://www.rfc-editor.org/info/bcp47/) language code. Required whenever
+	// `localizations` is included in the `part` parameter on `playlists.insert`
+	// and `playlists.update` requests.
 	DefaultLanguage string `json:"defaultLanguage,omitempty"`
-	// Description: The playlist's description.
+	// Description: The playlist's description. The description can be up to 5,000
+	// characters long and can't contain HTML tags.
 	Description string `json:"description,omitempty"`
-	// Localized: Localized title and description, read-only.
+	// Localized: Output only. Contains either a localized title and description
+	// for the playlist or the title and description in the playlist's default
+	// language. Localized text is returned when a `playlists.list`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/playlists/list)
+	// request specifies the `hl` parameter and localized text is available in that
+	// language. Otherwise, metadata for the default language is returned. Use the
+	// `localizations` object to add, update, or delete localized metadata.
 	Localized *PlaylistLocalization `json:"localized,omitempty"`
 	// PublishedAt: The date and time that the playlist was created.
 	PublishedAt string `json:"publishedAt,omitempty"`
-	// Tags: Keyword tags associated with the playlist.
+	// Tags: Deprecated: Keyword tags associated with the playlist. YouTube no
+	// longer supports playlist keyword tags.
 	Tags []string `json:"tags,omitempty"`
 	// ThumbnailVideoId: Note: if the playlist has a custom thumbnail, this field
 	// will not be populated. The video id selected by the user that will be used
@@ -6717,11 +7186,13 @@ type PlaylistSnippet struct {
 	// selects a non-owned video to be the thumbnail, but that video becomes
 	// private, or gets deleted.
 	ThumbnailVideoId string `json:"thumbnailVideoId,omitempty"`
-	// Thumbnails: A map of thumbnail images associated with the playlist. For each
-	// object in the map, the key is the name of the thumbnail image, and the value
-	// is an object that contains other information about the thumbnail.
+	// Thumbnails: Output only. A map of thumbnail images associated with the
+	// playlist. For each object in the map, the key is the name of the thumbnail
+	// image, and the value is an object that contains other information about the
+	// thumbnail.
 	Thumbnails *ThumbnailDetails `json:"thumbnails,omitempty"`
-	// Title: The playlist's title.
+	// Title: The playlist's title. The title must be 1 to 150 characters long and
+	// can't contain HTML tags.
 	Title string `json:"title,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ChannelId") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -6742,13 +7213,22 @@ func (s PlaylistSnippet) MarshalJSON() ([]byte, error) {
 }
 
 type PlaylistStatus struct {
-	// PodcastStatus: The playlist's podcast status.
+	// PodcastStatus: The playlist's podcast status. When set to `enabled`, the
+	// playlist is marked as a podcast show. This property is writable only in
+	// `playlists.update`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/playlists/update)
+	// requests. Before setting `podcastStatus` to `enabled`, the playlist must
+	// have a square playlist image
+	// (https://developers.google.com/youtube/data/reference/rest/v3/playlistImages/insert)
+	// (aspect ratio within 5% of 1:1), or the API returns `400
+	// failedPrecondition`.
 	//
 	// Possible values:
 	//   "enabled"
 	//   "disabled"
 	PodcastStatus string `json:"podcastStatus,omitempty"`
-	// PrivacyStatus: The playlist's privacy status.
+	// PrivacyStatus: The playlist's privacy status. Defaults to `private` when
+	// omitted in a `playlists.insert` request.
 	//
 	// Possible values:
 	//   "public"
@@ -6979,26 +7459,28 @@ func (s SearchResultSnippet) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// Subscription: A *subscription* resource contains information about a YouTube
+// Subscription: A `subscription` resource contains information about a YouTube
 // user subscription. A subscription notifies a user when new videos are added
 // to a channel or when another user takes one of several actions on YouTube,
 // such as uploading a video, rating a video, or commenting on a video.
 type Subscription struct {
-	// ContentDetails: The contentDetails object contains basic statistics about
+	// ContentDetails: The `contentDetails` object contains basic statistics about
 	// the subscription.
 	ContentDetails *SubscriptionContentDetails `json:"contentDetails,omitempty"`
-	// Etag: Etag of this resource.
+	// Etag: Output only. Etag of this resource.
 	Etag string `json:"etag,omitempty"`
-	// Id: The ID that YouTube uses to uniquely identify the subscription.
+	// Id: Output only. The ID that YouTube uses to uniquely identify the
+	// subscription.
 	Id string `json:"id,omitempty"`
-	// Kind: Identifies what kind of resource this is. Value: the fixed string
-	// "youtube#subscription".
+	// Kind: Output only. Identifies what kind of resource this is. Value: the
+	// fixed string "youtube#subscription".
 	Kind string `json:"kind,omitempty"`
-	// Snippet: The snippet object contains basic details about the subscription,
+	// Snippet: The `snippet` object contains basic details about the subscription,
 	// including its title and the channel that the user subscribed to.
 	Snippet *SubscriptionSnippet `json:"snippet,omitempty"`
-	// SubscriberSnippet: The subscriberSnippet object contains basic details about
-	// the subscriber.
+	// SubscriberSnippet: Output only. The `subscriberSnippet` object contains
+	// basic details about the subscriber. This object is empty (`{}`) if the
+	// subscriber doesn't have a YouTube channel.
 	SubscriberSnippet *SubscriptionSubscriberSnippet `json:"subscriberSnippet,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -7021,22 +7503,27 @@ func (s Subscription) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// SubscriptionContentDetails: Details about the content to witch a
+// SubscriptionContentDetails: Details about the content to which a
 // subscription refers.
 type SubscriptionContentDetails struct {
-	// ActivityType: The type of activity this subscription is for (only uploads,
-	// everything).
+	// ActivityType: The type of activity this subscription is for: `all` for all
+	// public activity or `uploads` for uploads only. `subscriptions.insert` always
+	// creates subscriptions with all public activity enabled; passing `uploads`
+	// only changes the immediate response.
 	//
 	// Possible values:
 	//   "subscriptionActivityTypeUnspecified"
-	//   "all"
-	//   "uploads"
+	//   "all" - All public activity.
+	//   "uploads" - Uploads only.
 	ActivityType string `json:"activityType,omitempty"`
-	// NewItemCount: The number of new items in the subscription since its content
-	// was last read.
+	// NewItemCount: Output only. The number of new items in the subscription since
+	// its content was last read. `subscriptions.list` returns `0` or `1` to
+	// indicate whether new content is available when listing the authenticated
+	// user's own subscriptions (`mine=true`, or `channelId` matching the caller),
+	// and `0` for `subscriptions.insert` and other `subscriptions.list` filters.
 	NewItemCount int64 `json:"newItemCount,omitempty"`
-	// TotalItemCount: The approximate number of items that the subscription points
-	// to.
+	// TotalItemCount: Output only. The approximate number of items that the
+	// subscription points to.
 	TotalItemCount int64 `json:"totalItemCount,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ActivityType") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -7064,13 +7551,14 @@ type SubscriptionListResponse struct {
 	// Items: A list of subscriptions that match the request criteria.
 	Items []*Subscription `json:"items,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
-	// "youtube#subscriptionListResponse".
+	// "youtube#SubscriptionListResponse".
 	Kind string `json:"kind,omitempty"`
-	// NextPageToken: The token that can be used as the value of the pageToken
+	// NextPageToken: The token that can be used as the value of the `pageToken`
 	// parameter to retrieve the next page in the result set.
-	NextPageToken string    `json:"nextPageToken,omitempty"`
-	PageInfo      *PageInfo `json:"pageInfo,omitempty"`
-	// PrevPageToken: The token that can be used as the value of the pageToken
+	NextPageToken string `json:"nextPageToken,omitempty"`
+	// PageInfo: General pagination information for the result set.
+	PageInfo *PageInfo `json:"pageInfo,omitempty"`
+	// PrevPageToken: The token that can be used as the value of the `pageToken`
 	// parameter to retrieve the previous page in the result set.
 	PrevPageToken   string           `json:"prevPageToken,omitempty"`
 	TokenPagination *TokenPagination `json:"tokenPagination,omitempty"`
@@ -7098,23 +7586,30 @@ func (s SubscriptionListResponse) MarshalJSON() ([]byte, error) {
 }
 
 // SubscriptionSnippet: Basic details about a subscription, including title,
-// description and thumbnails of the subscribed item.
+// description, and thumbnails of the subscribed channel.
 type SubscriptionSnippet struct {
 	// ChannelId: The ID that YouTube uses to uniquely identify the subscriber's
-	// channel.
+	// channel. The `snippet.resourceId` object identifies the channel that the
+	// user subscribed to. In `subscriptions.insert` requests, if this property is
+	// specified, it must match the authenticated user's channel ID.
 	ChannelId string `json:"channelId,omitempty"`
-	// Description: The subscription's details.
+	// Description: Output only. The subscription's details.
 	Description string `json:"description,omitempty"`
 	// PublishedAt: The date and time that the subscription was created.
 	PublishedAt string `json:"publishedAt,omitempty"`
-	// ResourceId: The id object contains information about the channel that the
-	// user subscribed to.
+	// ResourceId: The `resourceId` object contains information about the channel
+	// that the user subscribed to. For subscriptions, `resourceId.kind` is always
+	// "youtube#channel" and `resourceId.channelId` identifies the subscribed
+	// channel (`videoId` and `playlistId` aren't used). In `subscriptions.insert`
+	// requests, `snippet.resourceId.channelId` is required.
 	ResourceId *ResourceId `json:"resourceId,omitempty"`
-	// Thumbnails: A map of thumbnail images associated with the video. For each
-	// object in the map, the key is the name of the thumbnail image, and the value
-	// is an object that contains other information about the thumbnail.
+	// Thumbnails: Output only. A map of thumbnail images associated with the
+	// subscribed channel. For each object in the map, the key is the name of the
+	// thumbnail image, and the value is an object that contains the image URL.
+	// Subscriptions populate only the `default` (88x88 px), `medium` (240x240 px),
+	// and `high` (800x800 px) `url` fields without `width` or `height` values.
 	Thumbnails *ThumbnailDetails `json:"thumbnails,omitempty"`
-	// Title: The subscription's title.
+	// Title: Output only. The subscription's title.
 	Title string `json:"title,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ChannelId") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -7135,15 +7630,18 @@ func (s SubscriptionSnippet) MarshalJSON() ([]byte, error) {
 }
 
 // SubscriptionSubscriberSnippet: Basic details about a subscription's
-// subscriber including title, description, channel ID and thumbnails.
+// subscriber, including title, description, channel ID, and thumbnails.
 type SubscriptionSubscriberSnippet struct {
-	// ChannelId: The channel ID of the subscriber.
+	// ChannelId: Output only. The ID that YouTube assigns to uniquely identify the
+	// subscriber's channel.
 	ChannelId string `json:"channelId,omitempty"`
-	// Description: The description of the subscriber.
+	// Description: Output only. The description of the subscriber's channel.
 	Description string `json:"description,omitempty"`
-	// Thumbnails: Thumbnails for this subscriber.
+	// Thumbnails: Output only. Thumbnail images for the subscriber's channel.
+	// Subscriptions populate only the `default` (88x88 px), `medium` (240x240 px),
+	// and `high` (800x800 px) `url` fields without `width` or `height` values.
 	Thumbnails *ThumbnailDetails `json:"thumbnails,omitempty"`
-	// Title: The title of the subscriber.
+	// Title: Output only. The title of the subscriber's channel.
 	Title string `json:"title,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ChannelId") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -7163,8 +7661,14 @@ func (s SubscriptionSubscriberSnippet) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// SuperChatEvent: A `__superChatEvent__` resource represents a Super Chat
-// purchase on a YouTube channel.
+// SuperChatEvent: A `superChatEvent` resource represents a Super Chat or Super
+// Sticker purchase during a YouTube live stream. In live chat, Super Chats
+// stand out from other messages in two ways: * Super Chats are highlighted
+// with a color. * Super Chats stay pinned in the ticker for a set period of
+// time. The highlight color, pin duration, and maximum message length depend
+// on the purchase amount. See the YouTube Help Center
+// (https://support.google.com/youtube/answer/9178268) to learn more about
+// Super Chats and Super Stickers.
 type SuperChatEvent struct {
 	// Etag: Etag of this resource.
 	Etag string `json:"etag,omitempty"`
@@ -7196,21 +7700,24 @@ func (s SuperChatEvent) MarshalJSON() ([]byte, error) {
 
 type SuperChatEventListResponse struct {
 	// Etag: Etag of this resource.
-	Etag string `json:"etag,omitempty"`
-	// EventId: Serialized EventId of the request which produced this response.
+	Etag    string `json:"etag,omitempty"`
 	EventId string `json:"eventId,omitempty"`
-	// Items: A list of Super Chat purchases that match the request criteria.
+	// Items: A list of Super Chat and Super Sticker purchases that match the
+	// request criteria.
 	Items []*SuperChatEvent `json:"items,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#superChatEventListResponse".
 	Kind string `json:"kind,omitempty"`
-	// NextPageToken: The token that can be used as the value of the pageToken
+	// NextPageToken: The token that can be used as the value of the `pageToken`
 	// parameter to retrieve the next page in the result set.
-	NextPageToken   string           `json:"nextPageToken,omitempty"`
+	NextPageToken string `json:"nextPageToken,omitempty"`
+	// PageInfo: The `pageInfo` object encapsulates paging information for the
+	// result set. `totalResults` counts at most the 50 most recent matching
+	// events, and both `totalResults` and `resultsPerPage` include removed events
+	// and events from blocked users that are omitted from `items`.
 	PageInfo        *PageInfo        `json:"pageInfo,omitempty"`
 	TokenPagination *TokenPagination `json:"tokenPagination,omitempty"`
-	// VisitorId: The visitorId identifies the visitor.
-	VisitorId string `json:"visitorId,omitempty"`
+	VisitorId       string           `json:"visitorId,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
 	googleapi.ServerResponse `json:"-"`
@@ -7233,29 +7740,50 @@ func (s SuperChatEventListResponse) MarshalJSON() ([]byte, error) {
 }
 
 type SuperChatEventSnippet struct {
-	// AmountMicros: The purchase amount, in micros of the purchase currency. e.g.,
-	// 1 is represented as 1000000.
+	// AmountMicros: The purchase amount, in micros of the purchase currency. For
+	// example, if the purchase amount is one dollar, the `snippet.amountMicros`
+	// property value is `1000000`.
 	AmountMicros uint64 `json:"amountMicros,omitempty,string"`
-	// ChannelId: Channel id where the event occurred.
+	// ChannelId: The YouTube channel ID that identifies the channel that broadcast
+	// the live stream associated with the Super Chat event.
 	ChannelId string `json:"channelId,omitempty"`
-	// CommentText: The text contents of the comment left by the user.
+	// CommentText: The text content of the supporter's comment. This property is
+	// omitted for Super Sticker events.
 	CommentText string `json:"commentText,omitempty"`
 	// CreatedAt: The date and time when the event occurred.
 	CreatedAt string `json:"createdAt,omitempty"`
-	// Currency: The currency in which the purchase was made. ISO 4217.
+	// Currency: The currency in which the purchase was made. The value is an ISO
+	// 4217 (https://en.wikipedia.org/wiki/ISO_4217) currency code.
 	Currency string `json:"currency,omitempty"`
-	// DisplayString: A rendered string that displays the purchase amount and
-	// currency (e.g., "$1.00"). The string is rendered for the given language.
+	// DisplayString: A string, such as `$1.00`, that displays the purchase amount
+	// and currency. The string is rendered using the conventions for the language
+	// specified by the `hl`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/superChatEvents/list#body.QUERY_PARAMETERS.hl)
+	// request parameter. By default, display strings use English (`en-US`)
+	// formatting (for example, `$1.00` rather than `1,00 $`).
 	DisplayString string `json:"displayString,omitempty"`
-	// IsSuperStickerEvent: True if this event is a Super Sticker event.
+	// IsSuperStickerEvent: Indicates whether the resource represents a Super
+	// Sticker, which is a Super Chat purchase with an associated sticker image.
+	// This property is set to `true` for Super Sticker events and omitted for
+	// Super Chat events; treat a missing value as `false`. When `true`,
+	// `snippet.superStickerMetadata` contains metadata describing the Super
+	// Sticker.
 	IsSuperStickerEvent bool `json:"isSuperStickerEvent,omitempty"`
-	// MessageType: The tier for the paid message, which is based on the amount of
-	// money spent to purchase the message.
+	// MessageType: The tier for the paid message, based on the purchase amount. In
+	// a `liveChatMessage`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/liveChatMessages)
+	// resource, this value appears in `snippet.superChatDetails.tier` (for Super
+	// Chats) or `snippet.superStickerDetails.tier` (for Super Stickers). The tier
+	// determines the highlight color in live chat, the maximum message length, and
+	// how long the message stays pinned in the ticker. For tier details, see the
+	// YouTube Help Center (https://support.google.com/youtube/answer/9178268).
 	MessageType int64 `json:"messageType,omitempty"`
-	// SuperStickerMetadata: If this event is a Super Sticker event, this field
-	// will contain metadata about the Super Sticker.
+	// SuperStickerMetadata: Metadata about the Super Sticker. This object is only
+	// returned when `snippet.isSuperStickerEvent` is `true`.
 	SuperStickerMetadata *SuperStickerMetadata `json:"superStickerMetadata,omitempty"`
-	// SupporterDetails: Details about the supporter.
+	// SupporterDetails: Details about the supporter's channel. In `superChatEvent`
+	// resources, `channelUrl` is returned as a relative path (for example,
+	// `/channel/`).
 	SupporterDetails *ChannelProfileDetails `json:"supporterDetails,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AmountMicros") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -7277,14 +7805,19 @@ func (s SuperChatEventSnippet) MarshalJSON() ([]byte, error) {
 
 type SuperStickerMetadata struct {
 	// AltText: Internationalized alt text that describes the sticker image and any
-	// animation associated with it.
+	// animation associated with it. The `altTextLanguage` field identifies the
+	// language of this text. Set the `hl` request parameter to retrieve the text
+	// in a specific language.
 	AltText string `json:"altText,omitempty"`
-	// AltTextLanguage: Specifies the localization language in which the alt text
-	// is returned.
+	// AltTextLanguage: Specifies the localization language in which `altText` is
+	// returned. The value is derived from the `hl` request parameter.
 	AltTextLanguage string `json:"altTextLanguage,omitempty"`
 	// StickerId: Unique identifier of the Super Sticker. This is a shorter form of
-	// the alt_text that includes pack name and a recognizable characteristic of
-	// the sticker.
+	// `altText` that includes the pack name and a recognizable characteristic of
+	// the sticker. The sticker image is displayed in YouTube live chat, and the
+	// image URL isn't available through the API. For reference, see the Super
+	// Sticker ID to URL mapping CSV
+	// (https://youtube.googleapis.com/super_stickers/sticker_ids_to_urls.csv).
 	StickerId string `json:"stickerId,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AltText") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -7466,13 +7999,13 @@ func (s ThirdPartyLinkStatus) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// Thumbnail: A thumbnail is an image representing a YouTube resource.
+// Thumbnail: A thumbnail image representing a YouTube resource.
 type Thumbnail struct {
-	// Height: (Optional) Height of the thumbnail image.
+	// Height: The thumbnail image's height in pixels.
 	Height int64 `json:"height,omitempty"`
 	// Url: The thumbnail image's URL.
 	Url string `json:"url,omitempty"`
-	// Width: (Optional) Width of the thumbnail image.
+	// Width: The thumbnail image's width in pixels.
 	Width int64 `json:"width,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Height") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -7492,26 +8025,66 @@ func (s Thumbnail) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// ThumbnailDetails: Internal representation of thumbnails for a YouTube
-// resource.
+// ThumbnailDetails: Identifies different thumbnail image sizes associated with
+// a YouTube resource. * A resource's `snippet.thumbnails` property contains
+// the thumbnail images available for that resource, keyed by image size
+// (`default`, `medium`, `high`, and so on). * Different resource types support
+// different thumbnail sizes and define different dimensions for the same size
+// name. For example, the `default` thumbnail is 120px wide and 90px tall for a
+// video resource, and 88px wide and 88px tall for a channel resource. *
+// Resources of the same type can expose different thumbnail sizes depending on
+// the resolution of the original image or video. For example, higher
+// resolution videos or custom thumbnails can support `standard`, `maxres`,
+// `fhd`, `qhd`, or `uhd` images. * Each thumbnail object has `width` and
+// `height` properties, though these dimensions might not be returned for every
+// resource (for example, channel search results return only `url`). * If an
+// uploaded thumbnail image doesn't match the required dimensions, YouTube
+// resizes it without changing its aspect ratio. For standard videos, the image
+// isn't cropped and might include black bars to fill the frame. For YouTube
+// Shorts, custom thumbnail images are center-cropped to a 9:16 portrait aspect
+// ratio (up to 2160px wide and 3840px tall).
 type ThumbnailDetails struct {
-	// Default: The default image for this resource.
+	// Default: The default thumbnail image. For a video (or a resource that refers
+	// to a video, such as a playlist item or search result), this image is 120px
+	// wide and 90px tall. For a channel, this image is 88px wide and 88px tall.
 	Default *Thumbnail `json:"default,omitempty"`
-	// Fhd: The full high definition (1080p) quality image for this resource.
+	// Fhd: The full high definition (1080p) version of the thumbnail image. This
+	// image size is available for some non-Shorts videos; YouTube generates at
+	// most one of `fhd`, `qhd`, or `uhd` based on the highest resolution the
+	// source image supports. This image is 1920px wide and 1080px tall.
 	Fhd *Thumbnail `json:"fhd,omitempty"`
-	// High: The high quality image for this resource.
+	// High: A high resolution version of the thumbnail image. For a video (or a
+	// resource that refers to a video), this image is 480px wide and 360px tall.
+	// For a channel, this image is 800px wide and 800px tall.
 	High *Thumbnail `json:"high,omitempty"`
-	// Maxres: The maximum resolution quality image for this resource.
+	// Maxres: A high resolution (720p) version of the thumbnail image. This image
+	// size is available for some videos and other resources that refer to videos,
+	// such as playlist items or search results. This image is 1280px wide and
+	// 720px tall.
 	Maxres *Thumbnail `json:"maxres,omitempty"`
-	// Medium: The medium quality image for this resource.
+	// Medium: A higher resolution version of the thumbnail image. For a video (or
+	// a resource that refers to a video), this image is 320px wide and 180px tall.
+	// For a channel, this image is 240px wide and 240px tall.
 	Medium *Thumbnail `json:"medium,omitempty"`
-	// Qhd: The quad high definition (1440p / 2K) quality image for this resource.
+	// Qhd: The quad high definition (1440p / 2K) version of the thumbnail image.
+	// This image size is available for some non-Shorts videos; YouTube generates
+	// at most one of `fhd`, `qhd`, or `uhd` based on the highest resolution the
+	// source image supports. This image is 2560px wide and 1440px tall.
 	Qhd *Thumbnail `json:"qhd,omitempty"`
-	// ShortsAspectRatio: The Shorts aspect ratio (9:16) image for this resource.
+	// ShortsAspectRatio: The Shorts aspect ratio (9:16) version of the thumbnail
+	// image. This image size is available for YouTube Shorts that have a custom
+	// thumbnail set. Its dimensions depend on the uploaded image, up to 2160px
+	// wide and 3840px tall.
 	ShortsAspectRatio *Thumbnail `json:"shortsAspectRatio,omitempty"`
-	// Standard: The standard quality image for this resource.
+	// Standard: A higher resolution version of the thumbnail image than the `high`
+	// resolution image. This image size is available for some videos and other
+	// resources that refer to videos, such as playlist items or search results.
+	// This image is 640px wide and 480px tall.
 	Standard *Thumbnail `json:"standard,omitempty"`
-	// Uhd: The ultra-high resolution (4K) quality image for this resource.
+	// Uhd: The ultra-high resolution (4K) version of the thumbnail image. This
+	// image size is available for some non-Shorts videos; YouTube generates at
+	// most one of `fhd`, `qhd`, or `uhd` based on the highest resolution the
+	// source image supports. This image is 3840px wide and 2160px tall.
 	Uhd *Thumbnail `json:"uhd,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Default") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -7568,78 +8141,91 @@ func (s ThumbnailSetResponse) MarshalJSON() ([]byte, error) {
 type TokenPagination struct {
 }
 
-// Video: A *video* resource represents a YouTube video.
+// Video: A `video` resource represents a YouTube video.
 type Video struct {
 	// AgeGating: Age restriction details related to a video. This data can only be
 	// retrieved by the video owner.
-	AgeGating    *VideoAgeGating `json:"ageGating,omitempty"`
-	BrandPartner *BrandPartner   `json:"brandPartner,omitempty"`
-	// ContentDetails: The contentDetails object contains information about the
-	// video content, including the length of the video and its aspect ratio.
+	AgeGating *VideoAgeGating `json:"ageGating,omitempty"`
+	// BrandPartner: The `brandPartner` object contains details about the brand
+	// partner linked to the video for Creator Initiated Brand Partner Access (CI
+	// BPA). Linking a brand partner automatically sets
+	// `paidProductPlacementDetails.hasPaidProductPlacement` to `true`.
+	BrandPartner *BrandPartner `json:"brandPartner,omitempty"`
+	// ContentDetails: The `contentDetails` object contains information about the
+	// video content, including the length of the video and an indication of
+	// whether captions are available for the video.
 	ContentDetails *VideoContentDetails `json:"contentDetails,omitempty"`
 	// Etag: Etag of this resource.
 	Etag string `json:"etag,omitempty"`
-	// FileDetails: The fileDetails object encapsulates information about the video
-	// file that was uploaded to YouTube, including the file's resolution,
+	// FileDetails: The `fileDetails` object encapsulates information about the
+	// video file that was uploaded to YouTube, including the file's resolution,
 	// duration, audio and video codecs, stream bitrates, and more. This data can
-	// only be retrieved by the video owner.
+	// only be retrieved by the video owner. Full file details are returned only
+	// when `processingDetails.fileDetailsAvailability` is `available` (basic
+	// fields such as `fileName` and `fileSize` can still appear from upload
+	// metadata).
 	FileDetails *VideoFileDetails `json:"fileDetails,omitempty"`
 	// Id: The ID that YouTube uses to uniquely identify the video.
 	Id string `json:"id,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#video".
 	Kind string `json:"kind,omitempty"`
-	// LiveStreamingDetails: The liveStreamingDetails object contains metadata
-	// about a live video broadcast. The object will only be present in a video
+	// LiveStreamingDetails: The `liveStreamingDetails` object contains metadata
+	// about a live video broadcast. The object is only present in a `video`
 	// resource if the video is an upcoming, live, or completed live broadcast.
 	LiveStreamingDetails *VideoLiveStreamingDetails `json:"liveStreamingDetails,omitempty"`
-	// Localizations: The localizations object contains localized versions of the
-	// basic details about the video, such as its title and description.
+	// Localizations: The `localizations` object contains localized versions of the
+	// basic details about the video, such as its title and description. Each key
+	// is a BCP-47 (https://tools.ietf.org/html/bcp47) language code, and its value
+	// contains localized `title` and `description` properties. Setting non-empty
+	// `localizations` requires `snippet.defaultLanguage` (or an existing default
+	// language on update). On update, a non-empty `localizations` map replaces
+	// existing non-default localizations.
 	Localizations map[string]VideoLocalization `json:"localizations,omitempty"`
-	// MonetizationDetails: The monetizationDetails object encapsulates information
-	// about the monetization status of the video.
-	MonetizationDetails         *VideoMonetizationDetails         `json:"monetizationDetails,omitempty"`
+	// MonetizationDetails: The `monetizationDetails` object encapsulates
+	// information about the monetization status of the video.
+	MonetizationDetails *VideoMonetizationDetails `json:"monetizationDetails,omitempty"`
+	// PaidProductPlacementDetails: The `paidProductPlacementDetails` object
+	// contains information about paid product placement in the video.
 	PaidProductPlacementDetails *VideoPaidProductPlacementDetails `json:"paidProductPlacementDetails,omitempty"`
-	// Player: The player object contains information that you would use to play
+	// Player: The `player` object contains information that you would use to play
 	// the video in an embedded player.
 	Player *VideoPlayer `json:"player,omitempty"`
-	// ProcessingDetails: The processingDetails object encapsulates information
+	// ProcessingDetails: The `processingDetails` object encapsulates information
 	// about YouTube's progress in processing the uploaded video file. The
-	// properties in the object identify the current processing status and an
-	// estimate of the time remaining until YouTube finishes processing the video.
-	// This part also indicates whether different types of data or content, such as
-	// file details or thumbnail images, are available for the video. The
-	// processingProgress object is designed to be polled so that the video
-	// uploaded can track the progress that YouTube has made in processing the
+	// properties in the object identify the processing status and an estimate of
+	// the time remaining until YouTube finishes processing the video. This part
+	// also indicates whether different types of data or content, such as file
+	// details or thumbnail images, are available for the video. The
+	// `processingProgress` object is designed to be polled so that the video
+	// uploader can track the progress that YouTube has made in processing the
 	// uploaded video file. This data can only be retrieved by the video owner.
 	ProcessingDetails *VideoProcessingDetails `json:"processingDetails,omitempty"`
-	// ProjectDetails: The projectDetails object contains information about the
-	// project specific video metadata. b/157517979: This part was never populated
-	// after it was added. However, it sees non-zero traffic because there is
-	// generated client code in the wild that refers to it [1]. We keep this field
-	// and do NOT remove it because otherwise V3 would return an error when this
-	// part gets requested [2]. [1]
-	// https://developers.google.com/resources/api-libraries/documentation/youtube/v3/csharp/latest/classGoogle_1_1Apis_1_1YouTube_1_1v3_1_1Data_1_1VideoProjectDetails.html
-	// [2]
-	// http://google3/video/youtube/src/python/servers/data_api/common.py?l=1565-1569&rcl=344141677
+	// ProjectDetails: Deprecated: This part is never populated. The
+	// `projectDetails` object contains information about the project specific
+	// video metadata.
 	ProjectDetails *VideoProjectDetails `json:"projectDetails,omitempty"`
-	// RecordingDetails: The recordingDetails object encapsulates information about
-	// the location, date and address where the video was recorded.
+	// RecordingDetails: The `recordingDetails` object encapsulates information
+	// about the location, date, and address where the video was recorded.
 	RecordingDetails *VideoRecordingDetails `json:"recordingDetails,omitempty"`
-	// Snippet: The snippet object contains basic details about the video, such as
-	// its title, description, and category.
+	// Snippet: The `snippet` object contains basic details about the video, such
+	// as its title, description, and category.
 	Snippet *VideoSnippet `json:"snippet,omitempty"`
-	// Statistics: The statistics object contains statistics about the video.
+	// Statistics: The `statistics` object contains statistics about the video.
 	Statistics *VideoStatistics `json:"statistics,omitempty"`
-	// Status: The status object contains information about the video's uploading,
-	// processing, and privacy statuses.
+	// Status: The `status` object contains information about the video's
+	// uploading, processing, and privacy statuses.
 	Status *VideoStatus `json:"status,omitempty"`
-	// Suggestions: The suggestions object encapsulates suggestions that identify
+	// Suggestions: The `suggestions` object encapsulates suggestions that identify
 	// opportunities to improve the video quality or the metadata for the uploaded
-	// video. This data can only be retrieved by the video owner.
+	// video. This data can only be retrieved by the video owner. The `suggestions`
+	// object is returned when processing issues, tag suggestions, or editor
+	// suggestions are available (`processingDetails.processingIssuesAvailability`,
+	// `processingDetails.tagSuggestionsAvailability`, or
+	// `processingDetails.editorSuggestionsAvailability` is `available`).
 	Suggestions *VideoSuggestions `json:"suggestions,omitempty"`
-	// TopicDetails: The topicDetails object encapsulates information about
-	// Freebase (http://www.freebase.com) topics associated with the video.
+	// TopicDetails: The `topicDetails` object encapsulates information about
+	// topics associated with the video.
 	TopicDetails *VideoTopicDetails `json:"topicDetails,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -7665,16 +8251,22 @@ func (s Video) MarshalJSON() ([]byte, error) {
 type VideoAbuseReport struct {
 	// Comments: Additional comments regarding the abuse report.
 	Comments string `json:"comments,omitempty"`
-	// Language: The language that the content was viewed in.
+	// Language: Identifies a language spoken by the reporter (for example,
+	// `en-US`) or the language in which the content was viewed.
 	Language string `json:"language,omitempty"`
-	// ReasonId: The high-level, or primary, reason that the content is abusive.
-	// The value is an abuse report reason ID.
+	// ReasonId: Required. The high-level, or primary, reason that the content is
+	// abusive. The value is an abuse report reason ID from the `id` property of a
+	// resource returned by `videoAbuseReportReasons.list`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videoAbuseReportReasons/list).
 	ReasonId string `json:"reasonId,omitempty"`
 	// SecondaryReasonId: The specific, or secondary, reason that this content is
-	// abusive (if available). The value is an abuse report reason ID that is a
-	// valid secondary reason for the primary reason.
+	// abusive (if available). The value is a `snippet.secondaryReasons[].id` value
+	// returned by `videoAbuseReportReasons.list`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videoAbuseReportReasons/list)
+	// that is a valid secondary reason for the primary reason.
 	SecondaryReasonId string `json:"secondaryReasonId,omitempty"`
-	// VideoId: The ID that YouTube uses to uniquely identify the video.
+	// VideoId: Required. The ID that YouTube uses to uniquely identify the video
+	// being reported for containing abusive content.
 	VideoId string `json:"videoId,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Comments") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -7694,13 +8286,20 @@ func (s VideoAbuseReport) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// VideoAbuseReportReason: A `__videoAbuseReportReason__` resource identifies a
-// reason that a video could be reported as abusive. Video abuse report reasons
-// are used with `video.ReportAbuse`.
+// VideoAbuseReportReason: A `videoAbuseReportReason` resource contains
+// information about a reason that a video can be reported for containing
+// abusive content. When your application calls the `videos.reportAbuse`
+// (https://developers.google.com/youtube/data/reference/rest/v3/videos/reportAbuse)
+// method to report an abusive video, the request uses the information from a
+// `videoAbuseReportReason` resource to identify the reason that the video is
+// being reported.
 type VideoAbuseReportReason struct {
 	// Etag: Etag of this resource.
 	Etag string `json:"etag,omitempty"`
-	// Id: The ID of this abuse report reason.
+	// Id: The ID that YouTube uses to identify the reason. When calling the
+	// `videos.reportAbuse`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/reportAbuse)
+	// method, use this value to set the `reasonId` property.
 	Id string `json:"id,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#videoAbuseReportReason".
@@ -7731,7 +8330,10 @@ type VideoAbuseReportReasonListResponse struct {
 	Etag string `json:"etag,omitempty"`
 	// EventId: Serialized EventId of the request which produced this response.
 	EventId string `json:"eventId,omitempty"`
-	// Items: A list of valid abuse reasons that are used with `video.ReportAbuse`.
+	// Items: A list of `videoAbuseReportReason` resources that identify valid
+	// reasons for reporting abusive videos with the `videos.reportAbuse`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/reportAbuse)
+	// method.
 	Items []*VideoAbuseReportReason `json:"items,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#videoAbuseReportReasonListResponse".
@@ -7759,8 +8361,7 @@ func (s VideoAbuseReportReasonListResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// VideoAbuseReportReasonSnippet: Basic details about a video category, such as
-// its localized title.
+// VideoAbuseReportReasonSnippet: Basic details about an abuse report reason.
 type VideoAbuseReportReasonSnippet struct {
 	// Label: The localized label belonging to this abuse report reason.
 	Label string `json:"label,omitempty"`
@@ -7786,7 +8387,10 @@ func (s VideoAbuseReportReasonSnippet) MarshalJSON() ([]byte, error) {
 }
 
 type VideoAbuseReportSecondaryReason struct {
-	// Id: The ID of this abuse report secondary reason.
+	// Id: The ID that YouTube uses to identify the secondary reason. When calling
+	// the `videos.reportAbuse`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/reportAbuse)
+	// method, use this value to set the `secondaryReasonId` property.
 	Id string `json:"id,omitempty"`
 	// Label: The localized label for this abuse report secondary reason.
 	Label string `json:"label,omitempty"`
@@ -7844,7 +8448,7 @@ func (s VideoAgeGating) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// VideoCategory: A *videoCategory* resource identifies a category that has
+// VideoCategory: A `videoCategory` resource identifies a category that has
 // been or could be associated with uploaded videos.
 type VideoCategory struct {
 	// Etag: Etag of this resource.
@@ -7854,8 +8458,8 @@ type VideoCategory struct {
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#videoCategory".
 	Kind string `json:"kind,omitempty"`
-	// Snippet: The snippet object contains basic details about the video category,
-	// including its title.
+	// Snippet: The `snippet` object contains basic details about the video
+	// category, including its title.
 	Snippet *VideoCategorySnippet `json:"snippet,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Etag") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -7881,8 +8485,7 @@ type VideoCategoryListResponse struct {
 	// EventId: Serialized EventId of the request which produced this response.
 	EventId string `json:"eventId,omitempty"`
 	// Items: A list of video categories that can be associated with YouTube
-	// videos. In this map, the video category ID is the map key, and its value is
-	// the corresponding videoCategory resource.
+	// videos.
 	Items []*VideoCategory `json:"items,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#videoCategoryListResponse".
@@ -7922,8 +8525,10 @@ func (s VideoCategoryListResponse) MarshalJSON() ([]byte, error) {
 // VideoCategorySnippet: Basic details about a video category, such as its
 // localized title.
 type VideoCategorySnippet struct {
+	// Assignable: Indicates whether videos can be associated with the category.
 	Assignable bool `json:"assignable,omitempty"`
-	// ChannelId: The YouTube channel that created the video category.
+	// ChannelId: The YouTube channel that created the video category. Value: the
+	// fixed string "UCBR8-60-B28hp2BmDPdntcQ".
 	ChannelId string `json:"channelId,omitempty"`
 	// Title: The video category's title.
 	Title string `json:"title,omitempty"`
@@ -7947,8 +8552,7 @@ func (s VideoCategorySnippet) MarshalJSON() ([]byte, error) {
 
 // VideoContentDetails: Details about the content of a YouTube Video.
 type VideoContentDetails struct {
-	// Caption: The value of captions indicates whether the video has captions or
-	// not.
+	// Caption: Indicates whether captions are available for the video.
 	//
 	// Possible values:
 	//   "true"
@@ -7957,33 +8561,38 @@ type VideoContentDetails struct {
 	// ContentRating: Specifies the ratings that the video received under various
 	// rating schemes.
 	ContentRating *ContentRating `json:"contentRating,omitempty"`
-	// CountryRestriction: The countryRestriction object contains information about
-	// the countries where a video is (or is not) viewable.
+	// CountryRestriction: The `countryRestriction` object contains information
+	// about the countries where a video is (or is not) viewable.
 	CountryRestriction *AccessPolicy `json:"countryRestriction,omitempty"`
-	// Definition: The value of definition indicates whether the video is available
-	// in high definition or only in standard definition.
+	// Definition: Indicates whether the video is available in high definition
+	// (`hd`) or only in standard definition (`sd`).
 	//
 	// Possible values:
 	//   "sd" - sd
 	//   "hd" - hd
 	Definition string `json:"definition,omitempty"`
-	// Dimension: The value of dimension indicates whether the video is available
-	// in 3D or in 2D.
+	// Dimension: Indicates whether the video is available in 3D or in 2D. Valid
+	// values are `2d` and `3d`.
 	Dimension string `json:"dimension,omitempty"`
-	// Duration: The length of the video. The tag value is an ISO 8601 duration in
-	// the format PT#M#S, in which the letters PT indicate that the value specifies
-	// a period of time, and the letters M and S refer to length in minutes and
-	// seconds, respectively. The # characters preceding the M and S letters are
-	// both integers that specify the number of minutes (or seconds) of the video.
-	// For example, a value of PT15M51S indicates that the video is 15 minutes and
-	// 51 seconds long.
+	// Duration: The length of the video. The value is an ISO 8601
+	// (https://en.wikipedia.org/wiki/ISO_8601#Durations) duration. For a video at
+	// least one minute long and less than one hour long, the duration is formatted
+	// as `PT#M#S` (`PT` indicates a period of time, and `M` and `S` specify
+	// minutes and seconds; for example, `PT15M51S`). For videos at least one hour
+	// long, the format is `PT#H#M#S`. For videos at least one day long, the format
+	// is `P#DT#H#M#S` (or `P#D` for exact whole days). Live broadcasts with zero
+	// duration return `P0D`, and upcoming or active live premieres omit this
+	// property. The returned duration might differ slightly (for example, by 1
+	// second) from the actual playback duration due to transcoding and encoding
+	// differences.
 	Duration string `json:"duration,omitempty"`
 	// HasCustomThumbnail: Indicates whether the video uploader has provided a
 	// custom thumbnail image for the video. This property is only visible to the
 	// video uploader.
 	HasCustomThumbnail bool `json:"hasCustomThumbnail,omitempty"`
-	// LicensedContent: The value of is_license_content indicates whether the video
-	// is licensed content.
+	// LicensedContent: Indicates whether the video represents licensed content,
+	// meaning that the content was uploaded to a channel linked to a YouTube
+	// content partner and then claimed by that partner.
 	LicensedContent bool `json:"licensedContent,omitempty"`
 	// Projection: Specifies the projection format of the video.
 	//
@@ -7991,10 +8600,10 @@ type VideoContentDetails struct {
 	//   "rectangular"
 	//   "360"
 	Projection string `json:"projection,omitempty"`
-	// RegionRestriction: The regionRestriction object contains information about
-	// the countries where a video is (or is not) viewable. The object will contain
-	// either the contentDetails.regionRestriction.allowed property or the
-	// contentDetails.regionRestriction.blocked property.
+	// RegionRestriction: The `regionRestriction` object contains information about
+	// the countries where a video is (or is not) viewable. The object contains
+	// either `contentDetails.regionRestriction.allowed` or
+	// `contentDetails.regionRestriction.blocked`.
 	RegionRestriction *VideoContentDetailsRegionRestriction `json:"regionRestriction,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Caption") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -8014,8 +8623,7 @@ func (s VideoContentDetails) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// VideoContentDetailsRegionRestriction: DEPRECATED Region restriction of the
-// video.
+// VideoContentDetailsRegionRestriction: Region restriction of the video.
 type VideoContentDetailsRegionRestriction struct {
 	// Allowed: A list of region codes that identify countries where the video is
 	// viewable. If this property is present and a country is not listed in its
@@ -8060,9 +8668,10 @@ type VideoFileDetails struct {
 	// Container: The uploaded video file's container format.
 	Container string `json:"container,omitempty"`
 	// CreationTime: The date and time when the uploaded video file was created.
-	// The value is specified in ISO 8601 format. Currently, the following ISO 8601
-	// formats are supported: - Date only: YYYY-MM-DD - Naive time:
-	// YYYY-MM-DDTHH:MM:SS - Time with timezone: YYYY-MM-DDTHH:MM:SS+HH:MM
+	// The value is specified in ISO 8601 (https://www.w3.org/TR/NOTE-datetime)
+	// format. The following ISO 8601 formats are supported: * Date only:
+	// `YYYY-MM-DD` * Naive time: `YYYY-MM-DDTHH:MM:SS` * Time with timezone:
+	// `YYYY-MM-DDTHH:MM:SS+HH:MM`
 	CreationTime string `json:"creationTime,omitempty"`
 	// DurationMs: The length of the uploaded video in milliseconds.
 	DurationMs uint64 `json:"durationMs,omitempty,string"`
@@ -8073,16 +8682,16 @@ type VideoFileDetails struct {
 	// video file or another type of file was uploaded.
 	FileSize uint64 `json:"fileSize,omitempty,string"`
 	// FileType: The uploaded file's type as detected by YouTube's video processing
-	// engine. Currently, YouTube only processes video files, but this field is
-	// present whether a video file or another type of file was uploaded.
+	// engine. YouTube only processes video files, though this field is present
+	// whether a video file or another type of file was uploaded.
 	//
 	// Possible values:
-	//   "video" - Known video file (e.g., an MP4 file).
-	//   "audio" - Audio only file (e.g., an MP3 file).
-	//   "image" - Image file (e.g., a JPEG image).
-	//   "archive" - Archive file (e.g., a ZIP archive).
-	//   "document" - Document or text file (e.g., MS Word document).
-	//   "project" - Movie project file (e.g., Microsoft Windows Movie Maker
+	//   "video" - Known video file (such as an MP4 file).
+	//   "audio" - Audio-only file (such as an MP3 file).
+	//   "image" - Image file (such as a JPEG image).
+	//   "archive" - Archive file (such as a ZIP archive).
+	//   "document" - Document or text file (such as an MS Word document).
+	//   "project" - Movie project file (such as a Microsoft Windows Movie Maker
 	// project).
 	//   "other" - Other non-video file type.
 	FileType string `json:"fileType,omitempty"`
@@ -8115,7 +8724,7 @@ type VideoFileDetailsAudioStream struct {
 	ChannelCount int64 `json:"channelCount,omitempty"`
 	// Codec: The audio codec that the stream uses.
 	Codec string `json:"codec,omitempty"`
-	// Vendor: A value that uniquely identifies a video vendor. Typically, the
+	// Vendor: A value that uniquely identifies an audio vendor. Typically, the
 	// value is a four-letter vendor code.
 	Vendor string `json:"vendor,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "BitrateBps") to
@@ -8153,17 +8762,17 @@ type VideoFileDetailsVideoStream struct {
 	// content to properly display the video.
 	//
 	// Possible values:
-	//   "none"
-	//   "clockwise"
-	//   "upsideDown"
-	//   "counterClockwise"
-	//   "other"
+	//   "none" - No rotation is required.
+	//   "clockwise" - Rotate 90 degrees clockwise.
+	//   "upsideDown" - Rotate 180 degrees.
+	//   "counterClockwise" - Rotate 90 degrees counterclockwise.
+	//   "other" - Rotate by a custom angle.
 	Rotation string `json:"rotation,omitempty"`
 	// Vendor: A value that uniquely identifies a video vendor. Typically, the
 	// value is a four-letter vendor code.
 	Vendor string `json:"vendor,omitempty"`
 	// WidthPixels: The encoded video content's width in pixels. You can calculate
-	// the video's encoding aspect ratio as width_pixels / height_pixels.
+	// the video's encoding aspect ratio as `widthPixels` / `heightPixels`.
 	WidthPixels int64 `json:"widthPixels,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AspectRatio") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -8236,18 +8845,19 @@ type VideoListResponse struct {
 	// Etag: Etag of this resource.
 	Etag string `json:"etag,omitempty"`
 	// EventId: Serialized EventId of the request which produced this response.
-	EventId string   `json:"eventId,omitempty"`
-	Items   []*Video `json:"items,omitempty"`
+	EventId string `json:"eventId,omitempty"`
+	// Items: A list of videos that match the request criteria.
+	Items []*Video `json:"items,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
 	// "youtube#videoListResponse".
 	Kind string `json:"kind,omitempty"`
-	// NextPageToken: The token that can be used as the value of the pageToken
-	// parameter to retrieve the next page in the result set.
+	// NextPageToken: The token that can be used as the value of `pageToken` to
+	// retrieve the next page in the result set.
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// PageInfo: General pagination information.
 	PageInfo *PageInfo `json:"pageInfo,omitempty"`
-	// PrevPageToken: The token that can be used as the value of the pageToken
-	// parameter to retrieve the previous page in the result set.
+	// PrevPageToken: The token that can be used as the value of `pageToken` to
+	// retrieve the previous page in the result set.
 	PrevPageToken   string           `json:"prevPageToken,omitempty"`
 	TokenPagination *TokenPagination `json:"tokenPagination,omitempty"`
 	// VisitorId: The visitorId identifies the visitor.
@@ -8275,12 +8885,12 @@ func (s VideoListResponse) MarshalJSON() ([]byte, error) {
 
 // VideoLiveStreamingDetails: Details about the live streaming metadata.
 type VideoLiveStreamingDetails struct {
-	// ActiveLiveChatId: The ID of the currently active live chat attached to this
-	// video. This field is filled only if the video is a currently live broadcast
-	// that has live chat. Once the broadcast transitions to complete this field
-	// will be removed and the live chat closed down. For persistent broadcasts
-	// that live chat id will no longer be tied to this video but rather to the new
-	// video being displayed at the persistent page.
+	// ActiveLiveChatId: The ID of the active live chat attached to this video.
+	// This field is populated only if the video is an active live broadcast with
+	// live chat enabled. Once the broadcast transitions to complete, this field is
+	// removed and the live chat closes. For persistent broadcasts, the live chat
+	// ID is no longer tied to this video, and instead moves to the new video
+	// displayed on the persistent page.
 	ActiveLiveChatId string `json:"activeLiveChatId,omitempty"`
 	// ActualEndTime: The time that the broadcast actually ended. This value will
 	// not be available until the broadcast is over.
@@ -8290,15 +8900,14 @@ type VideoLiveStreamingDetails struct {
 	ActualStartTime string `json:"actualStartTime,omitempty"`
 	// ConcurrentViewers: The number of viewers watching the broadcast at the time
 	// of the request. This count includes co-viewers when multiple people watch
-	// together on a television screen. The property and its value will be present
-	// if the broadcast has current viewers and the broadcast owner has not hidden
-	// the viewcount for the video. Note that YouTube stops tracking the number of
-	// concurrent viewers for a broadcast when the broadcast ends. So, this
-	// property would not identify the number of viewers watching an archived video
-	// of a live broadcast that already ended. The concurrent viewer counts that
-	// the YouTube Data API returns might differ from the processed, despammed
-	// concurrent viewer counts available through YouTube Analytics. Learn more
-	// about live streaming metrics in the YouTube Help Center
+	// together on a television screen. The property and its value are present if
+	// the broadcast has active viewers and the broadcast owner hasn't hidden the
+	// viewcount for the video. YouTube stops tracking concurrent viewers when a
+	// broadcast ends, so this property isn't present for archived videos of
+	// completed broadcasts. The concurrent viewer counts that the YouTube Data API
+	// returns might differ from the processed, despammed concurrent viewer counts
+	// available through YouTube Analytics. Learn more about live streaming metrics
+	// in the YouTube Help Center
 	// (https://support.google.com/youtube/answer/2853833).
 	ConcurrentViewers uint64 `json:"concurrentViewers,omitempty,string"`
 	// ScheduledEndTime: The time that the broadcast is scheduled to end. If the
@@ -8325,7 +8934,7 @@ func (s VideoLiveStreamingDetails) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// VideoLocalization: Localized versions of certain video properties (e.g.
+// VideoLocalization: Localized versions of certain video properties (such as
 // title).
 type VideoLocalization struct {
 	// Description: Localized version of the video's description.
@@ -8374,13 +8983,16 @@ func (s VideoMonetizationDetails) MarshalJSON() ([]byte, error) {
 }
 
 // VideoPaidProductPlacementDetails: Details about paid content, such as paid
-// product placement, sponsorships or endorsement, contained in a YouTube video
-// and a method to inform viewers of paid promotion. This data can only be
-// retrieved by the video owner.
+// product placement, sponsorships, or endorsement, contained in a YouTube
+// video and a method to inform viewers of paid promotion.
 type VideoPaidProductPlacementDetails struct {
-	// HasPaidProductPlacement: This boolean represents whether the video contains
-	// Paid Product Placement, Studio equivalent:
-	// https://screenshot.googleplex.com/4Me79DE6AfT2ktp.png
+	// HasPaidProductPlacement: Set to `true` if the content uses paid product
+	// placement. Set to `false` if the content doesn't use paid product placement.
+	// Omitting the `paidProductPlacementDetails` object leaves the declaration
+	// unset on `videos.insert` and unchanged on `videos.update`; sending
+	// `paidProductPlacementDetails` without this property sets the declaration to
+	// `false`. Linking a `brandPartner` on insert or update automatically sets
+	// this property to `true`.
 	HasPaidProductPlacement bool `json:"hasPaidProductPlacement,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "HasPaidProductPlacement") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -8402,10 +9014,34 @@ func (s VideoPaidProductPlacementDetails) MarshalJSON() ([]byte, error) {
 
 // VideoPlayer: Player to be used for a video playback.
 type VideoPlayer struct {
+	// EmbedHeight: The height of the embedded player returned in
+	// `player.embedHtml`. Returned only if the request specifies `maxHeight`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list#body.QUERY_PARAMETERS.max_height)
+	// or `maxWidth`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list#body.QUERY_PARAMETERS.max_width)
+	// in `videos.list`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list)
+	// and the video's aspect ratio is known.
 	EmbedHeight int64 `json:"embedHeight,omitempty,string"`
-	// EmbedHtml: An <iframe> tag that embeds a player that will play the video.
+	// EmbedHtml: An `` tag that embeds a player that plays the video. * If the
+	// request specifies `maxHeight`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list#body.QUERY_PARAMETERS.max_height)
+	// or `maxWidth`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list#body.QUERY_PARAMETERS.max_width)
+	// in `videos.list`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list),
+	// the embedded player scales proportionally to fit within those dimensions. *
+	// If the video's aspect ratio is unknown, the embedded player defaults to a
+	// 4:3 format.
 	EmbedHtml string `json:"embedHtml,omitempty"`
-	// EmbedWidth: The embed width
+	// EmbedWidth: The width of the embedded player returned in `player.embedHtml`.
+	// Returned only if the request specifies `maxHeight`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list#body.QUERY_PARAMETERS.max_height)
+	// or `maxWidth`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list#body.QUERY_PARAMETERS.max_width)
+	// in `videos.list`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list)
+	// and the video's aspect ratio is known.
 	EmbedWidth int64 `json:"embedWidth,omitempty,string"`
 	// ForceSendFields is a list of field names (e.g. "EmbedHeight") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -8428,54 +9064,59 @@ func (s VideoPlayer) MarshalJSON() ([]byte, error) {
 // VideoProcessingDetails: Describes processing status and progress and
 // availability of some other Video resource parts.
 type VideoProcessingDetails struct {
-	// EditorSuggestionsAvailability: This value indicates whether video editing
-	// suggestions, which might improve video quality or the playback experience,
-	// are available for the video. You can retrieve these suggestions by
-	// requesting the suggestions part in your videos.list() request.
+	// EditorSuggestionsAvailability: Indicates whether video editing suggestions,
+	// which might improve video quality or the playback experience, are available
+	// for the video. Valid values are `available` and `inProgress` (omitted if
+	// `processingStatus` is `terminated`). You can retrieve these suggestions by
+	// requesting the `suggestions` part in your `videos.list` request.
 	EditorSuggestionsAvailability string `json:"editorSuggestionsAvailability,omitempty"`
-	// FileDetailsAvailability: This value indicates whether file details are
-	// available for the uploaded video. You can retrieve a video's file details by
-	// requesting the fileDetails part in your videos.list() request.
+	// FileDetailsAvailability: Indicates whether file details are available for
+	// the uploaded video. Valid values are `available` and `inProgress` (omitted
+	// if `processingStatus` is `terminated`). You can retrieve a video's file
+	// details by requesting the `fileDetails` part in your `videos.list` request.
 	FileDetailsAvailability string `json:"fileDetailsAvailability,omitempty"`
 	// ProcessingFailureReason: The reason that YouTube failed to process the
-	// video. This property will only have a value if the processingStatus
-	// property's value is failed.
+	// video. This property has a value only if the `processingStatus` property's
+	// value is `failed`.
 	//
 	// Possible values:
-	//   "uploadFailed"
-	//   "transcodeFailed"
-	//   "streamingFailed"
-	//   "other"
+	//   "uploadFailed" - File delivery has failed.
+	//   "transcodeFailed" - Content transcoding has failed.
+	//   "streamingFailed" - Video could not be sent to streamers.
+	//   "other" - Some other processing component has failed.
 	ProcessingFailureReason string `json:"processingFailureReason,omitempty"`
-	// ProcessingIssuesAvailability: This value indicates whether the video
-	// processing engine has generated suggestions that might improve YouTube's
-	// ability to process the the video, warnings that explain video processing
-	// problems, or errors that cause video processing problems. You can retrieve
-	// these suggestions by requesting the suggestions part in your videos.list()
-	// request.
+	// ProcessingIssuesAvailability: Indicates whether the video processing engine
+	// has generated suggestions that might improve YouTube's ability to process
+	// the video, warnings that explain video processing problems, or errors that
+	// cause video processing problems. Valid values are `available` and
+	// `inProgress` (omitted if `processingStatus` is `terminated`). You can
+	// retrieve these suggestions by requesting the `suggestions` part in your
+	// `videos.list` request.
 	ProcessingIssuesAvailability string `json:"processingIssuesAvailability,omitempty"`
-	// ProcessingProgress: The processingProgress object contains information about
-	// the progress YouTube has made in processing the video. The values are really
-	// only relevant if the video's processing status is processing.
+	// ProcessingProgress: The `processingProgress` object contains information
+	// about the progress YouTube has made in processing the video. The values are
+	// relevant only if the video's processing status is `processing`.
 	ProcessingProgress *VideoProcessingDetailsProcessingProgress `json:"processingProgress,omitempty"`
 	// ProcessingStatus: The video's processing status. This value indicates
 	// whether YouTube was able to process the video or if the video is still being
 	// processed.
 	//
 	// Possible values:
-	//   "processing"
-	//   "succeeded"
-	//   "failed"
-	//   "terminated"
+	//   "processing" - Video is being processed.
+	//   "succeeded" - Video has been successfully processed.
+	//   "failed" - Video processing has failed.
+	//   "terminated" - Processing information is no longer available.
 	ProcessingStatus string `json:"processingStatus,omitempty"`
-	// TagSuggestionsAvailability: This value indicates whether keyword (tag)
-	// suggestions are available for the video. Tags can be added to a video's
-	// metadata to make it easier for other users to find the video. You can
-	// retrieve these suggestions by requesting the suggestions part in your
-	// videos.list() request.
+	// TagSuggestionsAvailability: Indicates whether keyword (tag) suggestions are
+	// available for the video. Valid values are `available` and `inProgress`
+	// (omitted if `processingStatus` is `terminated`). Tags can be added to a
+	// video's metadata to make it easier for other users to find the video. You
+	// can retrieve these suggestions by requesting the `suggestions` part in your
+	// `videos.list` request.
 	TagSuggestionsAvailability string `json:"tagSuggestionsAvailability,omitempty"`
-	// ThumbnailsAvailability: This value indicates whether thumbnail images have
-	// been generated for the video.
+	// ThumbnailsAvailability: Indicates whether thumbnail images have been
+	// generated for the video. Valid values are `available`, `inProgress`, and
+	// `notAvailable`.
 	ThumbnailsAvailability string `json:"thumbnailsAvailability,omitempty"`
 	// ForceSendFields is a list of field names (e.g.
 	// "EditorSuggestionsAvailability") to unconditionally include in API requests.
@@ -8500,17 +9141,17 @@ func (s VideoProcessingDetails) MarshalJSON() ([]byte, error) {
 type VideoProcessingDetailsProcessingProgress struct {
 	// PartsProcessed: The number of parts of the video that YouTube has already
 	// processed. You can estimate the percentage of the video that YouTube has
-	// already processed by calculating: 100 * parts_processed / parts_total Note
-	// that since the estimated number of parts could increase without a
-	// corresponding increase in the number of parts that have already been
-	// processed, it is possible that the calculated progress could periodically
-	// decrease while YouTube processes a video.
+	// already processed by calculating `100 * partsProcessed / partsTotal`. Since
+	// the estimated number of parts could increase without a corresponding
+	// increase in the number of parts that have already been processed, the
+	// calculated progress could periodically decrease while YouTube processes a
+	// video.
 	PartsProcessed uint64 `json:"partsProcessed,omitempty,string"`
 	// PartsTotal: An estimate of the total number of parts that need to be
 	// processed for the video. The number may be updated with more precise
 	// estimates while YouTube processes the video.
 	PartsTotal uint64 `json:"partsTotal,omitempty,string"`
-	// TimeLeftMs: An estimate of the amount of time, in millseconds, that YouTube
+	// TimeLeftMs: An estimate of the amount of time, in milliseconds, that YouTube
 	// needs to finish processing the video.
 	TimeLeftMs uint64 `json:"timeLeftMs,omitempty,string"`
 	// ForceSendFields is a list of field names (e.g. "PartsProcessed") to
@@ -8544,7 +9185,9 @@ type VideoProjectDetails struct {
 
 // VideoRating: Basic details about rating of a video.
 type VideoRating struct {
-	// Rating: Rating of a video.
+	// Rating: The rating that the authorized user gave to the video. A value of
+	// `none` indicates the user hasn't rated the video or removed a previous
+	// rating.
 	//
 	// Possible values:
 	//   "none" - The entity has not been rated.
@@ -8573,10 +9216,22 @@ func (s VideoRating) MarshalJSON() ([]byte, error) {
 
 // VideoRecordingDetails: Recording information associated with the video.
 type VideoRecordingDetails struct {
-	// Location: The geolocation information associated with the video.
+	// Location: Deprecated: Effective June 1, 2017 (`latitude` and `longitude`)
+	// and July 9, 2018 (`altitude`). See the June 1, 2017
+	// (https://developers.google.com/youtube/data/revision_history#release_notes_06_01_2017)
+	// and July 9, 2018
+	// (https://developers.google.com/youtube/data/revision_history#release_notes_07_09_2018)
+	// deprecation announcements for details. This field is cleared on
+	// `videos.insert` and `videos.update` requests, though legacy coordinates
+	// (with `altitude` set to `0`) can still appear in `videos.list` responses.
+	// The geolocation information associated with the video.
 	Location *GeoPoint `json:"location,omitempty"`
-	// LocationDescription: The text description of the location where the video
-	// was recorded.
+	// LocationDescription: Deprecated: Effective June 1, 2017. See the deprecation
+	// announcement
+	// (https://developers.google.com/youtube/data/revision_history#release_notes_06_01_2017)
+	// for details. This field is cleared on `videos.insert` and `videos.update`
+	// requests, though legacy values can still appear in `videos.list` responses.
+	// The text description of the location where the video was recorded.
 	LocationDescription string `json:"locationDescription,omitempty"`
 	// RecordingDate: The date and time when the video was recorded.
 	RecordingDate string `json:"recordingDate,omitempty"`
@@ -8603,24 +9258,39 @@ func (s VideoRecordingDetails) MarshalJSON() ([]byte, error) {
 type VideoSnippet struct {
 	// CategoryId: The YouTube video category
 	// (https://developers.google.com/youtube/data/reference/rest/v3/videoCategories/list)
-	// associated with the video.
+	// associated with the video. You must set a value for this property if you
+	// call `videos.update`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/update)
+	// and are updating the `snippet` part of a `video` resource.
 	CategoryId string `json:"categoryId,omitempty"`
-	// ChannelId: The ID that YouTube uses to uniquely identify the channel that
-	// the video was uploaded to.
+	// ChannelId: Output only. The ID that YouTube uses to uniquely identify the
+	// channel that the video was uploaded to. This value can change over time,
+	// such as when a video is reassigned to a different channel (for example, a
+	// topic channel or artist channel).
 	ChannelId string `json:"channelId,omitempty"`
-	// ChannelTitle: Channel title for the channel that the video belongs to.
+	// ChannelTitle: Output only. Channel title for the channel that the video
+	// belongs to.
 	ChannelTitle string `json:"channelTitle,omitempty"`
-	// DefaultAudioLanguage: The default_audio_language property specifies the
-	// language spoken in the video's default audio track.
+	// DefaultAudioLanguage: The language spoken in the video's default audio
+	// track.
 	DefaultAudioLanguage string `json:"defaultAudioLanguage,omitempty"`
-	// DefaultLanguage: The language of the videos's default snippet.
+	// DefaultLanguage: The language of the text in the `video` resource's
+	// `snippet.title` and `snippet.description` properties. This property is
+	// required when setting `localizations` on insert, or on update if the video
+	// doesn't already have a default language.
 	DefaultLanguage string `json:"defaultLanguage,omitempty"`
-	// Description: The video's description. @mutable youtube.videos.insert
-	// youtube.videos.update
+	// Description: The video's description. The value has a maximum length of
+	// 5,000 characters and can contain any valid UTF-8 characters except `<` and
+	// `>`. For URLs in the description to render as clickable links in YouTube
+	// UIs, the channel must meet platform-level requirements, such as channel
+	// verification or having Advanced Features enabled. You can create video
+	// chapters by including formatted timestamps (starting at `00:00`) in the
+	// description text.
 	Description string `json:"description,omitempty"`
-	// LiveBroadcastContent: Indicates if the video is an upcoming/active live
-	// broadcast. Or it's "none" if the video is not an upcoming/active live
-	// broadcast.
+	// LiveBroadcastContent: Output only. Indicates if the video is an upcoming or
+	// active live broadcast, or `none` if the video is not an upcoming or active
+	// live broadcast. For `video` resources, valid returned values are `live`,
+	// `none`, and `upcoming` (`completed` is not returned).
 	//
 	// Possible values:
 	//   "none" - The resource does not have live broadcast content.
@@ -8628,21 +9298,33 @@ type VideoSnippet struct {
 	//   "live" - The live broadcast is active.
 	//   "completed" - The live broadcast has been completed.
 	LiveBroadcastContent string `json:"liveBroadcastContent,omitempty"`
-	// Localized: Localized snippet selected with the hl parameter. If no such
-	// localization exists, this field is populated with the default snippet.
-	// (Read-only)
+	// Localized: Output only. Localized snippet selected with the `hl` parameter,
+	// containing either a localized title and description or the default-language
+	// metadata. Localized text is returned if the `videos.list` request specifies
+	// a supported `hl` value and localization is available in that language.
+	// Otherwise, default-language metadata is returned. Use the `localizations`
+	// object to add, update, or delete localized metadata.
 	Localized *VideoLocalization `json:"localized,omitempty"`
 	// PublishedAt: The date and time when the video was uploaded.
 	PublishedAt string `json:"publishedAt,omitempty"`
-	// Tags: A list of keyword tags associated with the video. Tags may contain
-	// spaces.
+	// Tags: A list of keyword tags associated with the video. Tags can contain
+	// spaces. The value has a maximum total length of 500 characters, checked
+	// before filtering (each single-space separator between tags counts toward the
+	// limit, and tags containing spaces count as wrapped in quotation marks,
+	// adding 2 characters). Within the 500-character total limit, tags longer than
+	// 100 characters, single-character ASCII or Latin-1 tags, and duplicates are
+	// silently dropped without returning an error.
 	Tags []string `json:"tags,omitempty"`
-	// Thumbnails: A map of thumbnail images associated with the video. For each
-	// object in the map, the key is the name of the thumbnail image, and the value
-	// is an object that contains other information about the thumbnail.
+	// Thumbnails: Output only. A map of thumbnail images associated with the
+	// video. For each object in the map, the key is the name of the thumbnail
+	// image, and the value is an object that contains other information about the
+	// thumbnail.
 	Thumbnails *ThumbnailDetails `json:"thumbnails,omitempty"`
-	// Title: The video's title. @mutable youtube.videos.insert
-	// youtube.videos.update
+	// Title: The video's title. The value has a maximum length of 100 characters
+	// and can contain any valid UTF-8 characters except `<` and `>`. You must set
+	// a value for this property if you call `videos.update`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/update)
+	// and are updating the `snippet` part of a `video` resource.
 	Title string `json:"title,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "CategoryId") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -8662,9 +9344,9 @@ func (s VideoSnippet) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// VideoStat: A *VideoStat* resource represents a YouTube video's stats.
+// VideoStat: A `VideoStat` resource represents a YouTube video's stats.
 type VideoStat struct {
-	// ContentDetails: Output only. The VideoStatsContentDetails object contains
+	// ContentDetails: Output only. The `VideoStatsContentDetails` object contains
 	// information about the video content, including the length of the video.
 	ContentDetails *VideoStatsContentDetails `json:"contentDetails,omitempty"`
 	// Etag: Output only. Etag of this resource.
@@ -8674,11 +9356,11 @@ type VideoStat struct {
 	// Kind: Output only. Identifies what kind of resource this is. Value: the
 	// fixed string "youtube#videoStats".
 	Kind string `json:"kind,omitempty"`
-	// Snippet: Output only. The VideoStatsSnippet object contains basic details
-	// about the video, such publish time.
+	// Snippet: Output only. The `VideoStatsSnippet` object contains basic details
+	// about the video, such as publish time.
 	Snippet *VideoStatsSnippet `json:"snippet,omitempty"`
-	// Statistics: Output only. The VideoStatsStatistics object contains statistics
-	// about the video.
+	// Statistics: Output only. The `VideoStatsStatistics` object contains
+	// statistics about the video.
 	Statistics *VideoStatsStatistics `json:"statistics,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ContentDetails") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -8704,10 +9386,15 @@ type VideoStatistics struct {
 	// CommentCount: The number of comments for the video.
 	CommentCount uint64 `json:"commentCount,omitempty,string"`
 	// DislikeCount: The number of users who have indicated that they disliked the
-	// video by giving it a negative rating.
+	// video by giving it a negative rating. The `statistics.dislikeCount` property
+	// was made private as of December 13, 2021. This property is included in an
+	// API response only if the API request is authenticated by the video owner.
+	// See the revision history
+	// (https://developers.google.com/youtube/data/revision_history#release_notes_12_15_2021)
+	// for details.
 	DislikeCount uint64 `json:"dislikeCount,omitempty,string"`
-	// FavoriteCount: The number of users who currently have the video marked as a
-	// favorite video.
+	// FavoriteCount: Deprecated: Effective August 28, 2015, the property value is
+	// always `0`.
 	FavoriteCount uint64 `json:"favoriteCount,omitempty,string"`
 	// LikeCount: The number of users who have indicated that they liked the video
 	// by giving it a positive rating.
@@ -8737,14 +9424,10 @@ func (s VideoStatistics) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// VideoStatsContentDetails: Details about the content of a YouTube Video. This
-// is a subset of the information in VideoContentDetails specifically for the
-// Videos.stats API.
+// VideoStatsContentDetails: Details about the content of a YouTube video. This
+// is a subset of the information in VideoContentDetails.
 type VideoStatsContentDetails struct {
-	// Duration: Output only. The length of the video. The property value is a
-	// `google.protobuf.Duration`
-	// (https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#duration)
-	// object.
+	// Duration: Output only. The length of the video.
 	Duration string `json:"duration,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Duration") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -8765,12 +9448,10 @@ func (s VideoStatsContentDetails) MarshalJSON() ([]byte, error) {
 }
 
 // VideoStatsSnippet: Basic details about a video. This is a subset of the
-// information in VideoSnippet specifically for the Videos.stats API.
+// information in VideoSnippet.
 type VideoStatsSnippet struct {
-	// PublishTime: Output only. The date and time that the video was uploaded. The
-	// property value is a `google.protobuf.Timestamp`
-	// (https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#timestamp)
-	// object.
+	// PublishTime: Output only. The date and time that the video was published (or
+	// uploaded, if never published).
 	PublishTime string `json:"publishTime,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "PublishTime") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -8820,18 +9501,33 @@ func (s VideoStatsStatistics) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// VideoStatus: Basic details about a video category, such as its localized
-// title. Next Id: 20
+// VideoStatus: Basic details about a video's upload, processing, and privacy
+// statuses.
 type VideoStatus struct {
-	// ContainsSyntheticMedia: Indicates if the video contains altered or synthetic
-	// media.
+	// ContainsSyntheticMedia: In a `videos.insert`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/insert)
+	// or `videos.update`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/update)
+	// request, allows the channel owner to disclose that a video contains
+	// realistic **Altered or Synthetic** (A/S) content (echoed in write responses,
+	// not returned by `videos.list`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list)).
+	// Learn more about YouTube policies related to A/S content
+	// (https://blog.youtube/inside-youtube/our-approach-to-responsible-ai-innovation/).
+	// Examples of A/S content include videos that: * Make a real person appear to
+	// say or do something they didn't actually say or do * Alter footage of a real
+	// event or place * Generate a realistic-looking scene that did not actually
+	// occur
 	ContainsSyntheticMedia bool `json:"containsSyntheticMedia,omitempty"`
-	// Embeddable: This value indicates if the video can be embedded on another
-	// website. @mutable youtube.videos.insert youtube.videos.update
+	// Embeddable: Indicates if the video can be embedded on another website.
+	// Defaults to `true` on upload; if omitted in a `videos.update` request with
+	// `part` including `status`, resets to `false`. Even if uploader settings
+	// allow embedding, videos can still be blocked from playback in embedded
+	// players due to platform policies or third-party claims (such as Content ID).
 	Embeddable bool `json:"embeddable,omitempty"`
-	// FailureReason: This value explains why a video failed to upload. This
-	// property is only present if the `uploadStatus` property indicates that the
-	// upload failed.
+	// FailureReason: Output only. This value explains why a video failed to
+	// upload. This property is only present if the `uploadStatus` property
+	// indicates that the upload failed.
 	//
 	// Possible values:
 	//   "conversion" - Unable to convert video content.
@@ -8841,35 +9537,41 @@ type VideoStatus struct {
 	//   "codec" - Unsupported codec.
 	//   "uploadAborted" - Upload wasn't finished.
 	FailureReason string `json:"failureReason,omitempty"`
-	// License: The video's license. @mutable youtube.videos.insert
-	// youtube.videos.update
+	// License: The video's license.
 	//
 	// Possible values:
 	//   "youtube" - Standard YouTube license.
 	//   "creativeCommon" - Creative Commons license.
-	License     string `json:"license,omitempty"`
-	MadeForKids bool   `json:"madeForKids,omitempty"`
-	// PrivacyStatus: The video's privacy status. In a `videos.insert` request, if
-	// you don't specify a value for this property, the uploaded video's privacy
-	// status defaults to `public`. Videos uploaded from unverified API projects
-	// are not restricted to private viewing mode.
+	License string `json:"license,omitempty"`
+	// MadeForKids: Output only. Indicates whether the video is designated as
+	// child-directed ("made for kids"). For example, this status can reflect
+	// `selfDeclaredMadeForKids`. See the YouTube Help Center
+	// (https://support.google.com/youtube/answer/9527654) for details on setting
+	// audience designations.
+	MadeForKids bool `json:"madeForKids,omitempty"`
+	// PrivacyStatus: The video's privacy status. In a `videos.insert`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/insert)
+	// request, if you don't specify a value for this property, the uploaded
+	// video's privacy status defaults to `public`. Videos uploaded from unverified
+	// API projects are not restricted to private viewing mode.
 	//
 	// Possible values:
 	//   "public"
 	//   "unlisted"
 	//   "private"
 	PrivacyStatus string `json:"privacyStatus,omitempty"`
-	// PublicStatsViewable: This value indicates if the extended video statistics
-	// on the watch page can be viewed by everyone. Note that the view count,
-	// likes, etc will still be visible if this is disabled. @mutable
-	// youtube.videos.insert youtube.videos.update
+	// PublicStatsViewable: Indicates if the extended video statistics on the watch
+	// page can be viewed by everyone. Defaults to `true` on upload; if omitted in
+	// a `videos.update` request with `part` including `status`, resets to `false`.
+	// Statistics such as view counts and ratings remain publicly visible even if
+	// this property is set to `false`.
 	PublicStatsViewable bool `json:"publicStatsViewable,omitempty"`
 	// PublishAt: The date and time when the video is scheduled to publish. It can
 	// be set only if the privacy status of the video is private..
 	PublishAt string `json:"publishAt,omitempty"`
-	// RejectionReason: This value explains why YouTube rejected an uploaded video.
-	// This property is only present if the `uploadStatus` property indicates that
-	// the upload was rejected.
+	// RejectionReason: Output only. This value explains why YouTube rejected an
+	// uploaded video. This property is only present if the `uploadStatus` property
+	// indicates that the upload was rejected.
 	//
 	// Possible values:
 	//   "copyright" - Copyright infringement.
@@ -8879,12 +9581,21 @@ type VideoStatus struct {
 	//   "uploaderAccountSuspended" - Uploader account was suspended.
 	//   "length" - Video duration was too long.
 	//   "claim" - Blocked by content owner.
-	//   "uploaderAccountClosed" - Uploader closed his/her account.
+	//   "uploaderAccountClosed" - Uploader closed their account.
 	//   "trademark" - Trademark infringement.
 	//   "legal" - An unspecified legal reason.
-	RejectionReason         string `json:"rejectionReason,omitempty"`
-	SelfDeclaredMadeForKids bool   `json:"selfDeclaredMadeForKids,omitempty"`
-	// UploadStatus: The status of the uploaded video.
+	RejectionReason string `json:"rejectionReason,omitempty"`
+	// SelfDeclaredMadeForKids: In a `videos.insert`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/insert)
+	// or `videos.update`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/update)
+	// request, allows the channel owner to designate the video as child-directed.
+	// In a `videos.list`
+	// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list)
+	// request, this property is returned only if the channel owner authorized the
+	// request.
+	SelfDeclaredMadeForKids bool `json:"selfDeclaredMadeForKids,omitempty"`
+	// UploadStatus: Output only. The status of the uploaded video.
 	//
 	// Possible values:
 	//   "uploaded" - Video has been uploaded but not processed yet.
@@ -8927,18 +9638,18 @@ type VideoSuggestions struct {
 	// swapped with a better quality one.
 	EditorSuggestions []string `json:"editorSuggestions,omitempty"`
 	// ProcessingErrors: A list of errors that will prevent YouTube from
-	// successfully processing the uploaded video video. These errors indicate
-	// that, regardless of the video's current processing status, eventually, that
-	// status will almost certainly be failed.
+	// successfully processing the uploaded video. These errors indicate that,
+	// regardless of the video's `processingDetails.processingStatus` value, that
+	// status will almost certainly become `failed`.
 	//
 	// Possible values:
-	//   "audioFile" - File contains audio only (e.g., an MP3 file).
-	//   "imageFile" - Image file (e.g., a JPEG image).
-	//   "projectFile" - Movie project file (e.g., Microsoft Windows Movie Maker
-	// project).
+	//   "audioFile" - File contains audio only (such as an MP3 file).
+	//   "imageFile" - Image file (such as a JPEG image).
+	//   "projectFile" - Movie project file (such as a Microsoft Windows Movie
+	// Maker project).
 	//   "notAVideoFile" - Other non-video file.
-	//   "docFile" - Document or text file (e.g., MS Word document).
-	//   "archiveFile" - An archive file (e.g., a ZIP archive).
+	//   "docFile" - Document or text file (such as an MS Word document).
+	//   "archiveFile" - An archive file (such as a ZIP archive).
 	//   "unsupportedSpatialAudioLayout" - Unsupported spatial audio layout type.
 	ProcessingErrors []string `json:"processingErrors,omitempty"`
 	// ProcessingHints: A list of suggestions that may improve YouTube's ability to
@@ -8954,11 +9665,11 @@ type VideoSuggestions struct {
 	//   "vrVideo" - Uploaded video is VR video.
 	//   "hdrVideo" - Uploaded video is HDR video.
 	ProcessingHints []string `json:"processingHints,omitempty"`
-	// ProcessingWarnings: A list of reasons why YouTube may have difficulty
+	// ProcessingWarnings: A list of reasons why YouTube might have difficulty
 	// transcoding the uploaded video or that might result in an erroneous
-	// transcoding. These warnings are generated before YouTube actually processes
-	// the uploaded video file. In addition, they identify issues that are unlikely
-	// to cause the video processing to fail but that might cause problems such as
+	// transcoding. These warnings are generated before YouTube processes the
+	// uploaded video file, and identify issues that don't necessarily indicate
+	// that video processing will fail, though they might cause problems such as
 	// sync issues, video artifacts, or a missing audio track.
 	//
 	// Possible values:
@@ -8969,7 +9680,7 @@ type VideoSuggestions struct {
 	//   "unknownAudioCodec" - Unrecognized audio codec, transcoding is likely to
 	// fail.
 	//   "inconsistentResolution" - Conflicting container and stream resolutions.
-	//   "hasEditlist" - Edit lists are not currently supported.
+	//   "hasEditlist" - Edit lists are not supported.
 	//   "problematicVideoCodec" - Video codec that is known to cause problems was
 	// used.
 	//   "problematicAudioCodec" - Audio codec that is known to cause problems was
@@ -9006,11 +9717,12 @@ func (s VideoSuggestions) MarshalJSON() ([]byte, error) {
 // VideoSuggestionsTagSuggestion: A single tag suggestion with its relevance
 // information.
 type VideoSuggestionsTagSuggestion struct {
-	// CategoryRestricts: A set of video categories for which the tag is relevant.
-	// You can use this information to display appropriate tag suggestions based on
-	// the video category that the video uploader associates with the video. By
-	// default, tag suggestions are relevant for all categories if there are no
-	// restricts defined for the keyword.
+	// CategoryRestricts: A set of category name strings (such as `MUSIC` or
+	// `GAMING`) for which the tag is relevant. You can use this information to
+	// display appropriate tag suggestions based on the video category that the
+	// video uploader associates with the video. By default, tag suggestions are
+	// relevant for all categories if there are no restricts defined for the
+	// keyword.
 	CategoryRestricts []string `json:"categoryRestricts,omitempty"`
 	// Tag: The keyword tag suggested for the video.
 	Tag string `json:"tag,omitempty"`
@@ -9032,21 +9744,18 @@ func (s VideoSuggestionsTagSuggestion) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// VideoTopicDetails: Freebase topic information related to the video.
+// VideoTopicDetails: Topic information related to the video.
 type VideoTopicDetails struct {
-	// RelevantTopicIds: Similar to topic_id, except that these topics are merely
-	// relevant to the video. These are topics that may be mentioned in, or appear
-	// in the video. You can retrieve information about each topic using Freebase
-	// Topic API.
+	// RelevantTopicIds: Deprecated: Announced November 10, 2016, and supported
+	// until November 10, 2017. The API no longer returns values for this property;
+	// use `topicDetails.topicCategories` instead.
 	RelevantTopicIds []string `json:"relevantTopicIds,omitempty"`
 	// TopicCategories: A list of Wikipedia URLs that provide a high-level
 	// description of the video's content.
 	TopicCategories []string `json:"topicCategories,omitempty"`
-	// TopicIds: A list of Freebase topic IDs that are centrally associated with
-	// the video. These are topics that are centrally featured in the video, and it
-	// can be said that the video is mainly about each of these. You can retrieve
-	// information about each topic using the < a
-	// href="http://wiki.freebase.com/wiki/Topic_API">Freebase Topic API.
+	// TopicIds: Deprecated: Announced November 10, 2016; the API stopped returning
+	// values for this property after February 10, 2017. Use
+	// `topicDetails.topicCategories` instead.
 	TopicIds []string `json:"topicIds,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "RelevantTopicIds") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -9235,64 +9944,84 @@ type ActivitiesListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieves a list of resources, possibly filtered.
+// List: Returns a list of channel activity events that match the request
+// criteria. For example, you can retrieve events associated with a particular
+// channel or with the authenticated user's channel. Requests that use the
+// `channelId` filter don't require OAuth 2.0 authorization. Requests that use
+// `mine=true` or `home=true` require authorization. For method-specific error
+// responses, see activities.list errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#activities_youtube.activities.list).
+// For code examples, see activities.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=activities.list).
 //
-//   - part: The *part* parameter specifies a comma-separated list of one or more
-//     activity resource properties that the API response will include. If the
-//     parameter identifies a property that contains child properties, the child
-//     properties will be included in the response. For example, in an activity
-//     resource, the snippet property contains other properties that identify the
-//     type of activity, a display title for the activity, and so forth. If you
-//     set *part=snippet*, the API response will also contain all of those nested
-//     properties.
+//   - part: Specifies a comma-separated list of one or more `activity` resource
+//     properties that the API response includes. If the parameter identifies a
+//     property that contains child properties, the child properties are included
+//     in the response. For example, in an `activity` resource, the `snippet`
+//     property contains properties that identify the activity type, display
+//     title, and description. Setting `part=snippet` returns all of those nested
+//     properties. Valid values are `contentDetails`, `id`, and `snippet`.
 func (r *ActivitiesService) List(part []string) *ActivitiesListCall {
 	c := &ActivitiesListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
 }
 
-// ChannelId sets the optional parameter "channelId":
+// ChannelId sets the optional parameter "channelId": Specifies a unique
+// YouTube channel ID to retrieve that channel's activities. Specify exactly
+// one filter parameter (`channelId` or `mine`). Requests that specify
+// `channelId` don't require OAuth 2.0 authorization.
 func (c *ActivitiesListCall) ChannelId(channelId string) *ActivitiesListCall {
 	c.urlParams_.Set("channelId", channelId)
 	return c
 }
 
-// Home sets the optional parameter "home":
+// Home sets the optional parameter "home": Deprecated: Home activity feeds are
+// no longer supported; use `channelId` or `mine` to retrieve a channel's
+// activities instead. Requires OAuth 2.0 authorization and returns an empty
+// response when set to `true`.
 func (c *ActivitiesListCall) Home(home bool) *ActivitiesListCall {
 	c.urlParams_.Set("home", fmt.Sprint(home))
 	return c
 }
 
-// MaxResults sets the optional parameter "maxResults": The *maxResults*
-// parameter specifies the maximum number of items that should be returned in
-// the result set.
+// MaxResults sets the optional parameter "maxResults": Specifies the maximum
+// number of items returned in the result set. Acceptable values are `0` to
+// `50`, inclusive. The default value is `5`.
 func (c *ActivitiesListCall) MaxResults(maxResults int64) *ActivitiesListCall {
 	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
 	return c
 }
 
-// Mine sets the optional parameter "mine":
+// Mine sets the optional parameter "mine": Set this parameter's value to
+// `true` to retrieve a feed of the authenticated user's activities. Requires
+// OAuth 2.0 authorization. Specify exactly one filter parameter (`channelId`
+// or `mine`).
 func (c *ActivitiesListCall) Mine(mine bool) *ActivitiesListCall {
 	c.urlParams_.Set("mine", fmt.Sprint(mine))
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": The *pageToken* parameter
+// PageToken sets the optional parameter "pageToken": The `pageToken` parameter
 // identifies a specific page in the result set that should be returned. In an
-// API response, the nextPageToken and prevPageToken properties identify other
-// pages that could be retrieved.
+// API response, the `nextPageToken` and `prevPageToken` properties identify
+// other pages that could be retrieved.
 func (c *ActivitiesListCall) PageToken(pageToken string) *ActivitiesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
 }
 
-// PublishedAfter sets the optional parameter "publishedAfter":
+// PublishedAfter sets the optional parameter "publishedAfter": Specifies the
+// earliest date and time that an activity must occur to be included in the
+// response.
 func (c *ActivitiesListCall) PublishedAfter(publishedAfter string) *ActivitiesListCall {
 	c.urlParams_.Set("publishedAfter", publishedAfter)
 	return c
 }
 
-// PublishedBefore sets the optional parameter "publishedBefore":
+// PublishedBefore sets the optional parameter "publishedBefore": Specifies the
+// latest date and time before which an activity must occur to be included in
+// the response.
 func (c *ActivitiesListCall) PublishedBefore(publishedBefore string) *ActivitiesListCall {
 	c.urlParams_.Set("publishedBefore", publishedBefore)
 	return c
@@ -10384,9 +11113,15 @@ type ChannelSectionsDeleteCall struct {
 	header_    http.Header
 }
 
-// Delete: Deletes a resource.
+// Delete: Deletes a channel section. For method-specific error responses, see
+// channelSections.delete errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#channelSections_youtube.channelSections.delete).
+// For code examples, see channelSections.delete code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=channelSections.delete).
 //
-// - id: .
+//   - id: Specifies the ID that uniquely identifies the channel section to
+//     delete. In a `channelSection` resource, the `id` property specifies the
+//     section's ID.
 func (r *ChannelSectionsService) Delete(id string) *ChannelSectionsDeleteCall {
 	c := &ChannelSectionsDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("id", id)
@@ -10394,8 +11129,10 @@ func (r *ChannelSectionsService) Delete(id string) *ChannelSectionsDeleteCall {
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
+// This parameter can only be used in a properly authorized request
+// (https://developers.google.com/youtube/data/guides/authentication), and is
+// intended exclusively for YouTube content partners. The
+// `onBehalfOfContentOwner` parameter indicates that the request's
 // authorization credentials identify a YouTube CMS user who is acting on
 // behalf of the content owner specified in the parameter value. This parameter
 // is intended for YouTube content partners that own and manage many different
@@ -10470,12 +11207,26 @@ type ChannelSectionsInsertCall struct {
 	header_        http.Header
 }
 
-// Insert: Inserts a new resource into this collection.
+// Insert: Adds a channel section to the authenticated user's channel. A
+// channel can create a maximum of 10 channel sections. In the request body,
+// provide a `channelSection` resource. You must specify `snippet.type`.
+// Depending on `snippet.type`, you must also specify
+// `contentDetails.playlists` (for `singlePlaylist` or `multiplePlaylists`) or
+// `contentDetails.channels` (for `multipleChannels`), and you should specify
+// `snippet.title` (for `multiplePlaylists` or `multipleChannels`). You can set
+// values for `snippet.type`, `snippet.title`, `snippet.position`,
+// `contentDetails.playlists`, and `contentDetails.channels`. For
+// method-specific error responses, see channelSections.insert errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#channelSections_youtube.channelSections.insert).
+// For code examples, see channelSections.insert code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=channelSections.insert).
 //
-//   - part: The *part* parameter serves two purposes in this operation. It
-//     identifies the properties that the write operation will set as well as the
-//     properties that the API response will include. The part names that you can
-//     include in the parameter value are snippet and contentDetails.
+//   - part: Serves two purposes in this operation: identifies the properties
+//     that the write operation sets and the properties that the API response
+//     includes. Valid values are `contentDetails`, `id`, and `snippet`. You must
+//     include `snippet`, and you must also include `contentDetails` when
+//     `snippet.type` is `singlePlaylist`, `multiplePlaylists`, or
+//     `multipleChannels`.
 func (r *ChannelSectionsService) Insert(part []string, channelsection *ChannelSection) *ChannelSectionsInsertCall {
 	c := &ChannelSectionsInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -10484,8 +11235,10 @@ func (r *ChannelSectionsService) Insert(part []string, channelsection *ChannelSe
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
+// This parameter can only be used in a properly authorized request
+// (https://developers.google.com/youtube/data/guides/authentication), and is
+// intended exclusively for YouTube content partners. The
+// `onBehalfOfContentOwner` parameter indicates that the request's
 // authorization credentials identify a YouTube CMS user who is acting on
 // behalf of the content owner specified in the parameter value. This parameter
 // is intended for YouTube content partners that own and manage many different
@@ -10493,7 +11246,8 @@ func (r *ChannelSectionsService) Insert(part []string, channelsection *ChannelSe
 // access to all their video and channel data, without having to provide
 // authentication credentials for each individual channel. The CMS account that
 // the user authenticates with must be linked to the specified YouTube content
-// owner.
+// owner. To add a channel section to a channel managed by the content owner,
+// also specify the `onBehalfOfContentOwnerChannel` parameter.
 func (c *ChannelSectionsInsertCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *ChannelSectionsInsertCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
@@ -10502,20 +11256,17 @@ func (c *ChannelSectionsInsertCall) OnBehalfOfContentOwner(onBehalfOfContentOwne
 // OnBehalfOfContentOwnerChannel sets the optional parameter
 // "onBehalfOfContentOwnerChannel": This parameter can only be used in a
 // properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
+// (https://developers.google.com/youtube/data/guides/authentication), and is
+// intended exclusively for YouTube content partners. The
+// `onBehalfOfContentOwnerChannel` parameter specifies the YouTube channel ID
+// of the channel to which the channel section is being added. Specify this
+// parameter together with `onBehalfOfContentOwner` to target a channel managed
+// by the content owner; without it, the request targets the authenticated
+// user's own channel. This parameter can only be used with
+// `onBehalfOfContentOwner`, the authenticating CMS account must be linked to
+// that content owner, and the specified channel must be linked to that content
+// owner. This parameter allows content owners to authenticate once and perform
+// actions on behalf of the specified channel without providing authentication
 // credentials for each separate channel.
 func (c *ChannelSectionsInsertCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *ChannelSectionsInsertCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
@@ -10611,53 +11362,72 @@ type ChannelSectionsListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieves a list of resources, possibly filtered.
+// List: Returns a list of `channelSection` resources that match the API
+// request criteria. Requests that use the `channelId` or `id` filter don't
+// require OAuth 2.0 authorization for public channels. Requests that use
+// `mine=true` or `onBehalfOfContentOwner` require authorization. For
+// method-specific error responses, see channelSections.list errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#channelSections_youtube.channelSections.list).
+// For code examples, see channelSections.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=channelSections.list).
 //
-//   - part: The *part* parameter specifies a comma-separated list of one or more
-//     channelSection resource properties that the API response will include. The
-//     part names that you can include in the parameter value are id, snippet,
-//     and contentDetails. If the parameter identifies a property that contains
-//     child properties, the child properties will be included in the response.
-//     For example, in a channelSection resource, the snippet property contains
-//     other properties, such as a display title for the channelSection. If you
-//     set *part=snippet*, the API response will also contain all of those nested
-//     properties.
+//   - part: Specifies a comma-separated list of one or more `channelSection`
+//     resource properties that the API response includes. If the parameter
+//     identifies a property that contains child properties, the child properties
+//     are included in the response. For example, in a `channelSection` resource,
+//     the `snippet` property contains properties such as a display title for the
+//     section. Setting `part=snippet` returns all of those nested properties.
+//     Valid values are `contentDetails`, `id`, and `snippet`.
 func (r *ChannelSectionsService) List(part []string) *ChannelSectionsListCall {
 	c := &ChannelSectionsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
 }
 
-// ChannelId sets the optional parameter "channelId": Return the
-// ChannelSections owned by the specified channel ID.
+// ChannelId sets the optional parameter "channelId": Specifies a YouTube
+// channel ID to retrieve only that channel's sections. Specify exactly one
+// filter parameter (`channelId`, `id`, or `mine`). Requests that specify
+// `channelId` don't require OAuth 2.0 authorization for public channels.
 func (c *ChannelSectionsListCall) ChannelId(channelId string) *ChannelSectionsListCall {
 	c.urlParams_.Set("channelId", channelId)
 	return c
 }
 
-// Hl sets the optional parameter "hl": Return content in specified language
+// Hl sets the optional parameter "hl": Deprecated: Previously supported
+// retrieving localized metadata for a channel section, which is no longer
+// supported in YouTube Studio or the YouTube app. When set, the API still
+// validates the value as a supported language code but ignores it when
+// building the response.
 func (c *ChannelSectionsListCall) Hl(hl string) *ChannelSectionsListCall {
 	c.urlParams_.Set("hl", hl)
 	return c
 }
 
-// Id sets the optional parameter "id": Return the ChannelSections with the
-// given IDs for Stubby or Apiary.
+// Id sets the optional parameter "id": Specifies a comma-separated list of IDs
+// that uniquely identify the `channelSection` resources to retrieve (up to 50
+// IDs by default). Specify exactly one filter parameter (`channelId`, `id`, or
+// `mine`). Requests that specify `id` don't require OAuth 2.0 authorization
+// for public channels.
 func (c *ChannelSectionsListCall) Id(id ...string) *ChannelSectionsListCall {
 	c.urlParams_.SetMulti("id", append([]string{}, id...))
 	return c
 }
 
-// Mine sets the optional parameter "mine": Return the ChannelSections owned by
-// the authenticated user.
+// Mine sets the optional parameter "mine": Set this parameter's value to
+// `true` to retrieve a feed of the channel sections associated with the
+// authenticated user's YouTube channel. Requires OAuth 2.0 authorization and
+// can't be combined with `onBehalfOfContentOwner`. Specify exactly one filter
+// parameter (`channelId`, `id`, or `mine`).
 func (c *ChannelSectionsListCall) Mine(mine bool) *ChannelSectionsListCall {
 	c.urlParams_.Set("mine", fmt.Sprint(mine))
 	return c
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
+// This parameter can only be used in a properly authorized request
+// (https://developers.google.com/youtube/data/guides/authentication), and is
+// intended exclusively for YouTube content partners. The
+// `onBehalfOfContentOwner` parameter indicates that the request's
 // authorization credentials identify a YouTube CMS user who is acting on
 // behalf of the content owner specified in the parameter value. This parameter
 // is intended for YouTube content partners that own and manage many different
@@ -10665,7 +11435,7 @@ func (c *ChannelSectionsListCall) Mine(mine bool) *ChannelSectionsListCall {
 // access to all their video and channel data, without having to provide
 // authentication credentials for each individual channel. The CMS account that
 // the user authenticates with must be linked to the specified YouTube content
-// owner.
+// owner. This parameter can't be combined with `mine=true`.
 func (c *ChannelSectionsListCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *ChannelSectionsListCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
@@ -10768,12 +11538,30 @@ type ChannelSectionsUpdateCall struct {
 	header_        http.Header
 }
 
-// Update: Updates an existing resource.
+// Update: Updates a channel section. In the request body, provide a
+// `channelSection` resource. You must specify `id` and `snippet.type`.
+// Depending on `snippet.type`, you must also specify
+// `contentDetails.playlists` (for `singlePlaylist` or `multiplePlaylists`) or
+// `contentDetails.channels` (for `multipleChannels`), and you should specify
+// `snippet.title` (for `multiplePlaylists` or `multipleChannels`). You can set
+// values for `snippet.type`, `snippet.title`, `snippet.position`,
+// `contentDetails.playlists`, and `contentDetails.channels`. Omitting
+// `snippet.title` clears the section's existing title. Omitting
+// `contentDetails.playlists` or `contentDetails.channels` doesn't preserve
+// existing values, so you must still provide them when required by
+// `snippet.type`. Omitting `snippet.position` preserves the section's existing
+// position. For method-specific error responses, see channelSections.update
+// errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#channelSections_youtube.channelSections.update).
+// For code examples, see channelSections.update code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=channelSections.update).
 //
-//   - part: The *part* parameter serves two purposes in this operation. It
-//     identifies the properties that the write operation will set as well as the
-//     properties that the API response will include. The part names that you can
-//     include in the parameter value are snippet and contentDetails.
+//   - part: Serves two purposes in this operation: identifies the properties
+//     that the write operation sets and the properties that the API response
+//     includes. Valid values are `contentDetails`, `id`, and `snippet`. You must
+//     include `snippet`, and you must also include `contentDetails` when
+//     `snippet.type` is `singlePlaylist`, `multiplePlaylists`, or
+//     `multipleChannels`.
 func (r *ChannelSectionsService) Update(part []string, channelsection *ChannelSection) *ChannelSectionsUpdateCall {
 	c := &ChannelSectionsUpdateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -10782,8 +11570,10 @@ func (r *ChannelSectionsService) Update(part []string, channelsection *ChannelSe
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
+// This parameter can only be used in a properly authorized request
+// (https://developers.google.com/youtube/data/guides/authentication), and is
+// intended exclusively for YouTube content partners. The
+// `onBehalfOfContentOwner` parameter indicates that the request's
 // authorization credentials identify a YouTube CMS user who is acting on
 // behalf of the content owner specified in the parameter value. This parameter
 // is intended for YouTube content partners that own and manage many different
@@ -10886,77 +11676,110 @@ type ChannelsListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieves a list of resources, possibly filtered.
+// List: Returns a collection of zero or more `channel` resources that match
+// the request criteria. **Filters:** Every request must specify exactly one of
+// the following filter parameters: `forHandle`, `forUsername`, `id`,
+// `managedByMe`, or `mine`. Omitting a filter or combining multiple filters
+// returns an HTTP 400 error. **Authorization:** Public channel data retrieved
+// with the `id`, `forHandle`, or `forUsername` filter doesn't require
+// authorization unless you request `part=auditDetails`. Requests that use
+// `mine`, `managedByMe`, or `onBehalfOfContentOwner` require OAuth 2.0
+// authorization. Requesting `part=auditDetails` requires an OAuth 2.0 token
+// with the `https://www.googleapis.com/auth/youtubepartner-channel-audit`
+// scope. If the request specifies parts other than `id` and `auditDetails`,
+// the token must also include either the
+// `https://www.googleapis.com/auth/youtube.readonly` or
+// `https://www.googleapis.com/auth/youtubepartner` scope. The channel owner
+// grants access during the audit process, and that access is revoked either
+// when an audit decision is made or two weeks after authorization. See the
+// channels.list errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#channels_youtube.channels.list)
+// reference for error messages this method returns. For code examples, see
+// channels.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=channels.list).
 //
-//   - part: The *part* parameter specifies a comma-separated list of one or more
-//     channel resource properties that the API response will include. If the
-//     parameter identifies a property that contains child properties, the child
-//     properties will be included in the response. For example, in a channel
-//     resource, the contentDetails property contains other properties, such as
-//     the uploads properties. As such, if you set *part=contentDetails*, the API
-//     response will also contain all of those nested properties.
+//   - part: Specifies a comma-separated list of one or more `channel` resource
+//     properties that the API response includes. If the parameter identifies a
+//     property that contains child properties, the child properties are included
+//     in the response. For example, in a `channel` resource, the
+//     `contentDetails` property contains other properties, such as `uploads`. As
+//     such, if you set `part=contentDetails`, the API response also contains all
+//     of those nested properties. Valid part values are `auditDetails`,
+//     `brandingSettings`, `contentDetails`, `contentOwnerDetails`, `id`,
+//     `localizations`, `snippet`, `statistics`, `status`, and `topicDetails`.
 func (r *ChannelsService) List(part []string) *ChannelsListCall {
 	c := &ChannelsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
 }
 
-// CategoryId sets the optional parameter "categoryId": Return the channels
-// within the specified guide category ID.
+// CategoryId sets the optional parameter "categoryId": Deprecated: This
+// parameter isn't supported.
 func (c *ChannelsListCall) CategoryId(categoryId string) *ChannelsListCall {
 	c.urlParams_.Set("categoryId", categoryId)
 	return c
 }
 
-// ForHandle sets the optional parameter "forHandle": Return the channel
-// associated with a YouTube handle.
+// ForHandle sets the optional parameter "forHandle": Specifies a YouTube
+// handle, thereby requesting the channel associated with that handle. The
+// string can optionally begin with the `@` symbol. For example, specify
+// `GoogleDevelopers` or `@GoogleDevelopers` for the Google for Developers
+// channel.
 func (c *ChannelsListCall) ForHandle(forHandle string) *ChannelsListCall {
 	c.urlParams_.Set("forHandle", forHandle)
 	return c
 }
 
-// ForUsername sets the optional parameter "forUsername": Return the channel
-// associated with a YouTube username.
+// ForUsername sets the optional parameter "forUsername": Specifies a YouTube
+// username, thereby requesting the channel associated with that username.
 func (c *ChannelsListCall) ForUsername(forUsername string) *ChannelsListCall {
 	c.urlParams_.Set("forUsername", forUsername)
 	return c
 }
 
-// Hl sets the optional parameter "hl": Stands for "host language". Specifies
-// the localization language of the metadata to be filled into
-// snippet.localized. The field is filled with the default metadata if there is
-// no localization in the specified language. The parameter value must be a
-// language code included in the list returned by the i18nLanguages.list method
-// (e.g. en_US, es_MX).
+// Hl sets the optional parameter "hl": Instructs the API to return localized
+// resource metadata for a specific application language that the YouTube
+// website supports. The API returns the localized metadata in
+// `snippet.localized`. If no localization exists for the specified language,
+// the API falls back to `snippet.defaultLanguage`. The parameter value must be
+// a language code included in the list returned by the `i18nLanguages.list`
+// (https://developers.google.com/youtube/data/reference/rest/v3/i18nLanguages/list)
+// method of the `i18nLanguages`
+// (https://developers.google.com/youtube/data/reference/rest/v3/i18nLanguages)
+// resource (for example, `en_US` or `es_MX`).
 func (c *ChannelsListCall) Hl(hl string) *ChannelsListCall {
 	c.urlParams_.Set("hl", hl)
 	return c
 }
 
-// Id sets the optional parameter "id": Return the channels with the specified
-// IDs.
+// Id sets the optional parameter "id": Specifies a comma-separated list of the
+// YouTube channel ID(s) for the resource(s) that are being retrieved. A single
+// request can specify up to 50 channel IDs.
 func (c *ChannelsListCall) Id(id ...string) *ChannelsListCall {
 	c.urlParams_.SetMulti("id", append([]string{}, id...))
 	return c
 }
 
-// ManagedByMe sets the optional parameter "managedByMe": Return the channels
-// managed by the authenticated user.
+// ManagedByMe sets the optional parameter "managedByMe": Indicates whether to
+// return only channels managed by the authenticated YouTube content owner.
+// This parameter is intended only for YouTube content partners, and you must
+// also set the `onBehalfOfContentOwner` parameter.
 func (c *ChannelsListCall) ManagedByMe(managedByMe bool) *ChannelsListCall {
 	c.urlParams_.Set("managedByMe", fmt.Sprint(managedByMe))
 	return c
 }
 
-// MaxResults sets the optional parameter "maxResults": The *maxResults*
-// parameter specifies the maximum number of items that should be returned in
-// the result set.
+// MaxResults sets the optional parameter "maxResults": Specifies the maximum
+// number of items that should be returned in the result set. Acceptable values
+// are `0` to `50`, inclusive. The default value is `5`.
 func (c *ChannelsListCall) MaxResults(maxResults int64) *ChannelsListCall {
 	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
 	return c
 }
 
-// Mine sets the optional parameter "mine": Return the ids of channels owned by
-// the authenticated user.
+// Mine sets the optional parameter "mine": Indicates whether to return only
+// channels owned by the authenticated user. Set this parameter to `true` to
+// instruct the API to only return channels owned by the authenticated user.
 func (c *ChannelsListCall) Mine(mine bool) *ChannelsListCall {
 	c.urlParams_.Set("mine", fmt.Sprint(mine))
 	return c
@@ -10970,25 +11793,25 @@ func (c *ChannelsListCall) MySubscribers(mySubscribers bool) *ChannelsListCall {
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user who is acting on behalf of the content owner specified in the
+// parameter value. This parameter is intended exclusively for YouTube content
+// partners that own and manage many different YouTube channels. It allows
+// content owners to authenticate once and access all their video and channel
+// data, without having to provide authentication credentials for each
+// individual channel. You must use OAuth 2.0 authorization when setting this
+// parameter, and the CMS account that the user authenticates with must be
+// linked to the specified YouTube content owner. This parameter can't be
+// combined with the `mine` filter, and is intended for use with the `id` and
+// `managedByMe` filters.
 func (c *ChannelsListCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *ChannelsListCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": The *pageToken* parameter
-// identifies a specific page in the result set that should be returned. In an
-// API response, the nextPageToken and prevPageToken properties identify other
-// pages that could be retrieved.
+// PageToken sets the optional parameter "pageToken": Identifies a specific
+// page in the result set that should be returned. In an API response, the
+// `nextPageToken` property identifies the next page that can be retrieved.
 func (c *ChannelsListCall) PageToken(pageToken string) *ChannelsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
@@ -11112,16 +11935,43 @@ type ChannelsUpdateCall struct {
 	header_    http.Header
 }
 
-// Update: Updates an existing resource.
+// Update: Modifies a channel's metadata, including `brandingSettings`,
+// `localizations`, and `status`. Requires OAuth 2.0 authorization. **Request
+// body properties:** Include `id` in the request body to identify the channel
+// being updated, along with any writable properties for the parts listed in
+// the `part` parameter: * `id` (required) * `brandingSettings.channel.country`
+// * `brandingSettings.channel.defaultLanguage` *
+// `brandingSettings.channel.description` * `brandingSettings.channel.keywords`
+// * `brandingSettings.channel.trackingAnalyticsAccountId` *
+// `brandingSettings.channel.unsubscribedTrailer` * `localizations.(key).title`
+// * `localizations.(key).description` * `status.selfDeclaredMadeForKids` When
+// `part` includes `brandingSettings`, the API overwrites all existing values
+// for writable `brandingSettings.channel` properties. Omitting a writable
+// property clears its existing value, except omitting
+// `brandingSettings.channel.defaultLanguage` sets the default language to
+// "en". The API ignores values supplied for
+// `brandingSettings.channel.title`. It ignores `brandingSettings.image` only
+// when accompanied by `brandingSettings.channel` properties; a
+// `part=brandingSettings` request with only `brandingSettings.image` returns
+// an HTTP 400 error. Use `channelBanners.insert`
+// (https://developers.google.com/youtube/data/reference/rest/v3/channelBanners/insert)
+// to update the channel banner directly. See the channels.update errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#channels_youtube.channels.update)
+// reference for error messages this method returns. For code examples, see
+// channels.update code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=channels.update).
 //
-//   - part: The *part* parameter serves two purposes in this operation. It
-//     identifies the properties that the write operation will set as well as the
-//     properties that the API response will include. The API currently only
-//     allows the parameter value to be set to either brandingSettings or
-//     invideoPromotion. (You cannot update both of those parts with a single
-//     request.) Note that this method overrides the existing values for all of
-//     the mutable properties that are contained in any parts that the parameter
-//     value specifies.
+//   - part: Serves two purposes in this operation: it identifies the properties
+//     that the write operation sets as well as the properties that the API
+//     response includes. The API allows the parameter value to include
+//     `brandingSettings`, `localizations`, `status`, and `id`. You must update
+//     `brandingSettings` in a separate request; it can't be combined with other
+//     updatable parts in a single request. You can combine `localizations` and
+//     `status` in the same request. Each updatable part listed in this parameter
+//     must also be included in the request body, and every updatable part
+//     present in the request body must be listed in this parameter. This method
+//     overrides existing values for all mutable properties contained in the
+//     specified parts.
 func (r *ChannelsService) Update(part []string, channel *Channel) *ChannelsUpdateCall {
 	c := &ChannelsUpdateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -11130,17 +11980,18 @@ func (r *ChannelsService) Update(part []string, channel *Channel) *ChannelsUpdat
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// The *onBehalfOfContentOwner* parameter indicates that the authenticated user
-// is acting on behalf of the content owner specified in the parameter value.
-// This parameter is intended for YouTube content partners that own and manage
-// many different YouTube channels. It allows content owners to authenticate
-// once and get access to all their video and channel data, without having to
-// provide authentication credentials for each individual channel. The actual
-// CMS account that the user authenticates with needs to be linked to the
-// specified YouTube content owner. This parameter must be provided if the
-// request is authenticated with credentials for a CMS content owner user
-// acting on a managed channel. If omitted, the request executes under the
-// authenticated user's direct context and returns an HTTP 403 Forbidden error.
+// Indicates that the authenticated user is acting on behalf of the content
+// owner specified in the parameter value. This parameter is intended
+// exclusively for YouTube content partners that own and manage many different
+// YouTube channels. It allows content owners to authenticate once and access
+// all their video and channel data, without having to provide authentication
+// credentials for each individual channel. You must use OAuth 2.0
+// authorization when setting this parameter, and the actual CMS account that
+// the user authenticates with must be linked to the specified YouTube content
+// owner. If this parameter is omitted, a request authenticated with
+// credentials for a CMS content owner user acting on a managed channel
+// executes under the authenticated user's direct context and returns an HTTP
+// 403 Forbidden error.
 func (c *ChannelsUpdateCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *ChannelsUpdateCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
@@ -11235,11 +12086,24 @@ type CommentThreadsInsertCall struct {
 	header_       http.Header
 }
 
-// Insert: Inserts a new resource into this collection.
+// Insert: Creates a new top-level comment. To add a reply to an existing
+// comment, use the `comments.insert`
+// (https://developers.google.com/youtube/data/reference/rest/v3/comments/insert)
+// method instead. To add a comment to a post, set the `snippet.postId`
+// property. Comments on posts are in a pilot phase with access limited to
+// select launch partners (approved Google Cloud projects). Broader public API
+// access is planned for General Availability in 2027. In the request body,
+// specify `snippet.topLevelComment.snippet.textOriginal` (1 to 10,000
+// characters after trimming whitespace) and either `snippet.videoId` (for a
+// video comment) or `snippet.postId` (for a post comment, approved projects
+// only). For method-specific error responses, see commentThreads.insert errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#commentThreads_youtube.commentThreads.insert).
+// For code examples, see commentThreads.insert code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=commentThreads.insert).
 //
-//   - part: The *part* parameter identifies the properties that the API response
-//     will include. Set the parameter value to snippet. The snippet part has a
-//     quota cost of 2 units.
+//   - part: Identifies the `commentThread` resource properties that the API
+//     response includes. Valid values are `id`, `replies`, and `snippet`. The
+//     value must include `snippet` (for example, `part=snippet`).
 func (r *CommentThreadsService) Insert(part []string, commentthread *CommentThread) *CommentThreadsInsertCall {
 	c := &CommentThreadsInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -11336,10 +12200,24 @@ type CommentThreadsListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieves a list of resources, possibly filtered.
+// List: Returns a list of comment threads that match the API request
+// parameters. Retrieving comment threads for a post is in a pilot phase with
+// access limited to select launch partners (approved Google Cloud projects).
+// Broader public API access is planned for General Availability in 2027.
+// Requests for public comment threads (`moderationStatus=published` on public
+// videos, posts, or channels) can use an API key without OAuth 2.0
+// authorization; the listed OAuth scope applies only to authorized requests.
+// Requests that set `moderationStatus=heldForReview`, retrieve comments on
+// members-only videos, or include unlisted video comments in
+// `allThreadsRelatedToChannelId` require OAuth 2.0 authorization. For
+// method-specific error responses, see commentThreads.list errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#commentThreads_youtube.commentThreads.list).
+// For code examples, see commentThreads.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=commentThreads.list).
 //
-//   - part: The *part* parameter specifies a comma-separated list of one or more
-//     commentThread resource properties that the API response will include.
+//   - part: Specifies a comma-separated list of one or more `commentThread`
+//     resource properties that the API response includes. Valid values are `id`,
+//     `replies`, and `snippet`.
 func (r *CommentThreadsService) List(part []string) *CommentThreadsListCall {
 	c := &CommentThreadsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -11347,8 +12225,13 @@ func (r *CommentThreadsService) List(part []string) *CommentThreadsListCall {
 }
 
 // AllThreadsRelatedToChannelId sets the optional parameter
-// "allThreadsRelatedToChannelId": Returns the comment threads of all videos of
-// the channel and the channel comments as well.
+// "allThreadsRelatedToChannelId": Returns comment threads for all videos
+// associated with the specified channel ID. Comment threads for posts are
+// omitted even for approved projects, and comments on unlisted videos are
+// included only when the authorized caller is the channel owner or a user with
+// permission to manage comments for the channel. Specify exactly one filter
+// parameter (`allThreadsRelatedToChannelId`, `id`, `postId`, or `videoId`).
+// This parameter isn't supported with `order=relevance`.
 func (c *CommentThreadsListCall) AllThreadsRelatedToChannelId(allThreadsRelatedToChannelId string) *CommentThreadsListCall {
 	c.urlParams_.Set("allThreadsRelatedToChannelId", allThreadsRelatedToChannelId)
 	return c
@@ -11362,68 +12245,95 @@ func (c *CommentThreadsListCall) ChannelId(channelId string) *CommentThreadsList
 	return c
 }
 
-// Id sets the optional parameter "id": Returns the comment threads with the
-// given IDs for Stubby or Apiary.
+// Id sets the optional parameter "id": Specifies a comma-separated list of
+// comment thread IDs to retrieve. Specify exactly one filter parameter
+// (`allThreadsRelatedToChannelId`, `id`, `postId`, or `videoId`). Up to 50 IDs
+// can be requested per call.
 func (c *CommentThreadsListCall) Id(id ...string) *CommentThreadsListCall {
 	c.urlParams_.SetMulti("id", append([]string{}, id...))
 	return c
 }
 
-// MaxResults sets the optional parameter "maxResults": The *maxResults*
-// parameter specifies the maximum number of items that should be returned in
-// the result set.
+// MaxResults sets the optional parameter "maxResults": Specifies the maximum
+// number of items returned in the result set. Acceptable values are `1` to
+// `100`, inclusive. The default value is `20`. This parameter isn't supported
+// with the `id` parameter.
 func (c *CommentThreadsListCall) MaxResults(maxResults int64) *CommentThreadsListCall {
 	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
 	return c
 }
 
 // ModerationStatus sets the optional parameter "moderationStatus": Limits the
-// returned comment threads to those with the specified moderation status. Not
-// compatible with the 'id' filter. Valid values: published, heldForReview,
-// likelySpam.
+// returned comment threads to those with the specified moderation status. The
+// default value is `published`. The API ignores this parameter when the
+// request specifies `id` or `order=relevance` (except for deprecated
+// `likelySpam`, which returns an empty list); with `order=relevance`, the
+// response contains published comment threads. Setting
+// `moderationStatus=heldForReview` requires an authorized request
+// (https://developers.google.com/youtube/data/guides/authentication) from the
+// channel owner or a user with permission to manage comments for the channel.
+// Valid values for this method: * `published` (default): Retrieve threads of
+// published comments. * `heldForReview`: Retrieve comment threads awaiting
+// review, including comments classified as likely spam. A thread is included
+// if its top-level comment or at least one reply is awaiting review. *
+// `likelySpam`: Deprecated. Always returns an empty list; comments classified
+// as likely spam are returned under `heldForReview`. The `rejected` enum value
+// isn't supported for this method and falls back to `published`.
 //
 // Possible values:
 //
 //	"published" (default) - The comment is available for public display.
 //	"heldForReview" - The comment is awaiting review by a moderator.
-//	"likelySpam"
+//	"likelySpam" - The comment is classified as likely spam. This value can't
+//
+// be set using `comments.setModerationStatus`.
+//
 //	"rejected" - The comment is unfit for display.
 func (c *CommentThreadsListCall) ModerationStatus(moderationStatus string) *CommentThreadsListCall {
 	c.urlParams_.Set("moderationStatus", moderationStatus)
 	return c
 }
 
-// Order sets the optional parameter "order":
+// Order sets the optional parameter "order": Specifies the order in which the
+// API response lists comment threads. The default value is `time`. The
+// `relevance` value isn't supported with `allThreadsRelatedToChannelId` or
+// `searchTerms`, and this parameter isn't supported with `id`.
 //
 // Possible values:
 //
 //	"orderUnspecified"
-//	"time" (default) - Order by time.
-//	"relevance" - Order by relevance.
+//	"time" (default) - Orders comment threads by time. This is the default
+//
+// value.
+//
+//	"relevance" - Orders comment threads by relevance. Not supported with
+//
+// `allThreadsRelatedToChannelId` or `searchTerms`.
 func (c *CommentThreadsListCall) Order(order string) *CommentThreadsListCall {
 	c.urlParams_.Set("order", order)
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": The *pageToken* parameter
-// identifies a specific page in the result set that should be returned. In an
-// API response, the nextPageToken and prevPageToken properties identify other
-// pages that could be retrieved.
+// PageToken sets the optional parameter "pageToken": Identifies a specific
+// page in the result set to return. In an API response, the `nextPageToken`
+// property identifies the next page that can be retrieved. This parameter
+// isn't supported with the `id` parameter.
 func (c *CommentThreadsListCall) PageToken(pageToken string) *CommentThreadsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
 }
 
-// SearchTerms sets the optional parameter "searchTerms": Limits the returned
-// comment threads to those matching the specified key words. Not compatible
-// with the 'id' filter.
+// SearchTerms sets the optional parameter "searchTerms": Limits the API
+// response to comment threads containing the specified search terms. This
+// parameter isn't supported with `id` or `order=relevance`.
 func (c *CommentThreadsListCall) SearchTerms(searchTerms string) *CommentThreadsListCall {
 	c.urlParams_.Set("searchTerms", searchTerms)
 	return c
 }
 
-// TextFormat sets the optional parameter "textFormat": The requested text
-// format for the returned comments.
+// TextFormat sets the optional parameter "textFormat": Specifies whether the
+// API returns comments formatted as HTML or plain text. The default value is
+// `html`.
 //
 // Possible values:
 //
@@ -11438,8 +12348,9 @@ func (c *CommentThreadsListCall) TextFormat(textFormat string) *CommentThreadsLi
 	return c
 }
 
-// VideoId sets the optional parameter "videoId": Returns the comment threads
-// of the specified video.
+// VideoId sets the optional parameter "videoId": Returns comment threads
+// associated with the specified video ID. Specify exactly one filter parameter
+// (`allThreadsRelatedToChannelId`, `id`, `postId`, or `videoId`).
 func (c *CommentThreadsListCall) VideoId(videoId string) *CommentThreadsListCall {
 	c.urlParams_.Set("videoId", videoId)
 	return c
@@ -11562,9 +12473,16 @@ type CommentsDeleteCall struct {
 	header_    http.Header
 }
 
-// Delete: Deletes a resource.
+// Delete: Deletes a comment. Only the comment's author can call this method to
+// delete a comment. Channel owners and moderators can hide unwanted comments
+// by calling `comments.setModerationStatus` with `moderationStatus` set to
+// `rejected`. For error details, see comments.delete errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#comments_youtube.comments.delete).
+// For code examples, see comments.delete code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=comments.delete).
 //
-// - id: .
+//   - id: The `id` parameter specifies the comment ID for the resource being
+//     deleted.
 func (r *CommentsService) Delete(id string) *CommentsDeleteCall {
 	c := &CommentsDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("id", id)
@@ -11632,11 +12550,20 @@ type CommentsInsertCall struct {
 	header_    http.Header
 }
 
-// Insert: Inserts a new resource into this collection.
+// Insert: Creates a reply to an existing comment. To add a top-level comment
+// to a video or a post, use `commentThreads.insert`. Comments on posts are in
+// a pilot phase with access limited to select launch partners (approved Google
+// Cloud projects). Broader public API access is planned for General
+// Availability in 2027. Provide a `comment` resource in the request body that
+// sets `snippet.parentId` (required) to the ID of the parent comment and
+// `snippet.textOriginal` (required) to the reply text. For error details, see
+// comments.insert errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#comments_youtube.comments.insert).
+// For code examples, see comments.insert code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=comments.insert).
 //
-//   - part: The *part* parameter identifies the properties that the API response
-//     will include. Set the parameter value to snippet. The snippet part has a
-//     quota cost of 2 units.
+//   - part: The `part` parameter identifies the properties that the API response
+//     includes. Set the parameter value to `snippet`.
 func (r *CommentsService) Insert(part []string, comment *Comment) *CommentsInsertCall {
 	c := &CommentsInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -11733,51 +12660,66 @@ type CommentsListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieves a list of resources, possibly filtered.
+// List: Returns a list of comments that match the API request parameters. This
+// method returns public comments without user authorization, plus the
+// authenticated author's own held comments when authorized. It doesn't return
+// `heldForReview` or `likelySpam` comments to channel owners or moderators;
+// use `commentThreads.list`
+// (https://developers.google.com/youtube/data/reference/rest/v3/commentThreads/list)
+// with `moderationStatus=heldForReview` instead. For error details, see
+// comments.list errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#comments_youtube.comments.list).
+// For code examples, see comments.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=comments.list).
 //
-//   - part: The *part* parameter specifies a comma-separated list of one or more
-//     comment resource properties that the API response will include.
+//   - part: The `part` parameter specifies a comma-separated list of `comment`
+//     resource properties that the API response includes. Valid values are `id`
+//     and `snippet`.
 func (r *CommentsService) List(part []string) *CommentsListCall {
 	c := &CommentsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
 }
 
-// Id sets the optional parameter "id": Returns the comments with the given IDs
-// for One Platform.
+// Id sets the optional parameter "id": Returns the comments with the given
+// IDs. Specify a single comment ID or a comma-separated list of comment IDs. A
+// request must specify a value for either `id` or `parentId`, but not both.
+// When using the `id` parameter, specify at most 50 comment IDs.
 func (c *CommentsListCall) Id(id ...string) *CommentsListCall {
 	c.urlParams_.SetMulti("id", append([]string{}, id...))
 	return c
 }
 
-// MaxResults sets the optional parameter "maxResults": The *maxResults*
-// parameter specifies the maximum number of items that should be returned in
-// the result set.
+// MaxResults sets the optional parameter "maxResults": The `maxResults`
+// parameter specifies the maximum number of items returned in the result set.
+// Acceptable values are `1` to `100`, inclusive. The default value is `20`.
+// This parameter isn't supported when filtering by `id`.
 func (c *CommentsListCall) MaxResults(maxResults int64) *CommentsListCall {
 	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": The *pageToken* parameter
-// identifies a specific page in the result set that should be returned. In an
-// API response, the nextPageToken and prevPageToken properties identify other
-// pages that could be retrieved.
+// PageToken sets the optional parameter "pageToken": The `pageToken` parameter
+// identifies a specific page in the result set to return. In an API response,
+// the `nextPageToken` property identifies another page that can be retrieved.
+// This parameter isn't supported when filtering by `id`.
 func (c *CommentsListCall) PageToken(pageToken string) *CommentsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
 }
 
 // ParentId sets the optional parameter "parentId": Returns replies to the
-// specified comment. Note, currently YouTube features only one level of
-// replies (ie replies to top level comments). However replies to replies may
-// be supported in the future.
+// specified comment. YouTube supports one level of replies (replies to
+// top-level comments), though replies to replies may be supported in the
+// future. A request must specify a value for either `parentId` or `id`, but
+// not both.
 func (c *CommentsListCall) ParentId(parentId string) *CommentsListCall {
 	c.urlParams_.Set("parentId", parentId)
 	return c
 }
 
 // TextFormat sets the optional parameter "textFormat": The requested text
-// format for the returned comments.
+// format for the returned comments. Defaults to `html`.
 //
 // Possible values:
 //
@@ -11980,12 +12922,25 @@ type CommentsSetModerationStatusCall struct {
 }
 
 // SetModerationStatus: Sets the moderation status of one or more comments.
+// Channel owners and comment managers can set `moderationStatus` to
+// `heldForReview`, `published`, or `rejected`, and can set `banAuthor` to
+// `true`. Channel moderators can set `moderationStatus` only to
+// `heldForReview` or `rejected`, and when setting `banAuthor` to `true`, can't
+// ban channel owners, comment managers, or other moderators. For error
+// details, see comments.setModerationStatus errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#comments_youtube.comments.setModerationStatus).
+// For code examples, see comments.setModerationStatus code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=comments.setModerationStatus).
 //
-//   - id: Modifies the moderation status of the comments with the given IDs.
-//   - moderationStatus: Specifies the requested moderation status. Note,
-//     comments can be in statuses, which are not available through this call.
-//     For example, this call does not allow to mark a comment as 'likely spam'.
-//     Valid values: 'heldForReview', 'published' or 'rejected'.
+//   - id: The `id` parameter specifies a comma-separated list of IDs that
+//     identify the comments whose moderation status is being updated. Specify at
+//     most 50 comment IDs per request.
+//   - moderationStatus: Specifies the requested moderation status. Valid values
+//     are `heldForReview`, `published`, and `rejected`. Setting a top-level
+//     comment's moderation status to `rejected` also hides all of its replies.
+//     Comments can have statuses, such as `likelySpam`, that you can't set
+//     through this method. After a comment's moderation status is set to
+//     `rejected`, it can't be changed to `published`.
 func (r *CommentsService) SetModerationStatus(id []string, moderationStatus string) *CommentsSetModerationStatusCall {
 	c := &CommentsSetModerationStatusCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("id", append([]string{}, id...))
@@ -11993,10 +12948,11 @@ func (r *CommentsService) SetModerationStatus(id []string, moderationStatus stri
 	return c
 }
 
-// BanAuthor sets the optional parameter "banAuthor": If set to true the author
-// of the comment gets added to the ban list. This means all future comments of
-// the author will autmomatically be rejected. Only valid in combination with
-// STATUS_REJECTED.
+// BanAuthor sets the optional parameter "banAuthor": Sets whether to add the
+// comment's author to the channel's banned users list. When set to `true`, all
+// future comments from the author are automatically rejected. The default
+// value is `false`. This parameter is valid only when `moderationStatus` is
+// set to `rejected`.
 func (c *CommentsSetModerationStatusCall) BanAuthor(banAuthor bool) *CommentsSetModerationStatusCall {
 	c.urlParams_.Set("banAuthor", fmt.Sprint(banAuthor))
 	return c
@@ -12063,12 +13019,22 @@ type CommentsUpdateCall struct {
 	header_    http.Header
 }
 
-// Update: Updates an existing resource.
+// Update: Modifies a comment. Comments on posts are in a pilot phase with
+// access limited to select launch partners (approved Google Cloud projects).
+// Broader public API access is planned for General Availability in 2027.
+// Provide a `comment` resource in the request body with `id` (required), and
+// set `snippet.textOriginal`, `snippet.viewerRating` (`like` or `dislike`), or
+// both. Setting only `snippet.viewerRating` to `none` isn't supported. Editing
+// the text of a GIF comment isn't allowed. For error details, see
+// comments.update errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#comments_youtube.comments.update).
+// For code examples, see comments.update code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=comments.update).
 //
-//   - part: The *part* parameter identifies the properties that the API response
-//     will include. You must at least include the snippet part in the parameter
-//     value since that part contains all of the properties that the API request
-//     can update.
+//   - part: The `part` parameter identifies the properties that the API response
+//     includes. You must include at least `snippet` in the parameter value,
+//     because that part contains all of the properties that the API request can
+//     update. Valid values are `id` and `snippet`.
 func (r *CommentsService) Update(part []string, comment *Comment) *CommentsUpdateCall {
 	c := &CommentsUpdateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -12278,17 +13244,24 @@ type I18nRegionsListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieves a list of resources, possibly filtered.
+// List: Returns a list of content regions that the YouTube website supports.
+// This method doesn't require OAuth 2.0 authorization and doesn't define
+// method-specific errors. For general API errors, see General errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#general).
+// For code examples, see i18nRegions.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=i18nRegions.list).
 //
-//   - part: The *part* parameter specifies the i18nRegion resource properties
-//     that the API response will include. Set the parameter value to snippet.
+//   - part: Specifies the `i18nRegion` resource properties that the API response
+//     includes. Set the parameter value to `snippet` (or `id` to return only
+//     region IDs).
 func (r *I18nRegionsService) List(part []string) *I18nRegionsListCall {
 	c := &I18nRegionsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
 }
 
-// Hl sets the optional parameter "hl":
+// Hl sets the optional parameter "hl": Specifies the language used for text
+// values in the API response. The default value is `en_US`.
 func (c *I18nRegionsListCall) Hl(hl string) *I18nRegionsListCall {
 	c.urlParams_.Set("hl", hl)
 	return c
@@ -12390,13 +13363,19 @@ type LiveBroadcastsBindCall struct {
 	header_    http.Header
 }
 
-// Bind: Bind a broadcast to a stream.
+// Bind: Binds a YouTube broadcast to a stream or removes an existing binding
+// between a broadcast and a stream. A broadcast can bind to only one stream at
+// a time, while a stream can bind to multiple broadcasts. For method-specific
+// error responses, see liveBroadcasts.bind errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveBroadcasts_youtube.liveBroadcasts.bind).
+// For code examples, see liveBroadcasts.bind code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveBroadcasts.bind).
 //
-//   - id: Broadcast to bind to the stream.
-//   - part: The *part* parameter specifies a comma-separated list of one or more
-//     liveBroadcast resource properties that the API response will include. The
-//     part names that you can include in the parameter value are id, snippet,
-//     contentDetails, and status.
+//   - id: Unique ID of the YouTube live broadcast to bind or unbind.
+//   - part: A comma-separated list of one or more `liveBroadcast` resource
+//     properties that the API response includes. Valid values are `id`,
+//     `snippet`, `contentDetails`, `monetizationDetails`, `status`, and
+//     `statistics`.
 func (r *LiveBroadcastsService) Bind(id string, part []string) *LiveBroadcastsBindCall {
 	c := &LiveBroadcastsBindCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("id", id)
@@ -12405,46 +13384,37 @@ func (r *LiveBroadcastsService) Bind(id string, part []string) *LiveBroadcastsBi
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and access data for
+// linked channels. The CMS account must be linked to the specified YouTube
+// content owner.
 func (c *LiveBroadcastsBindCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *LiveBroadcastsBindCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
 // OnBehalfOfContentOwnerChannel sets the optional parameter
-// "onBehalfOfContentOwnerChannel": This parameter can only be used in a
-// properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
-// credentials for each separate channel.
+// "onBehalfOfContentOwnerChannel": Intended exclusively for YouTube content
+// partners and valid only in an authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Specifies the YouTube channel ID of the channel to act on behalf of for this
+// broadcast request. Required whenever `onBehalfOfContentOwner` is set, and
+// usable only in conjunction with that parameter. The CMS account must be
+// linked to the content owner specified by `onBehalfOfContentOwner`, and that
+// content owner must link the channel specified by
+// `onBehalfOfContentOwnerChannel`.
 func (c *LiveBroadcastsBindCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *LiveBroadcastsBindCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
 	return c
 }
 
-// StreamId sets the optional parameter "streamId": Stream to bind, if not set
-// unbind the current one.
+// StreamId sets the optional parameter "streamId": Unique ID of the stream to
+// bind to the broadcast. If omitted, removes any existing stream binding from
+// the broadcast.
 func (c *LiveBroadcastsBindCall) StreamId(streamId string) *LiveBroadcastsBindCall {
 	c.urlParams_.Set("streamId", streamId)
 	return c
@@ -12534,9 +13504,14 @@ type LiveBroadcastsDeleteCall struct {
 	header_    http.Header
 }
 
-// Delete: Delete a given broadcast.
+// Delete: Deletes a broadcast. If successful, this method returns an HTTP `204
+// No Content` response with an empty body. For method-specific error
+// responses, see liveBroadcasts.delete errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveBroadcasts_youtube.liveBroadcasts.delete).
+// For code examples, see liveBroadcasts.delete code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveBroadcasts.delete).
 //
-// - id: Broadcast to delete.
+// - id: Unique ID of the YouTube live broadcast to delete.
 func (r *LiveBroadcastsService) Delete(id string) *LiveBroadcastsDeleteCall {
 	c := &LiveBroadcastsDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("id", id)
@@ -12544,39 +13519,29 @@ func (r *LiveBroadcastsService) Delete(id string) *LiveBroadcastsDeleteCall {
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and access data for
+// linked channels. The CMS account must be linked to the specified YouTube
+// content owner.
 func (c *LiveBroadcastsDeleteCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *LiveBroadcastsDeleteCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
 // OnBehalfOfContentOwnerChannel sets the optional parameter
-// "onBehalfOfContentOwnerChannel": This parameter can only be used in a
-// properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
-// credentials for each separate channel.
+// "onBehalfOfContentOwnerChannel": Intended exclusively for YouTube content
+// partners and valid only in an authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Specifies the YouTube channel ID of the channel to act on behalf of for this
+// broadcast request. Required whenever `onBehalfOfContentOwner` is set, and
+// usable only in conjunction with that parameter. The CMS account must be
+// linked to the content owner specified by `onBehalfOfContentOwner`, and that
+// content owner must link the channel specified by
+// `onBehalfOfContentOwnerChannel`.
 func (c *LiveBroadcastsDeleteCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *LiveBroadcastsDeleteCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
 	return c
@@ -12643,13 +13608,26 @@ type LiveBroadcastsInsertCall struct {
 	header_       http.Header
 }
 
-// Insert: Inserts a new stream for the authenticated user.
+// Insert: Creates a broadcast. In the `LiveBroadcast` request body, specify
+// values for the required properties `snippet.title`,
+// `snippet.scheduledStartTime`, and `status.privacyStatus`. You can also set
+// `snippet.description`, `snippet.categoryId`, `snippet.scheduledEndTime`,
+// `status.selfDeclaredMadeForKids`, and writable `contentDetails` properties.
+// Omitted optional properties are assigned default values (for example,
+// `contentDetails.enableEmbed`, `contentDetails.enableDvr`, and
+// `contentDetails.recordFromStart` default to `true`, while
+// `contentDetails.enableAutoStart` and `contentDetails.enableAutoStop` default
+// to `false`). For method-specific error responses, see liveBroadcasts.insert
+// errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveBroadcasts_youtube.liveBroadcasts.insert).
+// For code examples, see liveBroadcasts.insert code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveBroadcasts.insert).
 //
-//   - part: The *part* parameter serves two purposes in this operation. It
-//     identifies the properties that the write operation will set as well as the
-//     properties that the API response will include. The part properties that
-//     you can include in the parameter value are id, snippet, contentDetails,
-//     and status.
+//   - part: Identifies the properties that the write operation sets as well as
+//     the properties that the API response includes. Settable parts are
+//     `contentDetails`, `snippet`, and `status`. Response parts are
+//     `contentDetails`, `id`, `monetizationDetails`, `snippet`, `statistics`,
+//     and `status`.
 func (r *LiveBroadcastsService) Insert(part []string, livebroadcast *LiveBroadcast) *LiveBroadcastsInsertCall {
 	c := &LiveBroadcastsInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -12658,39 +13636,29 @@ func (r *LiveBroadcastsService) Insert(part []string, livebroadcast *LiveBroadca
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and access data for
+// linked channels. The CMS account must be linked to the specified YouTube
+// content owner.
 func (c *LiveBroadcastsInsertCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *LiveBroadcastsInsertCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
 // OnBehalfOfContentOwnerChannel sets the optional parameter
-// "onBehalfOfContentOwnerChannel": This parameter can only be used in a
-// properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
-// credentials for each separate channel.
+// "onBehalfOfContentOwnerChannel": Intended exclusively for YouTube content
+// partners and valid only in an authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Specifies the YouTube channel ID of the channel to act on behalf of for this
+// broadcast request. Required whenever `onBehalfOfContentOwner` is set, and
+// usable only in conjunction with that parameter. The CMS account must be
+// linked to the content owner specified by `onBehalfOfContentOwner`, and that
+// content owner must link the channel specified by
+// `onBehalfOfContentOwnerChannel`.
 func (c *LiveBroadcastsInsertCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *LiveBroadcastsInsertCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
 	return c
@@ -12785,54 +13753,52 @@ type LiveBroadcastsInsertCuepointCall struct {
 	header_    http.Header
 }
 
-// InsertCuepoint: Insert cuepoints in a broadcast
+// InsertCuepoint: Inserts an ad cuepoint into a broadcast, replacing the
+// Content-Owner-only `liveCuepoints.insert`
+// (https://developers.google.com/youtube/partner/reference/rest/v1/liveCuepoints/insert)
+// method without requiring Content Owner authorization. In the `Cuepoint`
+// request body, `cueType` is required (`cueTypeAd`), and `durationSecs`,
+// `insertionOffsetTimeMs`, and `walltimeMs` are optional
+// (`insertionOffsetTimeMs` and `walltimeMs` are mutually exclusive). For
+// method-specific error responses, see liveBroadcasts.insertCuepoint errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveBroadcasts_youtube.liveBroadcasts.insertCuepoint).
 func (r *LiveBroadcastsService) InsertCuepoint(cuepoint *Cuepoint) *LiveBroadcastsInsertCuepointCall {
 	c := &LiveBroadcastsInsertCuepointCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.cuepoint = cuepoint
 	return c
 }
 
-// Id sets the optional parameter "id": Broadcast to insert ads to, or
-// equivalently `external_video_id` for internal use.
+// Id sets the optional parameter "id": Required. Unique ID of the broadcast
+// into which the cuepoint is inserted.
 func (c *LiveBroadcastsInsertCuepointCall) Id(id string) *LiveBroadcastsInsertCuepointCall {
 	c.urlParams_.Set("id", id)
 	return c
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and access data for
+// linked channels. The CMS account must be linked to the specified YouTube
+// content owner.
 func (c *LiveBroadcastsInsertCuepointCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *LiveBroadcastsInsertCuepointCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
 // OnBehalfOfContentOwnerChannel sets the optional parameter
-// "onBehalfOfContentOwnerChannel": This parameter can only be used in a
-// properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
-// credentials for each separate channel.
+// "onBehalfOfContentOwnerChannel": Intended exclusively for YouTube content
+// partners and valid only in an authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Specifies the YouTube channel ID of the channel to act on behalf of for this
+// broadcast request. Required whenever `onBehalfOfContentOwner` is set, and
+// usable only in conjunction with that parameter. The CMS account must be
+// linked to the content owner specified by `onBehalfOfContentOwner`, and that
+// content owner must link the channel specified by
+// `onBehalfOfContentOwnerChannel`.
 func (c *LiveBroadcastsInsertCuepointCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *LiveBroadcastsInsertCuepointCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
 	return c
@@ -12936,20 +13902,28 @@ type LiveBroadcastsListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieve the list of broadcasts associated with the given channel.
+// List: Returns a list of YouTube broadcasts that match the API request
+// parameters. For method-specific error responses, see liveBroadcasts.list
+// errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveBroadcasts_youtube.liveBroadcasts.list).
+// For code examples, see liveBroadcasts.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveBroadcasts.list).
 //
-//   - part: The *part* parameter specifies a comma-separated list of one or more
-//     liveBroadcast resource properties that the API response will include. The
-//     part names that you can include in the parameter value are id, snippet,
-//     contentDetails, status and statistics.
+//   - part: A comma-separated list of one or more `liveBroadcast` resource
+//     properties that the API response includes. Valid values are `id`,
+//     `snippet`, `contentDetails`, `monetizationDetails`, `status`, and
+//     `statistics`.
 func (r *LiveBroadcastsService) List(part []string) *LiveBroadcastsListCall {
 	c := &LiveBroadcastsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
 }
 
-// BroadcastStatus sets the optional parameter "broadcastStatus": Return
-// broadcasts with a certain status, e.g. active broadcasts.
+// BroadcastStatus sets the optional parameter "broadcastStatus": Filters
+// results to broadcasts with the specified status. You must specify exactly
+// one filter parameter per request (`broadcastStatus`, `id`, or `mine`). Valid
+// values are `active` (live broadcasts), `all` (all broadcasts), `completed`
+// (ended broadcasts), and `upcoming` (broadcasts that haven't started).
 //
 // Possible values:
 //
@@ -12963,8 +13937,11 @@ func (c *LiveBroadcastsListCall) BroadcastStatus(broadcastStatus string) *LiveBr
 	return c
 }
 
-// BroadcastType sets the optional parameter "broadcastType": Return only
-// broadcasts with the selected type.
+// BroadcastType sets the optional parameter "broadcastType": Filters results
+// to broadcasts of the specified type. The default value is `event`. Valid
+// values are `all` (behaves identically to `event`), `event` (event
+// broadcasts), and `persistent` (returns empty results because the Stream Now
+// workflow is deprecated).
 //
 // Possible values:
 //
@@ -12977,70 +13954,66 @@ func (c *LiveBroadcastsListCall) BroadcastType(broadcastType string) *LiveBroadc
 	return c
 }
 
-// Id sets the optional parameter "id": Return broadcasts with the given ids
-// from Stubby or Apiary.
+// Id sets the optional parameter "id": A comma-separated list of YouTube
+// broadcast IDs to retrieve. You must specify exactly one filter parameter per
+// request (`broadcastStatus`, `id`, or `mine`).
 func (c *LiveBroadcastsListCall) Id(id ...string) *LiveBroadcastsListCall {
 	c.urlParams_.SetMulti("id", append([]string{}, id...))
 	return c
 }
 
-// MaxResults sets the optional parameter "maxResults": The *maxResults*
-// parameter specifies the maximum number of items that should be returned in
-// the result set.
+// MaxResults sets the optional parameter "maxResults": The maximum number of
+// items that should be returned in the result set. Acceptable values are `0`
+// to `50`, inclusive. The default value is `5`. Applies only to
+// `broadcastStatus` and `mine` queries; `id` lookups return all matching
+// broadcasts without capping or pagination.
 func (c *LiveBroadcastsListCall) MaxResults(maxResults int64) *LiveBroadcastsListCall {
 	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
 	return c
 }
 
-// Mine sets the optional parameter "mine":
+// Mine sets the optional parameter "mine": Set to `true` to retrieve only
+// broadcasts owned by the authenticated user. You must specify exactly one
+// filter parameter per request (`broadcastStatus`, `id`, or `mine`).
 func (c *LiveBroadcastsListCall) Mine(mine bool) *LiveBroadcastsListCall {
 	c.urlParams_.Set("mine", fmt.Sprint(mine))
 	return c
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and access data for
+// linked channels. The CMS account must be linked to the specified YouTube
+// content owner.
 func (c *LiveBroadcastsListCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *LiveBroadcastsListCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
 // OnBehalfOfContentOwnerChannel sets the optional parameter
-// "onBehalfOfContentOwnerChannel": This parameter can only be used in a
-// properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
-// credentials for each separate channel.
+// "onBehalfOfContentOwnerChannel": Intended exclusively for YouTube content
+// partners and valid only in an authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Specifies the YouTube channel ID of the channel to act on behalf of for this
+// broadcast request. Required whenever `onBehalfOfContentOwner` is set, and
+// usable only in conjunction with that parameter. The CMS account must be
+// linked to the content owner specified by `onBehalfOfContentOwner`, and that
+// content owner must link the channel specified by
+// `onBehalfOfContentOwnerChannel`.
 func (c *LiveBroadcastsListCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *LiveBroadcastsListCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": The *pageToken* parameter
-// identifies a specific page in the result set that should be returned. In an
-// API response, the nextPageToken and prevPageToken properties identify other
-// pages that could be retrieved.
+// PageToken sets the optional parameter "pageToken": Identifies a specific
+// page in the result set that should be returned. In an API response, the
+// `nextPageToken` and `prevPageToken` properties identify other pages that can
+// be retrieved. Applies only to `broadcastStatus` and `mine` queries; `id`
+// lookups return all matching broadcasts without pagination.
 func (c *LiveBroadcastsListCall) PageToken(pageToken string) *LiveBroadcastsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
@@ -13163,14 +14136,29 @@ type LiveBroadcastsTransitionCall struct {
 	header_    http.Header
 }
 
-// Transition: Transition a broadcast to a given status.
+// Transition: Changes the status of a YouTube live broadcast and initiates any
+// processes associated with the new status. Verify that the bound stream's
+// `status.streamStatus`
+// (https://developers.google.com/youtube/data/reference/rest/v3/liveStreams#LiveStream.FIELDS.status)
+// property is `active` before moving a broadcast to the `testing` or `live`
+// state. For method-specific error responses, see liveBroadcasts.transition
+// errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveBroadcasts_youtube.liveBroadcasts.transition).
+// For code examples, see liveBroadcasts.transition code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveBroadcasts.transition).
 //
-//   - broadcastStatus: The status to which the broadcast is going to transition.
-//   - id: Broadcast to transition.
-//   - part: The *part* parameter specifies a comma-separated list of one or more
-//     liveBroadcast resource properties that the API response will include. The
-//     part names that you can include in the parameter value are id, snippet,
-//     contentDetails, and status.
+//   - broadcastStatus: The status to assign to the broadcast. Valid values are
+//     `complete` (the broadcast is over and YouTube stops transmitting video),
+//     `live` (the broadcast is visible to its audience), and `testing` (start
+//     testing the broadcast; YouTube transmits video to the monitor stream,
+//     valid only when `contentDetails.monitorStream.enableMonitorStream` is
+//     `true`). Before changing status to `testing` or `live`, verify that the
+//     bound stream's `status.streamStatus` is `active`.
+//   - id: Unique ID of the broadcast whose status you are changing.
+//   - part: A comma-separated list of one or more `liveBroadcast` resource
+//     properties that the API response includes. Valid values are `id`,
+//     `snippet`, `contentDetails`, `monetizationDetails`, `status`, and
+//     `statistics`.
 func (r *LiveBroadcastsService) Transition(broadcastStatus string, id string, part []string) *LiveBroadcastsTransitionCall {
 	c := &LiveBroadcastsTransitionCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("broadcastStatus", broadcastStatus)
@@ -13180,39 +14168,29 @@ func (r *LiveBroadcastsService) Transition(broadcastStatus string, id string, pa
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and access data for
+// linked channels. The CMS account must be linked to the specified YouTube
+// content owner.
 func (c *LiveBroadcastsTransitionCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *LiveBroadcastsTransitionCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
 // OnBehalfOfContentOwnerChannel sets the optional parameter
-// "onBehalfOfContentOwnerChannel": This parameter can only be used in a
-// properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
-// credentials for each separate channel.
+// "onBehalfOfContentOwnerChannel": Intended exclusively for YouTube content
+// partners and valid only in an authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Specifies the YouTube channel ID of the channel to act on behalf of for this
+// broadcast request. Required whenever `onBehalfOfContentOwner` is set, and
+// usable only in conjunction with that parameter. The CMS account must be
+// linked to the content owner specified by `onBehalfOfContentOwner`, and that
+// content owner must link the channel specified by
+// `onBehalfOfContentOwnerChannel`.
 func (c *LiveBroadcastsTransitionCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *LiveBroadcastsTransitionCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
 	return c
@@ -13303,21 +14281,41 @@ type LiveBroadcastsUpdateCall struct {
 	header_       http.Header
 }
 
-// Update: Updates an existing broadcast for the authenticated user.
+// Update: Updates a broadcast. In the `LiveBroadcast` request body, specify
+// `id` to identify the broadcast. Other property behavior depends on the
+// `part` parameter: * `snippet`: Requires `snippet.scheduledStartTime`;
+// omitted `title`, `description`, `categoryId`, and `scheduledEndTime` values
+// preserve their existing values. * `status`: Omitting `status.privacyStatus`
+// preserves its existing value. You can't modify
+// `status.selfDeclaredMadeForKids` in an update. * `contentDetails`: Requires
+// `monitorStream.enableMonitorStream` (and
+// `monitorStream.broadcastStreamDelayMs` when `enableMonitorStream` is
+// `true`). Omitting `enableClosedCaptions` and `closedCaptionsType` disables
+// captions before testing; once `testing` or `live` starts, omitting them
+// fails if captions are enabled on the broadcast and succeeds if captions are
+// already disabled. `360` broadcasts must resend `projection: "360" after
+// testing starts. Omitted `enableEmbed`, `enableDvr`, `recordFromStart`,
+// `enableAutoStart`, `enableAutoStop`, `latencyPreference`, and
+// `availabilityConfig` values preserve their existing values. *
+// `monetizationDetails`: Available for YouTube Partner Program (YPP) channels;
+// requires `adsMonetizationStatus` (and `cuepointSchedule` with `enabled` when
+// `adsMonetizationStatus` is `on`), except for pause-only updates specifying
+// only `cuepointSchedule.pauseAdsUntil`. For method-specific error responses,
+// see liveBroadcasts.update errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveBroadcasts_youtube.liveBroadcasts.update).
+// For code examples, see liveBroadcasts.update code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveBroadcasts.update).
 //
-//   - part: The *part* parameter serves two purposes in this operation. It
-//     identifies the properties that the write operation will set as well as the
-//     properties that the API response will include. The part properties that
-//     you can include in the parameter value are id, snippet, contentDetails,
-//     and status. Note that this method will override the existing values for
-//     all of the mutable properties that are contained in any parts that the
-//     parameter value specifies. For example, a broadcast's privacy status is
-//     defined in the status part. As such, if your request is updating a private
-//     or unlisted broadcast, and the request's part parameter value includes the
-//     status part, the broadcast's privacy setting will be updated to whatever
-//     value the request body specifies. If the request body does not specify a
-//     value, the existing privacy setting will be removed and the broadcast will
-//     revert to the default privacy setting.
+//   - part: Identifies the properties that the write operation sets as well as
+//     the properties that the API response includes. Settable parts are
+//     `contentDetails`, `monetizationDetails`, `snippet`, and `status`. Response
+//     parts are `contentDetails`, `id`, `monetizationDetails`, `snippet`,
+//     `statistics`, and `status`. Properties omitted from a specified writable
+//     part generally keep their existing values, except that omitting
+//     `snippet.scheduledStartTime` fails, omitting
+//     `contentDetails.monitorStream.enableMonitorStream` (or
+//     `broadcastStreamDelayMs` when the monitor stream is enabled) fails, and
+//     omitting closed-caption settings disables captions before testing.
 func (r *LiveBroadcastsService) Update(part []string, livebroadcast *LiveBroadcast) *LiveBroadcastsUpdateCall {
 	c := &LiveBroadcastsUpdateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -13326,39 +14324,29 @@ func (r *LiveBroadcastsService) Update(part []string, livebroadcast *LiveBroadca
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and access data for
+// linked channels. The CMS account must be linked to the specified YouTube
+// content owner.
 func (c *LiveBroadcastsUpdateCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *LiveBroadcastsUpdateCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
 // OnBehalfOfContentOwnerChannel sets the optional parameter
-// "onBehalfOfContentOwnerChannel": This parameter can only be used in a
-// properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
-// credentials for each separate channel.
+// "onBehalfOfContentOwnerChannel": Intended exclusively for YouTube content
+// partners and valid only in an authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Specifies the YouTube channel ID of the channel to act on behalf of for this
+// broadcast request. Required whenever `onBehalfOfContentOwner` is set, and
+// usable only in conjunction with that parameter. The CMS account must be
+// linked to the content owner specified by `onBehalfOfContentOwner`, and that
+// content owner must link the channel specified by
+// `onBehalfOfContentOwnerChannel`.
 func (c *LiveBroadcastsUpdateCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *LiveBroadcastsUpdateCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
 	return c
@@ -13452,9 +14440,20 @@ type LiveChatBansDeleteCall struct {
 	header_    http.Header
 }
 
-// Delete: Deletes a chat ban.
+// Delete: Removes a permanent ban that prevents a specific user from
+// contributing to a live chat, enabling the user to rejoin the chat. The API
+// request must be authorized by the channel owner or a moderator of the live
+// chat associated with the ban. Temporary bans can't be removed with this
+// method. If the specified user isn't banned, the method succeeds with an HTTP
+// `204 No Content` status code. For method-specific error responses, see
+// liveChatBans.delete errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveChatBans_youtube.liveChatBans.delete).
+// For code examples, see liveChatBans.delete code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveChatBans.delete).
 //
-// - id: .
+//   - id: Identifies the permanent chat ban to remove. The value uniquely
+//     identifies both the ban and the chat (use the `id` returned by
+//     `liveChatBans.insert` for a permanent ban).
 func (r *LiveChatBansService) Delete(id string) *LiveChatBansDeleteCall {
 	c := &LiveChatBansDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("id", id)
@@ -13522,12 +14521,25 @@ type LiveChatBansInsertCall struct {
 	header_     http.Header
 }
 
-// Insert: Inserts a new resource into this collection.
+// Insert: Bans a specific user from participating in a live chat. The API
+// request must be authorized by the channel owner or a moderator of the live
+// chat associated with the ban. Standard moderators can't ban the channel
+// owner, themselves, or any other moderator. Managing moderators can issue
+// `temporary` (but not `permanent`) bans against standard moderators, and
+// can't ban the channel owner, themselves, or another managing moderator. In
+// the `liveChatBan` request body, specify values for `snippet.liveChatId`,
+// `snippet.type` (`permanent` or `temporary`), and
+// `snippet.bannedUserDetails.channelId`. You can optionally set
+// `snippet.banDurationSeconds` for `temporary` bans (defaults to `300`,
+// maximum `86400`). For method-specific error responses, see
+// liveChatBans.insert errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveChatBans_youtube.liveChatBans.insert).
+// For code examples, see liveChatBans.insert code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveChatBans.insert).
 //
-//   - part: The *part* parameter serves two purposes in this operation. It
-//     identifies the properties that the write operation will set as well as the
-//     properties that the API response returns. Set the parameter value to
-//     snippet.
+//   - part: Serves two purposes in this operation: identifies the properties
+//     that the write operation sets and the properties that the API response
+//     returns. Set the parameter value to `snippet`.
 func (r *LiveChatBansService) Insert(part []string, livechatban *LiveChatBan) *LiveChatBansInsertCall {
 	c := &LiveChatBansInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -13623,10 +14635,19 @@ type LiveChatMessagesDeleteCall struct {
 	header_    http.Header
 }
 
-// Delete: Deletes a chat message. A call to this method has a quota cost of 20
-// units.
+// Delete: Deletes a chat message. The request must be authorized by the
+// channel owner, a moderator of the live chat, or the author of the message.
+// Poll messages can't be deleted with this method; use
+// liveChatMessages.transition
+// (https://developers.google.com/youtube/data/reference/rest/v3/liveChatMessages/transition)
+// to close an active poll. If successful, this method returns an HTTP `204`
+// (`No Content`) response. For method-specific error responses, see
+// liveChatMessages.delete errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveChatMessages_youtube.liveChatMessages.delete).
+// For code examples, see liveChatMessages.delete code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveChatMessages.delete).
 //
-// - id: .
+// - id: Specifies the YouTube live chat message ID of the resource to delete.
 func (r *LiveChatMessagesService) Delete(id string) *LiveChatMessagesDeleteCall {
 	c := &LiveChatMessagesDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("id", id)
@@ -13694,12 +14715,25 @@ type LiveChatMessagesInsertCall struct {
 	header_         http.Header
 }
 
-// Insert: Inserts a new resource into this collection. A call to this method
-// has a quota cost of 20 units.
+// Insert: Adds a text message or a poll to a live chat. Provide a
+// `liveChatMessage` resource in the request body with these required
+// properties: * `snippet.liveChatId`: The live chat ID for the target
+// broadcast. * `snippet.type`: Either `textMessageEvent` or `pollEvent`. * For
+// `textMessageEvent`, include `snippet.textMessageDetails.messageText`. * For
+// `pollEvent` (requires channel owner or content manager authorization, with
+// at most one active poll per chat), include `snippet.pollDetails.metadata`
+// with: * `questionText`: Poll question text (up to 100 characters). *
+// `options`: Between 2 and 4 items displayed in the order listed, each setting
+// `optionText` (up to 35 characters). Do not set `tally` or
+// `snippet.pollDetails.status`. For method-specific error responses, see
+// liveChatMessages.insert errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveChatMessages_youtube.liveChatMessages.insert).
+// For code examples, see liveChatMessages.insert code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveChatMessages.insert).
 //
-//   - part: The `part` parameter serves two purposes. It identifies the
-//     properties that the write operation sets as well as the properties that
-//     the API response includes. Set the parameter value to `snippet`.
+//   - part: Specifies the properties that the write operation sets and the
+//     resource parts that the API response includes. This parameter must include
+//     `snippet`, and can also include `id` and `authorDetails`.
 func (r *LiveChatMessagesService) Insert(part []string, livechatmessage *LiveChatMessage) *LiveChatMessagesInsertCall {
 	c := &LiveChatMessagesInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -13797,11 +14831,30 @@ type LiveChatMessagesListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieves a list of resources, possibly filtered. A call to this
-// method has a quota cost of 5 units.
+// List: Lists live chat messages for a specific chat. To reduce polling and
+// avoid exceeding your quota, use liveChatMessages.streamList
+// (https://developers.google.com/youtube/data/reference/rest/v3/liveChatMessages/streamList)
+// to receive new messages pushed from the server as they become available. On
+// your first request, the API returns recent chat history ordered from oldest
+// to newest. Use `nextPageToken` from the response as the `pageToken`
+// parameter in your next request to retrieve subsequent messages after waiting
+// at least `pollingIntervalMillis` milliseconds. Public live chats can be read
+// with an API key or OAuth 2.0 authorization. Private, members-only, or
+// paygated live chats, and viewing active poll tallies as the channel owner or
+// a voter, require OAuth 2.0 authorization. For method-specific error
+// responses, see liveChatMessages.list errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveChatMessages_youtube.liveChatMessages.list).
+// For code examples, see liveChatMessages.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveChatMessages.list).
 //
 //   - liveChatId: The ID of the live chat for which messages should be returned.
-//   - part: The `part` parameter specifies the `liveChatMessage` resource parts
+//     The live chat ID associated with a broadcast is returned in the
+//     liveBroadcast
+//     (https://developers.google.com/youtube/data/reference/rest/v3/liveBroadcasts#LiveBroadcast)
+//     resource's `snippet.liveChatId` property or the video
+//     (https://developers.google.com/youtube/data/reference/rest/v3/videos#Video.FIELDS.live_streaming_details)
+//     resource's `liveStreamingDetails.activeLiveChatId` property.
+//   - part: Specifies a comma-separated list of `liveChatMessage` resource parts
 //     that the API response includes. Supported values are `id`, `snippet`, and
 //     `authorDetails`.
 func (r *LiveChatMessagesService) List(liveChatId string, part []string) *LiveChatMessagesListCall {
@@ -13812,31 +14865,43 @@ func (r *LiveChatMessagesService) List(liveChatId string, part []string) *LiveCh
 }
 
 // Hl sets the optional parameter "hl": Specifies the localization language in
-// which the system messages should be returned.
+// which system messages, Super Sticker and gift text, and currency display
+// strings are returned. For example, English (`en-US`, the default) formats
+// currency as `$1.50`, whereas French (`fr`) formats it as `1,50 $`. The value
+// must be a language code returned by i18nLanguages.list
+// (https://developers.google.com/youtube/data/reference/rest/v3/i18nLanguages/list).
 func (c *LiveChatMessagesListCall) Hl(hl string) *LiveChatMessagesListCall {
 	c.urlParams_.Set("hl", hl)
 	return c
 }
 
-// MaxResults sets the optional parameter "maxResults": The `maxResults`
-// parameter specifies the maximum number of items that should be returned in
-// the result set. Not used in the streaming RPC.
+// MaxResults sets the optional parameter "maxResults": Specifies the maximum
+// number of items returned in the result set. Acceptable values are `200` to
+// `2000`, inclusive (enforced on `liveChatMessages.list`), and the default
+// value is `500`. On `liveChatMessages.streamList`, this caps each streamed
+// response batch. An initial request made without a `pageToken` returns only
+// the most recent messages (up to 75 messages plus ticker and gift events,
+// which can be fewer than `maxResults`) and doesn't retrieve older messages.
 func (c *LiveChatMessagesListCall) MaxResults(maxResults int64) *LiveChatMessagesListCall {
 	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": The `pageToken` parameter
-// identifies a specific page in the result set that should be returned. In an
-// API response, the `nextPageToken` property identifies other pages that could
-// be retrieved.
+// PageToken sets the optional parameter "pageToken": Identifies a specific
+// page in the result set to retrieve. Pass the `nextPageToken` property from a
+// previous response to fetch subsequent messages, or to reopen
+// `liveChatMessages.streamList` in a loop after the server closes the stream
+// or your client disconnects.
 func (c *LiveChatMessagesListCall) PageToken(pageToken string) *LiveChatMessagesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
 }
 
 // ProfileImageSize sets the optional parameter "profileImageSize": Specifies
-// the size of the profile image that should be returned for each user.
+// the square dimensions, in pixels, of user profile images returned in
+// `authorDetails.profileImageUrl`. Acceptable values are `16` to `720`,
+// inclusive. The default value is `88` (88px by 88px); out-of-range values on
+// `liveChatMessages.streamList` fall back to `88`.
 func (c *LiveChatMessagesListCall) ProfileImageSize(profileImageSize int64) *LiveChatMessagesListCall {
 	c.urlParams_.Set("profileImageSize", fmt.Sprint(profileImageSize))
 	return c
@@ -13959,22 +15024,28 @@ type LiveChatMessagesTransitionCall struct {
 	header_    http.Header
 }
 
-// Transition: Transitions a durable chat event. A call to this method has a
-// quota cost of 20 units.
+// Transition: Transitions the status of a live chat poll message to close an
+// active poll. Setting `status` to `closed` ends an active poll and returns
+// the final results when `part` includes `snippet`. Before calling this
+// method, confirm that `snippet.pollDetails.status` is `active`. The request
+// must be authorized by the channel owner or content manager. For
+// method-specific error responses, see liveChatMessages.transition errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveChatMessages_youtube.liveChatMessages.transition).
 func (r *LiveChatMessagesService) Transition() *LiveChatMessagesTransitionCall {
 	c := &LiveChatMessagesTransitionCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	return c
 }
 
-// Id sets the optional parameter "id": The ID that uniquely identifies the
-// chat message event to transition.
+// Id sets the optional parameter "id": Required. The ID that uniquely
+// identifies the chat message event to transition.
 func (c *LiveChatMessagesTransitionCall) Id(id string) *LiveChatMessagesTransitionCall {
 	c.urlParams_.Set("id", id)
 	return c
 }
 
-// Status sets the optional parameter "status": The status to which the chat
-// event is going to transition.
+// Status sets the optional parameter "status": Required. The target status for
+// the chat message event. You can only transition to `closed` (ending the
+// poll), and the poll's `snippet.pollDetails.status` must be `active`.
 //
 // Possible values:
 //
@@ -14070,9 +15141,20 @@ type LiveChatModeratorsDeleteCall struct {
 	header_    http.Header
 }
 
-// Delete: Deletes a chat moderator.
+// Delete: Removes a moderator from a live chat. Removal applies to all live
+// chats on the channel that owns the live chat. Requests must be authorized by
+// the owner of the live chat's channel or a user with channel-level comment
+// management permissions (such as a YouTube Studio Manager or Editor). This
+// method removes either a standard or managing moderator, and succeeds with
+// HTTP 204 if the target user is already not a moderator. For method-specific
+// error responses, see liveChatModerators.delete errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveChatModerators_youtube.liveChatModerators.delete).
+// For code examples, see liveChatModerators.delete code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveChatModerators.delete).
 //
-// - id: .
+//   - id: Identifies the chat moderator to remove. The value uniquely identifies
+//     both the moderator and the live chat, as returned by
+//     `liveChatModerators.list` or `liveChatModerators.insert`.
 func (r *LiveChatModeratorsService) Delete(id string) *LiveChatModeratorsDeleteCall {
 	c := &LiveChatModeratorsDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("id", id)
@@ -14140,12 +15222,24 @@ type LiveChatModeratorsInsertCall struct {
 	header_           http.Header
 }
 
-// Insert: Inserts a new resource into this collection.
+// Insert: Adds a standard moderator to a live chat. The moderator role applies
+// to all live chats on the channel that owns the live chat. Requests must be
+// authorized by the owner of the live chat's channel or a user with
+// channel-level comment management permissions (such as a YouTube Studio
+// Manager or Editor). In the request body, provide a `liveChatModerator`
+// resource with values for the following required properties: *
+// `snippet.liveChatId` * `snippet.moderatorDetails.channelId` Adding a user
+// who is already a standard or managing moderator succeeds without changing
+// their role and returns the moderator resource. For method-specific error
+// responses, see liveChatModerators.insert errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveChatModerators_youtube.liveChatModerators.insert).
+// For code examples, see liveChatModerators.insert code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveChatModerators.insert).
 //
 //   - part: The *part* parameter serves two purposes in this operation. It
 //     identifies the properties that the write operation will set as well as the
 //     properties that the API response returns. Set the parameter value to
-//     snippet.
+//     snippet .
 func (r *LiveChatModeratorsService) Insert(part []string, livechatmoderator *LiveChatModerator) *LiveChatModeratorsInsertCall {
 	c := &LiveChatModeratorsInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -14243,10 +15337,20 @@ type LiveChatModeratorsListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieves a list of resources, possibly filtered.
+// List: Lists standard moderators for a live chat. Requests must be authorized
+// by the owner of the live chat's channel or a user with channel-level comment
+// management permissions (such as a YouTube Studio Manager or Editor).
+// Managing moderators and inactive channels are omitted from results. For
+// method-specific error responses, see liveChatModerators.list errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveChatModerators_youtube.liveChatModerators.list).
+// For code examples, see liveChatModerators.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveChatModerators.list).
 //
-//   - liveChatId: The id of the live chat for which moderators should be
-//     returned.
+//   - liveChatId: Specifies the YouTube live chat for which the API returns
+//     moderators. The live chat ID associated with a broadcast is returned in
+//     the liveBroadcast
+//     (https://developers.google.com/youtube/data/reference/rest/v3/liveBroadcasts#LiveBroadcast)
+//     resource's `snippet.liveChatId` property.
 //   - part: The *part* parameter specifies the liveChatModerator resource parts
 //     that the API response will include. Supported values are id and snippet.
 func (r *LiveChatModeratorsService) List(liveChatId string, part []string) *LiveChatModeratorsListCall {
@@ -14256,9 +15360,9 @@ func (r *LiveChatModeratorsService) List(liveChatId string, part []string) *Live
 	return c
 }
 
-// MaxResults sets the optional parameter "maxResults": The *maxResults*
-// parameter specifies the maximum number of items that should be returned in
-// the result set.
+// MaxResults sets the optional parameter "maxResults": Specifies the maximum
+// number of items returned in the result set. Acceptable values are `0` to
+// `50`, inclusive. The default value is `5`.
 func (c *LiveChatModeratorsListCall) MaxResults(maxResults int64) *LiveChatModeratorsListCall {
 	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
 	return c
@@ -14390,9 +15494,14 @@ type LiveStreamsDeleteCall struct {
 	header_    http.Header
 }
 
-// Delete: Deletes an existing stream for the authenticated user.
+// Delete: Deletes a video stream. A stream can't be deleted if it is bound to
+// an active, pre-live, or persistent broadcast. For method-specific error
+// responses, see liveStreams.delete errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveStreams_youtube.liveStreams.delete).
+// For code examples, see liveStreams.delete code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveStreams.delete).
 //
-// - id: .
+// - id: Specifies the YouTube live stream ID for the resource to delete.
 func (r *LiveStreamsService) Delete(id string) *LiveStreamsDeleteCall {
 	c := &LiveStreamsDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("id", id)
@@ -14400,16 +15509,17 @@ func (r *LiveStreamsService) Delete(id string) *LiveStreamsDeleteCall {
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// This parameter is intended exclusively for YouTube content partners.
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user who is acting on behalf of the content owner specified in the
+// parameter value. This parameter is intended for YouTube content partners
+// that own and manage many different YouTube channels. It allows content
+// owners to authenticate once and get access to all their video and channel
+// data, without having to provide authentication credentials for each
+// individual channel. The CMS account that the user authenticates with must be
+// linked to the specified YouTube content owner. To target a channel managed
+// by the content owner, also specify `onBehalfOfContentOwnerChannel`; without
+// it, the request targets the authenticated user's own channel.
 func (c *LiveStreamsDeleteCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *LiveStreamsDeleteCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
@@ -14418,20 +15528,15 @@ func (c *LiveStreamsDeleteCall) OnBehalfOfContentOwner(onBehalfOfContentOwner st
 // OnBehalfOfContentOwnerChannel sets the optional parameter
 // "onBehalfOfContentOwnerChannel": This parameter can only be used in a
 // properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
+// (https://developers.google.com/youtube/data/guides/authentication), and is
+// intended exclusively for YouTube content partners. Specifies the YouTube
+// channel ID of the managed channel for the live stream request. Specify this
+// parameter together with `onBehalfOfContentOwner` to target a channel managed
+// by the content owner. This parameter can only be used with
+// `onBehalfOfContentOwner`, the authenticating CMS account must be linked to
+// that content owner, and the specified channel must be linked to that content
+// owner. This parameter allows content owners to authenticate once and perform
+// actions on behalf of the specified channel without providing authentication
 // credentials for each separate channel.
 func (c *LiveStreamsDeleteCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *LiveStreamsDeleteCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
@@ -14499,13 +15604,22 @@ type LiveStreamsInsertCall struct {
 	header_    http.Header
 }
 
-// Insert: Inserts a new stream for the authenticated user.
+// Insert: Creates a video stream. The stream enables you to send your video to
+// YouTube, which can then broadcast the video to your audience. Specify the
+// following properties in the `LiveStream` request body: * **Required:**
+// `snippet.title`, `cdn.frameRate`, `cdn.ingestionType`, and `cdn.resolution`.
+// * **Optional writable properties:** `snippet.description` and
+// `contentDetails.isReusable` (defaults to `true`). Every populated part in
+// the request body must be included in the `part` query parameter. For
+// method-specific error responses, see liveStreams.insert errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveStreams_youtube.liveStreams.insert).
+// For code examples, see liveStreams.insert code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveStreams.insert).
 //
-//   - part: The *part* parameter serves two purposes in this operation. It
-//     identifies the properties that the write operation will set as well as the
-//     properties that the API response will include. The part properties that
-//     you can include in the parameter value are id, snippet, cdn,
-//     content_details, and status.
+//   - part: Serves two purposes in this operation: it identifies the properties
+//     that the write operation sets as well as the properties that the API
+//     response includes. Valid `part` values are `cdn`, `contentDetails`, `id`,
+//     `snippet`, and `status`.
 func (r *LiveStreamsService) Insert(part []string, livestream *LiveStream) *LiveStreamsInsertCall {
 	c := &LiveStreamsInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -14514,16 +15628,17 @@ func (r *LiveStreamsService) Insert(part []string, livestream *LiveStream) *Live
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// This parameter is intended exclusively for YouTube content partners.
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user who is acting on behalf of the content owner specified in the
+// parameter value. This parameter is intended for YouTube content partners
+// that own and manage many different YouTube channels. It allows content
+// owners to authenticate once and get access to all their video and channel
+// data, without having to provide authentication credentials for each
+// individual channel. The CMS account that the user authenticates with must be
+// linked to the specified YouTube content owner. To target a channel managed
+// by the content owner, also specify `onBehalfOfContentOwnerChannel`; without
+// it, the request targets the authenticated user's own channel.
 func (c *LiveStreamsInsertCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *LiveStreamsInsertCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
@@ -14532,20 +15647,15 @@ func (c *LiveStreamsInsertCall) OnBehalfOfContentOwner(onBehalfOfContentOwner st
 // OnBehalfOfContentOwnerChannel sets the optional parameter
 // "onBehalfOfContentOwnerChannel": This parameter can only be used in a
 // properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
+// (https://developers.google.com/youtube/data/guides/authentication), and is
+// intended exclusively for YouTube content partners. Specifies the YouTube
+// channel ID of the managed channel for the live stream request. Specify this
+// parameter together with `onBehalfOfContentOwner` to target a channel managed
+// by the content owner. This parameter can only be used with
+// `onBehalfOfContentOwner`, the authenticating CMS account must be linked to
+// that content owner, and the specified channel must be linked to that content
+// owner. This parameter allows content owners to authenticate once and perform
+// actions on behalf of the specified channel without providing authentication
 // credentials for each separate channel.
 func (c *LiveStreamsInsertCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *LiveStreamsInsertCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
@@ -14641,50 +15751,64 @@ type LiveStreamsListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieve the list of streams associated with the given channel. --
+// List: Returns a list of video streams that match the API request parameters.
+// For method-specific error responses, see liveStreams.list errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveStreams_youtube.liveStreams.list).
+// For code examples, see liveStreams.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveStreams.list).
 //
-//   - part: The *part* parameter specifies a comma-separated list of one or more
-//     liveStream resource properties that the API response will include. The
-//     part names that you can include in the parameter value are id, snippet,
-//     cdn, and status.
+//   - part: Specifies a comma-separated list of one or more `liveStream`
+//     resource properties that the API response includes. Valid `part` names are
+//     `cdn`, `contentDetails`, `id`, `snippet`, and `status`.
 func (r *LiveStreamsService) List(part []string) *LiveStreamsListCall {
 	c := &LiveStreamsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
 }
 
-// Id sets the optional parameter "id": Return LiveStreams with the given ids
-// from Stubby or Apiary.
+// Id sets the optional parameter "id": Specifies a comma-separated list of
+// YouTube stream IDs that identify the streams to retrieve (up to 50 IDs by
+// default). Specify exactly one filter parameter (`id` or `mine`). Invalid or
+// unauthorized stream IDs are ignored.
 func (c *LiveStreamsListCall) Id(id ...string) *LiveStreamsListCall {
 	c.urlParams_.SetMulti("id", append([]string{}, id...))
 	return c
 }
 
-// MaxResults sets the optional parameter "maxResults": The *maxResults*
-// parameter specifies the maximum number of items that should be returned in
-// the result set.
+// MaxResults sets the optional parameter "maxResults": Specifies the maximum
+// number of items returned in the result set. Acceptable values are `0` to
+// `50`, inclusive. The default value is `5`. Pagination applies only when
+// using `mine=true`; when filtering by `id`, `maxResults` doesn't cap or
+// paginate the returned streams (except that `maxResults=0` returns an empty
+// list).
 func (c *LiveStreamsListCall) MaxResults(maxResults int64) *LiveStreamsListCall {
 	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
 	return c
 }
 
-// Mine sets the optional parameter "mine":
+// Mine sets the optional parameter "mine": Set this parameter's value to
+// `true` to retrieve reusable streams owned by the authenticated user. Specify
+// exactly one filter parameter (`id` or `mine`). Setting this parameter to
+// `false` returns an error. Non-reusable streams (`contentDetails.isReusable`
+// set to `false`) aren't returned when using `mine=true`; retrieve them using
+// the `id` parameter instead.
 func (c *LiveStreamsListCall) Mine(mine bool) *LiveStreamsListCall {
 	c.urlParams_.Set("mine", fmt.Sprint(mine))
 	return c
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// This parameter is intended exclusively for YouTube content partners.
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user who is acting on behalf of the content owner specified in the
+// parameter value. This parameter is intended for YouTube content partners
+// that own and manage many different YouTube channels. It allows content
+// owners to authenticate once and get access to all their video and channel
+// data, without having to provide authentication credentials for each
+// individual channel. The CMS account that the user authenticates with must be
+// linked to the specified YouTube content owner. To target a channel managed
+// by the content owner, also specify `onBehalfOfContentOwnerChannel` (required
+// when using `mine=true`).
 func (c *LiveStreamsListCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *LiveStreamsListCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
@@ -14693,30 +15817,25 @@ func (c *LiveStreamsListCall) OnBehalfOfContentOwner(onBehalfOfContentOwner stri
 // OnBehalfOfContentOwnerChannel sets the optional parameter
 // "onBehalfOfContentOwnerChannel": This parameter can only be used in a
 // properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
+// (https://developers.google.com/youtube/data/guides/authentication), and is
+// intended exclusively for YouTube content partners. Specifies the YouTube
+// channel ID of the managed channel for the live stream request. Specify this
+// parameter together with `onBehalfOfContentOwner` to target a channel managed
+// by the content owner. This parameter can only be used with
+// `onBehalfOfContentOwner`, the authenticating CMS account must be linked to
+// that content owner, and the specified channel must be linked to that content
+// owner. This parameter allows content owners to authenticate once and perform
+// actions on behalf of the specified channel without providing authentication
 // credentials for each separate channel.
 func (c *LiveStreamsListCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *LiveStreamsListCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": The *pageToken* parameter
-// identifies a specific page in the result set that should be returned. In an
-// API response, the nextPageToken and prevPageToken properties identify other
-// pages that could be retrieved.
+// PageToken sets the optional parameter "pageToken": Identifies a specific
+// page in the result set that should be returned. In an API response, the
+// `nextPageToken` and `prevPageToken` properties identify other pages that can
+// be retrieved.
 func (c *LiveStreamsListCall) PageToken(pageToken string) *LiveStreamsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
@@ -14840,16 +15959,31 @@ type LiveStreamsUpdateCall struct {
 	header_    http.Header
 }
 
-// Update: Updates an existing stream for the authenticated user.
+// Update: Updates a video stream. If the properties that you want to change
+// can't be updated, create a new stream with the desired settings. Specify the
+// following properties in the `LiveStream` request body: * **Required:** `id`
+// and `snippet.title` (`snippet` must be included in the `part` query
+// parameter). * **Writable properties:** `snippet.title` and
+// `snippet.description`. Omitting `snippet.description` clears its existing
+// value. Both `cdn` and `contentDetails` are optional in the request body. If
+// you include either object (with its corresponding part in `part`), its
+// properties must match the existing stream because `cdn.frameRate`,
+// `cdn.ingestionType`, `cdn.resolution`, and `contentDetails.isReusable` can't
+// be changed after creation. If you include `contentDetails` for a
+// non-reusable stream, explicitly set `contentDetails.isReusable` to `false`
+// because it defaults to `true`. For method-specific error responses, see
+// liveStreams.update errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveStreams_youtube.liveStreams.update).
+// For code examples, see liveStreams.update code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=liveStreams.update).
 //
-//   - part: The *part* parameter serves two purposes in this operation. It
-//     identifies the properties that the write operation will set as well as the
-//     properties that the API response will include. The part properties that
-//     you can include in the parameter value are id, snippet, cdn, and status.
-//     Note that this method will override the existing values for all of the
-//     mutable properties that are contained in any parts that the parameter
-//     value specifies. If the request body does not specify a value for a
-//     mutable property, the existing value for that property will be removed.
+//   - part: Serves two purposes in this operation: it identifies the properties
+//     that the write operation sets as well as the properties that the API
+//     response includes. Valid `part` values are `cdn`, `contentDetails`, `id`,
+//     `snippet`, and `status`. This method overrides the existing values for all
+//     mutable properties contained in any parts that the parameter value
+//     specifies. If the request body omits a value for a mutable property, the
+//     existing value for that property is removed.
 func (r *LiveStreamsService) Update(part []string, livestream *LiveStream) *LiveStreamsUpdateCall {
 	c := &LiveStreamsUpdateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -14858,16 +15992,17 @@ func (r *LiveStreamsService) Update(part []string, livestream *LiveStream) *Live
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// This parameter is intended exclusively for YouTube content partners.
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user who is acting on behalf of the content owner specified in the
+// parameter value. This parameter is intended for YouTube content partners
+// that own and manage many different YouTube channels. It allows content
+// owners to authenticate once and get access to all their video and channel
+// data, without having to provide authentication credentials for each
+// individual channel. The CMS account that the user authenticates with must be
+// linked to the specified YouTube content owner. To target a channel managed
+// by the content owner, also specify `onBehalfOfContentOwnerChannel`; without
+// it, the request targets the authenticated user's own channel.
 func (c *LiveStreamsUpdateCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *LiveStreamsUpdateCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
@@ -14876,20 +16011,15 @@ func (c *LiveStreamsUpdateCall) OnBehalfOfContentOwner(onBehalfOfContentOwner st
 // OnBehalfOfContentOwnerChannel sets the optional parameter
 // "onBehalfOfContentOwnerChannel": This parameter can only be used in a
 // properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
+// (https://developers.google.com/youtube/data/guides/authentication), and is
+// intended exclusively for YouTube content partners. Specifies the YouTube
+// channel ID of the managed channel for the live stream request. Specify this
+// parameter together with `onBehalfOfContentOwner` to target a channel managed
+// by the content owner. This parameter can only be used with
+// `onBehalfOfContentOwner`, the authenticating CMS account must be linked to
+// that content owner, and the specified channel must be linked to that content
+// owner. This parameter allows content owners to authenticate once and perform
+// actions on behalf of the specified channel without providing authentication
 // credentials for each separate channel.
 func (c *LiveStreamsUpdateCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *LiveStreamsUpdateCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
@@ -14986,10 +16116,16 @@ type MembersListCall struct {
 }
 
 // List: Retrieves a list of members that match the request criteria for a
-// channel.
+// channel. The request must be authorized for a channel-memberships-enabled
+// YouTube channel by the channel owner or by a user who selected that channel
+// during OAuth consent and can view its revenue reports or manage its
+// settings. Access is restricted to allowlisted projects; reach out to your
+// YouTube Partner Manager to request access. For method-specific error
+// responses, see members.list errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#members_youtube.members.list).
 //
-//   - part: The *part* parameter specifies the member resource parts that the
-//     API response will include. Set the parameter value to snippet.
+//   - part: Specifies the `member` resource parts that the API response
+//     includes. Set the parameter value to `snippet`.
 func (r *MembersService) List(part []string) *MembersListCall {
 	c := &MembersListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -14997,39 +16133,52 @@ func (r *MembersService) List(part []string) *MembersListCall {
 }
 
 // FilterByMemberChannelId sets the optional parameter
-// "filterByMemberChannelId": Comma separated list of channel IDs. Only data
-// about members that are part of this list will be included in the response.
+// "filterByMemberChannelId": Specifies a comma-separated list of YouTube
+// channel IDs (for example, `UC_1,UC_2,UC_3`) to check the membership status
+// of specific users. Only members in this list are included in the response,
+// and unrecognized channel IDs are ignored. Up to 100 channel IDs can be
+// specified per call.
 func (c *MembersListCall) FilterByMemberChannelId(filterByMemberChannelId string) *MembersListCall {
 	c.urlParams_.Set("filterByMemberChannelId", filterByMemberChannelId)
 	return c
 }
 
-// HasAccessToLevel sets the optional parameter "hasAccessToLevel": Filter
-// members in the results set to the ones that have access to a level.
+// HasAccessToLevel sets the optional parameter "hasAccessToLevel": Specifies a
+// membership level ID that sets the minimum level members in the result set
+// must have access to. Corresponds to the `id`
+// (https://developers.google.com/youtube/data/reference/rest/v3/membershipsLevels#id)
+// property of a `membershipsLevel` resource.
 func (c *MembersListCall) HasAccessToLevel(hasAccessToLevel string) *MembersListCall {
 	c.urlParams_.Set("hasAccessToLevel", hasAccessToLevel)
 	return c
 }
 
-// MaxResults sets the optional parameter "maxResults": The *maxResults*
-// parameter specifies the maximum number of items that should be returned in
-// the result set.
+// MaxResults sets the optional parameter "maxResults": Specifies the maximum
+// number of items returned in the result set. Acceptable values are `0` to
+// `1000`, inclusive. The default value is `5`.
 func (c *MembersListCall) MaxResults(maxResults int64) *MembersListCall {
 	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
 	return c
 }
 
-// Mode sets the optional parameter "mode": Parameter that specifies which
-// channel members to return.
+// Mode sets the optional parameter "mode": Specifies which channel members to
+// return. The default value is `all_current`. * `all_current` (default):
+// Returns current members from newest to oldest. The end of the list is
+// reached when the response doesn't contain a `nextPageToken`. * `updates`:
+// Returns only members that joined, rejoined, or upgraded since the previous
+// API call, ordered from oldest update to newest. The first call without a
+// `pageToken` starts a new update stream and returns no members; poll with the
+// returned `nextPageToken` before it expires to retrieve subsequent updates.
+// Every `updates` response includes a `nextPageToken`.
 //
 // Possible values:
 //
 //	"listMembersModeUnknown"
-//	"updates" - Return only members that joined after the first call with this
+//	"updates" - Returns only members that joined, rejoined, or upgraded since
 //
-// mode was made.
+// the previous API call.
 //
-//	"all_current" (default) - Return all current members, from newest to
+//	"all_current" (default) - Returns all current members, from newest to
 //
 // oldest.
 func (c *MembersListCall) Mode(mode string) *MembersListCall {
@@ -15037,10 +16186,12 @@ func (c *MembersListCall) Mode(mode string) *MembersListCall {
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": The *pageToken* parameter
-// identifies a specific page in the result set that should be returned. In an
-// API response, the nextPageToken and prevPageToken properties identify other
-// pages that could be retrieved.
+// PageToken sets the optional parameter "pageToken": Identifies a specific
+// page in the result set to return. Use the `nextPageToken` value from a
+// previous API response. Each token is specific to the `mode` used in the
+// original request; passing a token with a different `mode` returns HTTP 400
+// `invalidMode`. Tokens expire after a limited time and return HTTP 400
+// `invalidPageToken` if reused after expiration.
 func (c *MembersListCall) PageToken(pageToken string) *MembersListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
@@ -15271,30 +16422,32 @@ type PlaylistImagesDeleteCall struct {
 	header_    http.Header
 }
 
-// Delete: Deletes a resource.
+// Delete: Deletes a playlist thumbnail image. Deleting images from podcast
+// playlists isn't supported (`403 forbidden`); undesignate the playlist as a
+// podcast before deleting its image. For method-specific error responses, see
+// playlistImages.delete errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#playlistImages_youtube.playlistImages.delete).
 func (r *PlaylistImagesService) Delete() *PlaylistImagesDeleteCall {
 	c := &PlaylistImagesDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	return c
 }
 
-// Id sets the optional parameter "id": Id to identify this image. This is
-// returned from by the List method.
+// Id sets the optional parameter "id": Required. Identifies the playlist image
+// to delete, using the `id` property returned by `playlistImages.list` or
+// `playlistImages.insert`.
 func (c *PlaylistImagesDeleteCall) Id(id string) *PlaylistImagesDeleteCall {
 	c.urlParams_.Set("id", id)
 	return c
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and access data for
+// linked channels.
 func (c *PlaylistImagesDeleteCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *PlaylistImagesDeleteCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
@@ -15362,7 +16515,21 @@ type PlaylistImagesInsertCall struct {
 	header_       http.Header
 }
 
-// Insert: Inserts a new resource into this collection.
+// Insert: Uploads a custom thumbnail image and adds it to a playlist. This
+// method requires a media upload to the upload URI
+// (`/upload/youtube/v3/playlistImages`); metadata-only requests fail. Uploaded
+// images must conform to these constraints: * **Maximum file size:** 50 MiB *
+// **Accepted aspect ratio:** 1:1 (square), within 5% tolerance * **Accepted
+// media MIME types:** `image/jpeg`, `image/png`, `application/octet-stream`
+// (decoded image must be JPEG or PNG) In the `PlaylistImage` request body,
+// specify `snippet.playlistId` and `snippet.type` (must be `hero`). Do not
+// specify `id`, `snippet.width`, or `snippet.height`, which fail with `400
+// invalidFieldSpecified`. If an image of that type already exists on the
+// playlist, the request fails with `409 imageTypeAlreadyExists`; call
+// `playlistImages.update` instead. The playlist's channel must be eligible for
+// custom thumbnails, or the request fails with `403 forbidden`. For
+// method-specific error responses, see playlistImages.insert errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#playlistImages_youtube.playlistImages.insert).
 func (r *PlaylistImagesService) Insert(playlistimage *PlaylistImage) *PlaylistImagesInsertCall {
 	c := &PlaylistImagesInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.playlistimage = playlistimage
@@ -15370,46 +16537,36 @@ func (r *PlaylistImagesService) Insert(playlistimage *PlaylistImage) *PlaylistIm
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and access data for
+// linked channels.
 func (c *PlaylistImagesInsertCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *PlaylistImagesInsertCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
 // OnBehalfOfContentOwnerChannel sets the optional parameter
-// "onBehalfOfContentOwnerChannel": This parameter can only be used in a
-// properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
-// credentials for each separate channel.
+// "onBehalfOfContentOwnerChannel": Intended exclusively for YouTube content
+// partners and valid only in an authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Specifies the YouTube channel ID of a channel managed by the content owner
+// in `onBehalfOfContentOwner`. This parameter is optional when
+// `onBehalfOfContentOwner` is set, and can only be used together with
+// `onBehalfOfContentOwner`. The authenticating CMS account and the specified
+// channel must both be linked to that content owner.
 func (c *PlaylistImagesInsertCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *PlaylistImagesInsertCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
 	return c
 }
 
-// Part sets the optional parameter "part": The *part* parameter specifies the
-// properties that the API response will include.
+// Part sets the optional parameter "part": Required. Specifies a
+// comma-separated list of one or more `playlistImage` resource properties that
+// the API response includes. The only supported value is `snippet`, which
+// returns `snippet` and its child properties.
 func (c *PlaylistImagesInsertCall) Part(part ...string) *PlaylistImagesInsertCall {
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
@@ -15566,80 +16723,75 @@ type PlaylistImagesListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieves a list of resources, possibly filtered.
+// List: Returns a collection of playlist images that match the API request
+// parameters. Only standard playlists (`PL` prefix) are supported; other
+// playlist types fail with `400 playlistTypeUnsupported`. Unauthenticated
+// requests (using an API key) can list images for public playlists. Retrieving
+// images for private playlists requires OAuth 2.0 authorization; unauthorized
+// requests for private playlists return `404 notFound`. For method-specific
+// error responses, see playlistImages.list errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#playlistImages_youtube.playlistImages.list).
 func (r *PlaylistImagesService) List() *PlaylistImagesListCall {
 	c := &PlaylistImagesListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	return c
 }
 
-// MaxResults sets the optional parameter "maxResults": The *maxResults*
-// parameter specifies the maximum number of items that should be returned in
-// the result set.
+// MaxResults sets the optional parameter "maxResults": Specifies the maximum
+// number of items returned in the result set. Acceptable values are `0` to
+// `50`, inclusive. The default value is `5`.
 func (c *PlaylistImagesListCall) MaxResults(maxResults int64) *PlaylistImagesListCall {
 	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
 	return c
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and access data for
+// linked channels.
 func (c *PlaylistImagesListCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *PlaylistImagesListCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
 // OnBehalfOfContentOwnerChannel sets the optional parameter
-// "onBehalfOfContentOwnerChannel": This parameter can only be used in a
-// properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
-// credentials for each separate channel.
+// "onBehalfOfContentOwnerChannel": Intended exclusively for YouTube content
+// partners and valid only in an authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Specifies the YouTube channel ID of a channel managed by the content owner
+// in `onBehalfOfContentOwner`. This parameter is optional when
+// `onBehalfOfContentOwner` is set, and can only be used together with
+// `onBehalfOfContentOwner`. The authenticating CMS account and the specified
+// channel must both be linked to that content owner.
 func (c *PlaylistImagesListCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *PlaylistImagesListCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": The *pageToken* parameter
+// PageToken sets the optional parameter "pageToken": The `pageToken` parameter
 // identifies a specific page in the result set that should be returned. In an
-// API response, the nextPageToken and prevPageToken properties identify other
-// pages that could be retrieved.
+// API response, the `nextPageToken` and `prevPageToken` properties identify
+// other pages that could be retrieved.
 func (c *PlaylistImagesListCall) PageToken(pageToken string) *PlaylistImagesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
 }
 
-// Parent sets the optional parameter "parent": Return PlaylistImages for this
-// playlist id.
+// Parent sets the optional parameter "parent": Required. Specifies the unique
+// ID of the playlist whose images to retrieve. Only standard playlists (`PL`
+// prefix) are supported.
 func (c *PlaylistImagesListCall) Parent(parent string) *PlaylistImagesListCall {
 	c.urlParams_.Set("parent", parent)
 	return c
 }
 
-// Part sets the optional parameter "part": The *part* parameter specifies a
-// comma-separated list of one or more playlistImage resource properties that
-// the API response will include. If the parameter identifies a property that
-// contains child properties, the child properties will be included in the
-// response.
+// Part sets the optional parameter "part": Required. Specifies a
+// comma-separated list of one or more `playlistImage` resource properties that
+// the API response includes. The only supported value is `snippet`, which
+// returns `snippet` and its child properties.
 func (c *PlaylistImagesListCall) Part(part ...string) *PlaylistImagesListCall {
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
@@ -15764,7 +16916,22 @@ type PlaylistImagesUpdateCall struct {
 	header_       http.Header
 }
 
-// Update: Updates an existing resource.
+// Update: Updates the thumbnail image for an existing playlist. This method
+// requires a media upload to the upload URI
+// (`/upload/youtube/v3/playlistImages`); metadata-only requests fail. Uploaded
+// images must conform to these constraints: * **Maximum file size:** 50 MiB *
+// **Accepted aspect ratio:** 1:1 (square), within 5% tolerance * **Accepted
+// media MIME types:** `image/jpeg`, `image/png`, `application/octet-stream`
+// (decoded image must be JPEG or PNG) In the `PlaylistImage` request body,
+// specify `id` (the playlist image ID returned by `playlistImages.list` or
+// `playlistImages.insert`). Do not specify `snippet` (fails with `400
+// snippetNotAllowed`) and do not pass a `part` query parameter (fails with
+// `400 unexpectedPart`). The image must already exist on the playlist, or the
+// request fails with `404 playlistImageNotFound`; call `playlistImages.insert`
+// to add a new image. The playlist's channel must be eligible for custom
+// thumbnails, or the request fails with `403 forbidden`. For method-specific
+// error responses, see playlistImages.update errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#playlistImages_youtube.playlistImages.update).
 func (r *PlaylistImagesService) Update(playlistimage *PlaylistImage) *PlaylistImagesUpdateCall {
 	c := &PlaylistImagesUpdateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.playlistimage = playlistimage
@@ -15772,23 +16939,20 @@ func (r *PlaylistImagesService) Update(playlistimage *PlaylistImage) *PlaylistIm
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and access data for
+// linked channels.
 func (c *PlaylistImagesUpdateCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *PlaylistImagesUpdateCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
-// Part sets the optional parameter "part": The *part* parameter specifies the
-// properties that the API response will include.
+// Part sets the optional parameter "part": Unsupported on
+// `playlistImages.update`. Passing `part` fails with `400 unexpectedPart`.
 func (c *PlaylistImagesUpdateCall) Part(part ...string) *PlaylistImagesUpdateCall {
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
@@ -16460,9 +17624,17 @@ type PlaylistsDeleteCall struct {
 	header_    http.Header
 }
 
-// Delete: Deletes a resource.
+// Delete: Deletes a playlist. If successful, this method returns an HTTP `204
+// No Content` response with an empty body. Only standard user playlists (`PL`
+// prefix) can be deleted; other playlist types fail with `400
+// playlistOperationUnsupported`. For method-specific error responses, see
+// playlists.delete errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#playlists_youtube.playlists.delete).
+// For code examples, see playlists.delete code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=playlists.delete).
 //
-// - id: .
+//   - id: Specifies the YouTube playlist ID of the playlist to delete, using the
+//     `id` property from a `playlist` resource.
 func (r *PlaylistsService) Delete(id string) *PlaylistsDeleteCall {
 	c := &PlaylistsDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("id", id)
@@ -16470,16 +17642,13 @@ func (r *PlaylistsService) Delete(id string) *PlaylistsDeleteCall {
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and manage playlists for
+// linked channels.
 func (c *PlaylistsDeleteCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *PlaylistsDeleteCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
@@ -16546,11 +17715,25 @@ type PlaylistsInsertCall struct {
 	header_    http.Header
 }
 
-// Insert: Inserts a new resource into this collection.
+// Insert: Creates a playlist. In the `Playlist` request body, specify
+// `snippet.title` (required). You can also set `snippet.description`,
+// `snippet.defaultLanguage`, `status.privacyStatus` (defaults to `private`
+// when omitted), and `localizations` (requires `snippet.defaultLanguage` and
+// `localizations` in `part`). Every resource part included in the request body
+// must also be listed in the `part` parameter. You can't set
+// `status.podcastStatus` when creating a playlist; use `playlists.update`
+// (https://developers.google.com/youtube/data/reference/rest/v3/playlists/update)
+// after uploading a square playlist image. For method-specific error
+// responses, see playlists.insert errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#playlists_youtube.playlists.insert).
+// For code examples, see playlists.insert code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=playlists.insert).
 //
-//   - part: The *part* parameter serves two purposes in this operation. It
-//     identifies the properties that the write operation will set as well as the
-//     properties that the API response will include.
+//   - part: Identifies the `playlist` resource properties that the write
+//     operation sets as well as the properties that the API response includes.
+//     Valid values are `contentDetails`, `id`, `localizations`, `player`,
+//     `snippet`, and `status`. You must include `snippet` and any other writable
+//     part (`status` or `localizations`) provided in the request body.
 func (r *PlaylistsService) Insert(part []string, playlist *Playlist) *PlaylistsInsertCall {
 	c := &PlaylistsInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -16559,39 +17742,28 @@ func (r *PlaylistsService) Insert(part []string, playlist *Playlist) *PlaylistsI
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and act on behalf of
+// linked channels. You must also specify `onBehalfOfContentOwnerChannel` when
+// using this parameter.
 func (c *PlaylistsInsertCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *PlaylistsInsertCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
 // OnBehalfOfContentOwnerChannel sets the optional parameter
-// "onBehalfOfContentOwnerChannel": This parameter can only be used in a
-// properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
-// credentials for each separate channel.
+// "onBehalfOfContentOwnerChannel": Intended exclusively for YouTube content
+// partners and valid only in an authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Specifies the YouTube channel ID of the channel for which the playlist is
+// being created. This parameter is required when `onBehalfOfContentOwner` is
+// specified, and can only be used together with it. Both the authenticating
+// CMS account and the specified channel must be linked to the content owner
+// identified by `onBehalfOfContentOwner`.
 func (c *PlaylistsInsertCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *PlaylistsInsertCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
 	return c
@@ -16686,99 +17858,119 @@ type PlaylistsListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieves a list of resources, possibly filtered.
+// List: Returns a collection of playlists that match the API request
+// parameters. For example, you can retrieve all playlists that the
+// authenticated user owns, or retrieve one or more playlists by their unique
+// IDs. Unauthenticated requests (using an API key) can retrieve public
+// playlists using `channelId`, or public and unlisted playlists using `id`.
+// Retrieving private playlists, listing unlisted playlists using `channelId`,
+// using `mine=true`, or specifying `onBehalfOfContentOwner` requires OAuth 2.0
+// authorization. For method-specific error responses, see playlists.list
+// errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#playlists_youtube.playlists.list).
+// For code examples, see playlists.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=playlists.list).
 //
-//   - part: The *part* parameter specifies a comma-separated list of one or more
-//     playlist resource properties that the API response will include. If the
-//     parameter identifies a property that contains child properties, the child
-//     properties will be included in the response. For example, in a playlist
-//     resource, the snippet property contains properties like author, title,
-//     description, tags, and timeCreated. As such, if you set *part=snippet*,
-//     the API response will contain all of those properties.
+//   - part: Specifies a comma-separated list of one or more `playlist` resource
+//     properties that the API response includes. If the parameter identifies a
+//     property that contains child properties, the child properties are included
+//     in the response. For example, in a `playlist` resource, `snippet` contains
+//     properties such as `title`, `description`, `channelId`, and `publishedAt`,
+//     so setting `part=snippet` returns all of those properties. Valid values
+//     are `contentDetails`, `id`, `localizations`, `player`, `snippet`, and
+//     `status`.
 func (r *PlaylistsService) List(part []string) *PlaylistsListCall {
 	c := &PlaylistsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
 }
 
-// ChannelId sets the optional parameter "channelId": Return the playlists
-// owned by the specified channel ID.
+// ChannelId sets the optional parameter "channelId": Specifies a YouTube
+// channel ID to return that channel's playlists. Specify exactly one filter
+// parameter (`channelId`, `id`, or `mine`). Unauthenticated requests return
+// public playlists; authenticated requests by the channel owner or an
+// authorized content owner also return private and unlisted playlists.
 func (c *PlaylistsListCall) ChannelId(channelId string) *PlaylistsListCall {
 	c.urlParams_.Set("channelId", channelId)
 	return c
 }
 
-// Hl sets the optional parameter "hl": Return content in specified language
+// Hl sets the optional parameter "hl": Instructs the API to retrieve localized
+// resource metadata for a specific application language that YouTube supports
+// (https://developers.google.com/youtube/data/reference/rest/v3/i18nLanguages).
+// The value must be a language code returned by `i18nLanguages.list`
+// (https://developers.google.com/youtube/data/reference/rest/v3/i18nLanguages/list).
+// When localized details are available in that language, `snippet.localized`
+// contains the localized values; otherwise, `snippet.localized` contains
+// details in the playlist's default language.
 func (c *PlaylistsListCall) Hl(hl string) *PlaylistsListCall {
 	c.urlParams_.Set("hl", hl)
 	return c
 }
 
-// Id sets the optional parameter "id": Return the playlists with the given IDs
-// for Stubby or Apiary.
+// Id sets the optional parameter "id": Specifies a comma-separated list of up
+// to 50 YouTube playlist IDs for the resources to retrieve. Specify exactly
+// one filter parameter (`channelId`, `id`, or `mine`). Unreadable or
+// unsupported playlist IDs are omitted from the response.
 func (c *PlaylistsListCall) Id(id ...string) *PlaylistsListCall {
 	c.urlParams_.SetMulti("id", append([]string{}, id...))
 	return c
 }
 
-// MaxResults sets the optional parameter "maxResults": The *maxResults*
-// parameter specifies the maximum number of items that should be returned in
-// the result set.
+// MaxResults sets the optional parameter "maxResults": Specifies the maximum
+// number of items returned in the result set. Acceptable values are `0` to
+// `50`, inclusive. The default value is `5`. Setting `0` returns an empty
+// result set. When filtering by `id`, non-zero values are still validated and
+// populate pagination metadata (`pageInfo.resultsPerPage` and page tokens),
+// but do not limit the returned `items`.
 func (c *PlaylistsListCall) MaxResults(maxResults int64) *PlaylistsListCall {
 	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
 	return c
 }
 
-// Mine sets the optional parameter "mine": Return the playlists owned by the
-// authenticated user.
+// Mine sets the optional parameter "mine": Set this parameter's value to
+// `true` to return only playlists owned by the authenticated user. Requires
+// OAuth 2.0 authorization, and setting `false` returns an error. Specify
+// exactly one filter parameter (`channelId`, `id`, or `mine`).
 func (c *PlaylistsListCall) Mine(mine bool) *PlaylistsListCall {
 	c.urlParams_.Set("mine", fmt.Sprint(mine))
 	return c
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and access data for
+// linked channels. When combining this parameter with `mine=true`, you must
+// also specify `onBehalfOfContentOwnerChannel`.
 func (c *PlaylistsListCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *PlaylistsListCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
 // OnBehalfOfContentOwnerChannel sets the optional parameter
-// "onBehalfOfContentOwnerChannel": This parameter can only be used in a
-// properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
-// credentials for each separate channel.
+// "onBehalfOfContentOwnerChannel": Intended exclusively for YouTube content
+// partners and valid only in an authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Specifies the YouTube channel ID of the managed channel whose playlists are
+// being retrieved. This parameter can only be used together with
+// `onBehalfOfContentOwner`, and is required when using
+// `onBehalfOfContentOwner` with `mine=true`. Both the authenticating CMS
+// account and the specified channel must be linked to the content owner
+// identified by `onBehalfOfContentOwner`.
 func (c *PlaylistsListCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *PlaylistsListCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": The *pageToken* parameter
-// identifies a specific page in the result set that should be returned. In an
-// API response, the nextPageToken and prevPageToken properties identify other
-// pages that could be retrieved.
+// PageToken sets the optional parameter "pageToken": Identifies a specific
+// page in the result set to return. In an API response, `nextPageToken` and
+// `prevPageToken` identify other pages that can be retrieved. When filtering
+// by `id`, `pageToken` is still validated and used to populate pagination
+// metadata, but does not paginate the returned `items`.
 func (c *PlaylistsListCall) PageToken(pageToken string) *PlaylistsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
@@ -16902,17 +18094,32 @@ type PlaylistsUpdateCall struct {
 	header_    http.Header
 }
 
-// Update: Updates an existing resource.
+// Update: Modifies a playlist. For example, you can change a playlist's title,
+// description, or privacy status. In the `Playlist` request body, specify `id`
+// and `snippet.title` (required). You can also set `snippet.description`,
+// `snippet.defaultLanguage`, `status.privacyStatus`, `status.podcastStatus`
+// (enabling requires a square playlist image), and `localizations` (requires
+// `snippet.defaultLanguage` and `localizations` in `part`). Every resource
+// part included in the request body must also be listed in the `part`
+// parameter. Omitting `snippet.description`, `snippet.defaultLanguage`, or
+// `localizations` clears their existing values (including when `localizations`
+// is omitted from `part`). Omitting `status.privacyStatus` or
+// `status.podcastStatus` preserves their existing values. Only standard user
+// playlists (`PL` prefix) and legacy favorites playlists (`FL` prefix) can be
+// updated; other playlist types fail with `400 playlistOperationUnsupported`.
+// For method-specific error responses, see playlists.update errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#playlists_youtube.playlists.update).
+// For code examples, see playlists.update code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=playlists.update).
 //
-//   - part: The *part* parameter serves two purposes in this operation. It
-//     identifies the properties that the write operation will set as well as the
-//     properties that the API response will include. Note that this method will
-//     override the existing values for mutable properties that are contained in
-//     any parts that the request body specifies. For example, a playlist's
-//     description is contained in the snippet part, which must be included in
-//     the request body. If the request does not specify a value for the
-//     snippet.description property, the playlist's existing description will be
-//     deleted.
+//   - part: Identifies the `playlist` resource properties that the write
+//     operation sets as well as the properties that the API response includes.
+//     Valid values are `contentDetails`, `id`, `localizations`, `player`,
+//     `snippet`, and `status`. You must include `snippet` and any other writable
+//     part (`status` or `localizations`) provided in the request body. Omitted
+//     `snippet.description`, `snippet.defaultLanguage`, and `localizations`
+//     values are cleared, while omitted `status.privacyStatus` and
+//     `status.podcastStatus` values are preserved.
 func (r *PlaylistsService) Update(part []string, playlist *Playlist) *PlaylistsUpdateCall {
 	c := &PlaylistsUpdateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -16921,16 +18128,13 @@ func (r *PlaylistsService) Update(part []string, playlist *Playlist) *PlaylistsU
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and manage playlists for
+// linked channels.
 func (c *PlaylistsUpdateCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *PlaylistsUpdateCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
@@ -17494,9 +18698,16 @@ type SubscriptionsDeleteCall struct {
 	header_    http.Header
 }
 
-// Delete: Deletes a resource.
+// Delete: Deletes a subscription. If successful, this method returns an HTTP
+// `204 No Content` response with an empty body. For method-specific error
+// responses, see subscriptions.delete errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#subscriptions_youtube.subscriptions.delete).
+// For code examples, see subscriptions.delete code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=subscriptions.delete).
 //
-// - id: .
+//   - id: Identifies the YouTube subscription to delete, using the `id` property
+//     from a `subscription` resource. The authenticated user must own the
+//     subscription.
 func (r *SubscriptionsService) Delete(id string) *SubscriptionsDeleteCall {
 	c := &SubscriptionsDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("id", id)
@@ -17564,11 +18775,25 @@ type SubscriptionsInsertCall struct {
 	header_      http.Header
 }
 
-// Insert: Inserts a new resource into this collection.
+// Insert: Adds a subscription for the authenticated user's channel. In the
+// `Subscription` request body, `snippet.resourceId.channelId` is required to
+// identify the channel to subscribe to (omitting it or passing an invalid
+// channel ID returns `404 publisherNotFound`), and `part` must include
+// `snippet`. If specified, `snippet.channelId` must match the authenticated
+// user's channel ID. The authenticated user must have a verified email
+// address. YouTube doesn't persist `contentDetails.activityType`; new
+// subscriptions always include all public activity. For method-specific error
+// responses, see subscriptions.insert errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#subscriptions_youtube.subscriptions.insert).
+// For code examples, see subscriptions.insert code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=subscriptions.insert).
 //
-//   - part: The *part* parameter serves two purposes in this operation. It
-//     identifies the properties that the write operation will set as well as the
-//     properties that the API response will include.
+//   - part: The `part` parameter serves two purposes in this operation. It
+//     identifies the properties that the write operation sets as well as the
+//     properties that the API response includes. Valid values are
+//     `contentDetails`, `id`, `snippet`, and `subscriberSnippet`. Set `part` to
+//     include `snippet`, because the request body must contain the `snippet`
+//     object.
 func (r *SubscriptionsService) Insert(part []string, subscription *Subscription) *SubscriptionsInsertCall {
 	c := &SubscriptionsInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -17665,112 +18890,136 @@ type SubscriptionsListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieves a list of resources, possibly filtered.
+// List: Returns subscription resources that match the API request criteria.
+// Requests that use `channelId` to retrieve public subscriptions don't require
+// OAuth 2.0 authorization. Requests that use `id`, `mine`, `mySubscribers`, or
+// `myRecentSubscribers` require OAuth 2.0 authorization. For method-specific
+// error responses, see subscriptions.list errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#subscriptions_youtube.subscriptions.list).
+// For code examples, see subscriptions.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=subscriptions.list).
 //
-//   - part: The *part* parameter specifies a comma-separated list of one or more
-//     subscription resource properties that the API response will include. If
-//     the parameter identifies a property that contains child properties, the
-//     child properties will be included in the response. For example, in a
-//     subscription resource, the snippet property contains other properties,
-//     such as a display title for the subscription. If you set *part=snippet*,
-//     the API response will also contain all of those nested properties.
+//   - part: Specifies a comma-separated list of one or more `subscription`
+//     resource properties that the API response includes. If the parameter
+//     identifies a property that contains child properties, the child properties
+//     are included in the response. For example, in a `subscription` resource,
+//     the `snippet` property contains other properties, such as a display title
+//     for the subscription. Setting `part=snippet` returns all of those nested
+//     properties. Valid values are `contentDetails`, `id`, `snippet`, and
+//     `subscriberSnippet`.
 func (r *SubscriptionsService) List(part []string) *SubscriptionsListCall {
 	c := &SubscriptionsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
 }
 
-// ChannelId sets the optional parameter "channelId": Return the subscriptions
-// of the given channel owner.
+// ChannelId sets the optional parameter "channelId": Specifies a YouTube
+// channel ID to return that channel's public subscriptions (or the
+// authenticated user's subscriptions when matching the caller's channel).
+// Requests for public subscriptions don't require OAuth 2.0 authorization.
+// Specify exactly one filter parameter (`channelId`, `id`, `mine`,
+// `myRecentSubscribers`, or `mySubscribers`).
 func (c *SubscriptionsListCall) ChannelId(channelId string) *SubscriptionsListCall {
 	c.urlParams_.Set("channelId", channelId)
 	return c
 }
 
-// ForChannelId sets the optional parameter "forChannelId": Return the
-// subscriptions to the subset of these channels that the authenticated user is
-// subscribed to.
+// ForChannelId sets the optional parameter "forChannelId": Specifies a
+// comma-separated list of channel IDs. The API response includes only
+// subscriptions matching those channels.
 func (c *SubscriptionsListCall) ForChannelId(forChannelId string) *SubscriptionsListCall {
 	c.urlParams_.Set("forChannelId", forChannelId)
 	return c
 }
 
-// Id sets the optional parameter "id": Return the subscriptions with the given
-// IDs for Stubby or Apiary.
+// Id sets the optional parameter "id": Specifies a comma-separated list of up
+// to 50 YouTube subscription IDs to retrieve. Specify exactly one filter
+// parameter (`channelId`, `id`, `mine`, `myRecentSubscribers`, or
+// `mySubscribers`). Requires OAuth 2.0 authorization and returns only
+// subscriptions belonging to the authenticated user (IDs belonging to other
+// users are skipped).
 func (c *SubscriptionsListCall) Id(id ...string) *SubscriptionsListCall {
 	c.urlParams_.SetMulti("id", append([]string{}, id...))
 	return c
 }
 
-// MaxResults sets the optional parameter "maxResults": The *maxResults*
-// parameter specifies the maximum number of items that should be returned in
-// the result set.
+// MaxResults sets the optional parameter "maxResults": Specifies the maximum
+// number of items returned in the result set. Acceptable values are `0` to
+// `50`, inclusive. The default value is `5`.
 func (c *SubscriptionsListCall) MaxResults(maxResults int64) *SubscriptionsListCall {
 	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
 	return c
 }
 
-// Mine sets the optional parameter "mine": Flag for returning the
-// subscriptions of the authenticated user.
+// Mine sets the optional parameter "mine": Set to `true` to retrieve a feed of
+// the authenticated user's subscriptions (setting `false` fails with HTTP
+// 400). Requires OAuth 2.0 authorization. Specify exactly one filter parameter
+// (`channelId`, `id`, `mine`, `myRecentSubscribers`, or `mySubscribers`).
 func (c *SubscriptionsListCall) Mine(mine bool) *SubscriptionsListCall {
 	c.urlParams_.Set("mine", fmt.Sprint(mine))
 	return c
 }
 
-// MyRecentSubscribers sets the optional parameter "myRecentSubscribers":
+// MyRecentSubscribers sets the optional parameter "myRecentSubscribers": Set
+// to `true` to retrieve subscribers of the authenticated user who have made
+// their subscriptions public, sorted in reverse chronological order (newest
+// first), up to 1,000 results. Only `true` is supported. Requires OAuth 2.0
+// authorization. Specify exactly one filter parameter (`channelId`, `id`,
+// `mine`, `myRecentSubscribers`, or `mySubscribers`).
 func (c *SubscriptionsListCall) MyRecentSubscribers(myRecentSubscribers bool) *SubscriptionsListCall {
 	c.urlParams_.Set("myRecentSubscribers", fmt.Sprint(myRecentSubscribers))
 	return c
 }
 
-// MySubscribers sets the optional parameter "mySubscribers": Return the
-// subscribers of the given channel owner.
+// MySubscribers sets the optional parameter "mySubscribers": Set to `true` to
+// retrieve subscribers of the authenticated user who have made their
+// subscriptions public, sorted in reverse chronological order (newest first),
+// up to 1,000 results. Only `true` is supported. Requires OAuth 2.0
+// authorization. Specify exactly one filter parameter (`channelId`, `id`,
+// `mine`, `myRecentSubscribers`, or `mySubscribers`).
 func (c *SubscriptionsListCall) MySubscribers(mySubscribers bool) *SubscriptionsListCall {
 	c.urlParams_.Set("mySubscribers", fmt.Sprint(mySubscribers))
 	return c
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Intended exclusively for YouTube content partners. Indicates that the
+// request's authorization credentials identify a YouTube CMS user acting on
+// behalf of the content owner specified in the parameter value. The CMS
+// account that the user authenticates with must be linked to the specified
+// YouTube content owner. Although the API validates content owner
+// authorization (and requires `onBehalfOfContentOwnerChannel` when combined
+// with `mine=true`), `subscriptions.list` doesn't support channel delegation
+// and evaluates user-scoped filters (`mine`, `id`, `mySubscribers`, and
+// `myRecentSubscribers`) against the authenticated user's account.
 func (c *SubscriptionsListCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *SubscriptionsListCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
 // OnBehalfOfContentOwnerChannel sets the optional parameter
-// "onBehalfOfContentOwnerChannel": This parameter can only be used in a
-// properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
-// credentials for each separate channel.
+// "onBehalfOfContentOwnerChannel": Intended exclusively for YouTube content
+// partners and valid only in a properly authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Specifies a YouTube channel ID and can only be used together with
+// `onBehalfOfContentOwner`, which is required when specifying this parameter.
+// The authenticating CMS account must be linked to the specified content owner
+// and have reader permissions on the specified channel. Although the API
+// validates these permissions, `subscriptions.list` doesn't delegate
+// subscription queries to the specified channel and evaluates user-scoped
+// filters (`mine`, `id`, `mySubscribers`, and `myRecentSubscribers`) against
+// the authenticated user's account.
 func (c *SubscriptionsListCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *SubscriptionsListCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
 	return c
 }
 
-// Order sets the optional parameter "order": The order of the returned
-// subscriptions
+// Order sets the optional parameter "order": Specifies how to sort returned
+// subscriptions when listing the authenticated user's own subscriptions
+// (`mine=true`, or `channelId` matching the caller); ignored for other
+// filters. The default value is `relevance`. Valid values are `alphabetical`
+// (sort alphabetically), `relevance` (sort by relevance), and `unread` (sort
+// by order of activity).
 //
 // Possible values:
 //
@@ -17783,10 +19032,10 @@ func (c *SubscriptionsListCall) Order(order string) *SubscriptionsListCall {
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": The *pageToken* parameter
-// identifies a specific page in the result set that should be returned. In an
-// API response, the nextPageToken and prevPageToken properties identify other
-// pages that could be retrieved.
+// PageToken sets the optional parameter "pageToken": Identifies a specific
+// page in the result set to return (up to 1,000 reachable results). In an API
+// response, the `nextPageToken` and `prevPageToken` properties identify other
+// pages that can be retrieved.
 func (c *SubscriptionsListCall) PageToken(pageToken string) *SubscriptionsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
@@ -17910,36 +19159,54 @@ type SuperChatEventsListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieves a list of resources, possibly filtered.
+// List: Lists Super Chat and Super Sticker events for a channel's live
+// streams. Initial requests without a `pageToken` return up to `maxResults`
+// (default `5`, maximum `50`) recent events from the previous 30 days, ordered
+// from newest to oldest, and set `nextPageToken` to poll for newer events.
+// Continuation requests with a `pageToken` select the oldest unreturned events
+// newer than the token timestamp from the 50 most recent events so pages
+// advance chronologically, while items within each page are ordered from
+// newest to oldest. If more than 50 events newer than the token exist, older
+// unreturned events are skipped. Removed events and events from blocked users
+// are omitted. For method-specific error responses, see superChatEvents.list
+// errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#superChatEvents_youtube.superChatEvents.list).
+// For code examples, see superChatEvents.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=superChatEvents.list).
 //
-//   - part: The *part* parameter specifies the superChatEvent resource parts
-//     that the API response will include. This parameter is currently not
-//     supported.
+//   - part: Specifies the `superChatEvent` resource parts that the API response
+//     includes. Supported values are `id` and `snippet`. Both `id` and `snippet`
+//     are always returned in the response regardless of which supported value is
+//     requested. Other values return an `unknownPart` error.
 func (r *SuperChatEventsService) List(part []string) *SuperChatEventsListCall {
 	c := &SuperChatEventsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
 }
 
-// Hl sets the optional parameter "hl": Return rendered funding amounts in
-// specified language.
+// Hl sets the optional parameter "hl": Specifies the language used to format
+// `snippet.displayString` and localize `snippet.superStickerMetadata.altText`.
+// The value must be a language code included in the list returned by the
+// `i18nLanguages.list`
+// (https://developers.google.com/youtube/data/reference/rest/v3/i18nLanguages/list)
+// method. The default value is `en-US`, which formats display strings using
+// English conventions (for example, `$1.00` rather than `1,00 $`).
 func (c *SuperChatEventsListCall) Hl(hl string) *SuperChatEventsListCall {
 	c.urlParams_.Set("hl", hl)
 	return c
 }
 
-// MaxResults sets the optional parameter "maxResults": The *maxResults*
-// parameter specifies the maximum number of items that should be returned in
-// the result set.
+// MaxResults sets the optional parameter "maxResults": Specifies the maximum
+// number of items returned in the result set. Acceptable values are `1` to
+// `50`, inclusive. The default value is `5`.
 func (c *SuperChatEventsListCall) MaxResults(maxResults int64) *SuperChatEventsListCall {
 	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": The *pageToken* parameter
-// identifies a specific page in the result set that should be returned. In an
-// API response, the nextPageToken and prevPageToken properties identify other
-// pages that could be retrieved.
+// PageToken sets the optional parameter "pageToken": Identifies a specific
+// page in the result set to return. In an API response, the `nextPageToken`
+// property identifies the next page of newer events that can be retrieved.
 func (c *SuperChatEventsListCall) PageToken(pageToken string) *SuperChatEventsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
@@ -18618,12 +19885,29 @@ type ThumbnailsSetCall struct {
 	header_    http.Header
 }
 
-// Set: As this is not an insert in a strict sense (it supports
-// uploading/setting of a thumbnail for multiple videos, which doesn't result
-// in creation of a single resource), I use a custom verb here.
+// Set: Uploads a custom video thumbnail to YouTube and sets it for a video,
+// including YouTube Shorts. When uploading a custom thumbnail for a YouTube
+// Short, call this method only after the video finishes processing (when
+// `processingDetails.processingStatus`
+// (https://developers.google.com/youtube/data/reference/rest/v3/videos#Video.FIELDS.processing_details)
+// is `succeeded`). If called before video processing is complete, the custom
+// thumbnail might not be applied to the Short. This method requires a media
+// upload: send the raw binary image data as the media payload to the `/upload`
+// URI. No JSON metadata body (`ThumbnailDetails`) is accepted; the empty
+// **Request body** section applies only to JSON metadata, not the binary media
+// upload. Uploaded files must meet the following requirements: * **Maximum
+// file size:** 50 MiB (2 MiB for `Movies` category videos; minimum 4 bytes).
+// Uploads larger than 50 MiB return HTTP 413 `uploadTooLarge`; uploads smaller
+// than 4 bytes or larger than 2 MiB for `Movies` videos return HTTP 400
+// `invalidImage`. * **Accepted media MIME types:** `image/jpeg`, `image/png`,
+// `application/octet-stream` For method-specific error responses, see
+// thumbnails.set errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#thumbnails_youtube.thumbnails.set).
+// For code examples, see thumbnails.set code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=thumbnails.set).
 //
-//   - videoId: Returns the Thumbnail with the given video IDs for Stubby or
-//     Apiary.
+//   - videoId: The `videoId` parameter specifies a YouTube video ID for which
+//     the custom video thumbnail is being provided.
 func (r *ThumbnailsService) Set(videoId string) *ThumbnailsSetCall {
 	c := &ThumbnailsSetCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("videoId", videoId)
@@ -18631,16 +19915,16 @@ func (r *ThumbnailsService) Set(videoId string) *ThumbnailsSetCall {
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
+// This parameter is intended exclusively for YouTube content partners. The
+// `onBehalfOfContentOwner` parameter indicates that the request's
 // authorization credentials identify a YouTube CMS user who is acting on
 // behalf of the content owner specified in the parameter value. This parameter
 // is intended for YouTube content partners that own and manage many different
 // YouTube channels. It allows content owners to authenticate once and get
 // access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The actual CMS
-// account that the user authenticates with must be linked to the specified
-// YouTube content owner.
+// authentication credentials for each individual channel. The CMS account that
+// the user authenticates with must be linked to the specified YouTube content
+// owner.
 func (c *ThumbnailsSetCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *ThumbnailsSetCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
@@ -18794,17 +20078,30 @@ type VideoAbuseReportReasonsListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieves a list of resources, possibly filtered.
+// List: Retrieves a list of reasons that can be used to report abusive videos.
+// For error responses, see videoAbuseReportReasons.list errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#videoAbuseReportReasons_youtube.videoAbuseReportReasons.list).
+// For code examples, see videoAbuseReportReasons.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=videoAbuseReportReasons.list).
 //
-//   - part: The *part* parameter specifies the videoCategory resource parts that
-//     the API response will include. Supported values are id and snippet.
+//   - part: Specifies the `videoAbuseReportReason` resource parts that the API
+//     response includes. Supported values are `id` and `snippet`. Setting
+//     `part=snippet` also includes the `id` property in each returned resource.
+//     To request multiple parts, pass repeated `part` query parameters (for
+//     example, `part=id&part=snippet`) rather than a comma-separated list.
 func (r *VideoAbuseReportReasonsService) List(part []string) *VideoAbuseReportReasonsListCall {
 	c := &VideoAbuseReportReasonsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
 }
 
-// Hl sets the optional parameter "hl":
+// Hl sets the optional parameter "hl": Specifies the language used for text
+// values in the API response. The default value is `en-US`. Specify a
+// hyphenated language code supported by YouTube, such as `en-US`, `es`, or
+// `fr` (available from the `i18nLanguages.list`
+// (https://developers.google.com/youtube/data/reference/rest/v3/i18nLanguages/list)
+// method). Unsupported language codes return an HTTP 400 error; underscore
+// locale identifiers such as `fr_FR` fall back to English (`en-US`).
 func (c *VideoAbuseReportReasonsListCall) Hl(hl string) *VideoAbuseReportReasonsListCall {
 	c.urlParams_.Set("hl", hl)
 	return c
@@ -18907,30 +20204,47 @@ type VideoCategoriesListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieves a list of resources, possibly filtered.
+// List: Returns a list of categories that can be associated with YouTube
+// videos. Requests don't require OAuth 2.0 authorization; an API key is
+// sufficient. For error responses, see videoCategories.list errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#videoCategories_youtube.videoCategories.list).
+// For code examples, see videoCategories.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=videoCategories.list).
 //
-//   - part: The *part* parameter specifies the videoCategory resource properties
-//     that the API response will include. Set the parameter value to snippet.
+//   - part: Specifies the `videoCategory` resource properties that the API
+//     response includes. Valid values are `id` and `snippet` (the response
+//     includes `snippet` even when only `id` is specified).
 func (r *VideoCategoriesService) List(part []string) *VideoCategoriesListCall {
 	c := &VideoCategoriesListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
 }
 
-// Hl sets the optional parameter "hl":
+// Hl sets the optional parameter "hl": Specifies the language used for text
+// values in the API response, such as `snippet.title`. Supported values are
+// the language codes returned by `i18nLanguages.list`
+// (https://developers.google.com/youtube/data/reference/rest/v3/i18nLanguages/list).
+// The default value is `en-US`.
 func (c *VideoCategoriesListCall) Hl(hl string) *VideoCategoriesListCall {
 	c.urlParams_.Set("hl", hl)
 	return c
 }
 
-// Id sets the optional parameter "id": Returns the video categories with the
-// given IDs for Stubby or Apiary.
+// Id sets the optional parameter "id": Specifies a comma-separated list of
+// video category IDs for the resources to retrieve (without spaces around
+// commas), or specify `id` multiple times (up to 50 IDs by default). Specify
+// exactly one filter parameter (`id` or `regionCode`). Unrecognized category
+// IDs are omitted from the response.
 func (c *VideoCategoriesListCall) Id(id ...string) *VideoCategoriesListCall {
 	c.urlParams_.SetMulti("id", append([]string{}, id...))
 	return c
 }
 
-// RegionCode sets the optional parameter "regionCode":
+// RegionCode sets the optional parameter "regionCode": Instructs the API to
+// return the list of video categories available in the specified country. The
+// parameter value is an ISO 3166-1 alpha-2
+// (https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code. Specify
+// exactly one filter parameter (`id` or `regionCode`).
 func (c *VideoCategoriesListCall) RegionCode(regionCode string) *VideoCategoriesListCall {
 	c.urlParams_.Set("regionCode", regionCode)
 	return c
@@ -19142,45 +20456,49 @@ type VideosBatchGetStatsCall struct {
 	header_      http.Header
 }
 
-// BatchGetStats: Retrieves a batch of VideoStat resources, possibly filtered.
-// BatchGetStats is intentionally not atomic to provide a better user
-// experience.
+// BatchGetStats: Retrieves a batch of video statistics for the specified video
+// IDs. This method isn't atomic; invalid, missing, or inaccessible video IDs
+// are omitted from `items` rather than failing the batch. **Authorization:**
+// Public video queries work with an API key. OAuth 2.0 authorization is
+// required for non-public videos and `onBehalfOfContentOwner`. **Quota
+// impact:** A call to this method uses the dedicated Video Batch Get Stats
+// quota bucket (`1` unit per call, with default limits of `10,000` calls per
+// day and `600` calls per minute per project). For error responses, see
+// YouTube Data API errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors).
 func (r *VideosService) BatchGetStats() *VideosBatchGetStatsCall {
 	c := &VideosBatchGetStatsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	return c
 }
 
-// Id sets the optional parameter "id": Required. Return videos with the given
-// ids. The number of IDs specified cannot exceed 50.
+// Id sets the optional parameter "id": Required. Specifies a comma-separated
+// list (or repeated query parameters) of YouTube video IDs. The number of IDs
+// specified can't exceed 50. Invalid or inaccessible video IDs are omitted
+// from `items`.
 func (c *VideosBatchGetStatsCall) Id(id ...string) *VideosBatchGetStatsCall {
 	c.urlParams_.SetMulti("id", append([]string{}, id...))
 	return c
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// **Note:** This parameter is intended exclusively for YouTube content
-// partners. The `onBehalfOfContentOwner` parameter indicates that the
-// request's authorization credentials identify a YouTube CMS user who is
-// acting on behalf of the content owner specified in the parameter value. This
-// parameter is intended for YouTube content partners that own and manage many
-// different YouTube channels. It allows content owners to authenticate once
-// and get access to all their video and channel data, without having to
-// provide authentication credentials for each individual channel. The CMS
-// account that the user authenticates with must be linked to the specified
-// YouTube content owner.
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user who is acting on behalf of the content owner specified in the
+// parameter value. This parameter can only be used in a properly authorized
+// request and is intended exclusively for YouTube content partners. It allows
+// content owners that own and manage multiple YouTube channels to authenticate
+// once and access their video and channel data without providing separate
+// authentication credentials for each individual channel. The CMS account that
+// the user authenticates with must be linked to the specified YouTube content
+// owner.
 func (c *VideosBatchGetStatsCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *VideosBatchGetStatsCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
-// Part sets the optional parameter "part": Required. The `**part**` parameter
-// specifies a comma-separated list of one or more `videoStat` resource
-// properties that the API response will include. If the parameter identifies a
-// property that contains child properties, the child properties will be
-// included in the response. For example, in a `videoStat` resource, the
-// `statistics` property contains `view_count` and `like_count`. As such, if
-// you set `**part=snippet**`, the API response will contain all of those
-// properties.
+// Part sets the optional parameter "part": Required. Specifies a
+// comma-separated list of one or more `videoStat` resource properties that the
+// API response includes. Valid values are `contentDetails`, `id`, `snippet`,
+// and `statistics`.
 func (c *VideosBatchGetStatsCall) Part(part ...string) *VideosBatchGetStatsCall {
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
@@ -19282,9 +20600,14 @@ type VideosDeleteCall struct {
 	header_    http.Header
 }
 
-// Delete: Deletes a resource.
+// Delete: Deletes a YouTube video. If successful, this method returns an HTTP
+// `204 No Content` response with an empty body. For method-specific error
+// responses, see videos.delete errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#videos_youtube.videos.delete).
+// For code examples, see videos.delete code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=videos.delete).
 //
-// - id: .
+// - id: Specifies the YouTube video ID for the resource that is being deleted.
 func (r *VideosService) Delete(id string) *VideosDeleteCall {
 	c := &VideosDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("id", id)
@@ -19292,16 +20615,15 @@ func (r *VideosService) Delete(id string) *VideosDeleteCall {
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The actual CMS
-// account that the user authenticates with must be linked to the specified
-// YouTube content owner.
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user who is acting on behalf of the content owner specified in the
+// parameter value. This parameter can only be used in a properly authorized
+// request and is intended exclusively for YouTube content partners. It allows
+// content owners that own and manage multiple YouTube channels to authenticate
+// once and access their video and channel data without providing separate
+// authentication credentials for each individual channel. The CMS account that
+// the user authenticates with must be linked to the specified YouTube content
+// owner.
 func (c *VideosDeleteCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *VideosDeleteCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
@@ -19369,9 +20691,14 @@ type VideosGetRatingCall struct {
 }
 
 // GetRating: Retrieves the ratings that the authorized user gave to a list of
-// specified videos.
+// specified videos. For general error responses, see General errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#general).
+// For code examples, see videos.getRating code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=videos.getRating).
 //
-// - id: .
+//   - id: Specifies a comma-separated list (or repeated query parameters) of up
+//     to 50 YouTube video IDs for which you are retrieving rating data. Invalid
+//     video IDs are silently omitted from `items`.
 func (r *VideosService) GetRating(id []string) *VideosGetRatingCall {
 	c := &VideosGetRatingCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("id", append([]string{}, id...))
@@ -19492,16 +20819,38 @@ type VideosInsertCall struct {
 	header_    http.Header
 }
 
-// Insert: Inserts a new resource into this collection.
+// Insert: Uploads a video to YouTube and optionally sets the video's metadata.
+// This method requires a media upload using the Upload URI; metadata-only
+// requests fail with `400 badRequest`. Uploaded files must conform to these
+// constraints: * **Maximum file size:** `256 GiB` (about 275 GB) * **Accepted
+// media MIME types:** `video/*`, `application/octet-stream` Every part
+// included in the `Video` request body must also appear in the `part` query
+// parameter. No request body properties are required: omitted `snippet.title`
+// defaults to the `Slug` HTTP header or "unknown", omitted
+// `snippet.categoryId` uses the default category, and omitted
+// `status.privacyStatus` defaults to `public`. Writable parts are
+// `brandPartner`, `localizations`, `paidProductPlacementDetails`,
+// `recordingDetails`, `snippet`, and `status`. Within those parts, fields
+// marked `Output only.` on the `Video`
+// (https://developers.google.com/youtube/data/reference/rest/v3/videos#Video)
+// resource can't be set. **Quota impact:** A call to this method uses the
+// dedicated Video Uploads quota bucket
+// (https://developers.google.com/youtube/data/determine_quota_cost) (`1` unit
+// per call, with default limits of `100` uploads per day and `100` per minute
+// per project). For method-specific error responses, see videos.insert errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#videos_youtube.videos.insert).
+// For code examples, see videos.insert code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=videos.insert).
 //
-//   - part: The *part* parameter serves two purposes in this operation. It
-//     identifies the properties that the write operation will set as well as the
-//     properties that the API response will include. Note that not all parts
-//     contain properties that can be set when inserting or updating a video. For
-//     example, the statistics object encapsulates statistics that YouTube
-//     calculates for a video and does not contain values that you can set or
-//     modify. If the parameter value specifies a part that does not contain
-//     mutable values, that part will still be included in the API response.
+//   - part: Serves two purposes in this operation: it identifies the properties
+//     that the write operation sets as well as the properties that the API
+//     response includes. Accepted values are `brandPartner`, `contentDetails`,
+//     `id`, `liveStreamingDetails`, `localizations`,
+//     `paidProductPlacementDetails`, `player`, `recordingDetails`, `snippet`,
+//     `statistics`, and `status`. Parts that don't contain writable values (such
+//     as `statistics`) are still included in the API response when specified.
+//     Passing `fileDetails`, `processingDetails`, `suggestions`, or
+//     `topicDetails` returns `400 unexpectedPart`.
 func (r *VideosService) Insert(part []string, video *Video) *VideosInsertCall {
 	c := &VideosInsertCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -19516,48 +20865,39 @@ func (c *VideosInsertCall) AutoLevels(autoLevels bool) *VideosInsertCall {
 	return c
 }
 
-// NotifySubscribers sets the optional parameter "notifySubscribers": Notify
-// the channel subscribers about the new video. As default, the notification is
-// enabled.
+// NotifySubscribers sets the optional parameter "notifySubscribers": Indicates
+// whether YouTube should notify channel subscribers about the new video. Set
+// to `true` (default) to notify subscribers, or `false` to suppress
+// notifications.
 func (c *VideosInsertCall) NotifySubscribers(notifySubscribers bool) *VideosInsertCall {
 	c.urlParams_.Set("notifySubscribers", fmt.Sprint(notifySubscribers))
 	return c
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
-// owner.
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user who is acting on behalf of the content owner specified in the
+// parameter value. This parameter can only be used in a properly authorized
+// request and is intended exclusively for YouTube content partners. You must
+// also specify `onBehalfOfContentOwnerChannel` when using this parameter with
+// `videos.insert`. The CMS account that the user authenticates with must be
+// linked to the specified YouTube content owner.
 func (c *VideosInsertCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *VideosInsertCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
 }
 
 // OnBehalfOfContentOwnerChannel sets the optional parameter
-// "onBehalfOfContentOwnerChannel": This parameter can only be used in a
-// properly authorized request
-// (https://developers.google.com/youtube/data/guides/authentication). *Note:*
-// This parameter is intended exclusively for YouTube content partners. The
-// *onBehalfOfContentOwnerChannel* parameter specifies the YouTube channel ID
-// of the channel to which a video is being added. This parameter is required
-// when a request specifies a value for the onBehalfOfContentOwner parameter,
-// and it can only be used in conjunction with that parameter. In addition, the
-// request must be authorized using a CMS account that is linked to the content
-// owner that the onBehalfOfContentOwner parameter specifies. Finally, the
-// channel that the onBehalfOfContentOwnerChannel parameter value specifies
-// must be linked to the content owner that the onBehalfOfContentOwner
-// parameter specifies. This parameter is intended for YouTube content partners
-// that own and manage many different YouTube channels. It allows content
-// owners to authenticate once and perform actions on behalf of the channel
-// specified in the parameter value, without having to provide authentication
-// credentials for each separate channel.
+// "onBehalfOfContentOwnerChannel": Specifies the YouTube channel ID of the
+// channel to which a video is being added. This parameter can only be used in
+// a properly authorized request
+// (https://developers.google.com/youtube/data/guides/authentication) and is
+// intended exclusively for YouTube content partners. This parameter is
+// required when `onBehalfOfContentOwner` is set, and can only be used in
+// conjunction with that parameter. The request must be authorized using a CMS
+// account linked to the content owner specified by `onBehalfOfContentOwner`,
+// and the channel specified by `onBehalfOfContentOwnerChannel` must also be
+// linked to that content owner.
 func (c *VideosInsertCall) OnBehalfOfContentOwnerChannel(onBehalfOfContentOwnerChannel string) *VideosInsertCall {
 	c.urlParams_.Set("onBehalfOfContentOwnerChannel", onBehalfOfContentOwnerChannel)
 	return c
@@ -19721,50 +21061,60 @@ type VideosListCall struct {
 	header_      http.Header
 }
 
-// List: Retrieves a list of resources, possibly filtered.
+// List: Returns a list of videos that match the API request parameters.
+// **Authorization:** Public video queries using `id` or `chart` work with an
+// API key. OAuth 2.0 authorization is required for `myRating`, private videos,
+// the `brandPartner` part, owner-only parts (`fileDetails`,
+// `processingDetails`, and `suggestions`), and `onBehalfOfContentOwner`. For
+// method-specific error responses, see videos.list errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#videos_youtube.videos.list).
+// For code examples, see videos.list code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=videos.list).
 //
-//   - part: The *part* parameter specifies a comma-separated list of one or more
-//     video resource properties that the API response will include. If the
-//     parameter identifies a property that contains child properties, the child
-//     properties will be included in the response. For example, in a video
-//     resource, the snippet property contains the channelId, title, description,
-//     tags, and categoryId properties. As such, if you set *part=snippet*, the
-//     API response will contain all of those properties.
+//   - part: Specifies a comma-separated list of one or more `video` resource
+//     properties that the API response includes. Valid values are
+//     `brandPartner`, `contentDetails`, `fileDetails`, `id`,
+//     `liveStreamingDetails`, `localizations`, `paidProductPlacementDetails`,
+//     `player`, `processingDetails`, `recordingDetails`, `snippet`,
+//     `statistics`, `status`, `suggestions`, and `topicDetails`.
 func (r *VideosService) List(part []string) *VideosListCall {
 	c := &VideosListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
 }
 
-// Chart sets the optional parameter "chart": Return the videos that are in the
-// specified chart.
+// Chart sets the optional parameter "chart": Identifies the chart that you
+// want to retrieve. Specify exactly one of `chart`, `id`, or `myRating`. Set
+// to `mostPopular` to return the most popular videos for the specified
+// `regionCode` and `videoCategoryId`.
 //
 // Possible values:
 //
 //	"chartUnspecified"
-//	"mostPopular" - Return the most popular videos for the specified [content
+//	"mostPopular" - Returns the most popular videos for the specified
 //
-// region](https://developers.google.com/youtube/data/reference/rest/v3/videos/l
-// ist#regionCode) and [video
-// category](https://developers.google.com/youtube/data/reference/rest/v3/videos
-// /list#videoCategoryId).
+// `regionCode` and `videoCategoryId`.
 func (c *VideosListCall) Chart(chart string) *VideosListCall {
 	c.urlParams_.Set("chart", chart)
 	return c
 }
 
-// Hl sets the optional parameter "hl": Stands for "host language". Specifies
-// the localization language of the metadata to be filled into
-// snippet.localized. The field is filled with the default metadata if there is
-// no localization in the specified language. The parameter value must be a
-// language code included in the list returned by the i18nLanguages.list method
-// (e.g. en_US, es_MX).
+// Hl sets the optional parameter "hl": Specifies the localization language for
+// metadata in `snippet.localized`. The value must be a language code from
+// `i18nLanguages.list`
+// (https://developers.google.com/youtube/data/reference/rest/v3/i18nLanguages/list)
+// (for example, `en-GB` or `es-419`; see `i18nLanguages`
+// (https://developers.google.com/youtube/data/reference/rest/v3/i18nLanguages)).
+// Falls back to default-language metadata if no localization exists.
 func (c *VideosListCall) Hl(hl string) *VideosListCall {
 	c.urlParams_.Set("hl", hl)
 	return c
 }
 
-// Id sets the optional parameter "id": Return videos with the given ids.
+// Id sets the optional parameter "id": Specifies a comma-separated list of
+// YouTube video IDs (up to 50 IDs per request). Specify exactly one of
+// `chart`, `id`, or `myRating`. Invalid or inaccessible video IDs are omitted
+// from `items`.
 func (c *VideosListCall) Id(id ...string) *VideosListCall {
 	c.urlParams_.SetMulti("id", append([]string{}, id...))
 	return c
@@ -19776,37 +21126,41 @@ func (c *VideosListCall) Locale(locale string) *VideosListCall {
 	return c
 }
 
-// MaxHeight sets the optional parameter "maxHeight":
+// MaxHeight sets the optional parameter "maxHeight": Specifies the maximum
+// height in pixels of the embedded player returned in the `player.embedHtml`
+// property. Acceptable values are 72 to 8192, inclusive. If both `maxWidth`
+// and `maxHeight` are specified, the embedded player might be shorter than
+// `maxHeight` to preserve the video's aspect ratio.
 func (c *VideosListCall) MaxHeight(maxHeight int64) *VideosListCall {
 	c.urlParams_.Set("maxHeight", fmt.Sprint(maxHeight))
 	return c
 }
 
-// MaxResults sets the optional parameter "maxResults": The *maxResults*
-// parameter specifies the maximum number of items that should be returned in
-// the result set. *Note:* This parameter is supported for use in conjunction
-// with the `myRating`
-// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list#myRating)
-// and `chart`
-// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list#chart)
-// parameters, but it is not supported for use in conjunction with the `id`
-// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list#id)
-// parameter.
+// MaxResults sets the optional parameter "maxResults": Specifies the maximum
+// number of items returned in the result set. Acceptable values are `1` to
+// `50`, inclusive. The default value is `5`. Supported with `myRating` and
+// `chart`; ignored when using `id`.
 func (c *VideosListCall) MaxResults(maxResults int64) *VideosListCall {
 	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
 	return c
 }
 
-// MaxWidth sets the optional parameter "maxWidth": Return the player with
-// maximum height specified in
+// MaxWidth sets the optional parameter "maxWidth": Specifies the maximum width
+// in pixels of the embedded player returned in the `player.embedHtml`
+// property. Acceptable values are 72 to 8192, inclusive. If both `maxWidth`
+// and `maxHeight` are specified, the embedded player might be narrower than
+// `maxWidth` to preserve the video's aspect ratio.
 func (c *VideosListCall) MaxWidth(maxWidth int64) *VideosListCall {
 	c.urlParams_.Set("maxWidth", fmt.Sprint(maxWidth))
 	return c
 }
 
-// MyRating sets the optional parameter "myRating": Return videos
-// liked/disliked by the authenticated user. Does not support
-// RateType.RATED_TYPE_NONE.
+// MyRating sets the optional parameter "myRating": Returns videos rated `like`
+// or `dislike` by the authenticated user. Specify exactly one of `chart`,
+// `id`, or `myRating`. Requires OAuth 2.0 authorization. Setting this
+// parameter to `none` skips the rating lookup and returns an empty `items`
+// list. Pagination stops at 1,000 videos even if `pageInfo.totalResults` is
+// higher.
 //
 // Possible values:
 //
@@ -19819,13 +21173,12 @@ func (c *VideosListCall) MyRating(myRating string) *VideosListCall {
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user who is acting on behalf of the content owner specified in the
+// parameter value. This parameter can only be used in a properly authorized
+// request and is intended exclusively for YouTube content partners. It allows
+// content owners that own and manage multiple YouTube channels to authenticate
+// once and access their video and channel data without providing separate
 // authentication credentials for each individual channel. The CMS account that
 // the user authenticates with must be linked to the specified YouTube content
 // owner.
@@ -19834,31 +21187,28 @@ func (c *VideosListCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": The *pageToken* parameter
-// identifies a specific page in the result set that should be returned. In an
-// API response, the nextPageToken and prevPageToken properties identify other
-// pages that could be retrieved. *Note:* This parameter is supported for use
-// in conjunction with the `myRating`
-// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list#myRating)
-// and `chart`
-// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list#chart)
-// parameters, but it is not supported for use in conjunction with the `id`
-// (https://developers.google.com/youtube/data/reference/rest/v3/videos/list#id)
-// parameter.
+// PageToken sets the optional parameter "pageToken": Identifies a specific
+// page in the result set to return. In an API response, `nextPageToken` and
+// `prevPageToken` identify other pages that can be retrieved. Supported with
+// `myRating` and `chart`; not supported with `id`.
 func (c *VideosListCall) PageToken(pageToken string) *VideosListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
 }
 
-// RegionCode sets the optional parameter "regionCode": Use a chart that is
-// specific to the specified region
+// RegionCode sets the optional parameter "regionCode": Instructs the API to
+// return a chart specific to the specified ISO 3166-1 alpha-2 country code.
+// Use only with `chart`; the default value is "US".
 func (c *VideosListCall) RegionCode(regionCode string) *VideosListCall {
 	c.urlParams_.Set("regionCode", regionCode)
 	return c
 }
 
-// VideoCategoryId sets the optional parameter "videoCategoryId": Use chart
-// that is specific to the specified video category
+// VideoCategoryId sets the optional parameter "videoCategoryId": Identifies
+// the video category
+// (https://developers.google.com/youtube/data/reference/rest/v3/videoCategories)
+// for which the chart should be retrieved. Use only with `chart`; the default
+// value is "0", which doesn't restrict the chart to a category.
 func (c *VideosListCall) VideoCategoryId(videoCategoryId string) *VideosListCall {
 	c.urlParams_.Set("videoCategoryId", videoCategoryId)
 	return c
@@ -19982,10 +21332,20 @@ type VideosRateCall struct {
 }
 
 // Rate: Adds a like or dislike rating to a video or removes a rating from a
-// video.
+// video. Rating a video through the API doesn't affect the video's public like
+// or dislike count; it records the authenticated user's personal rating and
+// updates the user's Likes playlist. If successful, this method returns an
+// HTTP `204 No Content` response with an empty body. For method-specific error
+// responses, see videos.rate errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#videos_youtube.videos.rate).
+// For code examples, see videos.rate code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=videos.rate).
 //
-// - id: .
-// - rating: .
+//   - id: Specifies the YouTube video ID of the video that is being rated or
+//     having its rating removed.
+//   - rating: Specifies the rating to record: `like` or `dislike` to set a
+//     rating, or `none` to remove any rating the authenticated user previously
+//     set for the video.
 func (r *VideosService) Rate(id string, rating string) *VideosRateCall {
 	c := &VideosRateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("id", id)
@@ -20054,7 +21414,10 @@ type VideosReportAbuseCall struct {
 	header_          http.Header
 }
 
-// ReportAbuse: Report abuse for a video.
+// ReportAbuse: Reports a video for containing abusive content. If successful,
+// this method returns an HTTP `204 No Content` response with an empty body.
+// For method-specific error responses, see videos.reportAbuse errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#videos_youtube.videos.reportAbuse).
 func (r *VideosService) ReportAbuse(videoabusereport *VideoAbuseReport) *VideosReportAbuseCall {
 	c := &VideosReportAbuseCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.videoabusereport = videoabusereport
@@ -20142,25 +21505,44 @@ type VideosUpdateCall struct {
 	header_    http.Header
 }
 
-// Update: Updates an existing resource.
+// Update: Updates a video's metadata. In the `Video` request body, `id` is
+// required, and every part included in the body must also appear in the `part`
+// query parameter. When `part` includes `snippet` and `snippet` is updated,
+// both `snippet.title` and `snippet.categoryId` are required. Updating
+// `snippet.title` is blocked while a Title Test & Compare experiment is
+// active. Writable parts are `brandPartner`, `localizations`,
+// `paidProductPlacementDetails`, `recordingDetails`, `snippet`, and `status`.
+// Within those parts, fields marked `Output only.` on the `Video`
+// (https://developers.google.com/youtube/data/reference/rest/v3/videos#Video)
+// resource can't be set. When updating a part, omitted properties such as
+// `snippet.description` and `snippet.tags` are cleared,
+// `snippet.defaultAudioLanguage` resets to "en-US", `status.embeddable` and
+// `status.publicStatsViewable` reset to `false`, `status.license` resets to
+// `youtube`, and including `brandPartner` in `part` with an empty or omitted
+// `brandPartner` object removes an existing brand partner link. Omitting
+// `status.privacyStatus`, `status.selfDeclaredMadeForKids`,
+// `status.containsSyntheticMedia`, `snippet.defaultLanguage`, or
+// `recordingDetails.recordingDate` preserves the existing value, except that
+// updating `status` on forced-private or members-only videos requires sending
+// the current `status.privacyStatus` value to avoid a `403
+// forbiddenPrivacySetting` error. For method-specific error responses, see
+// videos.update errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#videos_youtube.videos.update).
+// For code examples, see videos.update code snippets
+// (https://developers.google.com/youtube/data/code_samples/code_snippets?method=videos.update).
 //
-//   - part: The *part* parameter serves two purposes in this operation. It
-//     identifies the properties that the write operation will set as well as the
-//     properties that the API response will include. Note that this method will
-//     override the existing values for all of the mutable properties that are
-//     contained in any parts that the parameter value specifies. For example, a
-//     video's privacy setting is contained in the status part. As such, if your
-//     request is updating a private video, and the request's part parameter
-//     value includes the status part, the video's privacy setting will be
-//     updated to whatever value the request body specifies. If the request body
-//     does not specify a value, the existing privacy setting will be removed and
-//     the video will revert to the default privacy setting. In addition, not all
-//     parts contain properties that can be set when inserting or updating a
-//     video. For example, the statistics object encapsulates statistics that
-//     YouTube calculates for a video and does not contain values that you can
-//     set or modify. If the parameter value specifies a part that does not
-//     contain mutable values, that part will still be included in the API
-//     response.
+//   - part: Serves two purposes in this operation: it identifies the properties
+//     that the write operation sets as well as the properties that the API
+//     response includes. Valid values are `brandPartner`, `contentDetails`,
+//     `fileDetails`, `id`, `liveStreamingDetails`, `localizations`,
+//     `paidProductPlacementDetails`, `player`, `processingDetails`,
+//     `recordingDetails`, `snippet`, `statistics`, `status`, `suggestions`, and
+//     `topicDetails`. When updating a writable part, omitted properties are
+//     cleared or reset to their defaults except for the preserved fields listed
+//     in the method description (including the `status.privacyStatus`
+//     requirement for forced-private and members-only videos). Parts that don't
+//     contain writable values (such as `statistics`) are still included in the
+//     API response when specified.
 func (r *VideosService) Update(part []string, video *Video) *VideosUpdateCall {
 	c := &VideosUpdateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
@@ -20169,16 +21551,15 @@ func (r *VideosService) Update(part []string, video *Video) *VideosUpdateCall {
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The actual CMS
-// account that the user authenticates with must be linked to the specified
-// YouTube content owner.
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user who is acting on behalf of the content owner specified in the
+// parameter value. This parameter can only be used in a properly authorized
+// request and is intended exclusively for YouTube content partners. It allows
+// content owners that own and manage multiple YouTube channels to authenticate
+// once and access their video and channel data without providing separate
+// authentication credentials for each individual channel. The CMS account that
+// the user authenticates with must be linked to the specified YouTube content
+// owner.
 func (c *VideosUpdateCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *VideosUpdateCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
 	return c
@@ -20274,9 +21655,23 @@ type WatermarksSetCall struct {
 	header_         http.Header
 }
 
-// Set: Allows upload of watermark image and setting it for a channel.
+// Set: Uploads a watermark image to YouTube and sets it for a channel. Every
+// request must include both an uploaded image and an `InvideoBranding` JSON
+// request body (`timing` is required), sent to the upload URI
+// (`/upload/youtube/v3/watermarks/set`). Requests sent to the metadata-only
+// URI without image media fail. Uploaded images must meet the following
+// requirements: * **Aspect ratio:** Square (1:1) * **Dimensions:** 150x150
+// pixels to 1920x1920 pixels * **Maximum file size:** 1 MiB (uploads between 1
+// MiB and 10 MiB are rejected with HTTP 400 `badRequest`; uploads over 10 MiB
+// fail with HTTP 413 `uploadTooLarge`) * **Accepted media MIME types:**
+// `image/jpeg`, `image/png`, `application/octet-stream` If successful, this
+// method returns an HTTP `204 No Content` response with an empty body. For
+// method-specific error responses, see watermarks.set errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#watermarks_youtube.watermarks.set).
 //
-// - channelId: .
+//   - channelId: Specifies the YouTube channel ID for which the watermark is
+//     being provided. The authenticated user must have write permission on the
+//     specified channel.
 func (r *WatermarksService) Set(channelId string, invideobranding *InvideoBranding) *WatermarksSetCall {
 	c := &WatermarksSetCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("channelId", channelId)
@@ -20285,15 +21680,14 @@ func (r *WatermarksService) Set(channelId string, invideobranding *InvideoBrandi
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and manage linked
+// channels without authenticating separately for each channel. The
+// authenticating CMS account must be linked to the specified YouTube content
 // owner.
 func (c *WatermarksSetCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *WatermarksSetCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
@@ -20426,9 +21820,17 @@ type WatermarksUnsetCall struct {
 	header_    http.Header
 }
 
-// Unset: Allows removal of channel watermark.
+// Unset: Deletes a channel's API-configured watermark image. This method only
+// removes a watermark configured through the YouTube Data API; it does not
+// remove a watermark set in YouTube Studio. If successful, this method returns
+// an HTTP `204 No Content` response with an empty body. Calling this method
+// for a channel without an API-configured watermark returns HTTP 404
+// `notFound`. For method-specific error responses, see watermarks.unset errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#watermarks_youtube.watermarks.unset).
 //
-// - channelId: .
+//   - channelId: Specifies the YouTube channel ID for which the watermark is
+//     being removed. The authenticated user must have write permission on the
+//     specified channel.
 func (r *WatermarksService) Unset(channelId string) *WatermarksUnsetCall {
 	c := &WatermarksUnsetCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.urlParams_.Set("channelId", channelId)
@@ -20436,15 +21838,14 @@ func (r *WatermarksService) Unset(channelId string) *WatermarksUnsetCall {
 }
 
 // OnBehalfOfContentOwner sets the optional parameter "onBehalfOfContentOwner":
-// *Note:* This parameter is intended exclusively for YouTube content partners.
-// The *onBehalfOfContentOwner* parameter indicates that the request's
-// authorization credentials identify a YouTube CMS user who is acting on
-// behalf of the content owner specified in the parameter value. This parameter
-// is intended for YouTube content partners that own and manage many different
-// YouTube channels. It allows content owners to authenticate once and get
-// access to all their video and channel data, without having to provide
-// authentication credentials for each individual channel. The CMS account that
-// the user authenticates with must be linked to the specified YouTube content
+// Intended exclusively for YouTube content partners and valid only in an
+// authorized request
+// (https://developers.google.com/youtube/data/guides/authentication).
+// Indicates that the request's authorization credentials identify a YouTube
+// CMS user acting on behalf of the specified content owner, allowing partners
+// that manage multiple channels to authenticate once and manage linked
+// channels without authenticating separately for each channel. The
+// authenticating CMS account must be linked to the specified YouTube content
 // owner.
 func (c *WatermarksUnsetCall) OnBehalfOfContentOwner(onBehalfOfContentOwner string) *WatermarksUnsetCall {
 	c.urlParams_.Set("onBehalfOfContentOwner", onBehalfOfContentOwner)
@@ -20512,54 +21913,86 @@ type YoutubeV3LiveChatMessagesStreamCall struct {
 	header_      http.Header
 }
 
-// Stream: Allows a user to load live chat through a server-streamed RPC. A
-// call to this method has a quota cost of 5 units.
+// Stream: Establishes a server-streaming connection to receive live chat
+// messages for a specific chat with low latency. When you connect, the API
+// sends recent chat history and continues pushing new messages over the open
+// connection, ordered from oldest to newest within each response. Each stream
+// is short-lived and closes from the server side after about 10 seconds (with
+// a 30-second RPC deadline). Each response includes a `nextPageToken`; call
+// `liveChatMessages.streamList` in a loop, passing the latest `nextPageToken`
+// as `pageToken` whenever the server ends the stream or your client
+// disconnects. For a Python gRPC streaming example, see the Streaming Live
+// Chat (https://developers.google.com/youtube/data/live/streaming-live-chat)
+// guide. Public live chats can be read with an API key or OAuth 2.0
+// authorization. Private, members-only, or paygated live chats, and viewing
+// active poll tallies as the channel owner or a voter, require OAuth 2.0
+// authorization. For method-specific HTTP REST and gRPC error responses, see
+// liveChatMessages.streamList errors
+// (https://developers.google.com/youtube/data/reference/rest/v3/errors#liveChatMessages_youtube.liveChatMessages.streamList).
 func (r *YoutubeV3LiveChatMessagesService) Stream() *YoutubeV3LiveChatMessagesStreamCall {
 	c := &YoutubeV3LiveChatMessagesStreamCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	return c
 }
 
 // Hl sets the optional parameter "hl": Specifies the localization language in
-// which the system messages should be returned.
+// which system messages, Super Sticker and gift text, and currency display
+// strings are returned. For example, English (`en-US`, the default) formats
+// currency as `$1.50`, whereas French (`fr`) formats it as `1,50 $`. The value
+// must be a language code returned by i18nLanguages.list
+// (https://developers.google.com/youtube/data/reference/rest/v3/i18nLanguages/list).
 func (c *YoutubeV3LiveChatMessagesStreamCall) Hl(hl string) *YoutubeV3LiveChatMessagesStreamCall {
 	c.urlParams_.Set("hl", hl)
 	return c
 }
 
-// LiveChatId sets the optional parameter "liveChatId": The ID of the live chat
-// for which messages should be returned.
+// LiveChatId sets the optional parameter "liveChatId": Required. The ID of the
+// live chat for which messages should be returned. The live chat ID associated
+// with a broadcast is returned in the liveBroadcast
+// (https://developers.google.com/youtube/data/reference/rest/v3/liveBroadcasts#LiveBroadcast)
+// resource's `snippet.liveChatId` property or the video
+// (https://developers.google.com/youtube/data/reference/rest/v3/videos#Video.FIELDS.live_streaming_details)
+// resource's `liveStreamingDetails.activeLiveChatId` property.
 func (c *YoutubeV3LiveChatMessagesStreamCall) LiveChatId(liveChatId string) *YoutubeV3LiveChatMessagesStreamCall {
 	c.urlParams_.Set("liveChatId", liveChatId)
 	return c
 }
 
-// MaxResults sets the optional parameter "maxResults": The `maxResults`
-// parameter specifies the maximum number of items that should be returned in
-// the result set. Not used in the streaming RPC.
+// MaxResults sets the optional parameter "maxResults": Specifies the maximum
+// number of items returned in the result set. Acceptable values are `200` to
+// `2000`, inclusive (enforced on `liveChatMessages.list`), and the default
+// value is `500`. On `liveChatMessages.streamList`, this caps each streamed
+// response batch. An initial request made without a `pageToken` returns only
+// the most recent messages (up to 75 messages plus ticker and gift events,
+// which can be fewer than `maxResults`) and doesn't retrieve older messages.
 func (c *YoutubeV3LiveChatMessagesStreamCall) MaxResults(maxResults int64) *YoutubeV3LiveChatMessagesStreamCall {
 	c.urlParams_.Set("maxResults", fmt.Sprint(maxResults))
 	return c
 }
 
-// PageToken sets the optional parameter "pageToken": The `pageToken` parameter
-// identifies a specific page in the result set that should be returned. In an
-// API response, the `nextPageToken` property identifies other pages that could
-// be retrieved.
+// PageToken sets the optional parameter "pageToken": Identifies a specific
+// page in the result set to retrieve. Pass the `nextPageToken` property from a
+// previous response to fetch subsequent messages, or to reopen
+// `liveChatMessages.streamList` in a loop after the server closes the stream
+// or your client disconnects.
 func (c *YoutubeV3LiveChatMessagesStreamCall) PageToken(pageToken string) *YoutubeV3LiveChatMessagesStreamCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
 }
 
-// Part sets the optional parameter "part": The `part` parameter specifies the
-// `liveChatMessage` resource parts that the API response includes. Supported
-// values are `id`, `snippet`, and `authorDetails`.
+// Part sets the optional parameter "part": Required. Specifies a
+// comma-separated list of `liveChatMessage` resource parts that the API
+// response includes. Supported values are `id`, `snippet`, and
+// `authorDetails`.
 func (c *YoutubeV3LiveChatMessagesStreamCall) Part(part ...string) *YoutubeV3LiveChatMessagesStreamCall {
 	c.urlParams_.SetMulti("part", append([]string{}, part...))
 	return c
 }
 
 // ProfileImageSize sets the optional parameter "profileImageSize": Specifies
-// the size of the profile image that should be returned for each user.
+// the square dimensions, in pixels, of user profile images returned in
+// `authorDetails.profileImageUrl`. Acceptable values are `16` to `720`,
+// inclusive. The default value is `88` (88px by 88px); out-of-range values on
+// `liveChatMessages.streamList` fall back to `88`.
 func (c *YoutubeV3LiveChatMessagesStreamCall) ProfileImageSize(profileImageSize int64) *YoutubeV3LiveChatMessagesStreamCall {
 	c.urlParams_.Set("profileImageSize", fmt.Sprint(profileImageSize))
 	return c

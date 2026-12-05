@@ -1,5 +1,19 @@
 # Changes
 
+## [0.318.0](https://github.com/googleapis/google-api-go-client/compare/v0.317.0...v0.318.0) (2026-12-05)
+
+
+### Features
+
+* **all:** Auto-regenerate discovery clients ([#3840](https://github.com/googleapis/google-api-go-client/issues/3840)) ([1be5936](https://github.com/googleapis/google-api-go-client/commit/1be593613920c8bef887e96e1a82e9a97398628c))
+* **all:** Auto-regenerate discovery clients ([#3843](https://github.com/googleapis/google-api-go-client/issues/3843)) ([80c326a](https://github.com/googleapis/google-api-go-client/commit/80c326ae05b6f23eddde122dec57b89cffcbb1b5))
+* **all:** Auto-regenerate discovery clients ([#3844](https://github.com/googleapis/google-api-go-client/issues/3844)) ([86260a5](https://github.com/googleapis/google-api-go-client/commit/86260a5da112e759a43e53fe4be4d3e98ef6927d))
+* **all:** Auto-regenerate discovery clients ([#3846](https://github.com/googleapis/google-api-go-client/issues/3846)) ([a444eb9](https://github.com/googleapis/google-api-go-client/commit/a444eb9e02773a96789e89ee6c6f616f469c44bd))
+* **all:** Auto-regenerate discovery clients ([#3847](https://github.com/googleapis/google-api-go-client/issues/3847)) ([cfd6a94](https://github.com/googleapis/google-api-go-client/commit/cfd6a94cfcc9ae8a16210e916dee4f73ed255ba9))
+* **all:** Auto-regenerate discovery clients ([#3851](https://github.com/googleapis/google-api-go-client/issues/3851)) ([0fa1b28](https://github.com/googleapis/google-api-go-client/commit/0fa1b28592c2d617a322953f46be7b4f719d6f8f))
+* **all:** Auto-regenerate discovery clients ([#3852](https://github.com/googleapis/google-api-go-client/issues/3852)) ([1dc0a47](https://github.com/googleapis/google-api-go-client/commit/1dc0a47a935b0df4191a05093dbe43a0741e8230))
+* **all:** Auto-regenerate discovery clients ([#3853](https://github.com/googleapis/google-api-go-client/issues/3853)) ([4656bff](https://github.com/googleapis/google-api-go-client/commit/4656bff41777d3c76d91f3271d7149ee83a938b0))
+
 ## [0.317.0](https://github.com/googleapis/google-api-go-client/compare/v0.316.0...v0.317.0) (2026-11-24)
 
 

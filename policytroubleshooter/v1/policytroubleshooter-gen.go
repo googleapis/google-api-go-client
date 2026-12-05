@@ -830,7 +830,18 @@ type IamTroubleshootCall struct {
 
 // Troubleshoot: Checks whether a principal has a specific permission for a
 // specific resource, and explains why the principal does or does not have that
-// permission.
+// permission. # IAM Permissions To troubleshoot allow policies for a resource,
+// the caller requires the following IAM (https://cloud.google.com/iam/docs/)
+// permission on the target resource specified in
+// `access_tuple.full_resource_name` and on its ancestor resources (project,
+// folder, and organization), which is included in the Security Reviewer role
+// (`roles/iam.securityReviewer`): - `..getIamPolicy` (for example,
+// `resourcemanager.projects.getIamPolicy` or
+// `resourcemanager.organizations.getIamPolicy`) If the role binding contains
+// certain elements (such as custom roles, conditions, or Google Groups),
+// additional read permissions may be required. For more information, see
+// Required permissions for Policy Troubleshooter
+// (https://cloud.google.com/policy-intelligence/docs/troubleshoot-access#required-permissions).
 func (r *IamService) Troubleshoot(googlecloudpolicytroubleshooterv1troubleshootiampolicyrequest *GoogleCloudPolicytroubleshooterV1TroubleshootIamPolicyRequest) *IamTroubleshootCall {
 	c := &IamTroubleshootCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.googlecloudpolicytroubleshooterv1troubleshootiampolicyrequest = googlecloudpolicytroubleshooterv1troubleshootiampolicyrequest

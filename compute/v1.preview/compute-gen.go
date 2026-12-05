@@ -3068,17 +3068,16 @@ type AccessConfig struct {
 	// an
 	// external IPv4 address using BYOIP.
 	//
-	//    -
-	//    Full resource URL, as
-	// inhttps://www.googleapis.com/compute/v1/projects/projectId/regions/region/pub
-	// licDelegatedPrefixes/pdp-name
-	//    -
-	//    Partial URL, as in
+	//    - Full resource URL, as in
+	//
+	// `https://www.googleapis.com/compute/v1/projects/{projectId}/regions/{region}/
+	// publicDelegatedPrefixes/{pdp-name}`
+	//    - Partial URL, as in
 	//
 	//
 	//           -
-	// projects/projectId/regions/region/publicDelegatedPrefixes/pdp-name
-	//           - regions/region/publicDelegatedPrefixes/pdp-name
+	// `projects/{projectId}/regions/{region}/publicDelegatedPrefixes/{pdp-name}`
+	//           - `regions/{region}/publicDelegatedPrefixes/{pdp-name}`
 	IpCollection string `json:"ipCollection,omitempty"`
 	// Kind: Output only. [Output Only] Type of the resource.
 	// Alwayscompute#accessConfig for access configs.
@@ -3301,8 +3300,8 @@ type Address struct {
 	// address comes from in the
 	// following
 	// format:
-	// projects/{project}/regions/{region_name}/networkAttachments/{network_attachme
-	// nt_name}.
+	// `projects/{project}/regions/{region_name}/networkAttachments/{network_attachm
+	// ent_name}`.
 	NetworkAttachment string `json:"networkAttachment,omitempty"`
 	// NetworkTier: This signifies the networking tier used for configuring this
 	// address and
@@ -3398,9 +3397,9 @@ type Address struct {
 	SelfLink string `json:"selfLink,omitempty"`
 	// ServiceClassId: Optional. Producer Service's Service class ID for the region
 	// of this address. Can
-	// only be used with network_attachment. It is not possible to use on its
-	// own;
-	// however, network_attachment can be used without service_class_id.
+	// only be used with `network_attachment`. It is not possible to use on
+	// its
+	// own; however, `network_attachment` can be used without `service_class_id`.
 	ServiceClassId string `json:"serviceClassId,omitempty"`
 	// Status: Output only. [Output Only] The status of the address, which can be
 	// one ofRESERVING, RESERVED, or IN_USE.
@@ -5479,9 +5478,7 @@ type AutoscalerAggregatedList struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *AutoscalerAggregatedListWarning `json:"warning,omitempty"`
@@ -13027,11 +13024,11 @@ type Commitment struct {
 	// ACCELERATOR_OPTIMIZED_A3,ACCELERATOR_OPTIMIZED_A3_MEGA,COMPUTE_OPTIMIZED,
 	// COMPUTE_OPTIMIZED_C2D,
 	//  COMPUTE_OPTIMIZED_C3, COMPUTE_OPTIMIZED_C3D,COMPUTE_OPTIMIZED_H3,
-	// GENERAL_PURPOSE,GENERAL_PURPOSE_C4, GENERAL_PURPOSE_E2,GENERAL_PURPOSE_N2,
-	// GENERAL_PURPOSE_N2D,GENERAL_PURPOSE_N4,
-	// GENERAL_PURPOSE_T2D,GRAPHICS_OPTIMIZED,
-	// GRAPHICS_OPTIMIZED_G4,GRAPHICS_OPTIMIZED_G4_VGPU,MEMORY_OPTIMIZED,
-	// MEMORY_OPTIMIZED_M3,MEMORY_OPTIMIZED_X4,
+	// GENERAL_PURPOSE,GENERAL_PURPOSE_C4, GENERAL_PURPOSE_E2,GENERAL_PURPOSE_E4A,
+	// GENERAL_PURPOSE_N2,GENERAL_PURPOSE_N2D,
+	// GENERAL_PURPOSE_N4,GENERAL_PURPOSE_T2D,
+	// GRAPHICS_OPTIMIZED,GRAPHICS_OPTIMIZED_G4,GRAPHICS_OPTIMIZED_G4_VGPU,MEMORY_OP
+	// TIMIZED, MEMORY_OPTIMIZED_M3,MEMORY_OPTIMIZED_X4,
 	// STORAGE_OPTIMIZED_Z3,STORAGE_OPTIMIZED_Z4DS,
 	// STORAGE_OPTIMIZED_Z4DH,STORAGE_OPTIMIZED_Z4D4T,STORAGE_OPTIMIZED_Z4M.
 	// For
@@ -13060,6 +13057,7 @@ type Commitment struct {
 	//   "GENERAL_PURPOSE_C4A"
 	//   "GENERAL_PURPOSE_C4D"
 	//   "GENERAL_PURPOSE_E2"
+	//   "GENERAL_PURPOSE_E4A" - CUD bucket for General Purpose E4A machines.
 	//   "GENERAL_PURPOSE_N2"
 	//   "GENERAL_PURPOSE_N2D"
 	//   "GENERAL_PURPOSE_N4"
@@ -14738,9 +14736,7 @@ type CrossSiteNetworkList struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *CrossSiteNetworkListWarning `json:"warning,omitempty"`
@@ -19817,9 +19813,7 @@ type FolderRolloutsListResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *FolderRolloutsListResponseWarning `json:"warning,omitempty"`
@@ -25497,9 +25491,9 @@ type HaControllerZoneConfigurationReservationAffinity struct {
 	//   "UNSPECIFIED"
 	ConsumeReservationType string `json:"consumeReservationType,omitempty"`
 	// Key: Corresponds to the label key of a reservation resource. To target
-	// aSPECIFIC_RESERVATION by name, specifygoogleapis.com/reservation-name as the
-	// key and specify
-	// the name of your reservation as its value.
+	// aSPECIFIC_RESERVATION by name,
+	// specifycompute.googleapis.com/reservation-name as the key and
+	// specify the name of your reservation as its value.
 	Key string `json:"key,omitempty"`
 	// Values: Corresponds to the label values of a reservation resource. This can
 	// be
@@ -29256,7 +29250,6 @@ type HostsListResponse struct {
 	// SelfLink: The server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
 	// Unreachables: Unreachable resources.
-	// end_interface: MixerListResponseWithEtagBuilder
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: An informational warning message.
 	Warning *HostsListResponseWarning `json:"warning,omitempty"`
@@ -38570,6 +38563,36 @@ func (s InstancesTroubleshootOperationMetadata) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// InstancesTroubleshootRequest: Request message for instances.troubleshoot.
+type InstancesTroubleshootRequest struct {
+	// EndTime: Input only. Timestamp representing the end of the troubleshooting
+	// window
+	// in RFC3339
+	// text format. If omitted, defaults to 'now'.
+	EndTime string `json:"endTime,omitempty"`
+	// StartTime: Input only. Timestamp representing the beginning of the
+	// troubleshooting window
+	// in RFC3339
+	// text format. If omitted, defaults to the last 12 hours.
+	StartTime string `json:"startTime,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "EndTime") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "EndTime") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s InstancesTroubleshootRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod InstancesTroubleshootRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // InstantSnapshot: Represents a InstantSnapshot resource.
 //
 // You can use instant snapshots to create disk rollback points quickly..
@@ -41062,10 +41085,7 @@ type InterconnectAttachmentGroupsListResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface:
-	// MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *InterconnectAttachmentGroupsListResponseWarning `json:"warning,omitempty"`
@@ -42789,9 +42809,7 @@ type InterconnectGroupsListResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *InterconnectGroupsListResponseWarning `json:"warning,omitempty"`
@@ -44421,7 +44439,6 @@ func (s InterconnectsGetDiagnosticsResponse) MarshalJSON() ([]byte, error) {
 // InterconnectsGetMacsecConfigResponse: Response for the
 // InterconnectsGetMacsecConfigRequest.
 type InterconnectsGetMacsecConfigResponse struct {
-	// Etag: end_interface: MixerGetResponseWithEtagBuilder
 	Etag   string                    `json:"etag,omitempty"`
 	Result *InterconnectMacsecConfig `json:"result,omitempty"`
 
@@ -45039,9 +45056,7 @@ type ListInstantSnapshotGroups struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *ListInstantSnapshotGroupsWarning `json:"warning,omitempty"`
@@ -50878,9 +50893,7 @@ type NetworkLocationBindingList struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *NetworkLocationBindingListWarning `json:"warning,omitempty"`
@@ -51907,9 +51920,7 @@ type NetworkProfilesListResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *NetworkProfilesListResponseWarning `json:"warning,omitempty"`
@@ -53533,7 +53544,7 @@ type NodeTemplate struct {
 	//    - *[Default]* RESTART_NODE_ON_ANY_SERVER:
 	//    Restarts VMs on any available
 	//    physical server
-	//    - RESTART_NODE_ON_MINIMAL_SERVER: Restarts VMs on the same
+	//    - RESTART_NODE_ON_MINIMAL_SERVERS: Restarts VMs on the same
 	//    physical server whenever possible
 	//
 	//
@@ -58545,9 +58556,7 @@ type PreviewFeatureList struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *PreviewFeatureListWarning `json:"warning,omitempty"`
@@ -61704,7 +61713,6 @@ type RegionInstanceGroupManagerResizeRequestsListResponse struct {
 	// SelfLink: Output only. Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
 	// Unreachables: Output only. Unreachable resources.
-	// end_interface: MixerListResponseWithEtagBuilder
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: Output only. Informational warning message.
 	Warning *RegionInstanceGroupManagerResizeRequestsListResponseWarning `json:"warning,omitempty"`
@@ -63244,9 +63252,7 @@ type ReliabilityRisksListResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *ReliabilityRisksListResponseWarning `json:"warning,omitempty"`
@@ -67823,9 +67829,7 @@ type RolloutPlansListResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *RolloutPlansListResponseWarning `json:"warning,omitempty"`
@@ -68182,9 +68186,7 @@ type RolloutsListResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *RolloutsListResponseWarning `json:"warning,omitempty"`
@@ -70746,7 +70748,6 @@ func (s RouterStatusResponse) MarshalJSON() ([]byte, error) {
 }
 
 type RoutersGetNamedSetResponse struct {
-	// Etag: end_interface: MixerGetResponseWithEtagBuilder
 	Etag     string    `json:"etag,omitempty"`
 	Resource *NamedSet `json:"resource,omitempty"`
 
@@ -74398,24 +74399,20 @@ type ServiceAttachment struct {
 	// loadBalancingScheme INTERNAL* that is
 	// serving the endpoint identified by this service attachment.
 	ProducerForwardingRule string `json:"producerForwardingRule,omitempty"`
-	// PropagatedConnectionLimit: The number of consumer spokes that connected
-	// Private Service Connect
-	// endpoints can be propagated to through Network Connectivity Center.
-	// This
-	// limit lets the service producer limit how many propagated Private
-	// Service
-	// Connect connections can be established to this service attachment from
-	// a
-	// single consumer.
+	// PropagatedConnectionLimit: The maximum number of propagated Private Service
+	// Connect connections that
+	// can be established to this service attachment from the following
+	// resources:
 	//
-	// If the connection preference of the service attachment is ACCEPT_MANUAL,
-	// the limit applies to each project or network that is listed in the
-	// consumer
-	// accept list. If the connection preference of the service attachment
-	// is
-	// ACCEPT_AUTOMATIC, the limit applies to each project that contains
-	// a
-	// connected endpoint.
+	//
+	//
+	//     - If the connection preference is ACCEPT_MANUAL, the limit
+	//     applies to each project, network, or endpoint that is listed in the
+	//     consumer accept list.
+	//     - If the connection preference is ACCEPT_AUTOMATIC, the
+	//     limit applies to each project that contains a connected endpoint.
+	//
+	//
 	//
 	// If unspecified, the default propagated connection limit is 250.
 	PropagatedConnectionLimit int64 `json:"propagatedConnectionLimit,omitempty"`
@@ -77654,6 +77651,12 @@ type SslPolicy struct {
 	// the min_tls_version field must be set to TLS_1_2.
 	//
 	// Possible values:
+	//   "CNSA1_2026" - CNSA 1.0 profile. Supports a reduced set of SSL features,
+	// intended to
+	// meet CNSA 1.0 compliance requirements.
+	//   "CNSA2_2026" - CNSA 2.0 profile. Supports a reduced set of SSL features,
+	// intended to
+	// meet CNSA 2.0 compliance requirements.
 	//   "COMPATIBLE" - Compatible profile. Allows the broadset set of clients,
 	// even those which
 	// support only out-of-date SSL features to negotiate with the load
@@ -78456,9 +78459,7 @@ type StoragePoolList struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *StoragePoolListWarning `json:"warning,omitempty"`
@@ -78643,9 +78644,7 @@ type StoragePoolListDisks struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: Output only. [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: Output only. [Output Only] Informational warning message.
 	Warning *StoragePoolListDisksWarning `json:"warning,omitempty"`
@@ -82449,10 +82448,11 @@ type TargetHttpsProxy struct {
 	// Certificate Manager Certificates accepted formats are:
 	//
 	//    -
-	// //certificatemanager.googleapis.com/projects/{project}/locations/{location}/c
-	// ertificates/{resourceName}.
+	// `//certificatemanager.googleapis.com/projects/{project}/locations/{location}/
+	// certificates/{resourceName}`.
 	//    -
-	// https://certificatemanager.{universeDomain}/v1alpha1/projects/{project}/locations/{location}/certificates/{resourceName}.
+	// `https://certificatemanager.{universeDomain}/v1alpha1/projects/{project}/loca
+	// tions/{location}/certificates/{resourceName}`.
 	SslCertificates []string `json:"sslCertificates,omitempty"`
 	// SslPolicy: URL of SslPolicy resource that will be associated with the
 	// TargetHttpsProxy
@@ -91093,9 +91093,7 @@ type WireGroupList struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// SelfLink: [Output Only] Server-defined URL for this resource.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Unreachables: Output only. [Output Only] Unreachable
-	// resources.
-	// end_interface: MixerListResponseWithEtagBuilder
+	// Unreachables: Output only. [Output Only] Unreachable resources.
 	Unreachables []string `json:"unreachables,omitempty"`
 	// Warning: [Output Only] Informational warning message.
 	Warning *WireGroupListWarning `json:"warning,omitempty"`

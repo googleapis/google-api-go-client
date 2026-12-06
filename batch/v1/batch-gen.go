@@ -1358,6 +1358,14 @@ func (s InstancePolicyOrTemplate) MarshalJSON() ([]byte, error) {
 // InstanceSelection: Defines an instance selection for a given instance
 // flexibility policy.
 type InstanceSelection struct {
+	// BootDisk: Optional. Boot disk to be created and attached to instances
+	// created from this selection. It overrides the boot disk specified in the
+	// instance properties. (e.g., overriding `boot` disk type to Hyperdisk for
+	// 4th-gen machine types)
+	BootDisk *Disk `json:"bootDisk,omitempty"`
+	// Disks: Optional. List of disks to be attached to instances created from this
+	// selection. They override the disks specified in the instance properties.
+	Disks []*AttachedDisk `json:"disks,omitempty"`
 	// MachineTypes: Required. The Compute Engine machine type IDs. Only the
 	// machine type ID is supported, such as `n1-standard-16`. Full or partial URLs
 	// are not accepted. The total maximum number of machine types across all
@@ -1370,13 +1378,13 @@ type InstanceSelection struct {
 	// availability. Machine types and instance selections with the same rank have
 	// the same preference.
 	Rank int64 `json:"rank,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "MachineTypes") to
+	// ForceSendFields is a list of field names (e.g. "BootDisk") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "MachineTypes") to include in API
+	// NullFields is a list of field names (e.g. "BootDisk") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.

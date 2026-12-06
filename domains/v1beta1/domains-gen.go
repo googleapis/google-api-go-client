@@ -900,9 +900,10 @@ type GeoPolicy struct {
 	// instead, we return all the items in the current bucket even when all targets
 	// are unhealthy.
 	EnableFencing bool `json:"enableFencing,omitempty"`
-	// Item: The primary geo routing configuration. If there are multiple items
+	// Items: The primary geo routing configuration. If there are multiple items
 	// with the same location, an error is returned instead.
-	Item []*GeoPolicyItem `json:"item,omitempty"`
+	Items []*GeoPolicyItem `json:"items,omitempty"`
+	Kind  string           `json:"kind,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "EnableFencing") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -927,15 +928,16 @@ type GeoPolicyItem struct {
 	// query result only if they are healthy. These can be specified along with
 	// `rrdata` within this item.
 	HealthCheckedTargets *HealthCheckTargets `json:"healthCheckedTargets,omitempty"`
+	Kind                 string              `json:"kind,omitempty"`
 	// Location: The geo-location granularity is a GCP region. This location string
 	// should correspond to a GCP region. e.g. "us-east1", "southamerica-east1",
 	// "asia-east1", etc.
 	Location string   `json:"location,omitempty"`
-	Rrdata   []string `json:"rrdata,omitempty"`
-	// SignatureRrdata: DNSSEC generated signatures for all the `rrdata` within
+	Rrdatas  []string `json:"rrdatas,omitempty"`
+	// SignatureRrdatas: DNSSEC generated signatures for all the `rrdata` within
 	// this item. When using health-checked targets for DNSSEC-enabled zones, you
 	// can only use at most one health-checked IP address per item.
-	SignatureRrdata []string `json:"signatureRrdata,omitempty"`
+	SignatureRrdatas []string `json:"signatureRrdatas,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "HealthCheckedTargets") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -1045,9 +1047,9 @@ type HealthCheckTargets struct {
 	// format matches the format of ResourceRecordSet.rrdata as defined in RFC 1035
 	// (section 5) and RFC 1034 (section 3.6.1)
 	ExternalEndpoints []string `json:"externalEndpoints,omitempty"`
-	// InternalLoadBalancer: Configuration for internal load balancers to be health
-	// checked.
-	InternalLoadBalancer []*LoadBalancerTarget `json:"internalLoadBalancer,omitempty"`
+	// InternalLoadBalancers: Configuration for internal load balancers to be
+	// health checked.
+	InternalLoadBalancers []*LoadBalancerTarget `json:"internalLoadBalancers,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ExternalEndpoints") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -1222,6 +1224,7 @@ type LoadBalancerTarget struct {
 	//   "TCP" - Indicates the load balancer is accessible via TCP.
 	//   "UDP" - Indicates the load balancer is accessible via UDP.
 	IpProtocol string `json:"ipProtocol,omitempty"`
+	Kind       string `json:"kind,omitempty"`
 	// LoadBalancerType: The type of load balancer specified by this target. This
 	// value must match the configuration of the load balancer located at the
 	// LoadBalancerTarget's IP address, port, and region. Use the following: -
@@ -1704,6 +1707,7 @@ type PrimaryBackupPolicy struct {
 	// otherwise global primary targets. If serving state is set to `BACKUP`, this
 	// policy essentially becomes a geo routing policy.
 	BackupGeoTargets *GeoPolicy `json:"backupGeoTargets,omitempty"`
+	Kind             string     `json:"kind,omitempty"`
 	// PrimaryTargets: Endpoints that are health checked before making the routing
 	// decision. Unhealthy endpoints are omitted from the results. If all endpoints
 	// are unhealthy, we serve a response based on the `backup_geo_targets`.
@@ -1755,6 +1759,7 @@ type RRSetRoutingPolicy struct {
 	// /{healthCheck}`.
 	// https://cloud.google.com/compute/docs/reference/rest/v1/healthChecks
 	HealthCheck   string               `json:"healthCheck,omitempty"`
+	Kind          string               `json:"kind,omitempty"`
 	PrimaryBackup *PrimaryBackupPolicy `json:"primaryBackup,omitempty"`
 	Wrr           *WrrPolicy           `json:"wrr,omitempty"`
 	WrrPolicy     *WrrPolicy           `json:"wrrPolicy,omitempty"`
@@ -2150,6 +2155,7 @@ type ResetAuthorizationCodeRequest struct {
 
 // ResourceRecordSet: A unit of data that is returned by the DNS servers.
 type ResourceRecordSet struct {
+	Kind string `json:"kind,omitempty"`
 	// Name: For example, www.example.com.
 	Name string `json:"name,omitempty"`
 	// RoutingPolicy: Configures dynamic query responses based on either the geo
@@ -2157,24 +2163,23 @@ type ResourceRecordSet struct {
 	// policy. A valid `ResourceRecordSet` contains only `rrdata` (for static
 	// resolution) or a `routing_policy` (for dynamic resolution).
 	RoutingPolicy *RRSetRoutingPolicy `json:"routingPolicy,omitempty"`
-	// Rrdata: As defined in RFC 1035 (section 5) and RFC 1034 (section 3.6.1) --
+	// Rrdatas: As defined in RFC 1035 (section 5) and RFC 1034 (section 3.6.1) --
 	// see examples.
-	Rrdata []string `json:"rrdata,omitempty"`
-	// SignatureRrdata: As defined in RFC 4034 (section 3.2).
-	SignatureRrdata []string `json:"signatureRrdata,omitempty"`
+	Rrdatas          []string `json:"rrdatas,omitempty"`
+	SignatureRrdatas []string `json:"signatureRrdatas,omitempty"`
 	// Ttl: Number of seconds that this `ResourceRecordSet` can be cached by
 	// resolvers.
 	Ttl int64 `json:"ttl,omitempty"`
 	// Type: The identifier of a supported record type. See the list of Supported
 	// DNS record types.
 	Type string `json:"type,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
+	// ForceSendFields is a list of field names (e.g. "Kind") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "Name") to include in API requests
+	// NullFields is a list of field names (e.g. "Kind") to include in API requests
 	// with the JSON null value. By default, fields with empty values are omitted
 	// from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -2598,16 +2603,17 @@ func (s TransferParameters) MarshalJSON() ([]byte, error) {
 // WrrPolicy: Configures a RRSetRoutingPolicy that routes in a weighted round
 // robin fashion.
 type WrrPolicy struct {
-	Item []*WrrPolicyItem `json:"item,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "Item") to unconditionally
+	Items []*WrrPolicyItem `json:"items,omitempty"`
+	Kind  string           `json:"kind,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Items") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "Item") to include in API requests
-	// with the JSON null value. By default, fields with empty values are omitted
-	// from API requests. See
+	// NullFields is a list of field names (e.g. "Items") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
 	NullFields []string `json:"-"`
 }
@@ -2626,11 +2632,12 @@ type WrrPolicyItem struct {
 	// (sampled with respect to its weight) for responding. If DNSSEC is enabled
 	// for this zone, only one of `rrdata` or `health_checked_targets` can be set.
 	HealthCheckedTargets *HealthCheckTargets `json:"healthCheckedTargets,omitempty"`
-	Rrdata               []string            `json:"rrdata,omitempty"`
-	// SignatureRrdata: DNSSEC generated signatures for all the `rrdata` within
+	Kind                 string              `json:"kind,omitempty"`
+	Rrdatas              []string            `json:"rrdatas,omitempty"`
+	// SignatureRrdatas: DNSSEC generated signatures for all the `rrdata` within
 	// this item. When using health-checked targets for DNSSEC-enabled zones, you
 	// can only use at most one health-checked IP address per item.
-	SignatureRrdata []string `json:"signatureRrdata,omitempty"`
+	SignatureRrdatas []string `json:"signatureRrdatas,omitempty"`
 	// Weight: The weight corresponding to this `WrrPolicyItem` object. When
 	// multiple `WrrPolicyItem` objects are configured, the probability of
 	// returning an `WrrPolicyItem` object's data is proportional to its weight

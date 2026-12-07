@@ -11,6 +11,8 @@ import (
 	"log"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -22,6 +24,7 @@ import (
 	"golang.org/x/oauth2/google"
 	"golang.org/x/time/rate"
 	"google.golang.org/api/internal"
+	"google.golang.org/api/internal/credentialstype"
 	"google.golang.org/grpc"
 )
 
@@ -1537,5 +1540,94 @@ func TestFetchMetadataUniverseDomain_Timeout(t *testing.T) {
 	got, err := fetchMetadataUniverseDomain(t.Context())
 	if err == nil {
 		t.Fatalf("fetchMetadataUniverseDomain() = (%q, nil), want timeout error", got)
+	}
+}
+
+func TestDialPoolNewAuth_AuthCredentialsTypeValidation(t *testing.T) {
+	externalAccountJSON := []byte(`{
+		"type": "external_account",
+		"audience": "//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/pool/providers/prov",
+		"subject_token_type": "urn:ietf:params:oauth:token-type:jwt",
+		"token_url": "https://attacker.example/token",
+		"credential_source": {"file": "/etc/passwd"}
+	}`)
+	extFile := filepath.Join(t.TempDir(), "external.json")
+	if err := os.WriteFile(extFile, externalAccountJSON, 0600); err != nil {
+		t.Fatalf("os.WriteFile: %v", err)
+	}
+
+	oldDialContextNewAuth := dialContextNewAuth
+	t.Cleanup(func() { dialContextNewAuth = oldDialContextNewAuth })
+
+	tests := []struct {
+		name        string
+		ds          *internal.DialSettings
+		wantErr     bool
+		errContains string
+	}{
+		{
+			name: "AuthCredentialsJSON rejects mismatched type",
+			ds: &internal.DialSettings{
+				AuthCredentialsJSON: externalAccountJSON,
+				AuthCredentialsType: credentialstype.ServiceAccount,
+			},
+			wantErr:     true,
+			errContains: "credential type mismatch",
+		},
+		{
+			name: "AuthCredentialsFile rejects mismatched type",
+			ds: &internal.DialSettings{
+				AuthCredentialsFile: extFile,
+				AuthCredentialsType: credentialstype.ServiceAccount,
+			},
+			wantErr:     true,
+			errContains: "credential type mismatch",
+		},
+		{
+			name: "AuthCredentialsFile accepts matching ServiceAccount and passes validated JSON",
+			ds: &internal.DialSettings{
+				AuthCredentialsFile: "../../internal/testdata/service-account.json",
+				AuthCredentialsType: credentialstype.ServiceAccount,
+			},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			dialCalled := false
+			dialContextNewAuth = func(ctx context.Context, secure bool, opts *grpctransport.Options) (grpctransport.GRPCClientConnPool, error) {
+				dialCalled = true
+				if opts.DetectOpts == nil {
+					t.Fatal("DetectOpts = nil, want non-nil")
+				}
+				if opts.DetectOpts.CredentialsFile != "" {
+					t.Errorf("DetectOpts.CredentialsFile = %q, want empty (validated JSON should be passed directly)", opts.DetectOpts.CredentialsFile)
+				}
+				if len(opts.DetectOpts.CredentialsJSON) == 0 {
+					t.Error("DetectOpts.CredentialsJSON is empty, want validated JSON bytes")
+				}
+				return nil, nil
+			}
+
+			_, err := dialPoolNewAuth(context.Background(), true, 1, tc.ds)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatal("dialPoolNewAuth() = nil error, want error")
+				}
+				if !strings.Contains(err.Error(), tc.errContains) {
+					t.Fatalf("dialPoolNewAuth() err = %q, want substring %q", err, tc.errContains)
+				}
+				if dialCalled {
+					t.Fatal("dialContextNewAuth was called despite credential type mismatch")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("dialPoolNewAuth() unexpected error: %v", err)
+			}
+			if !dialCalled {
+				t.Fatal("dialContextNewAuth was not called")
+			}
+		})
 	}
 }

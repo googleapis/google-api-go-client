@@ -121,6 +121,12 @@ const (
 	// Enterprise.
 	DiscoveryengineAssistReadwriteScope = "https://www.googleapis.com/auth/discoveryengine.assist.readwrite"
 
+	// View, edit, create, and delete all your data associated with any Discovery
+	// Engine API product, such as Agentspace, Vertex AI Search, or NotebookLM
+	// Enterprise, including both end user data and administration or configuration
+	// data.
+	DiscoveryengineReadwriteScope = "https://www.googleapis.com/auth/discoveryengine.readwrite"
+
 	// Interact with Discovery Engine API products, such as Agentspace, Vertex AI
 	// Search, or NotebookLM Enterprise, on your behalf. It will also allow the app
 	// to view all data that you have access to when you use or interact with a
@@ -135,6 +141,7 @@ func NewService(ctx context.Context, opts ...option.ClientOption) (*Service, err
 		"https://www.googleapis.com/auth/cloud-platform",
 		"https://www.googleapis.com/auth/cloud-platform.read-only",
 		"https://www.googleapis.com/auth/discoveryengine.assist.readwrite",
+		"https://www.googleapis.com/auth/discoveryengine.readwrite",
 		"https://www.googleapis.com/auth/discoveryengine.serving.readwrite",
 	)
 	// NOTE: prepend, so we don't override user-specified scopes.
@@ -1204,6 +1211,7 @@ func NewProjectsLocationsService(s *Service) *ProjectsLocationsService {
 	rs.Tensorboards = NewProjectsLocationsTensorboardsService(s)
 	rs.TrainingPipelines = NewProjectsLocationsTrainingPipelinesService(s)
 	rs.TuningJobs = NewProjectsLocationsTuningJobsService(s)
+	rs.Voices = NewProjectsLocationsVoicesService(s)
 	return rs
 }
 
@@ -1309,6 +1317,8 @@ type ProjectsLocationsService struct {
 	TrainingPipelines *ProjectsLocationsTrainingPipelinesService
 
 	TuningJobs *ProjectsLocationsTuningJobsService
+
+	Voices *ProjectsLocationsVoicesService
 }
 
 func NewProjectsLocationsAgentAnomalyDetectionScopesService(s *Service) *ProjectsLocationsAgentAnomalyDetectionScopesService {
@@ -3018,6 +3028,15 @@ func NewProjectsLocationsTuningJobsOperationsService(s *Service) *ProjectsLocati
 }
 
 type ProjectsLocationsTuningJobsOperationsService struct {
+	s *Service
+}
+
+func NewProjectsLocationsVoicesService(s *Service) *ProjectsLocationsVoicesService {
+	rs := &ProjectsLocationsVoicesService{s: s}
+	return rs
+}
+
+type ProjectsLocationsVoicesService struct {
 	s *Service
 }
 
@@ -5045,7 +5064,12 @@ type GenaiVertexV1AudioContent struct {
 	// MimeTypeString: Flexible MIME type string of the audio, superseding
 	// mime_type = 1. Note: Bespoke logic in the GAOS parser/serializer maps this
 	// to the "mime_type" JSON key.
-	MimeTypeString string `json:"mimeTypeString,omitempty"`
+	MimeTypeString   string                                         `json:"mimeTypeString,omitempty"`
+	ProcessingConfig *GenaiVertexV1AudioContentAudioMediaProcessing `json:"processingConfig,omitempty"`
+	// Possible values:
+	//   "PROCESSING_UNSPECIFIED" - Default. Uses model-specific processing.
+	//   "STATIC" - All audio placed in context.
+	ProcessingType string `json:"processingType,omitempty"`
 	// SampleRate: The sample rate of the audio.
 	SampleRate int64 `json:"sampleRate,omitempty"`
 	// Uri: The URI of the audio.
@@ -5065,6 +5089,79 @@ type GenaiVertexV1AudioContent struct {
 
 func (s GenaiVertexV1AudioContent) MarshalJSON() ([]byte, error) {
 	type NoMethod GenaiVertexV1AudioContent
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type GenaiVertexV1AudioContentAudioMediaProcessing struct {
+	Static *GenaiVertexV1AudioContentAudioStaticMediaProcessing `json:"static,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Static") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Static") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GenaiVertexV1AudioContentAudioMediaProcessing) MarshalJSON() ([]byte, error) {
+	type NoMethod GenaiVertexV1AudioContentAudioMediaProcessing
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type GenaiVertexV1AudioContentAudioStaticMediaProcessing struct {
+	// EndOffset: Optional. Segment end time, relative to the start of the audio
+	// stream. Specified as a decimal number of seconds followed by an 's' suffix,
+	// e.g., "30s". Must be positive and greater than `start_offset` if
+	// `start_offset` is set.
+	EndOffset string `json:"endOffset,omitempty"`
+	// StartOffset: Optional. Segment start time, relative to the start of the
+	// audio stream. Specified as a decimal number of seconds followed by an 's'
+	// suffix, e.g., "10.5s". Must be non-negative.
+	StartOffset string `json:"startOffset,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "EndOffset") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "EndOffset") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GenaiVertexV1AudioContentAudioStaticMediaProcessing) MarshalJSON() ([]byte, error) {
+	type NoMethod GenaiVertexV1AudioContentAudioStaticMediaProcessing
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GenaiVertexV1AudioData: Audio payload used for voice creation.
+type GenaiVertexV1AudioData struct {
+	// Data: Required. The raw audio bytes.
+	Data string `json:"data,omitempty"`
+	// MimeType: Required. The IANA MIME type of the audio data (for example,
+	// `audio/wav` or `audio/mpeg`).
+	MimeType string `json:"mimeType,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Data") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Data") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GenaiVertexV1AudioData) MarshalJSON() ([]byte, error) {
+	type NoMethod GenaiVertexV1AudioData
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -5665,7 +5762,22 @@ type GenaiVertexV1DocumentContent struct {
 	// MimeTypeString: Flexible MIME type string of the document, superseding
 	// mime_type = 1. Note: Bespoke logic in the GAOS parser/serializer maps this
 	// to the "mime_type" JSON key.
-	MimeTypeString string `json:"mimeTypeString,omitempty"`
+	MimeTypeString   string                                               `json:"mimeTypeString,omitempty"`
+	ProcessingConfig *GenaiVertexV1DocumentContentDocumentMediaProcessing `json:"processingConfig,omitempty"`
+	// Possible values:
+	//   "PROCESSING_UNSPECIFIED" - Default. Uses model-specific processing.
+	//   "STATIC" - All extracted pages placed in context.
+	ProcessingType string `json:"processingType,omitempty"`
+	// Resolution: The resolution of the media. Applicable when PAGE_IMAGE is
+	// selected in content_layers.
+	//
+	// Possible values:
+	//   "MEDIA_RESOLUTION_UNSPECIFIED" - Default value. This value is unused.
+	//   "LOW" - Low resolution.
+	//   "MEDIUM" - Medium resolution.
+	//   "HIGH" - High resolution.
+	//   "ULTRA_HIGH" - Ultra high resolution.
+	Resolution string `json:"resolution,omitempty"`
 	// Uri: The URI of the document.
 	Uri string `json:"uri,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Data") to unconditionally
@@ -5683,6 +5795,122 @@ type GenaiVertexV1DocumentContent struct {
 
 func (s GenaiVertexV1DocumentContent) MarshalJSON() ([]byte, error) {
 	type NoMethod GenaiVertexV1DocumentContent
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type GenaiVertexV1DocumentContentDocumentMediaProcessing struct {
+	Static *GenaiVertexV1DocumentContentDocumentStaticMediaProcessing `json:"static,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Static") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Static") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GenaiVertexV1DocumentContentDocumentMediaProcessing) MarshalJSON() ([]byte, error) {
+	type NoMethod GenaiVertexV1DocumentContentDocumentMediaProcessing
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type GenaiVertexV1DocumentContentDocumentStaticMediaProcessing struct {
+	// PageOptions: Options for paginated documents. Only valid for paginated
+	// document MIME types (e.g. PDF, Office documents, and presentations).
+	PageOptions *GenaiVertexV1DocumentContentPageProcessingOptions `json:"pageOptions,omitempty"`
+	// SpreadsheetOptions: Options for spreadsheets. Only valid for spreadsheet
+	// MIME types (.xlsx, .xls, .ods).
+	SpreadsheetOptions *GenaiVertexV1DocumentContentSpreadsheetProcessingOptions `json:"spreadsheetOptions,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "PageOptions") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "PageOptions") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GenaiVertexV1DocumentContentDocumentStaticMediaProcessing) MarshalJSON() ([]byte, error) {
+	type NoMethod GenaiVertexV1DocumentContentDocumentStaticMediaProcessing
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GenaiVertexV1DocumentContentPageProcessingOptions: Processing options for
+// paginated documents, such as PDFs, Office documents, and presentations.
+type GenaiVertexV1DocumentContentPageProcessingOptions struct {
+	// ContentLayers: Optional. Content layers to extract from a paginated
+	// document.
+	//
+	// Possible values:
+	//   "CONTENT_LAYER_UNSPECIFIED" - Default to PAGE_IMAGE when page options are
+	// configured.
+	//   "PAGE_IMAGE" - A rendered image of the page.
+	//   "PAGE_TEXT" - The text of the page.
+	ContentLayers []string `json:"contentLayers,omitempty"`
+	// EndPage: Optional. 1-indexed end page, inclusive. Must be >= `start_page` if
+	// `start_page` is set.
+	EndPage int64 `json:"endPage,omitempty"`
+	// StartPage: Optional. 1-indexed start page, inclusive.
+	StartPage int64 `json:"startPage,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ContentLayers") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ContentLayers") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GenaiVertexV1DocumentContentPageProcessingOptions) MarshalJSON() ([]byte, error) {
+	type NoMethod GenaiVertexV1DocumentContentPageProcessingOptions
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GenaiVertexV1DocumentContentSpreadsheetProcessingOptions: Processing options
+// for spreadsheets.
+type GenaiVertexV1DocumentContentSpreadsheetProcessingOptions struct {
+	// ContentLayers: Optional. Content layers to extract from a spreadsheet.
+	//
+	// Possible values:
+	//   "CONTENT_LAYER_UNSPECIFIED" - Default to [DATA, FORMULAS] when spreadsheet
+	// options are configured.
+	//   "VISUAL" - A rendered image of the sheet.
+	//   "DATA" - Cell values, merges, and formats.
+	//   "FORMULAS" - Formula expressions and their computed results.
+	ContentLayers []string `json:"contentLayers,omitempty"`
+	// SheetIndex: Optional. The 1-indexed index of the sheet to extract, in
+	// workbook order. If not set, all sheets are extracted.
+	SheetIndex int64 `json:"sheetIndex,omitempty"`
+	// VisibleCells: Optional. The range of cells to extract, in A1 notation (e.g.
+	// "A1:D10"). If not set, the full occupied area of the sheet is used.
+	VisibleCells string `json:"visibleCells,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ContentLayers") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ContentLayers") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GenaiVertexV1DocumentContentSpreadsheetProcessingOptions) MarshalJSON() ([]byte, error) {
+	type NoMethod GenaiVertexV1DocumentContentSpreadsheetProcessingOptions
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -6764,7 +6992,8 @@ type GenaiVertexV1Interaction struct {
 	Content *GenaiVertexV1Content `json:"content,omitempty"`
 	// ContinuationToken: Opaque token to resume a long decode. Output: set when
 	// status is REQUIRES_CONTINUATION and decoding can be resumed. Input: pass the
-	// latest token back unchanged in CreateInteraction to continue decoding.
+	// latest token back unchanged when creating the next interaction to continue
+	// decoding.
 	ContinuationToken string `json:"continuationToken,omitempty"`
 	// Created: Required. Output only. The time at which the response was created
 	// in ISO 8601 format (YYYY-MM-DDThh:mm:ssZ).
@@ -8986,6 +9215,14 @@ func (s GenaiVertexV1VideoContentMediaProcessing) MarshalJSON() ([]byte, error) 
 }
 
 type GenaiVertexV1VideoContentStaticMediaProcessing struct {
+	// ContentLayers: Optional. Content layers to extract from the video.
+	//
+	// Possible values:
+	//   "CONTENT_LAYER_UNSPECIFIED" - Default behavior, FRAMES + AUDIO.
+	//   "FRAMES" - Frames of the video.
+	//   "AUDIO" - Audio of the video.
+	//   "TRANSCRIPT" - Transcript of the audio track.
+	ContentLayers []string `json:"contentLayers,omitempty"`
 	// EndOffset: Optional. Segment end time. Specified as a decimal number of
 	// seconds followed by an 's' suffix, e.g., "30s". Must be non-negative and
 	// greater than `start_offset` if `start_offset` is set.
@@ -8995,13 +9232,13 @@ type GenaiVertexV1VideoContentStaticMediaProcessing struct {
 	// StartOffset: Optional. Segment start time. Specified as a decimal number of
 	// seconds followed by an 's' suffix, e.g., "10.5s". Must be non-negative.
 	StartOffset string `json:"startOffset,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "EndOffset") to
+	// ForceSendFields is a list of field names (e.g. "ContentLayers") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "EndOffset") to include in API
+	// NullFields is a list of field names (e.g. "ContentLayers") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -9115,6 +9352,178 @@ type GenaiVertexV1VideoResponseFormat struct {
 
 func (s GenaiVertexV1VideoResponseFormat) MarshalJSON() ([]byte, error) {
 	type NoMethod GenaiVertexV1VideoResponseFormat
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GenaiVertexV1Voice: A voice resource representing either a custom voice that
+// you create or a prebuilt system voice (returned when listing voices).
+type GenaiVertexV1Voice struct {
+	// Accent: Optional. Regional accent descriptor (e.g. "American", "British").
+	Accent string `json:"accent,omitempty"`
+	// Context: Optional. Optimal usage context or domain (e.g. "Conversational",
+	// "Audiobook", "News").
+	Context string `json:"context,omitempty"`
+	// Description: Optional. Descriptive summary of vocal timbre, personality, and
+	// tone.
+	Description string `json:"description,omitempty"`
+	// DisplayName: Optional. User-provided display name for a stored voice (`store
+	// = true`), or the catalog name for a prebuilt voice.
+	DisplayName string `json:"displayName,omitempty"`
+	// ExpireTime: Output only. The timestamp at which a custom stored voice
+	// (`store = true`) or replicated voice key (`store = false`) expires. For
+	// custom stored voices (`store = true`), this expiration time is extended when
+	// the voice is used for speech synthesis or as a `base_voice` when creating
+	// another voice. Unset for prebuilt catalog voices ("prebuilt"), which do
+	// not expire.
+	ExpireTime string `json:"expireTime,omitempty"`
+	// Gender: Optional. Perceived voice gender presentation (e.g. "female",
+	// "male", "neutral").
+	Gender string `json:"gender,omitempty"`
+	// Id: Output only. The unique identifier of the voice. * For Google-managed
+	// custom voices (`store = true`), this is a generated ID with prefix `voice_`
+	// (for example, `voice_abc123def456`). Pass `voices/{id}` as the `name` when
+	// getting or deleting the voice, and pass `{id}` directly to
+	// `SpeechConfig.voice_config.voice` (or `SpeechConfig.voice`) during speech
+	// synthesis. * For prebuilt catalog voices ("prebuilt" returned when listing
+	// voices), this is the speaker name (for example, `Puck` or `Charon`). * Unset
+	// when the voice is created with `store = false`.
+	Id string `json:"id,omitempty"`
+	// Key: Output only. The client-managed voice replication key (with prefix
+	// `voicekey_`). Returned only when creating a voice with `type` "replicated"
+	// and `store` `false`. Pass this key to `SpeechConfig.voice_config.voice` (or
+	// `SpeechConfig.voice`) during speech synthesis.
+	Key string `json:"key,omitempty"`
+	// LanguageCode: Optional. Primary BCP-47 language tag (e.g. "en-US", "fr-FR").
+	LanguageCode string `json:"languageCode,omitempty"`
+	// Model: Optional. The model used to design or replicate the voice. If omitted
+	// when creating a voice, defaults to the latest supported voice design model.
+	// Returned when creating, getting, or listing custom voices ("prompted" and
+	// "replicated"); unset for "prebuilt" voices. Created voices can be
+	// synthesized across any supported TTS synthesis model.
+	Model string `json:"model,omitempty"`
+	// Persona: Optional. Intended persona or character archetype (e.g. "Warm,
+	// Friendly", "Narrator").
+	Persona string `json:"persona,omitempty"`
+	// Pitch: Optional. Voice pitch classification.
+	//
+	// Possible values:
+	//   "PITCH_UNSPECIFIED" - Pitch is unspecified.
+	//   "PITCH_LOW" - Lower pitch voice.
+	//   "PITCH_MEDIUM" - Medium pitch voice.
+	//   "PITCH_HIGH" - Higher pitch voice.
+	Pitch string `json:"pitch,omitempty"`
+	// Prompted: Parameters for prompted voice generation. Required when creating a
+	// voice with `type` "prompted". Returned when creating, getting, or listing
+	// prompted voices.
+	Prompted *GenaiVertexV1VoicePromptedVoice `json:"prompted,omitempty"`
+	// RegionCode: Optional. ISO 3166-1 alpha-2 or UN M.49 geographic region code
+	// (e.g. "US", "GB", "001").
+	RegionCode string `json:"regionCode,omitempty"`
+	// Replicated: Input only. Parameters for replicated voice generation. Required
+	// on input when `type` is "replicated". Not returned in responses.
+	Replicated *GenaiVertexV1VoiceReplicatedVoice `json:"replicated,omitempty"`
+	// SampleAudio: Output only. Sample audio (synthesizer prompt audio) generated
+	// for a prompted voice. Populated only when creating or getting a voice with
+	// `type` "prompted"; unset when listing voices and for "replicated" or
+	// "prebuilt" voices.
+	SampleAudio *GenaiVertexV1AudioData `json:"sampleAudio,omitempty"`
+	// Type: Required. The type of the voice. When creating a voice, must be
+	// "replicated" or "prompted". When listing voices, may also be
+	// "prebuilt".
+	//
+	// Possible values:
+	//   "VOICE_TYPE_UNSPECIFIED" - Default value. This value is unused and must
+	// not be specified.
+	//   "VOICE_TYPE_REPLICATED" - A custom voice replicated from a reference audio
+	// sample and speaker consent recording.
+	//   "VOICE_TYPE_PROMPTED" - A custom voice generated from a natural-language
+	// text prompt (optionally editing or remixing a `base_voice`).
+	//   "VOICE_TYPE_PREBUILT" - A built-in system voice from Google's voice
+	// catalog (e.g., `Puck`, `Charon`). Returned in responses; cannot be specified
+	// as the type when creating a voice.
+	Type string `json:"type,omitempty"`
+	// Usage: Output only. Token usage statistics for the voice creation request.
+	// Populated only in the response when creating a voice with `type`
+	// "prompted"; unset for "replicated" and when getting or listing voices.
+	Usage *GenaiVertexV1InteractionUsage `json:"usage,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "Accent") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Accent") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GenaiVertexV1Voice) MarshalJSON() ([]byte, error) {
+	type NoMethod GenaiVertexV1Voice
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GenaiVertexV1VoicePromptedVoice: Parameters for prompted voice generation.
+// Required when creating a voice with `type` "prompted". Returned when
+// creating, getting, or listing prompted voices.
+type GenaiVertexV1VoicePromptedVoice struct {
+	// BaseVoice: Optional. The name or ID of an existing base voice to edit or
+	// remix. Use the voice name for prebuilt voices (e.g., `Puck`) or the voice ID
+	// for previously created voices (e.g., `voice_abc123`). This can be any
+	// prompted or replicated voice that the user has access to. When present,
+	// `input` describes relative alterations to make to the base voice.
+	BaseVoice string `json:"baseVoice,omitempty"`
+	// Input: Required. The natural-language prompt describing the desired voice,
+	// e.g. "A deep, booming male voice of a massive evil ogre in his middle
+	// years."
+	Input string `json:"input,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "BaseVoice") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BaseVoice") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GenaiVertexV1VoicePromptedVoice) MarshalJSON() ([]byte, error) {
+	type NoMethod GenaiVertexV1VoicePromptedVoice
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GenaiVertexV1VoiceReplicatedVoice: Input only. Parameters for replicated
+// voice generation. Required on input when `type` is "replicated". Not
+// returned in responses.
+type GenaiVertexV1VoiceReplicatedVoice struct {
+	// ConsentAudio: Required. Audio recording of the same speaker reading the
+	// required consent phrase, confirming authorization to replicate the voice.
+	ConsentAudio *GenaiVertexV1AudioData `json:"consentAudio,omitempty"`
+	// SourceAudio: Required. The reference audio sample of the speaker's voice to
+	// replicate. Must be an unmodified recording of an adult human voice.
+	SourceAudio *GenaiVertexV1AudioData `json:"sourceAudio,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ConsentAudio") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ConsentAudio") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GenaiVertexV1VoiceReplicatedVoice) MarshalJSON() ([]byte, error) {
+	type NoMethod GenaiVertexV1VoiceReplicatedVoice
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -9812,9 +10221,7 @@ type GoogleCloudAiplatformV1AgentResource struct {
 	// `/k8s/namespaces/{namespace}/apps/deployments/{deployment}` or `/{service}`.
 	// For example, `aws_lambda:123456789012:us-east-2:inventory-agent`. *
 	// `AGENT_TYPE_OTHER`: a stable identifier for the agent, such as the full
-	// resource name of its runtime or its OpenTelemetry `service.name`. *
-	// `CODING_HARNESS`: the agent name its capture plugin reports, such as
-	// `claude_code`.
+	// resource name of its runtime or its OpenTelemetry `service.name`.
 	Agent string `json:"agent,omitempty"`
 	// AgentFramework: Optional. The framework used to build the agent, orthogonal
 	// to the runtime `agent_type`.
@@ -10955,6 +11362,35 @@ func (s *GoogleCloudAiplatformV1Attribution) UnmarshalJSON(data []byte) error {
 	s.BaselineOutputValue = float64(s1.BaselineOutputValue)
 	s.InstanceOutputValue = float64(s1.InstanceOutputValue)
 	return nil
+}
+
+// GoogleCloudAiplatformV1AudioMetadata: Metadata describes the input audio
+// content. Set this in `Part.audio_metadata` or
+// `FunctionResponsePart.audio_metadata` when `inline_data` or `file_data`
+// contains audio to configure static audio preprocessing.
+type GoogleCloudAiplatformV1AudioMetadata struct {
+	// EndOffset: Optional. The end offset of the audio, relative to the start of
+	// the audio stream.
+	EndOffset string `json:"endOffset,omitempty"`
+	// StartOffset: Optional. The start offset of the audio, relative to the start
+	// of the audio stream.
+	StartOffset string `json:"startOffset,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "EndOffset") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "EndOffset") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudAiplatformV1AudioMetadata) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudAiplatformV1AudioMetadata
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
 // GoogleCloudAiplatformV1AudioResponseFormat: Configuration for audio-specific
@@ -17940,6 +18376,43 @@ func (s GoogleCloudAiplatformV1DnsPeeringConfig) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudAiplatformV1DocumentMediaMetadata: Metadata describes the input
+// document content. Set this in `Part.document_metadata` or
+// `FunctionResponsePart.document_metadata` when `inline_data` or `file_data`
+// contains a document to configure static document preprocessing.
+type GoogleCloudAiplatformV1DocumentMediaMetadata struct {
+	// ContentLayers: Optional. Content layers to return. If empty, defaults to
+	// [PAGE_IMAGE] when DocumentMediaMetadata is set. When DocumentMediaMetadata
+	// is not set, default document processing is used (for example, page images
+	// for PDFs).
+	//
+	// Possible values:
+	//   "CONTENT_LAYER_UNSPECIFIED" - Default value.
+	//   "PAGE_IMAGE" - Rendered page images.
+	//   "PAGE_TEXT" - Extracted page text.
+	ContentLayers []string `json:"contentLayers,omitempty"`
+	// EndPage: Optional. 1-indexed inclusive end page.
+	EndPage int64 `json:"endPage,omitempty"`
+	// StartPage: Optional. 1-indexed inclusive start page.
+	StartPage int64 `json:"startPage,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ContentLayers") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ContentLayers") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudAiplatformV1DocumentMediaMetadata) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudAiplatformV1DocumentMediaMetadata
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // GoogleCloudAiplatformV1DoubleArray: A list of double values.
 type GoogleCloudAiplatformV1DoubleArray struct {
 	// Values: A list of double values.
@@ -18725,18 +19198,23 @@ func (s GoogleCloudAiplatformV1EvaluateDatasetRun) MarshalJSON() ([]byte, error)
 // GoogleCloudAiplatformV1EvaluateInstancesRequest: Request message for
 // EvaluationService.EvaluateInstances.
 type GoogleCloudAiplatformV1EvaluateInstancesRequest struct {
-	// AllowCrossRegionModel: Optional. Allows judge model calls to be made in a
-	// region other than the request location. The service picks the region for
-	// each judge model call as follows: 1. If this flag is true and the model is a
-	// fully-qualified publisher model name
+	// AllowCrossRegionModel: Optional. Allows judge models to be called outside
+	// the data residency jurisdiction of the request location (for example, on the
+	// `global` endpoint). A jurisdiction is the boundary ML processing is
+	// guaranteed to stay in, such as the US for `us-central1`. The service picks
+	// where to call each judge model as follows: 1. Fully-qualified model name
 	// (`projects/{project}/locations/{location}/publishers/{publisher}/models/{mode
-	// l}`), the call is made in `{location}`. 2. If this flag is true and the
-	// model is given by ID only, or is chosen by the service (for example, for
-	// predefined metrics), the call is made in the model family's default
-	// location: `global` for Gemini models, or a fixed regional endpoint for
-	// supported partner models. 3. Otherwise, the call is made in the request
-	// location. Without this flag, the location in a fully-qualified model name is
-	// ignored.
+	// l}` or `projects/{project}/locations/{location}/endpoints/{endpoint}`):
+	// called in `{location}`. If `{location}` is outside the request location's
+	// jurisdiction, this flag must be true or the request fails. 2. Gemini model
+	// given by ID, or chosen by the service (for example, for predefined metrics):
+	// called in the request location. If the model isn't served there, it's called
+	// on the jurisdiction's multi-region endpoint (`us` for `us-*` regions). If it
+	// isn't served in the jurisdiction either, it's called on the `global`
+	// endpoint when this flag is true; otherwise the request fails. 3. Partner
+	// model given by ID: called in the model's default region. If that region is
+	// outside the request location's jurisdiction, this flag must be true or the
+	// request fails.
 	AllowCrossRegionModel bool `json:"allowCrossRegionModel,omitempty"`
 	// AutoraterConfig: Optional. Autorater config used for evaluation. Not
 	// applicable for predefined metrics (PredefinedMetricSpec); the server uses
@@ -19977,18 +20455,23 @@ func (s GoogleCloudAiplatformV1EvaluationRunDataSource) MarshalJSON() ([]byte, e
 // GoogleCloudAiplatformV1EvaluationRunEvaluationConfig: The Evalution
 // configuration used for the evaluation run.
 type GoogleCloudAiplatformV1EvaluationRunEvaluationConfig struct {
-	// AllowCrossRegionModel: Optional. Allows judge model calls to be made in a
-	// region other than the run location. The service picks the region for each
-	// judge model call as follows: 1. If this flag is true and the model is a
-	// fully-qualified publisher model name
+	// AllowCrossRegionModel: Optional. Allows judge models to be called outside
+	// the data residency jurisdiction of the run location (for example, on the
+	// `global` endpoint). A jurisdiction is the boundary ML processing is
+	// guaranteed to stay in, such as the US for `us-central1`. The service picks
+	// where to call each judge model as follows: 1. Fully-qualified model name
 	// (`projects/{project}/locations/{location}/publishers/{publisher}/models/{mode
-	// l}`), the call is made in `{location}`. 2. If this flag is true and the
-	// model is given by ID only, or is chosen by the service (for example, for
-	// predefined metrics), the call is made in the model family's default
-	// location: `global` for Gemini models, or a fixed regional endpoint for
-	// supported partner models. 3. Otherwise, the call is made in the run
-	// location. Without this flag, the location in a fully-qualified model name is
-	// ignored.
+	// l}` or `projects/{project}/locations/{location}/endpoints/{endpoint}`):
+	// called in `{location}`. If `{location}` is outside the run location's
+	// jurisdiction, this flag must be true or the request fails. 2. Gemini model
+	// given by ID, or chosen by the service (for example, for predefined metrics):
+	// called in the run location. If the model isn't served there, it's called on
+	// the jurisdiction's multi-region endpoint (`us` for `us-*` regions). If it
+	// isn't served in the jurisdiction either, it's called on the `global`
+	// endpoint when this flag is true; otherwise the request fails. 3. Partner
+	// model given by ID: called in the model's default region. If that region is
+	// outside the run location's jurisdiction, this flag must be true or the
+	// request fails.
 	AllowCrossRegionModel bool `json:"allowCrossRegionModel,omitempty"`
 	// AutoraterConfig: Optional. The autorater config for the evaluation run.
 	AutoraterConfig *GoogleCloudAiplatformV1EvaluationRunEvaluationConfigAutoraterConfig `json:"autoraterConfig,omitempty"`
@@ -25257,6 +25740,37 @@ func (s GoogleCloudAiplatformV1FunctionResponseFileData) MarshalJSON() ([]byte, 
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudAiplatformV1FunctionResponseMediaResolution: Media resolution for
+// the input media of a `FunctionResponsePart`.
+type GoogleCloudAiplatformV1FunctionResponseMediaResolution struct {
+	// Level: The tokenization quality used for given media.
+	//
+	// Possible values:
+	//   "MEDIA_RESOLUTION_UNSPECIFIED" - Media resolution has not been set.
+	//   "MEDIA_RESOLUTION_LOW" - Media resolution set to low.
+	//   "MEDIA_RESOLUTION_MEDIUM" - Media resolution set to medium.
+	//   "MEDIA_RESOLUTION_HIGH" - Media resolution set to high.
+	//   "MEDIA_RESOLUTION_ULTRA_HIGH" - Media resolution set to ultra high. This
+	// is for image only.
+	Level string `json:"level,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Level") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Level") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudAiplatformV1FunctionResponseMediaResolution) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudAiplatformV1FunctionResponseMediaResolution
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // GoogleCloudAiplatformV1FunctionResponsePart: A datatype containing media
 // that is part of a `FunctionResponse` message. A `FunctionResponsePart`
 // consists of data which has an associated datatype. A `FunctionResponsePart`
@@ -25265,17 +25779,44 @@ func (s GoogleCloudAiplatformV1FunctionResponseFileData) MarshalJSON() ([]byte, 
 // and subtype of the media if the `inline_data` field is filled with raw
 // bytes.
 type GoogleCloudAiplatformV1FunctionResponsePart struct {
+	// AudioMetadata: Optional. Audio metadata. The metadata should only be
+	// specified while the audio data is presented in inline_data or file_data.
+	AudioMetadata *GoogleCloudAiplatformV1AudioMetadata `json:"audioMetadata,omitempty"`
+	// DocumentMetadata: Optional. Document metadata. The metadata should only be
+	// specified while the document data is presented in inline_data or file_data.
+	DocumentMetadata *GoogleCloudAiplatformV1DocumentMediaMetadata `json:"documentMetadata,omitempty"`
 	// FileData: URI based data.
 	FileData *GoogleCloudAiplatformV1FunctionResponseFileData `json:"fileData,omitempty"`
 	// InlineData: Inline media bytes.
 	InlineData *GoogleCloudAiplatformV1FunctionResponseBlob `json:"inlineData,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "FileData") to
+	// MediaProcessing: Optional. The strategy used by the model to process this
+	// part's media. This field is only meaningful for video parts (`inline_data`
+	// or `file_data` with a video MIME type). Non-video parts ignore this field.
+	//
+	// Possible values:
+	//   "MEDIA_PROCESSING_UNSPECIFIED" - Default value. The model uses its
+	// specific default processing strategy.
+	//   "STATIC" - Fixed-rate frame extraction. The model extracts frames at a
+	// fixed rate and places all of them into the context.
+	//   "AGENTIC" - Model-driven dynamic navigation. The model dynamically
+	// navigates the media. This is recommended for most use cases.
+	MediaProcessing string `json:"mediaProcessing,omitempty"`
+	// MediaResolution: Optional. Media resolution for the input media.
+	MediaResolution *GoogleCloudAiplatformV1FunctionResponseMediaResolution `json:"mediaResolution,omitempty"`
+	// SpreadsheetMetadata: Optional. Spreadsheet metadata. The metadata should
+	// only be specified while the spreadsheet data is presented in inline_data or
+	// file_data.
+	SpreadsheetMetadata *GoogleCloudAiplatformV1SpreadsheetMetadata `json:"spreadsheetMetadata,omitempty"`
+	// VideoMetadata: Optional. Video metadata. The metadata should only be
+	// specified while the video data is presented in inline_data or file_data.
+	VideoMetadata *GoogleCloudAiplatformV1FunctionResponseVideoMetadata `json:"videoMetadata,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AudioMetadata") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "FileData") to include in API
+	// NullFields is a list of field names (e.g. "AudioMetadata") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -25285,6 +25826,59 @@ type GoogleCloudAiplatformV1FunctionResponsePart struct {
 func (s GoogleCloudAiplatformV1FunctionResponsePart) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudAiplatformV1FunctionResponsePart
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudAiplatformV1FunctionResponseVideoMetadata: Metadata describes the
+// input video content of a `FunctionResponsePart`. Set this in
+// `FunctionResponsePart.video_metadata` when `inline_data` or `file_data`
+// contains video to configure static video preprocessing.
+type GoogleCloudAiplatformV1FunctionResponseVideoMetadata struct {
+	// ContentLayers: Optional. Content layers to return. If empty, defaults to
+	// [FRAMES, AUDIO].
+	//
+	// Possible values:
+	//   "CONTENT_LAYER_UNSPECIFIED" - Default value.
+	//   "FRAMES" - Extract video frames.
+	//   "AUDIO" - Extract audio track.
+	//   "TRANSCRIPT" - Extract audio transcript.
+	ContentLayers []string `json:"contentLayers,omitempty"`
+	// EndOffset: Optional. The end offset of the video.
+	EndOffset string `json:"endOffset,omitempty"`
+	// Fps: Optional. The frame rate of the video sent to the model. If not
+	// specified, the default value is 1.0. The valid range is (0.0, 24.0].
+	Fps float64 `json:"fps,omitempty"`
+	// StartOffset: Optional. The start offset of the video.
+	StartOffset string `json:"startOffset,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ContentLayers") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ContentLayers") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudAiplatformV1FunctionResponseVideoMetadata) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudAiplatformV1FunctionResponseVideoMetadata
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *GoogleCloudAiplatformV1FunctionResponseVideoMetadata) UnmarshalJSON(data []byte) error {
+	type NoMethod GoogleCloudAiplatformV1FunctionResponseVideoMetadata
+	var s1 struct {
+		Fps gensupport.JSONFloat64 `json:"fps"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.Fps = float64(s1.Fps)
+	return nil
 }
 
 // GoogleCloudAiplatformV1GatewayConfig: Configuration for a single gateway.
@@ -25845,6 +26439,24 @@ type GoogleCloudAiplatformV1GenerateInstanceRubricsRequest struct {
 	// AgentConfig: Optional. Agent configuration, required for agent-based rubric
 	// generation.
 	AgentConfig *GoogleCloudAiplatformV1EvaluationInstanceDeprecatedAgentConfig `json:"agentConfig,omitempty"`
+	// AllowCrossRegionModel: Optional. Allows judge models to be called outside
+	// the data residency jurisdiction of the request location (for example, on the
+	// `global` endpoint). A jurisdiction is the boundary ML processing is
+	// guaranteed to stay in, such as the US for `us-central1`. The service picks
+	// where to call each judge model as follows: 1. Fully-qualified model name
+	// (`projects/{project}/locations/{location}/publishers/{publisher}/models/{mode
+	// l}` or `projects/{project}/locations/{location}/endpoints/{endpoint}`):
+	// called in `{location}`. If `{location}` is outside the request location's
+	// jurisdiction, this flag must be true or the request fails. 2. Gemini model
+	// given by ID, or chosen by the service (for example, for predefined metrics):
+	// called in the request location. If the model isn't served there, it's called
+	// on the jurisdiction's multi-region endpoint (`us` for `us-*` regions). If it
+	// isn't served in the jurisdiction either, it's called on the `global`
+	// endpoint when this flag is true; otherwise the request fails. 3. Partner
+	// model given by ID: called in the model's default region. If that region is
+	// outside the request location's jurisdiction, this flag must be true or the
+	// request fails.
+	AllowCrossRegionModel bool `json:"allowCrossRegionModel,omitempty"`
 	// Contents: Required. The prompt to generate rubrics from. For single-turn
 	// queries, this is a single instance. For multi-turn queries, this is a
 	// repeated field that contains conversation history + latest request.
@@ -29103,13 +29715,21 @@ func (s GoogleCloudAiplatformV1JiraSourceJiraQueries) MarshalJSON() ([]byte, err
 // GoogleCloudAiplatformV1KeepAliveProbe: Represents the configuration for
 // keep-alive probe. Contains configuration on a specified endpoint that a
 // deployment host should use to keep the container alive based on the probe
-// settings.
+// settings. For `ContainerSpec` or Dockerfile (`SourceCodeSpec.ImageSpec`)
+// deployments, specify `http_get` (and optionally `max_seconds`, which
+// defaults to 900 seconds). For managed `AdkApp` (`agent_framework =
+// "google-adk") deployments (or `SourceCodeSpec.ImageSpec` deployments
+// running `AdkApp`), pass an empty `KeepAliveProbe` (`{}`) to enable the
+// default keep-alive probe with `max_seconds = 3600` (other managed frameworks
+// do not support the default probe).
 type GoogleCloudAiplatformV1KeepAliveProbe struct {
 	// HttpGet: Optional. Specifies the HTTP GET configuration for the probe.
 	HttpGet *GoogleCloudAiplatformV1KeepAliveProbeHttpGet `json:"httpGet,omitempty"`
 	// MaxSeconds: Optional. Specifies the maximum duration (in seconds) to keep
-	// the instance alive via this probe. Can be a maximum of 3600 seconds (1
-	// hour).
+	// the instance alive via this probe after the last request completes. Can be
+	// between 900 and 3600 seconds (15 minutes to 1 hour). Defaults to 900 seconds
+	// when `http_get` is specified, or 3600 seconds when an empty `KeepAliveProbe`
+	// (`{}`) is used.
 	MaxSeconds int64 `json:"maxSeconds,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "HttpGet") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -37812,11 +38432,17 @@ func (s GoogleCloudAiplatformV1PairwiseSummarizationQualitySpec) MarshalJSON() (
 // IANA MIME type identifying the type and subtype of the media if
 // `inline_data` or `file_data` field is filled with raw bytes.
 type GoogleCloudAiplatformV1Part struct {
+	// AudioMetadata: Optional. Audio metadata. The metadata should only be
+	// specified while the audio data is presented in inline_data or file_data.
+	AudioMetadata *GoogleCloudAiplatformV1AudioMetadata `json:"audioMetadata,omitempty"`
 	// AudioTranscription: Optional. Audio (input or output) transcription. This is
 	// only set when this `Part` contains audio data.
 	AudioTranscription *GoogleCloudAiplatformV1AudioTranscription `json:"audioTranscription,omitempty"`
 	// CodeExecutionResult: Optional. The result of executing the ExecutableCode.
 	CodeExecutionResult *GoogleCloudAiplatformV1CodeExecutionResult `json:"codeExecutionResult,omitempty"`
+	// DocumentMetadata: Optional. Document metadata. The metadata should only be
+	// specified while the document data is presented in inline_data or file_data.
+	DocumentMetadata *GoogleCloudAiplatformV1DocumentMediaMetadata `json:"documentMetadata,omitempty"`
 	// ExecutableCode: Optional. Code generated by the model that is intended to be
 	// executed.
 	ExecutableCode *GoogleCloudAiplatformV1ExecutableCode `json:"executableCode,omitempty"`
@@ -37833,6 +38459,18 @@ type GoogleCloudAiplatformV1Part struct {
 	// InlineData: Optional. The inline data content of the part. This can be used
 	// to include images, audio, or video in a request.
 	InlineData *GoogleCloudAiplatformV1Blob `json:"inlineData,omitempty"`
+	// MediaProcessing: Optional. The strategy used by the model to process this
+	// part's media. This field is only meaningful for video parts (`inline_data`
+	// or `file_data` with a video MIME type). Non-video parts ignore this field.
+	//
+	// Possible values:
+	//   "MEDIA_PROCESSING_UNSPECIFIED" - Default value. The model uses its
+	// specific default processing strategy.
+	//   "STATIC" - Fixed-rate frame extraction. The model extracts frames at a
+	// fixed rate and places all of them into the context.
+	//   "AGENTIC" - Model-driven dynamic navigation. The model dynamically
+	// navigates the media. This is recommended for most use cases.
+	MediaProcessing string `json:"mediaProcessing,omitempty"`
 	// MediaResolution: per part media resolution. Media resolution for the input
 	// media.
 	MediaResolution *GoogleCloudAiplatformV1PartMediaResolution `json:"mediaResolution,omitempty"`
@@ -37840,6 +38478,10 @@ type GoogleCloudAiplatformV1Part struct {
 	// Daikon speaker/style). May be set alongside `text` to attach speaker and
 	// style information to a text part.
 	SpeechMetadata *GoogleCloudAiplatformV1SpeechMetadata `json:"speechMetadata,omitempty"`
+	// SpreadsheetMetadata: Optional. Spreadsheet metadata. The metadata should
+	// only be specified while the spreadsheet data is presented in inline_data or
+	// file_data.
+	SpreadsheetMetadata *GoogleCloudAiplatformV1SpreadsheetMetadata `json:"spreadsheetMetadata,omitempty"`
 	// Text: Optional. The text content of the part. When sent from the VSCode
 	// Gemini Code Assist extension, references to @mentioned items will be
 	// converted to markdown boldface text. For example `@my-repo` will be
@@ -37862,15 +38504,15 @@ type GoogleCloudAiplatformV1Part struct {
 	// VideoMetadata: Optional. Video metadata. The metadata should only be
 	// specified while the video data is presented in inline_data or file_data.
 	VideoMetadata *GoogleCloudAiplatformV1VideoMetadata `json:"videoMetadata,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "AudioTranscription") to
+	// ForceSendFields is a list of field names (e.g. "AudioMetadata") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "AudioTranscription") to include
-	// in API requests with the JSON null value. By default, fields with empty
-	// values are omitted from API requests. See
+	// NullFields is a list of field names (e.g. "AudioMetadata") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
 	NullFields []string `json:"-"`
 }
@@ -42789,7 +43431,7 @@ func (s GoogleCloudAiplatformV1ReasoningEngineContextSpecMemoryBankConfigTtlConf
 type GoogleCloudAiplatformV1ReasoningEngineSpec struct {
 	// AgentFramework: Optional. The OSS agent framework used to develop the agent.
 	// Currently supported values: "google-adk", "langchain", "langgraph", "ag2",
-	// "llama-index", "custom".
+	// "llama-index", "custom", "claude-sdk", "openai-sdk".
 	AgentFramework string `json:"agentFramework,omitempty"`
 	// BuildSpec: Optional. Configuration for building container image.
 	BuildSpec *GoogleCloudAiplatformV1ReasoningEngineSpecBuildSpec `json:"buildSpec,omitempty"`
@@ -42804,28 +43446,49 @@ type GoogleCloudAiplatformV1ReasoningEngineSpec struct {
 	DeploymentSpec *GoogleCloudAiplatformV1ReasoningEngineSpecDeploymentSpec `json:"deploymentSpec,omitempty"`
 	// EffectiveIdentity: Output only. The identity to use for the Reasoning
 	// Engine. It can contain one of the following values: *
-	// service-{project}@gcp-sa-aiplatform-re.googleapis.com (for SERVICE_AGENT
-	// identity type) * {name}@{project}.gserviceaccount.com (for SERVICE_ACCOUNT
-	// identity type) *
-	// agents.global.{org}.system.id.goog/resources/aiplatform/projects/{project}/lo
-	// cations/{location}/reasoningEngines/{reasoning_engine} (for AGENT_IDENTITY
-	// identity type)
+	// service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com (for
+	// the default service agent when `identity_type` is
+	// `IDENTITY_TYPE_UNSPECIFIED` or `SERVICE_ACCOUNT` and `service_account` is
+	// not set) * {name}@{project}.iam.gserviceaccount.com (for a custom
+	// `service_account` when `identity_type` is `IDENTITY_TYPE_UNSPECIFIED` or
+	// `SERVICE_ACCOUNT`) *
+	// agents.global.org-{org}.system.id.goog/resources/aiplatform/projects/{project
+	// }/locations/{location}/reasoningEngines/{reasoning_engine} (or
+	// `agents.global.proj-{project_number}.system.id.goog/...` for org-less
+	// projects; for `AGENT_IDENTITY` identity type — prepend `principal://` when
+	// used in IAM policy bindings)
 	EffectiveIdentity string `json:"effectiveIdentity,omitempty"`
 	// IdentityType: Optional. The identity type to use for the Reasoning Engine.
 	// If not specified, the `service_account` field will be used if set, otherwise
 	// the default Vertex AI Reasoning Engine Service Agent in the project will be
-	// used.
+	// used. WARNING: The default Vertex AI Reasoning Engine Service Agent
+	// (`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`) is
+	// shared across all Reasoning Engines in the project that do not specify an
+	// isolated identity or custom service account. Any permissions or secrets
+	// granted to it can be accessed by any principal permitted to deploy or update
+	// agents in the project (even without using `secret_env`, by calling APIs
+	// directly from agent code). Prefer `AGENT_IDENTITY` (and restrict
+	// `aiplatform.reasoningEngines.update` permissions on the engine) or a
+	// dedicated custom `service_account` when granting access to sensitive
+	// resources such as Secret Manager secrets.
 	//
 	// Possible values:
 	//   "IDENTITY_TYPE_UNSPECIFIED" - Default value. Use a custom service account
 	// if the `service_account` field is set, otherwise use the default Vertex AI
 	// Reasoning Engine Service Agent in the project. Same behavior as
-	// SERVICE_ACCOUNT.
+	// `SERVICE_ACCOUNT`. WARNING: The default service agent is shared across all
+	// Reasoning Engines in the project that do not specify an isolated identity or
+	// custom service account; see `identity_type` for security guidance.
 	//   "SERVICE_ACCOUNT" - Use a custom service account if the `service_account`
 	// field is set, otherwise use the default Vertex AI Reasoning Engine Service
-	// Agent in the project.
+	// Agent in the project. WARNING: The default service agent is shared across
+	// all Reasoning Engines in the project that do not specify an isolated
+	// identity or custom service account; see `identity_type` for security
+	// guidance.
 	//   "AGENT_IDENTITY" - Use Agent Identity. The `service_account` field must
-	// not be set.
+	// not be set. Restrict `aiplatform.reasoningEngines.update` permissions on the
+	// engine because any principal permitted to update it can run code as its
+	// identity.
 	IdentityType string `json:"identityType,omitempty"`
 	// PackageSpec: Optional. User provided package spec of the ReasoningEngine.
 	// Ignored when users directly specify a deployment image through
@@ -42836,8 +43499,19 @@ type GoogleCloudAiplatformV1ReasoningEngineSpec struct {
 	// ServiceAccount: Optional. The service account that the Reasoning Engine
 	// artifact runs as. It should have "roles/storage.objectViewer" for reading
 	// the user project's Cloud Storage and "roles/aiplatform.user" for using
-	// Vertex extensions. If not specified, the Vertex AI Reasoning Engine Service
-	// Agent in the project will be used.
+	// Vertex extensions. If not specified and `identity_type` is not
+	// `AGENT_IDENTITY`, the default Vertex AI Reasoning Engine Service Agent in
+	// the project will be used. WARNING: The default Vertex AI Reasoning Engine
+	// Service Agent
+	// (`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`) is
+	// shared across all Reasoning Engines in the project that do not specify an
+	// isolated identity or custom service account. Any permissions or secrets
+	// granted to it can be accessed by any principal permitted to deploy or update
+	// agents in the project (even without using `secret_env`, by calling APIs
+	// directly from agent code). For sensitive resources such as Secret Manager
+	// secrets, use `identity_type = AGENT_IDENTITY` (restricting
+	// `aiplatform.reasoningEngines.update` access to that engine) or a dedicated
+	// custom `service_account`.
 	ServiceAccount string `json:"serviceAccount,omitempty"`
 	// SourceCodeSpec: Deploy from source code files with a defined entrypoint.
 	SourceCodeSpec *GoogleCloudAiplatformV1ReasoningEngineSpecSourceCodeSpec `json:"sourceCodeSpec,omitempty"`
@@ -42934,7 +43608,11 @@ type GoogleCloudAiplatformV1ReasoningEngineSpecDeploymentSpec struct {
 	Env []*GoogleCloudAiplatformV1EnvVar `json:"env,omitempty"`
 	// KeepAliveProbe: Optional. Specifies the configuration for keep-alive probe.
 	// Contains configuration on a specified endpoint that a deployment host should
-	// use to keep the container alive based on the probe settings.
+	// use to keep the container alive based on the probe settings. Pass an empty
+	// message (`{}`) to use the default keep-alive probe (`max_seconds = 3600`),
+	// which is supported for `AdkApp` (`agent_framework = "google-adk")
+	// deployments. Custom `http_get` and `max_seconds` settings are only supported
+	// when deploying via `ContainerSpec` or `SourceCodeSpec.ImageSpec`.
 	KeepAliveProbe *GoogleCloudAiplatformV1KeepAliveProbe `json:"keepAliveProbe,omitempty"`
 	// MaxInstances: Optional. The maximum number of application instances that can
 	// be launched to handle increased traffic. Defaults to 100. Range: [1, 1000].
@@ -42954,9 +43632,28 @@ type GoogleCloudAiplatformV1ReasoningEngineSpecDeploymentSpec struct {
 	// https://cloud.google.com/run/docs/configuring/memory-limits
 	ResourceLimits map[string]string `json:"resourceLimits,omitempty"`
 	// SecretEnv: Optional. Environment variables where the value is a secret in
-	// Cloud Secret Manager. To use this feature, add 'Secret Manager Secret
-	// Accessor' role (roles/secretmanager.secretAccessor) to AI Platform Reasoning
-	// Engine Service Agent.
+	// Secret Manager. Secrets must be global secrets in the same project as the
+	// Reasoning Engine. At startup (and during deployment validation for
+	// service-account-based deployments), the Reasoning Engine accesses the
+	// referenced secrets using its configured runtime identity. Grant the Secret
+	// Manager Secret Accessor role (`roles/secretmanager.secretAccessor`) on the
+	// specific secret to an isolated per-agent identity (`identity_type =
+	// AGENT_IDENTITY`) or a dedicated custom `service_account`. When using
+	// `AGENT_IDENTITY`, create the Reasoning Engine first without `secret_env`,
+	// grant access to its provisioned agent identity (prepend `principal://` to
+	// the `effective_identity` value returned by the SDK/CLI, e.g.,
+	// `principal://agents.global...`), and then update the Reasoning Engine to add
+	// `secret_env`. WARNING: Avoid granting secret access to the default Vertex AI
+	// Reasoning Engine Service Agent
+	// (`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`).
+	// That service agent is shared across all Reasoning Engines in the project
+	// that do not specify an isolated identity or custom service account, so any
+	// principal with permission to deploy or update agents in the project can
+	// access secrets granted to it (including without `secret_env`, by calling
+	// Secret Manager directly from agent code). Note also that any principal with
+	// `aiplatform.reasoningEngines.update` permission on an `AGENT_IDENTITY`
+	// engine can run code as that agent's identity; restrict update permissions
+	// accordingly.
 	SecretEnv []*GoogleCloudAiplatformV1SecretEnvVar `json:"secretEnv,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AgentGatewayConfig") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -54163,6 +54860,45 @@ func (s GoogleCloudAiplatformV1SpeechMetadata) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudAiplatformV1SpreadsheetMetadata: Metadata describes the input
+// spreadsheet content. Set this in `Part.spreadsheet_metadata` or
+// `FunctionResponsePart.spreadsheet_metadata` when `inline_data` or
+// `file_data` contains a spreadsheet to configure static spreadsheet
+// preprocessing.
+type GoogleCloudAiplatformV1SpreadsheetMetadata struct {
+	// ContentLayers: Optional. Content layers to return. If empty, defaults to
+	// [DATA, FORMULAS] when SpreadsheetMetadata is set.
+	//
+	// Possible values:
+	//   "CONTENT_LAYER_UNSPECIFIED" - Default value.
+	//   "DATA" - Cell values, merges, and formats.
+	//   "FORMULAS" - Formula expressions and their computed results.
+	//   "VISUAL" - A rendered image of the sheet.
+	ContentLayers []string `json:"contentLayers,omitempty"`
+	// SheetIndex: Optional. The 1-indexed index of the sheet to extract, in
+	// workbook order. If not set, all sheets are extracted.
+	SheetIndex int64 `json:"sheetIndex,omitempty"`
+	// VisibleCells: Optional. The range of cells to extract, in A1 notation (e.g.
+	// "A1:D10"). If not set, the full occupied area of the sheet is used.
+	VisibleCells string `json:"visibleCells,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ContentLayers") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ContentLayers") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudAiplatformV1SpreadsheetMetadata) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudAiplatformV1SpreadsheetMetadata
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // GoogleCloudAiplatformV1StartNotebookRuntimeOperationMetadata: Metadata
 // information for NotebookService.StartNotebookRuntime.
 type GoogleCloudAiplatformV1StartNotebookRuntimeOperationMetadata struct {
@@ -60259,6 +60995,15 @@ func (s GoogleCloudAiplatformV1VertexRagStoreRagResource) MarshalJSON() ([]byte,
 // GoogleCloudAiplatformV1VideoMetadata: Provides metadata for a video,
 // including the start and end offsets for clipping and the frame rate.
 type GoogleCloudAiplatformV1VideoMetadata struct {
+	// ContentLayers: Optional. Content layers to return. If empty, defaults to
+	// [FRAMES, AUDIO].
+	//
+	// Possible values:
+	//   "CONTENT_LAYER_UNSPECIFIED" - Default value.
+	//   "FRAMES" - Extract video frames.
+	//   "AUDIO" - Extract audio track.
+	//   "TRANSCRIPT" - Extract audio transcript.
+	ContentLayers []string `json:"contentLayers,omitempty"`
 	// EndOffset: Optional. The end offset of the video.
 	EndOffset string `json:"endOffset,omitempty"`
 	// Fps: Optional. The frame rate of the video sent to the model. If not
@@ -60266,13 +61011,13 @@ type GoogleCloudAiplatformV1VideoMetadata struct {
 	Fps float64 `json:"fps,omitempty"`
 	// StartOffset: Optional. The start offset of the video.
 	StartOffset string `json:"startOffset,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "EndOffset") to
+	// ForceSendFields is a list of field names (e.g. "ContentLayers") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "EndOffset") to include in API
+	// NullFields is a list of field names (e.g. "ContentLayers") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -60882,6 +61627,105 @@ type GoogleIamV1TestIamPermissionsResponse struct {
 
 func (s GoogleIamV1TestIamPermissionsResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleIamV1TestIamPermissionsResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleLearningVertexApiInteractionsV1CreateVoiceHttpTranscoderRequest:
+// Request for creating a voice.
+type GoogleLearningVertexApiInteractionsV1CreateVoiceHttpTranscoderRequest struct {
+	// HttpBody: Required. The request body containing the `CreateVoiceRequest`
+	// payload.
+	HttpBody *GoogleApiHttpBody `json:"httpBody,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "HttpBody") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "HttpBody") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleLearningVertexApiInteractionsV1CreateVoiceHttpTranscoderRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleLearningVertexApiInteractionsV1CreateVoiceHttpTranscoderRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleLearningVertexApiInteractionsV1CreateVoiceRequest: Request for
+// creating a voice.
+type GoogleLearningVertexApiInteractionsV1CreateVoiceRequest struct {
+	// Store: Optional. Whether the created voice is persisted and managed by
+	// Google. * When `true`, Google stores the voice and returns `Voice.id` (for
+	// example, `voice_abc123def456`), which you can get, list, and delete, and
+	// reference by ID in synthesis requests. Stored voices expire after 1 year of
+	// inactivity; using a stored voice in speech synthesis or as a `base_voice`
+	// when creating another voice extends its `expire_time`. Projects are subject
+	// to a maximum active stored voice quota; exceeding the quota returns
+	// `RESOURCE_EXHAUSTED`. * When `false` (default), the voice is not stored by
+	// Google and `Voice.key` (for example, `voicekey_...`) is returned for
+	// client-side storage and synthesis. Optional discovery metadata fields on
+	// `voice` are not persisted or returned when `store` is `false`. * Required to
+	// be `true` when `voice.type` is "prompted" (otherwise fails with
+	// `INVALID_ARGUMENT`).
+	Store bool `json:"store,omitempty"`
+	// Voice: Required. The voice to create. `voice.model` is optional; if omitted,
+	// the service selects the default voice creation model. Output-only fields on
+	// `Voice` (`id`, `key`, `expire_time`, `usage`) are ignored if set.
+	Voice *GenaiVertexV1Voice `json:"voice,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Store") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Store") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleLearningVertexApiInteractionsV1CreateVoiceRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleLearningVertexApiInteractionsV1CreateVoiceRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleLearningVertexApiInteractionsV1DeleteVoiceResponse: Response for
+// deleting a voice.
+type GoogleLearningVertexApiInteractionsV1DeleteVoiceResponse struct {
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+}
+
+// GoogleLearningVertexApiInteractionsV1ListVoicesResponse: Response for
+// listing voices.
+type GoogleLearningVertexApiInteractionsV1ListVoicesResponse struct {
+	// NextPageToken: A token that can be sent as `page_token` to retrieve the next
+	// page. If empty, there are no subsequent pages.
+	NextPageToken string `json:"nextPageToken,omitempty"`
+	// Voices: The voices from the specified collection.
+	Voices []*GenaiVertexV1Voice `json:"voices,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "NextPageToken") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "NextPageToken") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleLearningVertexApiInteractionsV1ListVoicesResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleLearningVertexApiInteractionsV1ListVoicesResponse
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -138518,9 +139362,8 @@ type ProjectsLocationsMonitoredAgentsClearTrainingDataCall struct {
 // `projects/{project}/locations/{location}/monitoredAgents/-` This is the
 // on-demand data-deletion path for customers who have deleted the underlying
 // logs / observability data a model was trained on. It deletes only the
-// derived model artifacts in the tenant project (it does NOT delete the scope,
-// tenant project, or monitoring). To stop monitoring an agent entirely,
-// disable it via DisableMonitoredAgent. See go/aad-clear-training-data.
+// derived model artifacts (it does NOT delete the scope or stop monitoring).
+// To stop monitoring an agent entirely, disable it via DisableMonitoredAgent.
 //
 //   - name: The MonitoredAgent whose trained model artifacts to purge. Use the
 //     `-` wildcard agent segment to purge every MonitoredAgent in the scope.
@@ -181676,6 +182519,557 @@ func (c *ProjectsLocationsTuningJobsOperationsWaitCall) Do(opts ...googleapi.Cal
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "aiplatform.projects.locations.tuningJobs.operations.wait", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
+}
+
+type ProjectsLocationsVoicesCreateCall struct {
+	s                                                       *Service
+	parent                                                  string
+	googlelearningvertexapiinteractionsv1createvoicerequest *GoogleLearningVertexApiInteractionsV1CreateVoiceRequest
+	urlParams_                                              gensupport.URLParams
+	ctx_                                                    context.Context
+	header_                                                 http.Header
+}
+
+// Create: Creates a custom voice from a natural-language prompt
+// (`VOICE_TYPE_PROMPTED`) or from reference and consent audio recordings
+// (`VOICE_TYPE_REPLICATED`).
+//
+//   - parent: The parent resource where this voice will be created. Format:
+//     `projects/{project}/locations/{location}` Supported only by the Vertex
+//     API.
+func (r *ProjectsLocationsVoicesService) Create(parent string, googlelearningvertexapiinteractionsv1createvoicerequest *GoogleLearningVertexApiInteractionsV1CreateVoiceRequest) *ProjectsLocationsVoicesCreateCall {
+	c := &ProjectsLocationsVoicesCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.googlelearningvertexapiinteractionsv1createvoicerequest = googlelearningvertexapiinteractionsv1createvoicerequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsVoicesCreateCall) Fields(s ...googleapi.Field) *ProjectsLocationsVoicesCreateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsVoicesCreateCall) Context(ctx context.Context) *ProjectsLocationsVoicesCreateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsVoicesCreateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsVoicesCreateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.googlelearningvertexapiinteractionsv1createvoicerequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+parent}/voices:create")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "aiplatform.projects.locations.voices.create", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "aiplatform.projects.locations.voices.create" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GenaiVertexV1Voice.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to
+// check whether the returned error was because http.StatusNotModified was
+// returned.
+func (c *ProjectsLocationsVoicesCreateCall) Do(opts ...googleapi.CallOption) (*GenaiVertexV1Voice, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GenaiVertexV1Voice{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "aiplatform.projects.locations.voices.create", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsVoicesDeleteCall struct {
+	s          *Service
+	name       string
+	urlParams_ gensupport.URLParams
+	ctx_       context.Context
+	header_    http.Header
+}
+
+// Delete: Deletes a custom stored voice (`store = true`) by resource name.
+// Prebuilt catalog voices ("prebuilt") cannot be deleted.
+//
+//   - name: The resource name of the custom stored voice to delete (for example,
+//     `voices/voice_abc123def456`).
+func (r *ProjectsLocationsVoicesService) Delete(name string) *ProjectsLocationsVoicesDeleteCall {
+	c := &ProjectsLocationsVoicesDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsVoicesDeleteCall) Fields(s ...googleapi.Field) *ProjectsLocationsVoicesDeleteCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsVoicesDeleteCall) Context(ctx context.Context) *ProjectsLocationsVoicesDeleteCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsVoicesDeleteCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsVoicesDeleteCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}:delete")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("DELETE", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "aiplatform.projects.locations.voices.delete", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "aiplatform.projects.locations.voices.delete" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleLearningVertexApiInteractionsV1DeleteVoiceResponse.ServerResponse.Head
+// er or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsVoicesDeleteCall) Do(opts ...googleapi.CallOption) (*GoogleLearningVertexApiInteractionsV1DeleteVoiceResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleLearningVertexApiInteractionsV1DeleteVoiceResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "aiplatform.projects.locations.voices.delete", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsVoicesGetCall struct {
+	s            *Service
+	name         string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// Get: Gets a custom stored voice (`store = true`) by resource name. Prebuilt
+// catalog voices (`VOICE_TYPE_PREBUILT`) can't be retrieved this way; list
+// voices instead.
+//
+//   - name: The resource name of the custom stored voice to retrieve (for
+//     example, `voices/voice_abc123def456`).
+func (r *ProjectsLocationsVoicesService) Get(name string) *ProjectsLocationsVoicesGetCall {
+	c := &ProjectsLocationsVoicesGetCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsVoicesGetCall) Fields(s ...googleapi.Field) *ProjectsLocationsVoicesGetCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsVoicesGetCall) IfNoneMatch(entityTag string) *ProjectsLocationsVoicesGetCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsVoicesGetCall) Context(ctx context.Context) *ProjectsLocationsVoicesGetCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsVoicesGetCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsVoicesGetCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}:get")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "aiplatform.projects.locations.voices.get", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "aiplatform.projects.locations.voices.get" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GenaiVertexV1Voice.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to
+// check whether the returned error was because http.StatusNotModified was
+// returned.
+func (c *ProjectsLocationsVoicesGetCall) Do(opts ...googleapi.CallOption) (*GenaiVertexV1Voice, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GenaiVertexV1Voice{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "aiplatform.projects.locations.voices.get", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsVoicesListCall struct {
+	s            *Service
+	parent       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// List: Lists custom stored voices owned by the caller as well as prebuilt
+// system voices from Google's voice catalog.
+//
+//   - parent: The parent that owns this collection of voices. Format:
+//     `projects/{project}/locations/{location}` Supported only by the Vertex
+//     API.
+func (r *ProjectsLocationsVoicesService) List(parent string) *ProjectsLocationsVoicesListCall {
+	c := &ProjectsLocationsVoicesListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	return c
+}
+
+// Accent sets the optional parameter "accent": Filter by accent description
+// (e.g. "American", "British"). Case-insensitive exact match. If multiple
+// values are specified, matches voices with any of the specified accents (OR).
+func (c *ProjectsLocationsVoicesListCall) Accent(accent ...string) *ProjectsLocationsVoicesListCall {
+	c.urlParams_.SetMulti("accent", append([]string{}, accent...))
+	return c
+}
+
+// Context sets the optional parameter "context": Filter by intended context or
+// domain (e.g. "News, Commercial"). Case-insensitive exact match. If multiple
+// values are specified, matches voices with any of the specified contexts
+// (OR).
+func (c *ProjectsLocationsVoicesListCall) Context(context ...string) *ProjectsLocationsVoicesListCall {
+	c.urlParams_.SetMulti("context", append([]string{}, context...))
+	return c
+}
+
+// Gender sets the optional parameter "gender": Filter by gender presentation
+// (e.g. "female", "male", "neutral"). Case-insensitive exact match. If
+// multiple values are specified, matches voices with any of the specified
+// genders (OR).
+func (c *ProjectsLocationsVoicesListCall) Gender(gender ...string) *ProjectsLocationsVoicesListCall {
+	c.urlParams_.SetMulti("gender", append([]string{}, gender...))
+	return c
+}
+
+// LanguageCode sets the optional parameter "languageCode": Filter by BCP-47
+// language code (e.g. "en-US"). Case-insensitive exact match. If multiple
+// values are specified, matches voices with any of the specified language
+// codes (OR).
+func (c *ProjectsLocationsVoicesListCall) LanguageCode(languageCode ...string) *ProjectsLocationsVoicesListCall {
+	c.urlParams_.SetMulti("languageCode", append([]string{}, languageCode...))
+	return c
+}
+
+// PageSize sets the optional parameter "pageSize": The maximum number of
+// voices to return per page. The service may return fewer than this value. If
+// unspecified, at most 50 voices are returned. The maximum value is 1000;
+// values above 1000 are coerced to 1000.
+func (c *ProjectsLocationsVoicesListCall) PageSize(pageSize int64) *ProjectsLocationsVoicesListCall {
+	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
+	return c
+}
+
+// PageToken sets the optional parameter "pageToken": A page token, received
+// from a previous call to list voices. Provide this to retrieve the subsequent
+// page. When paginating, all filter query parameters (`language_code`,
+// `region_code`, `accent`, `persona`, `context`, `gender`, `pitch`, `type`,
+// and `search`) must match the call that returned this token; otherwise the
+// request fails with `INVALID_ARGUMENT`. `page_size` may change between pages.
+func (c *ProjectsLocationsVoicesListCall) PageToken(pageToken string) *ProjectsLocationsVoicesListCall {
+	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// Persona sets the optional parameter "persona": Filter by vocal persona (e.g.
+// "Warm, Friendly"). Case-insensitive exact match. If multiple values are
+// specified, matches voices with any of the specified personas (OR).
+func (c *ProjectsLocationsVoicesListCall) Persona(persona ...string) *ProjectsLocationsVoicesListCall {
+	c.urlParams_.SetMulti("persona", append([]string{}, persona...))
+	return c
+}
+
+// Pitch sets the optional parameter "pitch": Filter by vocal pitch. Accepts
+// "low", "medium", "high" (case-insensitive). If multiple values are
+// specified, matches voices with any of the specified pitches (OR).
+func (c *ProjectsLocationsVoicesListCall) Pitch(pitch ...string) *ProjectsLocationsVoicesListCall {
+	c.urlParams_.SetMulti("pitch", append([]string{}, pitch...))
+	return c
+}
+
+// RegionCode sets the optional parameter "regionCode": Filter by ISO 3166-1
+// alpha-2 or UN M.49 region code (e.g. "US", "001"). Case-insensitive exact
+// match. If multiple values are specified, matches voices with any of the
+// specified region codes (OR).
+func (c *ProjectsLocationsVoicesListCall) RegionCode(regionCode ...string) *ProjectsLocationsVoicesListCall {
+	c.urlParams_.SetMulti("regionCode", append([]string{}, regionCode...))
+	return c
+}
+
+// Search sets the optional parameter "search": Free-text substring search
+// query matched case-insensitively against both `display_name` and
+// `description`. Maximum 2048 bytes.
+func (c *ProjectsLocationsVoicesListCall) Search(search string) *ProjectsLocationsVoicesListCall {
+	c.urlParams_.Set("search", search)
+	return c
+}
+
+// Type sets the optional parameter "type": Filter by voice type. Accepts
+// "prebuilt", "replicated", "prompted" (case-insensitive). If multiple
+// values are specified, matches voices with any of the specified types (OR).
+func (c *ProjectsLocationsVoicesListCall) Type(type_ ...string) *ProjectsLocationsVoicesListCall {
+	c.urlParams_.SetMulti("type", append([]string{}, type_...))
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsVoicesListCall) Fields(s ...googleapi.Field) *ProjectsLocationsVoicesListCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsVoicesListCall) IfNoneMatch(entityTag string) *ProjectsLocationsVoicesListCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsVoicesListCall) Context(ctx context.Context) *ProjectsLocationsVoicesListCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsVoicesListCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsVoicesListCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+parent}/voices:list")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "aiplatform.projects.locations.voices.list", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "aiplatform.projects.locations.voices.list" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleLearningVertexApiInteractionsV1ListVoicesResponse.ServerResponse.Heade
+// r or (if a response was returned at all) in error.(*googleapi.Error).Header.
+// Use googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsVoicesListCall) Do(opts ...googleapi.CallOption) (*GoogleLearningVertexApiInteractionsV1ListVoicesResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleLearningVertexApiInteractionsV1ListVoicesResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "aiplatform.projects.locations.voices.list", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+// Pages invokes f for each page of results.
+// A non-nil error returned from f will halt the iteration.
+// The provided context supersedes any context provided to the Context method.
+func (c *ProjectsLocationsVoicesListCall) Pages(ctx context.Context, f func(*GoogleLearningVertexApiInteractionsV1ListVoicesResponse) error) error {
+	c.ctx_ = ctx
+	defer c.PageToken(c.urlParams_.Get("pageToken"))
+	for {
+		x, err := c.Do()
+		if err != nil {
+			return err
+		}
+		if err := f(x); err != nil {
+			return err
+		}
+		if x.NextPageToken == "" {
+			return nil
+		}
+		c.PageToken(x.NextPageToken)
+	}
 }
 
 type PublishersModelsComputeTokensCall struct {

@@ -787,6 +787,30 @@ func (s Expr) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// FailoverEvent: Describes the most recent failover operation on a
+// reservation, including one that is still in progress.
+type FailoverEvent struct {
+	// SoftFailoverStatus: Output only. Status of the most recent soft failover.
+	// Retained after completion until the next failover operation overwrites it.
+	SoftFailoverStatus *SoftFailoverStatus `json:"softFailoverStatus,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "SoftFailoverStatus") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "SoftFailoverStatus") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s FailoverEvent) MarshalJSON() ([]byte, error) {
+	type NoMethod FailoverEvent
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // FailoverReservationRequest: The request for
 // ReservationService.FailoverReservation.
 type FailoverReservationRequest struct {
@@ -1155,6 +1179,9 @@ type Reservation struct {
 	//   "ENTERPRISE" - Enterprise edition.
 	//   "ENTERPRISE_PLUS" - Enterprise Plus edition.
 	Edition string `json:"edition,omitempty"`
+	// FailoverEvent: Output only. Information about the most recent failover
+	// operation on this reservation.
+	FailoverEvent *FailoverEvent `json:"failoverEvent,omitempty"`
 	// IgnoreIdleSlots: Optional. If false, any query or pipeline job using this
 	// reservation will use idle slots from other reservations within the same
 	// admin project. If true, a query or pipeline job using this reservation will
@@ -1485,6 +1512,44 @@ type SetIamPolicyRequest struct {
 
 func (s SetIamPolicyRequest) MarshalJSON() ([]byte, error) {
 	type NoMethod SetIamPolicyRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// SoftFailoverStatus: Status of a soft failover operation on a reservation.
+type SoftFailoverStatus struct {
+	// CurrentState: Output only. The current stage of the soft failover.
+	//
+	// Possible values:
+	//   "STATE_UNSPECIFIED" - Default value. This value is unused.
+	//   "INITIATING_FAILOVER" - The failover has been initiated and is being
+	// processed.
+	//   "REPLICATING_DATASET" - Datasets are being replicated to the new primary.
+	// This is typically the longest stage; its duration depends on the volume of
+	// data.
+	//   "ACTIVATING_RESERVATION" - The current secondary reservation is being
+	// promoted to new primary.
+	//   "UPDATING_ROUTING" - Query routing is being switched to the new primary.
+	//   "FINALIZING_FAILOVER" - The last stage of the soft failover process.
+	//   "COMPLETED" - The failover completed successfully.
+	CurrentState string `json:"currentState,omitempty"`
+	// LastStateChangeTime: Output only. The time at which the reservation entered
+	// the current stage.
+	LastStateChangeTime string `json:"lastStateChangeTime,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CurrentState") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CurrentState") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s SoftFailoverStatus) MarshalJSON() ([]byte, error) {
+	type NoMethod SoftFailoverStatus
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -5503,8 +5568,8 @@ type ProjectsLocationsReservationsAssignmentsPatchCall struct {
 	header_    http.Header
 }
 
-// Patch: Updates an existing assignment. Only the `priority` field can be
-// updated.
+// Patch: Updates an existing assignment. You can update only the
+// `scheduling_policy` field on scheduling policy assignments.
 //
 //   - name: Output only. Name of the resource. E.g.:
 //     `projects/myproject/locations/US/reservations/team1-prod/assignments/123`.

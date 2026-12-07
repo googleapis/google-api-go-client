@@ -1394,7 +1394,9 @@ type ComputeEngineTargetDefaults struct {
 	// SecureBoot: Defines whether the instance has Secure Boot enabled. This can
 	// be set to true only if the VM boot option is EFI.
 	SecureBoot bool `json:"secureBoot,omitempty"`
-	// ServiceAccount: Optional. The service account to associate the VM with.
+	// ServiceAccount: Optional. The service account to associate the VM with. The
+	// caller must have the `iam.serviceAccounts.actAs` permission on this service
+	// account.
 	ServiceAccount string `json:"serviceAccount,omitempty"`
 	// StoragePool: Optional. If specified this will be the storage pool in which
 	// the disk is created. This is the full path of the storage pool resource, for
@@ -1516,7 +1518,9 @@ type ComputeEngineTargetDetails struct {
 	// SecureBoot: Defines whether the instance has Secure Boot enabled. This can
 	// be set to true only if the VM boot option is EFI.
 	SecureBoot bool `json:"secureBoot,omitempty"`
-	// ServiceAccount: The service account to associate the VM with.
+	// ServiceAccount: The service account to associate the VM with. The caller
+	// must have the `iam.serviceAccounts.actAs` permission on this service
+	// account.
 	ServiceAccount string `json:"serviceAccount,omitempty"`
 	// StoragePool: Optional. The storage pool used for the VM disks. If specified
 	// this will be the storage pool in which the disk is created. This is the full
@@ -2138,7 +2142,9 @@ type DisksMigrationVmTargetDefaults struct {
 	// SecureBoot: Optional. Defines whether the instance has Secure Boot enabled.
 	// This can be set to true only if the VM boot option is EFI.
 	SecureBoot bool `json:"secureBoot,omitempty"`
-	// ServiceAccount: Optional. The service account to associate the VM with.
+	// ServiceAccount: Optional. The service account to associate the VM with. The
+	// caller must have the `iam.serviceAccounts.actAs` permission on this service
+	// account.
 	ServiceAccount string `json:"serviceAccount,omitempty"`
 	// VmName: Required. The name of the VM to create.
 	VmName string `json:"vmName,omitempty"`
@@ -3159,7 +3165,8 @@ type MachineImageTargetDetails struct {
 	// OS adaptation process.
 	OsAdaptationParameters *ImageImportOsAdaptationParameters `json:"osAdaptationParameters,omitempty"`
 	// ServiceAccount: Optional. The service account to assign to the instance
-	// created by the machine image.
+	// created by the machine image. The caller must have the
+	// `iam.serviceAccounts.actAs` permission on this service account.
 	ServiceAccount *ServiceAccount `json:"serviceAccount,omitempty"`
 	// ShieldedInstanceConfig: Optional. Shielded instance configuration.
 	ShieldedInstanceConfig *ShieldedInstanceConfig `json:"shieldedInstanceConfig,omitempty"`

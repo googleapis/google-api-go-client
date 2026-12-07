@@ -34,6 +34,11 @@
 //
 // # Other authentication options
 //
+// By default, all available scopes (see "Constants") are used to authenticate.
+// To restrict scopes, use [google.golang.org/api/option.WithScopes]:
+//
+//	developerconnectService, err := developerconnect.NewService(ctx, option.WithScopes(developerconnect.DeveloperconnectReadWriteScope))
+//
 // To use an API key for authentication (note: some APIs do not support API
 // keys), use [google.golang.org/api/option.WithAPIKey]:
 //
@@ -101,12 +106,22 @@ const (
 	// See, edit, configure, and delete your Google Cloud data and see the email
 	// address for your Google Account.
 	CloudPlatformScope = "https://www.googleapis.com/auth/cloud-platform"
+
+	// See your Google Cloud Developer Connect data and the email address of your
+	// Google Account
+	DeveloperconnectReadOnlyScope = "https://www.googleapis.com/auth/developerconnect.read-only"
+
+	// See, edit, configure, and delete your Google Cloud Developer Connect data
+	// and see the email address for your Google Account
+	DeveloperconnectReadWriteScope = "https://www.googleapis.com/auth/developerconnect.read-write"
 )
 
 // NewService creates a new Service.
 func NewService(ctx context.Context, opts ...option.ClientOption) (*Service, error) {
 	scopesOption := internaloption.WithDefaultScopes(
 		"https://www.googleapis.com/auth/cloud-platform",
+		"https://www.googleapis.com/auth/developerconnect.read-only",
+		"https://www.googleapis.com/auth/developerconnect.read-write",
 	)
 	// NOTE: prepend, so we don't override user-specified scopes.
 	opts = append([]option.ClientOption{scopesOption}, opts...)
@@ -1459,6 +1474,7 @@ type GitHubConfig struct {
 	//   "FIREBASE" - The Firebase GitHub Application.
 	//   "GEMINI_CODE_ASSIST" - The Gemini Code Assist Application.
 	//   "DATAFORM" - The Dataform GitHub Application.
+	//   "CX_AGENT_STUDIO" - The CX Agent Studio GitHub Application.
 	GithubApp string `json:"githubApp,omitempty"`
 	// InstallationUri: Output only. The URI to navigate to in order to manage the
 	// installation associated with this GitHubConfig.
@@ -2811,7 +2827,8 @@ type PullRequestReviewComment struct {
 	Body string `json:"body,omitempty"`
 	// CommitId: Output only. The commit SHA the comment was actually applied to.
 	// Ignored in requests; to choose the commit to comment on, set
-	// `AddGitRepositoryLinkPullRequestReviewCommentRequest.commit_id`.
+	// `AddGitRepositoryLinkPullRequestReviewCommentRequest.commit_id` or
+	// `BatchAddGitRepositoryLinkPullRequestReviewCommentsRequest.commit_id`.
 	CommitId string `json:"commitId,omitempty"`
 	// CreateTime: Output only. When the comment was created.
 	CreateTime string `json:"createTime,omitempty"`
@@ -2820,10 +2837,12 @@ type PullRequestReviewComment struct {
 	FirstLine int64 `json:"firstLine,omitempty"`
 	// Id: Output only. The ID of the comment.
 	Id string `json:"id,omitempty"`
-	// LastLine: Required. The last line of the comment range (inclusive). If
+	// LastLine: Optional. The last line of the comment range (inclusive). If
 	// `first_line` is not specified, the comment applies only to this line.
+	// Required when adding a new review comment on a diff.
 	LastLine int64 `json:"lastLine,omitempty"`
-	// Path: Required. The file path to comment on.
+	// Path: Optional. The file path to comment on. Required when adding a new
+	// review comment on a diff.
 	Path string `json:"path,omitempty"`
 	// Side: Optional. The side of the diff to comment on. Defaults to HEAD.
 	//

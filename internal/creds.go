@@ -140,7 +140,7 @@ func detectDefaultFromDialSettings(settings *DialSettings) (*auth.Credentials, e
 		aud = settings.DefaultAudience
 	}
 
-	credsFile, credsJSON, err := settings.ValidateAndGetAuthCredentials()
+	credsFile, credsJSON, err := settings.GetAuthCredentialsWithTypeCheck()
 	if err != nil {
 		return nil, err
 	}
@@ -154,12 +154,12 @@ func detectDefaultFromDialSettings(settings *DialSettings) (*auth.Credentials, e
 	})
 }
 
-// ValidateAndGetAuthCredentials returns the credentials file path or JSON bytes
+// GetAuthCredentialsWithTypeCheck returns the credentials file path or JSON bytes
 // for use with credentials.DetectOptions. When AuthCredentialsFile or
-// AuthCredentialsJSON is configured, it validates the JSON's "type" field
-// against AuthCredentialsType (reading AuthCredentialsFile once and returning
-// the validated bytes as credsJSON to avoid re-reading the file).
-func (ds *DialSettings) ValidateAndGetAuthCredentials() (credsFile string, credsJSON []byte, err error) {
+// AuthCredentialsJSON is configured, it checks that the JSON's "type" field
+// matches AuthCredentialsType (reading AuthCredentialsFile once and returning
+// the bytes as credsJSON to avoid re-reading the file).
+func (ds *DialSettings) GetAuthCredentialsWithTypeCheck() (credsFile string, credsJSON []byte, err error) {
 	if ds.AuthCredentialsFile != "" {
 		b, err := os.ReadFile(ds.AuthCredentialsFile)
 		if err != nil {

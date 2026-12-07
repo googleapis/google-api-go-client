@@ -112,7 +112,7 @@ func newClientNewAuth(ctx context.Context, base http.RoundTripper, ds *internal.
 	var credsJSON []byte
 	if creds == nil && !ds.NoAuth && ds.APIKey == "" {
 		var err error
-		credsFile, credsJSON, err = ds.ValidateAndGetAuthCredentials()
+		credsFile, credsJSON, err = ds.GetAuthCredentialsWithTypeCheck()
 		if err != nil {
 			return nil, err
 		}

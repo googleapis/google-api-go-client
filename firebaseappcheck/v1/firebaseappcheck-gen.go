@@ -313,6 +313,11 @@ type ProjectsServicesResourcePoliciesService struct {
 // Management Service
 // (https://firebase.google.com/docs/projects/api/reference/rest/v11/projects.iosApps/patch).
 type GoogleFirebaseAppcheckV1AppAttestConfig struct {
+	// Etag: This checksum is computed by the server based on the value of other
+	// fields, and may be sent on update and delete requests to ensure the client
+	// has an up-to-date value before proceeding. This etag is strongly validated
+	// as defined by RFC 7232.
+	Etag string `json:"etag,omitempty"`
 	// Name: Required. The relative resource name of the App Attest configuration
 	// object, in the format: ```
 	// projects/{project_number}/apps/{app_id}/appAttestConfig ```
@@ -324,13 +329,13 @@ type GoogleFirebaseAppcheckV1AppAttestConfig struct {
 
 	// ServerResponse contains the HTTP response code and headers from the server.
 	googleapi.ServerResponse `json:"-"`
-	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
+	// ForceSendFields is a list of field names (e.g. "Etag") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "Name") to include in API requests
+	// NullFields is a list of field names (e.g. "Etag") to include in API requests
 	// with the JSON null value. By default, fields with empty values are omitted
 	// from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -630,10 +635,10 @@ type GoogleFirebaseAppcheckV1DebugToken struct {
 	// DisplayName: Required. A human readable display name used to identify this
 	// debug token.
 	DisplayName string `json:"displayName,omitempty"`
-	// Etag: Optional. This checksum is computed by the server based on the value
-	// of other fields, and may be sent on update and delete requests to ensure the
-	// client has an up-to-date value before proceeding. This etag is strongly
-	// validated as defined by RFC 7232.
+	// Etag: This checksum is computed by the server based on the value of other
+	// fields, and may be sent on update and delete requests to ensure the client
+	// has an up-to-date value before proceeding. This etag is strongly validated
+	// as defined by RFC 7232.
 	Etag string `json:"etag,omitempty"`
 	// Name: Required. The relative resource name of the debug token, in the
 	// format: ```
@@ -1877,10 +1882,10 @@ type GoogleFirebaseAppcheckV1Service struct {
 	// this `ENFORCED` setting will have no effect and App Check will not work with
 	// that service.
 	EnforcementMode string `json:"enforcementMode,omitempty"`
-	// Etag: Optional. This checksum is computed by the server based on the value
-	// of other fields, and may be sent on update and delete requests to ensure the
-	// client has an up-to-date value before proceeding. This etag is strongly
-	// validated as defined by RFC 7232.
+	// Etag: This checksum is computed by the server based on the value of other
+	// fields, and may be sent on update and delete requests to ensure the client
+	// has an up-to-date value before proceeding. This etag is strongly validated
+	// as defined by RFC 7232.
 	Etag string `json:"etag,omitempty"`
 	// Name: Required. The relative resource name of the service configuration
 	// object, in the format: ``` projects/{project_number}/services/{service_id}

@@ -798,6 +798,11 @@ type CloudRunRevisionEndpoint struct {
 	// isions/get) URI. The format is:
 	// projects/{project}/locations/{location}/revisions/{revision}
 	Uri string `json:"uri,omitempty"`
+	// WorkerPoolUri: Output only. The URI of the worker pool that the revision
+	// belongs to. The format is:
+	// projects/{project}/locations/{location}/workerPools/{workerPool}. Mutually
+	// exclusive with service_uri.
+	WorkerPoolUri string `json:"workerPoolUri,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ServiceUri") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -1031,8 +1036,7 @@ type DeliverInfo struct {
 	// traces.
 	//   "APP_ENGINE_VERSION" - Target is a App Engine service version. Used only
 	// for return traces.
-	//   "CLOUD_RUN_REVISION" - Target is a Cloud Run revision. Used only for
-	// return traces.
+	//   "CLOUD_RUN_REVISION" - Target is a Cloud Run revision.
 	//   "GOOGLE_MANAGED_SERVICE" - Target is a Google-managed service. Used only
 	// for return traces.
 	//   "REDIS_INSTANCE" - Target is a Redis Instance.
@@ -1092,6 +1096,43 @@ type DirectVpcEgressConnectionInfo struct {
 
 func (s DirectVpcEgressConnectionInfo) MarshalJSON() ([]byte, error) {
 	type NoMethod DirectVpcEgressConnectionInfo
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// DirectVpcIngressConnectionInfo: For display only. Metadata associated with
+// resolving an endpoint supporting direct VPC ingress.
+type DirectVpcIngressConnectionInfo struct {
+	// EndpointUri: URI of the endpoint to which the destination IP address is
+	// resolved.
+	EndpointUri string `json:"endpointUri,omitempty"`
+	// NetworkUri: URI of the VPC network for direct ingress. Format:
+	// `projects/{project}/global/networks/{network}`
+	NetworkUri string `json:"networkUri,omitempty"`
+	// Region: Region in which the Direct VPC ingress is deployed.
+	Region string `json:"region,omitempty"`
+	// SelectedIpAddress: Selected destination IP address, from the selected IP
+	// range.
+	SelectedIpAddress string `json:"selectedIpAddress,omitempty"`
+	// SelectedIpRange: Selected IP range.
+	SelectedIpRange string `json:"selectedIpRange,omitempty"`
+	// SubnetworkUri: URI of the subnetwork for direct ingress. Format:
+	// `projects/{project}/regions/{region}/subnetworks/{subnetwork}`
+	SubnetworkUri string `json:"subnetworkUri,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "EndpointUri") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "EndpointUri") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s DirectVpcIngressConnectionInfo) MarshalJSON() ([]byte, error) {
+	type NoMethod DirectVpcIngressConnectionInfo
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -1605,7 +1646,9 @@ type Endpoint struct {
 	CloudRunJob string `json:"cloudRunJob,omitempty"`
 	// CloudRunRevision: A Cloud Run (https://cloud.google.com/run)
 	// [revision](https://cloud.google.com/run/docs/reference/rest/v1/namespaces.rev
-	// isions/get) Applicable only to source endpoint.
+	// isions/get). Applicable to source endpoints for Cloud Run service and worker
+	// pool revisions, and to destination endpoints for Cloud Run worker pool
+	// revisions.
 	CloudRunRevision *CloudRunRevisionEndpoint `json:"cloudRunRevision,omitempty"`
 	// CloudSqlInstance: A Cloud SQL (https://cloud.google.com/sql) instance URI.
 	CloudSqlInstance string `json:"cloudSqlInstance,omitempty"`
@@ -4179,6 +4222,45 @@ func (s RouteInfo) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ServerlessEndpointInfo: For display only. Metadata associated with
+// ARRIVE_AT_SERVERLESS_ENDPOINT state.
+type ServerlessEndpointInfo struct {
+	// EndpointType: Type of the serverless endpoint.
+	//
+	// Possible values:
+	//   "SERVERLESS_ENDPOINT_TYPE_UNSPECIFIED" - Unused default value.
+	//   "CLOUD_RUN_WORKER_POOL_REVISION" - Cloud Run worker pool revision.
+	EndpointType string `json:"endpointType,omitempty"`
+	// IpAddress: IP address of the serverless endpoint.
+	IpAddress string `json:"ipAddress,omitempty"`
+	// NetworkUri: URI of the serverless endpoint network. Format:
+	// `projects/{project}/global/networks/{network}`
+	NetworkUri string `json:"networkUri,omitempty"`
+	// Uri: URI of the serverless endpoint. Currently only Cloud Run worker pool
+	// revisions are supported, in format:
+	// `projects/{project}/locations/{location}/revisions/{revision}`
+	Uri string `json:"uri,omitempty"`
+	// WorkerPoolUri: URI of the worker pool that is parent to the revision (if
+	// relevant).
+	WorkerPoolUri string `json:"workerPoolUri,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "EndpointType") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "EndpointType") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ServerlessEndpointInfo) MarshalJSON() ([]byte, error) {
+	type NoMethod ServerlessEndpointInfo
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // ServerlessExternalConnectionInfo: For display only. Metadata associated with
 // a serverless public connection.
 type ServerlessExternalConnectionInfo struct {
@@ -4399,6 +4481,9 @@ type Step struct {
 	// DirectVpcEgressConnection: Display information of a serverless direct VPC
 	// egress connection.
 	DirectVpcEgressConnection *DirectVpcEgressConnectionInfo `json:"directVpcEgressConnection,omitempty"`
+	// DirectVpcIngressConnection: Display information of a serverless direct VPC
+	// ingress connection.
+	DirectVpcIngressConnection *DirectVpcIngressConnectionInfo `json:"directVpcIngressConnection,omitempty"`
 	// DmsPrivateConnection: Display information of a DMS Private Connection.
 	DmsPrivateConnection *PrivateConnectionInfo `json:"dmsPrivateConnection,omitempty"`
 	// Drop: Display information of the final state "drop" and reason.
@@ -4458,6 +4543,8 @@ type Step struct {
 	RedisInstance *RedisInstanceInfo `json:"redisInstance,omitempty"`
 	// Route: Display information of a Compute Engine route.
 	Route *RouteInfo `json:"route,omitempty"`
+	// ServerlessEndpoint: Display information of a Serverless endpoint.
+	ServerlessEndpoint *ServerlessEndpointInfo `json:"serverlessEndpoint,omitempty"`
 	// ServerlessExternalConnection: Display information of a serverless public
 	// (external) connection.
 	ServerlessExternalConnection *ServerlessExternalConnectionInfo `json:"serverlessExternalConnection,omitempty"`
@@ -4543,8 +4630,13 @@ type Step struct {
 	// interconnect attachment.
 	//   "ARRIVE_AT_VPC_CONNECTOR" - Forwarding state: arriving at a VPC connector.
 	//   "ARRIVE_AT_GKE_POD" - Forwarding state: arriving at a GKE Pod.
+	//   "ARRIVE_AT_SERVERLESS_ENDPOINT" - Forwarding state: arriving at a
+	// serverless endpoint.
 	//   "DIRECT_VPC_EGRESS_CONNECTION" - Forwarding state: for packets originating
 	// from a serverless endpoint forwarded through Direct VPC egress.
+	//   "RESOLVE_DIRECT_VPC_INGRESS_DESTINATION_IP_ADDRESS" - Forwarding state:
+	// resolving the destination IP address for a Cloud Run endpoint using Direct
+	// VPC ingress.
 	//   "SERVERLESS_EXTERNAL_CONNECTION" - Forwarding state: for packets
 	// originating from a serverless endpoint forwarded through public (external)
 	// connectivity.
@@ -9123,7 +9215,10 @@ func (c *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadInst
 }
 
 // Hostname sets the optional parameter "hostname": Required. The hostname of
-// the MonitoringPoint, e.g. "test-vm"
+// the MonitoringPoint, for example `test-vm`. Must contain only ASCII letters,
+// digits, and hyphens. When `monitoring_point_type` is `GCE_VM`, it must also
+// be 1-40 characters long, start with a lowercase letter, end with a lowercase
+// letter or digit, and contain no uppercase letters.
 func (c *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadInstallScriptCall) Hostname(hostname string) *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadInstallScriptCall {
 	c.urlParams_.Set("hostname", hostname)
 	return c

@@ -4904,8 +4904,10 @@ type KioskCustomization struct {
 	// disabled in kiosk mode.
 	//
 	// Possible values:
-	//   "STATUS_BAR_UNSPECIFIED" - Unspecified, defaults to
-	// INFO_AND_NOTIFICATIONS_DISABLED.
+	//   "STATUS_BAR_UNSPECIFIED" - Unspecified. Defaults to
+	// NOTIFICATIONS_AND_SYSTEM_INFO_ENABLED if kioskCustomLauncherEnabled is true
+	// and powerButtonActions and systemNavigation are also unspecified. Otherwise,
+	// defaults to NOTIFICATIONS_AND_SYSTEM_INFO_DISABLED.
 	//   "NOTIFICATIONS_AND_SYSTEM_INFO_ENABLED" - System info and notifications
 	// are shown on the status bar in kiosk mode.Note: For this policy to take
 	// effect, the device's home button must be enabled using
@@ -4932,8 +4934,10 @@ type KioskCustomization struct {
 	// (e.g. Home, Overview buttons) in kiosk mode.
 	//
 	// Possible values:
-	//   "SYSTEM_NAVIGATION_UNSPECIFIED" - Unspecified, defaults to
-	// NAVIGATION_DISABLED.
+	//   "SYSTEM_NAVIGATION_UNSPECIFIED" - Unspecified. Defaults to
+	// NAVIGATION_ENABLED if kioskCustomLauncherEnabled is true and
+	// powerButtonActions and statusBar are also unspecified. Otherwise, defaults
+	// to NAVIGATION_DISABLED.
 	//   "NAVIGATION_ENABLED" - Home and overview buttons are enabled.
 	//   "NAVIGATION_DISABLED" - The home and Overview buttons are not accessible.
 	//   "HOME_BUTTON_ONLY" - Only the home button is enabled.
@@ -5535,10 +5539,18 @@ type MigrationToken struct {
 	// input-only, and for returning a migration token the server will populate the
 	// expireTime field. This can be at most seven days. The default is seven days.
 	Ttl string `json:"ttl,omitempty"`
-	// UserId: Required. Immutable. The user id of the Managed Google Play account
-	// on the device, as in the Play EMM API. This corresponds to the userId
-	// parameter in Play EMM API's Devices.get
+	// UserId: Required. Immutable. The user ID of the account on the device, as in
+	// the Play EMM API. This is either a managed Google Play Account
+	// (https://developers.google.com/android/work/terminology#managed_google_play_account),
+	// for devices belonging to a managed Google Play Accounts enterprise, or a
+	// managed Google Account
+	// (https://developers.google.com/android/work/terminology#managed_google_account),
+	// for devices belonging to a managed Google domain. This corresponds to the
+	// userId parameter in Play EMM API's Devices.get
 	// (https://developers.google.com/android/work/play/emm-api/v1/devices/get#parameters)
+	// call. For a managed Google Account, the user ID can be looked up by email
+	// address using Play EMM API's Users.list
+	// (https://developers.google.com/android/work/play/emm-api/v1/users/list)
 	// call.
 	UserId string `json:"userId,omitempty"`
 	// Value: Output only. The value of the migration token.
@@ -6634,7 +6646,9 @@ type Policy struct {
 	// company-owned device. If this is set, then autoTimeRequired is ignored.
 	//
 	// Possible values:
-	//   "AUTO_DATE_AND_TIME_ZONE_UNSPECIFIED" - Unspecified. Defaults to
+	//   "AUTO_DATE_AND_TIME_ZONE_UNSPECIFIED" - Unspecified. If autoTimeRequired
+	// is true, the user can't set the date and time manually, as described in
+	// autoTimeRequired. Otherwise, defaults to
 	// AUTO_DATE_AND_TIME_ZONE_USER_CHOICE.
 	//   "AUTO_DATE_AND_TIME_ZONE_USER_CHOICE" - Auto date, time, and time zone are
 	// left to user's choice.

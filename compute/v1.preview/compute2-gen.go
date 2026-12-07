@@ -111,8 +111,13 @@ func (r *AcceleratorInterconnectMemberInstancesService) List(project string, zon
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *AcceleratorInterconnectMemberInstancesListCall) Filter(filter string) *AcceleratorInterconnectMemberInstancesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -143,8 +148,18 @@ func (c *AcceleratorInterconnectMemberInstancesListCall) MaxResults(maxResults i
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *AcceleratorInterconnectMemberInstancesListCall) OrderBy(orderBy string) *AcceleratorInterconnectMemberInstancesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -750,8 +765,13 @@ func (r *AcceleratorInterconnectsService) List(project string, zone string) *Acc
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *AcceleratorInterconnectsListCall) Filter(filter string) *AcceleratorInterconnectsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -782,8 +802,18 @@ func (c *AcceleratorInterconnectsListCall) MaxResults(maxResults int64) *Acceler
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *AcceleratorInterconnectsListCall) OrderBy(orderBy string) *AcceleratorInterconnectsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -1000,8 +1030,13 @@ func (r *AcceleratorInterconnectsService) QueryFormability(project string, zone 
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *AcceleratorInterconnectsQueryFormabilityCall) Filter(filter string) *AcceleratorInterconnectsQueryFormabilityCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -1032,8 +1067,18 @@ func (c *AcceleratorInterconnectsQueryFormabilityCall) MaxResults(maxResults int
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *AcceleratorInterconnectsQueryFormabilityCall) OrderBy(orderBy string) *AcceleratorInterconnectsQueryFormabilityCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -1242,8 +1287,13 @@ func (r *AcceleratorTypesService) AggregatedList(project string) *AcceleratorTyp
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *AcceleratorTypesAggregatedListCall) Filter(filter string) *AcceleratorTypesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -1292,8 +1342,18 @@ func (c *AcceleratorTypesAggregatedListCall) MaxResults(maxResults int64) *Accel
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *AcceleratorTypesAggregatedListCall) OrderBy(orderBy string) *AcceleratorTypesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -1635,8 +1695,13 @@ func (r *AcceleratorTypesService) List(project string, zone string) *Accelerator
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *AcceleratorTypesListCall) Filter(filter string) *AcceleratorTypesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -1667,8 +1732,18 @@ func (c *AcceleratorTypesListCall) MaxResults(maxResults int64) *AcceleratorType
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *AcceleratorTypesListCall) OrderBy(orderBy string) *AcceleratorTypesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -1884,8 +1959,13 @@ func (r *AddressesService) AggregatedList(project string) *AddressesAggregatedLi
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *AddressesAggregatedListCall) Filter(filter string) *AddressesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -1934,8 +2014,18 @@ func (c *AddressesAggregatedListCall) MaxResults(maxResults int64) *AddressesAgg
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *AddressesAggregatedListCall) OrderBy(orderBy string) *AddressesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -2533,8 +2623,13 @@ func (r *AddressesService) List(project string, region string) *AddressesListCal
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *AddressesListCall) Filter(filter string) *AddressesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -2565,8 +2660,18 @@ func (c *AddressesListCall) MaxResults(maxResults int64) *AddressesListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *AddressesListCall) OrderBy(orderBy string) *AddressesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -3849,8 +3954,13 @@ func (r *AliasNetworkEndpointsService) List(project string, zone string) *AliasN
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *AliasNetworkEndpointsListCall) Filter(filter string) *AliasNetworkEndpointsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -3881,8 +3991,18 @@ func (c *AliasNetworkEndpointsListCall) MaxResults(maxResults int64) *AliasNetwo
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *AliasNetworkEndpointsListCall) OrderBy(orderBy string) *AliasNetworkEndpointsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -4098,8 +4218,13 @@ func (r *AutoscalersService) AggregatedList(project string) *AutoscalersAggregat
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *AutoscalersAggregatedListCall) Filter(filter string) *AutoscalersAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -4148,8 +4273,18 @@ func (c *AutoscalersAggregatedListCall) MaxResults(maxResults int64) *Autoscaler
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *AutoscalersAggregatedListCall) OrderBy(orderBy string) *AutoscalersAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -4747,8 +4882,13 @@ func (r *AutoscalersService) List(project string, zone string) *AutoscalersListC
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *AutoscalersListCall) Filter(filter string) *AutoscalersListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -4779,8 +4919,18 @@ func (c *AutoscalersListCall) MaxResults(maxResults int64) *AutoscalersListCall 
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *AutoscalersListCall) OrderBy(orderBy string) *AutoscalersListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -5522,8 +5672,13 @@ func (r *BackendBucketsService) AggregatedList(project string) *BackendBucketsAg
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *BackendBucketsAggregatedListCall) Filter(filter string) *BackendBucketsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -5572,8 +5727,18 @@ func (c *BackendBucketsAggregatedListCall) MaxResults(maxResults int64) *Backend
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *BackendBucketsAggregatedListCall) OrderBy(orderBy string) *BackendBucketsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -6408,8 +6573,13 @@ func (r *BackendBucketsService) List(project string) *BackendBucketsListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *BackendBucketsListCall) Filter(filter string) *BackendBucketsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -6440,8 +6610,18 @@ func (c *BackendBucketsListCall) MaxResults(maxResults int64) *BackendBucketsLis
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *BackendBucketsListCall) OrderBy(orderBy string) *BackendBucketsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -6653,8 +6833,13 @@ func (r *BackendBucketsService) ListUsable(project string) *BackendBucketsListUs
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *BackendBucketsListUsableCall) Filter(filter string) *BackendBucketsListUsableCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -6685,8 +6870,18 @@ func (c *BackendBucketsListUsableCall) MaxResults(maxResults int64) *BackendBuck
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *BackendBucketsListUsableCall) OrderBy(orderBy string) *BackendBucketsListUsableCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -7652,8 +7847,13 @@ func (r *BackendServicesService) AggregatedList(project string) *BackendServices
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *BackendServicesAggregatedListCall) Filter(filter string) *BackendServicesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -7702,8 +7902,18 @@ func (c *BackendServicesAggregatedListCall) MaxResults(maxResults int64) *Backen
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *BackendServicesAggregatedListCall) OrderBy(orderBy string) *BackendServicesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -8746,8 +8956,13 @@ func (r *BackendServicesService) List(project string) *BackendServicesListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *BackendServicesListCall) Filter(filter string) *BackendServicesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -8778,8 +8993,18 @@ func (c *BackendServicesListCall) MaxResults(maxResults int64) *BackendServicesL
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *BackendServicesListCall) OrderBy(orderBy string) *BackendServicesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -8995,8 +9220,13 @@ func (r *BackendServicesService) ListUsable(project string) *BackendServicesList
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *BackendServicesListUsableCall) Filter(filter string) *BackendServicesListUsableCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -9027,8 +9257,18 @@ func (c *BackendServicesListUsableCall) MaxResults(maxResults int64) *BackendSer
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *BackendServicesListUsableCall) OrderBy(orderBy string) *BackendServicesListUsableCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -9945,7 +10185,6 @@ func (r *CrossSiteNetworksService) Delete(project string, crossSiteNetwork strin
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *CrossSiteNetworksDeleteCall) RequestId(requestId string) *CrossSiteNetworksDeleteCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -10184,7 +10423,6 @@ func (r *CrossSiteNetworksService) Insert(project string, crosssitenetwork *Cros
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *CrossSiteNetworksInsertCall) RequestId(requestId string) *CrossSiteNetworksInsertCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -10364,8 +10602,13 @@ func (r *CrossSiteNetworksService) List(project string) *CrossSiteNetworksListCa
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *CrossSiteNetworksListCall) Filter(filter string) *CrossSiteNetworksListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -10396,8 +10639,18 @@ func (c *CrossSiteNetworksListCall) MaxResults(maxResults int64) *CrossSiteNetwo
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *CrossSiteNetworksListCall) OrderBy(orderBy string) *CrossSiteNetworksListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -10568,7 +10821,6 @@ func (r *CrossSiteNetworksService) Patch(project string, crossSiteNetwork string
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *CrossSiteNetworksPatchCall) RequestId(requestId string) *CrossSiteNetworksPatchCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -10760,8 +11012,13 @@ func (r *DiskTypesService) AggregatedList(project string) *DiskTypesAggregatedLi
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *DiskTypesAggregatedListCall) Filter(filter string) *DiskTypesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -10810,8 +11067,18 @@ func (c *DiskTypesAggregatedListCall) MaxResults(maxResults int64) *DiskTypesAgg
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *DiskTypesAggregatedListCall) OrderBy(orderBy string) *DiskTypesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -11151,8 +11418,13 @@ func (r *DiskTypesService) List(project string, zone string) *DiskTypesListCall 
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *DiskTypesListCall) Filter(filter string) *DiskTypesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -11183,8 +11455,18 @@ func (c *DiskTypesListCall) MaxResults(maxResults int64) *DiskTypesListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *DiskTypesListCall) OrderBy(orderBy string) *DiskTypesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -11535,8 +11817,13 @@ func (r *DisksService) AggregatedList(project string) *DisksAggregatedListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *DisksAggregatedListCall) Filter(filter string) *DisksAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -11585,8 +11872,18 @@ func (c *DisksAggregatedListCall) MaxResults(maxResults int64) *DisksAggregatedL
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *DisksAggregatedListCall) OrderBy(orderBy string) *DisksAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -12738,8 +13035,13 @@ func (r *DisksService) List(project string, zone string) *DisksListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *DisksListCall) Filter(filter string) *DisksListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -12770,8 +13072,18 @@ func (c *DisksListCall) MaxResults(maxResults int64) *DisksListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *DisksListCall) OrderBy(orderBy string) *DisksListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -14656,8 +14968,13 @@ func (r *ExternalVpnGatewaysService) List(project string) *ExternalVpnGatewaysLi
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ExternalVpnGatewaysListCall) Filter(filter string) *ExternalVpnGatewaysListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -14688,8 +15005,18 @@ func (c *ExternalVpnGatewaysListCall) MaxResults(maxResults int64) *ExternalVpnG
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ExternalVpnGatewaysListCall) OrderBy(orderBy string) *ExternalVpnGatewaysListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -16215,8 +16542,13 @@ func (r *FirewallPoliciesService) List() *FirewallPoliciesListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *FirewallPoliciesListCall) Filter(filter string) *FirewallPoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -16247,8 +16579,18 @@ func (c *FirewallPoliciesListCall) MaxResults(maxResults int64) *FirewallPolicie
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *FirewallPoliciesListCall) OrderBy(orderBy string) *FirewallPoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -17801,8 +18143,13 @@ func (r *FirewallsService) List(project string) *FirewallsListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *FirewallsListCall) Filter(filter string) *FirewallsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -17833,8 +18180,18 @@ func (c *FirewallsListCall) MaxResults(maxResults int64) *FirewallsListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *FirewallsListCall) OrderBy(orderBy string) *FirewallsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -18425,8 +18782,13 @@ func (r *FolderGlobalVmExtensionPoliciesService) AggregatedList(folder string) *
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *FolderGlobalVmExtensionPoliciesAggregatedListCall) Filter(filter string) *FolderGlobalVmExtensionPoliciesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -18475,8 +18837,18 @@ func (c *FolderGlobalVmExtensionPoliciesAggregatedListCall) MaxResults(maxResult
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *FolderGlobalVmExtensionPoliciesAggregatedListCall) OrderBy(orderBy string) *FolderGlobalVmExtensionPoliciesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -19188,8 +19560,13 @@ func (r *FolderGlobalVmExtensionPoliciesService) List(folder string) *FolderGlob
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *FolderGlobalVmExtensionPoliciesListCall) Filter(filter string) *FolderGlobalVmExtensionPoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -19220,8 +19597,18 @@ func (c *FolderGlobalVmExtensionPoliciesListCall) MaxResults(maxResults int64) *
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *FolderGlobalVmExtensionPoliciesListCall) OrderBy(orderBy string) *FolderGlobalVmExtensionPoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -19433,8 +19820,13 @@ func (r *FolderGlobalVmExtensionPoliciesService) ListVmExtensions(folder string)
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *FolderGlobalVmExtensionPoliciesListVmExtensionsCall) Filter(filter string) *FolderGlobalVmExtensionPoliciesListVmExtensionsCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -19465,8 +19857,18 @@ func (c *FolderGlobalVmExtensionPoliciesListVmExtensionsCall) MaxResults(maxResu
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *FolderGlobalVmExtensionPoliciesListVmExtensionsCall) OrderBy(orderBy string) *FolderGlobalVmExtensionPoliciesListVmExtensionsCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -20167,8 +20569,13 @@ func (r *FolderRolloutPlansService) List(folder string) *FolderRolloutPlansListC
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *FolderRolloutPlansListCall) Filter(filter string) *FolderRolloutPlansListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -20199,8 +20606,18 @@ func (c *FolderRolloutPlansListCall) MaxResults(maxResults int64) *FolderRollout
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *FolderRolloutPlansListCall) OrderBy(orderBy string) *FolderRolloutPlansListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -20913,8 +21330,13 @@ func (r *FolderRolloutsService) List(folder string) *FolderRolloutsListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *FolderRolloutsListCall) Filter(filter string) *FolderRolloutsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -20945,8 +21367,18 @@ func (c *FolderRolloutsListCall) MaxResults(maxResults int64) *FolderRolloutsLis
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *FolderRolloutsListCall) OrderBy(orderBy string) *FolderRolloutsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -21915,8 +22347,13 @@ func (r *FolderZoneVmExtensionPoliciesService) List(folder string, zone string) 
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *FolderZoneVmExtensionPoliciesListCall) Filter(filter string) *FolderZoneVmExtensionPoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -21947,8 +22384,18 @@ func (c *FolderZoneVmExtensionPoliciesListCall) MaxResults(maxResults int64) *Fo
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *FolderZoneVmExtensionPoliciesListCall) OrderBy(orderBy string) *FolderZoneVmExtensionPoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -22165,8 +22612,13 @@ func (r *FolderZoneVmExtensionPoliciesService) ListVmExtensions(folder string, z
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *FolderZoneVmExtensionPoliciesListVmExtensionsCall) Filter(filter string) *FolderZoneVmExtensionPoliciesListVmExtensionsCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -22197,8 +22649,18 @@ func (c *FolderZoneVmExtensionPoliciesListVmExtensionsCall) MaxResults(maxResult
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *FolderZoneVmExtensionPoliciesListVmExtensionsCall) OrderBy(orderBy string) *FolderZoneVmExtensionPoliciesListVmExtensionsCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -22547,8 +23009,13 @@ func (r *ForwardingRulesService) AggregatedList(project string) *ForwardingRules
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ForwardingRulesAggregatedListCall) Filter(filter string) *ForwardingRulesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -22597,8 +23064,18 @@ func (c *ForwardingRulesAggregatedListCall) MaxResults(maxResults int64) *Forwar
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ForwardingRulesAggregatedListCall) OrderBy(orderBy string) *ForwardingRulesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -23213,8 +23690,13 @@ func (r *ForwardingRulesService) List(project string, region string) *Forwarding
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ForwardingRulesListCall) Filter(filter string) *ForwardingRulesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -23245,8 +23727,18 @@ func (c *ForwardingRulesListCall) MaxResults(maxResults int64) *ForwardingRulesL
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ForwardingRulesListCall) OrderBy(orderBy string) *ForwardingRulesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -23872,8 +24364,13 @@ func (r *FutureReservationsService) AggregatedList(project string) *FutureReserv
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *FutureReservationsAggregatedListCall) Filter(filter string) *FutureReservationsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -23922,8 +24419,18 @@ func (c *FutureReservationsAggregatedListCall) MaxResults(maxResults int64) *Fut
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *FutureReservationsAggregatedListCall) OrderBy(orderBy string) *FutureReservationsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -24651,8 +25158,13 @@ func (r *FutureReservationsService) List(project string, zone string) *FutureRes
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *FutureReservationsListCall) Filter(filter string) *FutureReservationsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -24683,8 +25195,18 @@ func (c *FutureReservationsListCall) MaxResults(maxResults int64) *FutureReserva
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *FutureReservationsListCall) OrderBy(orderBy string) *FutureReservationsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -25400,8 +25922,13 @@ func (r *GlobalAddressesService) List(project string) *GlobalAddressesListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *GlobalAddressesListCall) Filter(filter string) *GlobalAddressesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -25432,8 +25959,18 @@ func (c *GlobalAddressesListCall) MaxResults(maxResults int64) *GlobalAddressesL
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *GlobalAddressesListCall) OrderBy(orderBy string) *GlobalAddressesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -26106,8 +26643,13 @@ func (r *GlobalFolderOperationsService) List(folder string) *GlobalFolderOperati
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *GlobalFolderOperationsListCall) Filter(filter string) *GlobalFolderOperationsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -26138,8 +26680,18 @@ func (c *GlobalFolderOperationsListCall) MaxResults(maxResults int64) *GlobalFol
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *GlobalFolderOperationsListCall) OrderBy(orderBy string) *GlobalFolderOperationsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -26732,8 +27284,13 @@ func (r *GlobalForwardingRulesService) List(project string) *GlobalForwardingRul
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *GlobalForwardingRulesListCall) Filter(filter string) *GlobalForwardingRulesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -26764,8 +27321,18 @@ func (c *GlobalForwardingRulesListCall) MaxResults(maxResults int64) *GlobalForw
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *GlobalForwardingRulesListCall) OrderBy(orderBy string) *GlobalForwardingRulesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -28232,8 +28799,13 @@ func (r *GlobalNetworkEndpointGroupsService) List(project string) *GlobalNetwork
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *GlobalNetworkEndpointGroupsListCall) Filter(filter string) *GlobalNetworkEndpointGroupsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -28264,8 +28836,18 @@ func (c *GlobalNetworkEndpointGroupsListCall) MaxResults(maxResults int64) *Glob
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *GlobalNetworkEndpointGroupsListCall) OrderBy(orderBy string) *GlobalNetworkEndpointGroupsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -28481,8 +29063,13 @@ func (r *GlobalNetworkEndpointGroupsService) ListNetworkEndpoints(project string
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *GlobalNetworkEndpointGroupsListNetworkEndpointsCall) Filter(filter string) *GlobalNetworkEndpointGroupsListNetworkEndpointsCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -28513,8 +29100,18 @@ func (c *GlobalNetworkEndpointGroupsListNetworkEndpointsCall) MaxResults(maxResu
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *GlobalNetworkEndpointGroupsListNetworkEndpointsCall) OrderBy(orderBy string) *GlobalNetworkEndpointGroupsListNetworkEndpointsCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -28719,8 +29316,13 @@ func (r *GlobalOperationsService) AggregatedList(project string) *GlobalOperatio
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *GlobalOperationsAggregatedListCall) Filter(filter string) *GlobalOperationsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -28769,8 +29371,18 @@ func (c *GlobalOperationsAggregatedListCall) MaxResults(maxResults int64) *Globa
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *GlobalOperationsAggregatedListCall) OrderBy(orderBy string) *GlobalOperationsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -29187,8 +29799,13 @@ func (r *GlobalOperationsService) List(project string) *GlobalOperationsListCall
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *GlobalOperationsListCall) Filter(filter string) *GlobalOperationsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -29219,8 +29836,18 @@ func (c *GlobalOperationsListCall) MaxResults(maxResults int64) *GlobalOperation
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *GlobalOperationsListCall) OrderBy(orderBy string) *GlobalOperationsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -29757,8 +30384,13 @@ func (r *GlobalOrganizationOperationsService) List() *GlobalOrganizationOperatio
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *GlobalOrganizationOperationsListCall) Filter(filter string) *GlobalOrganizationOperationsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -29789,8 +30421,18 @@ func (c *GlobalOrganizationOperationsListCall) MaxResults(maxResults int64) *Glo
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *GlobalOrganizationOperationsListCall) OrderBy(orderBy string) *GlobalOrganizationOperationsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -30369,8 +31011,13 @@ func (r *GlobalPublicDelegatedPrefixesService) List(project string) *GlobalPubli
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *GlobalPublicDelegatedPrefixesListCall) Filter(filter string) *GlobalPublicDelegatedPrefixesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -30401,8 +31048,18 @@ func (c *GlobalPublicDelegatedPrefixesListCall) MaxResults(maxResults int64) *Gl
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *GlobalPublicDelegatedPrefixesListCall) OrderBy(orderBy string) *GlobalPublicDelegatedPrefixesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -30752,8 +31409,13 @@ func (r *GlobalVmExtensionPoliciesService) AggregatedList(project string) *Globa
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *GlobalVmExtensionPoliciesAggregatedListCall) Filter(filter string) *GlobalVmExtensionPoliciesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -30802,8 +31464,18 @@ func (c *GlobalVmExtensionPoliciesAggregatedListCall) MaxResults(maxResults int6
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *GlobalVmExtensionPoliciesAggregatedListCall) OrderBy(orderBy string) *GlobalVmExtensionPoliciesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -31515,8 +32187,13 @@ func (r *GlobalVmExtensionPoliciesService) List(project string) *GlobalVmExtensi
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *GlobalVmExtensionPoliciesListCall) Filter(filter string) *GlobalVmExtensionPoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -31547,8 +32224,18 @@ func (c *GlobalVmExtensionPoliciesListCall) MaxResults(maxResults int64) *Global
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *GlobalVmExtensionPoliciesListCall) OrderBy(orderBy string) *GlobalVmExtensionPoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -31761,8 +32448,13 @@ func (r *GlobalVmExtensionPoliciesService) ListVmExtensions(project string) *Glo
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *GlobalVmExtensionPoliciesListVmExtensionsCall) Filter(filter string) *GlobalVmExtensionPoliciesListVmExtensionsCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -31793,8 +32485,18 @@ func (c *GlobalVmExtensionPoliciesListVmExtensionsCall) MaxResults(maxResults in
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *GlobalVmExtensionPoliciesListVmExtensionsCall) OrderBy(orderBy string) *GlobalVmExtensionPoliciesListVmExtensionsCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -32136,8 +32838,13 @@ func (r *HaControllersService) AggregatedList(project string) *HaControllersAggr
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *HaControllersAggregatedListCall) Filter(filter string) *HaControllersAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -32186,8 +32893,18 @@ func (c *HaControllersAggregatedListCall) MaxResults(maxResults int64) *HaContro
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *HaControllersAggregatedListCall) OrderBy(orderBy string) *HaControllersAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -32892,8 +33609,13 @@ func (r *HaControllersService) List(project string, region string) *HaController
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *HaControllersListCall) Filter(filter string) *HaControllersListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -32924,8 +33646,18 @@ func (c *HaControllersListCall) MaxResults(maxResults int64) *HaControllersListC
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *HaControllersListCall) OrderBy(orderBy string) *HaControllersListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -33271,8 +34003,13 @@ func (r *HealthChecksService) AggregatedList(project string) *HealthChecksAggreg
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *HealthChecksAggregatedListCall) Filter(filter string) *HealthChecksAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -33321,8 +34058,18 @@ func (c *HealthChecksAggregatedListCall) MaxResults(maxResults int64) *HealthChe
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *HealthChecksAggregatedListCall) OrderBy(orderBy string) *HealthChecksAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -33906,8 +34653,13 @@ func (r *HealthChecksService) List(project string) *HealthChecksListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *HealthChecksListCall) Filter(filter string) *HealthChecksListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -33938,8 +34690,18 @@ func (c *HealthChecksListCall) MaxResults(maxResults int64) *HealthChecksListCal
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *HealthChecksListCall) OrderBy(orderBy string) *HealthChecksListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -34799,8 +35561,13 @@ func (r *HostsService) List(project string, zone string, association string) *Ho
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *HostsListCall) Filter(filter string) *HostsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -34831,8 +35598,18 @@ func (c *HostsListCall) MaxResults(maxResults int64) *HostsListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *HostsListCall) OrderBy(orderBy string) *HostsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -35411,8 +36188,13 @@ func (r *HttpHealthChecksService) List(project string) *HttpHealthChecksListCall
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *HttpHealthChecksListCall) Filter(filter string) *HttpHealthChecksListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -35443,8 +36225,18 @@ func (c *HttpHealthChecksListCall) MaxResults(maxResults int64) *HttpHealthCheck
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *HttpHealthChecksListCall) OrderBy(orderBy string) *HttpHealthChecksListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -36394,8 +37186,13 @@ func (r *HttpsHealthChecksService) List(project string) *HttpsHealthChecksListCa
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *HttpsHealthChecksListCall) Filter(filter string) *HttpsHealthChecksListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -36426,8 +37223,18 @@ func (c *HttpsHealthChecksListCall) MaxResults(maxResults int64) *HttpsHealthChe
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *HttpsHealthChecksListCall) OrderBy(orderBy string) *HttpsHealthChecksListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -37254,8 +38061,13 @@ func (r *ImageViewsService) List(project string, region string) *ImageViewsListC
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ImageViewsListCall) Filter(filter string) *ImageViewsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -37286,8 +38098,18 @@ func (c *ImageViewsListCall) MaxResults(maxResults int64) *ImageViewsListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ImageViewsListCall) OrderBy(orderBy string) *ImageViewsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -38249,8 +39071,13 @@ func (r *ImagesService) List(project string) *ImagesListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ImagesListCall) Filter(filter string) *ImagesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -38281,8 +39108,18 @@ func (c *ImagesListCall) MaxResults(maxResults int64) *ImagesListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ImagesListCall) OrderBy(orderBy string) *ImagesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -38422,7 +39259,8 @@ type ImagesPatchCall struct {
 // Patch: Patches the specified image with the data included in the
 // request.
 // Only the following fields can be modified: family, description,
-// deprecation status.
+// and
+// architecture.
 //
 // - image: Name of the image resource to patch.
 // - project: Project ID for this request.
@@ -39507,8 +40345,13 @@ func (r *InstanceGroupManagerResizeRequestsService) List(project string, zone st
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstanceGroupManagerResizeRequestsListCall) Filter(filter string) *InstanceGroupManagerResizeRequestsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -39539,8 +40382,18 @@ func (c *InstanceGroupManagerResizeRequestsListCall) MaxResults(maxResults int64
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstanceGroupManagerResizeRequestsListCall) OrderBy(orderBy string) *InstanceGroupManagerResizeRequestsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -39912,8 +40765,13 @@ func (r *InstanceGroupManagersService) AggregatedList(project string) *InstanceG
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstanceGroupManagersAggregatedListCall) Filter(filter string) *InstanceGroupManagersAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -39962,8 +40820,18 @@ func (c *InstanceGroupManagersAggregatedListCall) MaxResults(maxResults int64) *
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstanceGroupManagersAggregatedListCall) OrderBy(orderBy string) *InstanceGroupManagersAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -41129,8 +41997,13 @@ func (r *InstanceGroupManagersService) List(project string, zone string) *Instan
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstanceGroupManagersListCall) Filter(filter string) *InstanceGroupManagersListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -41161,8 +42034,18 @@ func (c *InstanceGroupManagersListCall) MaxResults(maxResults int64) *InstanceGr
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstanceGroupManagersListCall) OrderBy(orderBy string) *InstanceGroupManagersListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -41389,8 +42272,13 @@ func (r *InstanceGroupManagersService) ListErrors(project string, zone string, i
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstanceGroupManagersListErrorsCall) Filter(filter string) *InstanceGroupManagersListErrorsCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -41421,8 +42309,18 @@ func (c *InstanceGroupManagersListErrorsCall) MaxResults(maxResults int64) *Inst
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstanceGroupManagersListErrorsCall) OrderBy(orderBy string) *InstanceGroupManagersListErrorsCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -41652,8 +42550,13 @@ func (r *InstanceGroupManagersService) ListManagedInstances(project string, zone
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstanceGroupManagersListManagedInstancesCall) Filter(filter string) *InstanceGroupManagersListManagedInstancesCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -41684,8 +42587,18 @@ func (c *InstanceGroupManagersListManagedInstancesCall) MaxResults(maxResults in
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstanceGroupManagersListManagedInstancesCall) OrderBy(orderBy string) *InstanceGroupManagersListManagedInstancesCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -41898,8 +42811,13 @@ func (r *InstanceGroupManagersService) ListPerInstanceConfigs(project string, zo
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstanceGroupManagersListPerInstanceConfigsCall) Filter(filter string) *InstanceGroupManagersListPerInstanceConfigsCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -41930,8 +42848,18 @@ func (c *InstanceGroupManagersListPerInstanceConfigsCall) MaxResults(maxResults 
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstanceGroupManagersListPerInstanceConfigsCall) OrderBy(orderBy string) *InstanceGroupManagersListPerInstanceConfigsCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -43970,8 +44898,13 @@ func (r *InstanceGroupsService) AggregatedList(project string) *InstanceGroupsAg
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstanceGroupsAggregatedListCall) Filter(filter string) *InstanceGroupsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -44020,8 +44953,18 @@ func (c *InstanceGroupsAggregatedListCall) MaxResults(maxResults int64) *Instanc
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstanceGroupsAggregatedListCall) OrderBy(orderBy string) *InstanceGroupsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -44639,8 +45582,13 @@ func (r *InstanceGroupsService) List(project string, zone string) *InstanceGroup
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstanceGroupsListCall) Filter(filter string) *InstanceGroupsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -44671,8 +45619,18 @@ func (c *InstanceGroupsListCall) MaxResults(maxResults int64) *InstanceGroupsLis
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstanceGroupsListCall) OrderBy(orderBy string) *InstanceGroupsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -44898,8 +45856,13 @@ func (r *InstanceGroupsService) ListInstances(project string, zone string, insta
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstanceGroupsListInstancesCall) Filter(filter string) *InstanceGroupsListInstancesCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -44930,8 +45893,18 @@ func (c *InstanceGroupsListInstancesCall) MaxResults(maxResults int64) *Instance
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstanceGroupsListInstancesCall) OrderBy(orderBy string) *InstanceGroupsListInstancesCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -45787,8 +46760,13 @@ func (r *InstanceTemplatesService) AggregatedList(project string) *InstanceTempl
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstanceTemplatesAggregatedListCall) Filter(filter string) *InstanceTemplatesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -45837,8 +46815,18 @@ func (c *InstanceTemplatesAggregatedListCall) MaxResults(maxResults int64) *Inst
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstanceTemplatesAggregatedListCall) OrderBy(orderBy string) *InstanceTemplatesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -46552,8 +47540,13 @@ func (r *InstanceTemplatesService) List(project string) *InstanceTemplatesListCa
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstanceTemplatesListCall) Filter(filter string) *InstanceTemplatesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -46584,8 +47577,18 @@ func (c *InstanceTemplatesListCall) MaxResults(maxResults int64) *InstanceTempla
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstanceTemplatesListCall) OrderBy(orderBy string) *InstanceTemplatesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -47432,8 +48435,13 @@ func (r *InstancesService) AggregatedList(project string) *InstancesAggregatedLi
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstancesAggregatedListCall) Filter(filter string) *InstancesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -47482,8 +48490,18 @@ func (c *InstancesAggregatedListCall) MaxResults(maxResults int64) *InstancesAgg
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstancesAggregatedListCall) OrderBy(orderBy string) *InstancesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -48313,7 +49331,10 @@ type InstancesDetachDiskCall struct {
 	header_    http.Header
 }
 
-// DetachDisk: Detaches a disk from an instance.
+// DetachDisk: Detaches a disk from an instance. To prevent issues on
+// subsequent reboots
+// of the instance, you must remove or comment out the disk's entry from
+// the `/etc/fstab` file, if one exists, after detaching the disk.
 //
 //   - deviceName: The device name of the disk to detach. Make a get() request
 //     on
@@ -49576,8 +50597,13 @@ func (r *InstancesService) List(project string, zone string) *InstancesListCall 
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstancesListCall) Filter(filter string) *InstancesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -49608,8 +50634,18 @@ func (c *InstancesListCall) MaxResults(maxResults int64) *InstancesListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstancesListCall) OrderBy(orderBy string) *InstancesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -49836,8 +50872,13 @@ func (r *InstancesService) ListReferrers(project string, zone string, instance s
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstancesListReferrersCall) Filter(filter string) *InstancesListReferrersCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -49868,8 +50909,18 @@ func (c *InstancesListReferrersCall) MaxResults(maxResults int64) *InstancesList
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstancesListReferrersCall) OrderBy(orderBy string) *InstancesListReferrersCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -53444,6 +54495,141 @@ func (c *InstancesTestIamPermissionsCall) Do(opts ...googleapi.CallOption) (*Tes
 	return ret, nil
 }
 
+type InstancesTroubleshootCall struct {
+	s                            *Service
+	project                      string
+	zone                         string
+	instance                     string
+	instancestroubleshootrequest *InstancesTroubleshootRequest
+	urlParams_                   gensupport.URLParams
+	ctx_                         context.Context
+	header_                      http.Header
+}
+
+// Troubleshoot: Initiates diagnostic troubleshooting on the specified
+// instance.
+// This operation cannot be cancelled.
+//
+// - instance: Name of the instance scoping this request.
+// - project: Project ID for this request.
+// - zone: The name of the zone for this request.
+func (r *InstancesService) Troubleshoot(project string, zone string, instance string, instancestroubleshootrequest *InstancesTroubleshootRequest) *InstancesTroubleshootCall {
+	c := &InstancesTroubleshootCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.zone = zone
+	c.instance = instance
+	c.instancestroubleshootrequest = instancestroubleshootrequest
+	return c
+}
+
+// RequestId sets the optional parameter "requestId": An optional request ID to
+// identify requests. Specify a unique request ID so
+// that if you must retry your request, the server will know to ignore
+// the
+// request if it has already been completed.
+//
+// For example, consider a situation where you make an initial request and
+// the request times out. If you make the request again with the same
+// request ID, the server can check if original operation with the same
+// request ID was received, and if so, will ignore the second request.
+// This
+// prevents clients from accidentally creating duplicate commitments.
+//
+// The request ID must be
+// a valid UUID with the exception that zero UUID is not
+// supported
+// (00000000-0000-0000-0000-000000000000).
+func (c *InstancesTroubleshootCall) RequestId(requestId string) *InstancesTroubleshootCall {
+	c.urlParams_.Set("requestId", requestId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *InstancesTroubleshootCall) Fields(s ...googleapi.Field) *InstancesTroubleshootCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *InstancesTroubleshootCall) Context(ctx context.Context) *InstancesTroubleshootCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *InstancesTroubleshootCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *InstancesTroubleshootCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_, "x-goog-api-version", "2026-10-01-preview")
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.instancestroubleshootrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "projects/{project}/zones/{zone}/instances/{instance}/troubleshoot")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"zone":     c.zone,
+		"instance": c.instance,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "compute.instances.troubleshoot", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "compute.instances.troubleshoot" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *InstancesTroubleshootCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "compute.instances.troubleshoot", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
 type InstancesUpdateCall struct {
 	s          *Service
 	project    string
@@ -54607,7 +55793,6 @@ func (c *InstantSnapshotGroupsInsertCall) RequestId(requestId string) *InstantSn
 }
 
 // SourceConsistencyGroup sets the optional parameter "sourceConsistencyGroup":
-// begin_interface: MixerMutationRequestBuilder
 func (c *InstantSnapshotGroupsInsertCall) SourceConsistencyGroup(sourceConsistencyGroup string) *InstantSnapshotGroupsInsertCall {
 	c.urlParams_.Set("sourceConsistencyGroup", sourceConsistencyGroup)
 	return c
@@ -54786,8 +55971,13 @@ func (r *InstantSnapshotGroupsService) List(project string, zone string) *Instan
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstantSnapshotGroupsListCall) Filter(filter string) *InstantSnapshotGroupsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -54818,8 +56008,18 @@ func (c *InstantSnapshotGroupsListCall) MaxResults(maxResults int64) *InstantSna
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstantSnapshotGroupsListCall) OrderBy(orderBy string) *InstantSnapshotGroupsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -55261,8 +56461,13 @@ func (r *InstantSnapshotsService) AggregatedList(project string) *InstantSnapsho
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstantSnapshotsAggregatedListCall) Filter(filter string) *InstantSnapshotsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -55311,8 +56516,18 @@ func (c *InstantSnapshotsAggregatedListCall) MaxResults(maxResults int64) *Insta
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstantSnapshotsAggregatedListCall) OrderBy(orderBy string) *InstantSnapshotsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -56046,8 +57261,13 @@ func (r *InstantSnapshotsService) List(project string, zone string) *InstantSnap
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InstantSnapshotsListCall) Filter(filter string) *InstantSnapshotsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -56078,8 +57298,18 @@ func (c *InstantSnapshotsListCall) MaxResults(maxResults int64) *InstantSnapshot
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InstantSnapshotsListCall) OrderBy(orderBy string) *InstantSnapshotsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -56608,7 +57838,6 @@ func (r *InterconnectAttachmentGroupsService) Delete(project string, interconnec
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *InterconnectAttachmentGroupsDeleteCall) RequestId(requestId string) *InterconnectAttachmentGroupsDeleteCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -57089,7 +58318,6 @@ func (r *InterconnectAttachmentGroupsService) Insert(project string, interconnec
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *InterconnectAttachmentGroupsInsertCall) RequestId(requestId string) *InterconnectAttachmentGroupsInsertCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -57263,8 +58491,13 @@ func (r *InterconnectAttachmentGroupsService) List(project string) *Interconnect
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InterconnectAttachmentGroupsListCall) Filter(filter string) *InterconnectAttachmentGroupsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -57295,8 +58528,18 @@ func (c *InterconnectAttachmentGroupsListCall) MaxResults(maxResults int64) *Int
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InterconnectAttachmentGroupsListCall) OrderBy(orderBy string) *InterconnectAttachmentGroupsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -57468,7 +58711,6 @@ func (r *InterconnectAttachmentGroupsService) Patch(project string, interconnect
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *InterconnectAttachmentGroupsPatchCall) RequestId(requestId string) *InterconnectAttachmentGroupsPatchCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -57872,8 +59114,13 @@ func (r *InterconnectAttachmentsService) AggregatedList(project string) *Interco
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InterconnectAttachmentsAggregatedListCall) Filter(filter string) *InterconnectAttachmentsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -57922,8 +59169,18 @@ func (c *InterconnectAttachmentsAggregatedListCall) MaxResults(maxResults int64)
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InterconnectAttachmentsAggregatedListCall) OrderBy(orderBy string) *InterconnectAttachmentsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -58529,8 +59786,13 @@ func (r *InterconnectAttachmentsService) List(project string, region string) *In
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InterconnectAttachmentsListCall) Filter(filter string) *InterconnectAttachmentsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -58561,8 +59823,18 @@ func (c *InterconnectAttachmentsListCall) MaxResults(maxResults int64) *Intercon
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InterconnectAttachmentsListCall) OrderBy(orderBy string) *InterconnectAttachmentsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -59110,7 +60382,6 @@ func (r *InterconnectGroupsService) Delete(project string, interconnectGroup str
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *InterconnectGroupsDeleteCall) RequestId(requestId string) *InterconnectGroupsDeleteCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -59587,7 +60858,6 @@ func (r *InterconnectGroupsService) Insert(project string, interconnectgroup *In
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *InterconnectGroupsInsertCall) RequestId(requestId string) *InterconnectGroupsInsertCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -59760,8 +61030,13 @@ func (r *InterconnectGroupsService) List(project string) *InterconnectGroupsList
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InterconnectGroupsListCall) Filter(filter string) *InterconnectGroupsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -59792,8 +61067,18 @@ func (c *InterconnectGroupsListCall) MaxResults(maxResults int64) *InterconnectG
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InterconnectGroupsListCall) OrderBy(orderBy string) *InterconnectGroupsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -59964,7 +61249,6 @@ func (r *InterconnectGroupsService) Patch(project string, interconnectGroup stri
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *InterconnectGroupsPatchCall) RequestId(requestId string) *InterconnectGroupsPatchCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -60481,8 +61765,13 @@ func (r *InterconnectLocationsService) List(project string) *InterconnectLocatio
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InterconnectLocationsListCall) Filter(filter string) *InterconnectLocationsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -60513,8 +61802,18 @@ func (c *InterconnectLocationsListCall) MaxResults(maxResults int64) *Interconne
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InterconnectLocationsListCall) OrderBy(orderBy string) *InterconnectLocationsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -60844,8 +62143,13 @@ func (r *InterconnectRemoteLocationsService) List(project string) *InterconnectR
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InterconnectRemoteLocationsListCall) Filter(filter string) *InterconnectRemoteLocationsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -60876,8 +62180,18 @@ func (c *InterconnectRemoteLocationsListCall) MaxResults(maxResults int64) *Inte
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InterconnectRemoteLocationsListCall) OrderBy(orderBy string) *InterconnectRemoteLocationsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -61693,8 +63007,13 @@ func (r *InterconnectsService) List(project string) *InterconnectsListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *InterconnectsListCall) Filter(filter string) *InterconnectsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -61725,8 +63044,18 @@ func (c *InterconnectsListCall) MaxResults(maxResults int64) *InterconnectsListC
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *InterconnectsListCall) OrderBy(orderBy string) *InterconnectsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -63307,8 +64636,13 @@ func (r *LicensesService) List(project string) *LicensesListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *LicensesListCall) Filter(filter string) *LicensesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -63339,8 +64673,18 @@ func (c *LicensesListCall) MaxResults(maxResults int64) *LicensesListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *LicensesListCall) OrderBy(orderBy string) *LicensesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -64423,8 +65767,13 @@ func (r *MachineImagesService) List(project string) *MachineImagesListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *MachineImagesListCall) Filter(filter string) *MachineImagesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -64455,8 +65804,18 @@ func (c *MachineImagesListCall) MaxResults(maxResults int64) *MachineImagesListC
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *MachineImagesListCall) OrderBy(orderBy string) *MachineImagesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -64998,8 +66357,13 @@ func (r *MachineTypesService) AggregatedList(project string) *MachineTypesAggreg
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *MachineTypesAggregatedListCall) Filter(filter string) *MachineTypesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -65048,8 +66412,18 @@ func (c *MachineTypesAggregatedListCall) MaxResults(maxResults int64) *MachineTy
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *MachineTypesAggregatedListCall) OrderBy(orderBy string) *MachineTypesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -65389,8 +66763,13 @@ func (r *MachineTypesService) List(project string, zone string) *MachineTypesLis
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *MachineTypesListCall) Filter(filter string) *MachineTypesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -65421,8 +66800,18 @@ func (c *MachineTypesListCall) MaxResults(maxResults int64) *MachineTypesListCal
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *MachineTypesListCall) OrderBy(orderBy string) *MachineTypesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -65747,8 +67136,13 @@ func (r *ManagedRulesetsService) List(project string) *ManagedRulesetsListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *ManagedRulesetsListCall) Filter(filter string) *ManagedRulesetsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -65779,8 +67173,18 @@ func (c *ManagedRulesetsListCall) MaxResults(maxResults int64) *ManagedRulesetsL
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *ManagedRulesetsListCall) OrderBy(orderBy string) *ManagedRulesetsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -65997,8 +67401,13 @@ func (r *NetworkAttachmentsService) AggregatedList(project string) *NetworkAttac
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NetworkAttachmentsAggregatedListCall) Filter(filter string) *NetworkAttachmentsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -66047,8 +67456,18 @@ func (c *NetworkAttachmentsAggregatedListCall) MaxResults(maxResults int64) *Net
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NetworkAttachmentsAggregatedListCall) OrderBy(orderBy string) *NetworkAttachmentsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -66224,7 +67643,6 @@ func (r *NetworkAttachmentsService) Delete(project string, region string, networ
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *NetworkAttachmentsDeleteCall) RequestId(requestId string) *NetworkAttachmentsDeleteCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -66597,7 +68015,6 @@ func (r *NetworkAttachmentsService) Insert(project string, region string, networ
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *NetworkAttachmentsInsertCall) RequestId(requestId string) *NetworkAttachmentsInsertCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -66774,8 +68191,13 @@ func (r *NetworkAttachmentsService) List(project string, region string) *Network
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NetworkAttachmentsListCall) Filter(filter string) *NetworkAttachmentsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -66806,8 +68228,18 @@ func (c *NetworkAttachmentsListCall) MaxResults(maxResults int64) *NetworkAttach
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NetworkAttachmentsListCall) OrderBy(orderBy string) *NetworkAttachmentsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -66982,7 +68414,6 @@ func (r *NetworkAttachmentsService) Patch(project string, region string, network
 // a valid UUID with the exception that zero UUID is not
 // supported
 // (00000000-0000-0000-0000-000000000000).
-// end_interface: MixerMutationRequestBuilder
 func (c *NetworkAttachmentsPatchCall) RequestId(requestId string) *NetworkAttachmentsPatchCall {
 	c.urlParams_.Set("requestId", requestId)
 	return c
@@ -67389,8 +68820,13 @@ func (r *NetworkEdgeSecurityServicesService) AggregatedList(project string) *Net
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NetworkEdgeSecurityServicesAggregatedListCall) Filter(filter string) *NetworkEdgeSecurityServicesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -67439,8 +68875,18 @@ func (c *NetworkEdgeSecurityServicesAggregatedListCall) MaxResults(maxResults in
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NetworkEdgeSecurityServicesAggregatedListCall) OrderBy(orderBy string) *NetworkEdgeSecurityServicesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -68196,8 +69642,13 @@ func (r *NetworkEndpointGroupsService) AggregatedList(project string) *NetworkEn
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NetworkEndpointGroupsAggregatedListCall) Filter(filter string) *NetworkEndpointGroupsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -68246,8 +69697,18 @@ func (c *NetworkEndpointGroupsAggregatedListCall) MaxResults(maxResults int64) *
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NetworkEndpointGroupsAggregatedListCall) OrderBy(orderBy string) *NetworkEndpointGroupsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -69156,8 +70617,13 @@ func (r *NetworkEndpointGroupsService) List(project string, zone string) *Networ
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NetworkEndpointGroupsListCall) Filter(filter string) *NetworkEndpointGroupsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -69188,8 +70654,18 @@ func (c *NetworkEndpointGroupsListCall) MaxResults(maxResults int64) *NetworkEnd
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NetworkEndpointGroupsListCall) OrderBy(orderBy string) *NetworkEndpointGroupsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -69412,8 +70888,13 @@ func (r *NetworkEndpointGroupsService) ListNetworkEndpoints(project string, zone
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NetworkEndpointGroupsListNetworkEndpointsCall) Filter(filter string) *NetworkEndpointGroupsListNetworkEndpointsCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -69444,8 +70925,18 @@ func (c *NetworkEndpointGroupsListNetworkEndpointsCall) MaxResults(maxResults in
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NetworkEndpointGroupsListNetworkEndpointsCall) OrderBy(orderBy string) *NetworkEndpointGroupsListNetworkEndpointsCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -70207,8 +71698,13 @@ func (r *NetworkFirewallPoliciesService) AggregatedList(project string) *Network
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NetworkFirewallPoliciesAggregatedListCall) Filter(filter string) *NetworkFirewallPoliciesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -70257,8 +71753,18 @@ func (c *NetworkFirewallPoliciesAggregatedListCall) MaxResults(maxResults int64)
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NetworkFirewallPoliciesAggregatedListCall) OrderBy(orderBy string) *NetworkFirewallPoliciesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -71460,8 +72966,13 @@ func (r *NetworkFirewallPoliciesService) List(project string) *NetworkFirewallPo
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NetworkFirewallPoliciesListCall) Filter(filter string) *NetworkFirewallPoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -71492,8 +73003,18 @@ func (c *NetworkFirewallPoliciesListCall) MaxResults(maxResults int64) *NetworkF
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NetworkFirewallPoliciesListCall) OrderBy(orderBy string) *NetworkFirewallPoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -72838,8 +74359,13 @@ func (r *NetworkLocationBindingsService) List(project string, region string) *Ne
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NetworkLocationBindingsListCall) Filter(filter string) *NetworkLocationBindingsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -72870,8 +74396,18 @@ func (c *NetworkLocationBindingsListCall) MaxResults(maxResults int64) *NetworkL
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NetworkLocationBindingsListCall) OrderBy(orderBy string) *NetworkLocationBindingsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -73198,8 +74734,13 @@ func (r *NetworkProfilesService) List(project string) *NetworkProfilesListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NetworkProfilesListCall) Filter(filter string) *NetworkProfilesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -73230,8 +74771,18 @@ func (c *NetworkProfilesListCall) MaxResults(maxResults int64) *NetworkProfilesL
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NetworkProfilesListCall) OrderBy(orderBy string) *NetworkProfilesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -74181,8 +75732,13 @@ func (r *NetworksService) List(project string) *NetworksListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NetworksListCall) Filter(filter string) *NetworksListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -74213,8 +75769,18 @@ func (c *NetworksListCall) MaxResults(maxResults int64) *NetworksListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NetworksListCall) OrderBy(orderBy string) *NetworksListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -74440,8 +76006,13 @@ func (c *NetworksListPeeringRoutesCall) Direction(direction string) *NetworksLis
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NetworksListPeeringRoutesCall) Filter(filter string) *NetworksListPeeringRoutesCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -74472,8 +76043,18 @@ func (c *NetworksListPeeringRoutesCall) MaxResults(maxResults int64) *NetworksLi
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NetworksListPeeringRoutesCall) OrderBy(orderBy string) *NetworksListPeeringRoutesCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -75619,8 +77200,13 @@ func (r *NodeGroupsService) AggregatedList(project string) *NodeGroupsAggregated
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NodeGroupsAggregatedListCall) Filter(filter string) *NodeGroupsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -75669,8 +77255,18 @@ func (c *NodeGroupsAggregatedListCall) MaxResults(maxResults int64) *NodeGroupsA
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NodeGroupsAggregatedListCall) OrderBy(orderBy string) *NodeGroupsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -76534,8 +78130,13 @@ func (r *NodeGroupsService) List(project string, zone string) *NodeGroupsListCal
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NodeGroupsListCall) Filter(filter string) *NodeGroupsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -76566,8 +78167,18 @@ func (c *NodeGroupsListCall) MaxResults(maxResults int64) *NodeGroupsListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NodeGroupsListCall) OrderBy(orderBy string) *NodeGroupsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -76783,8 +78394,13 @@ func (r *NodeGroupsService) ListNodes(project string, zone string, nodeGroup str
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NodeGroupsListNodesCall) Filter(filter string) *NodeGroupsListNodesCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -76815,8 +78431,18 @@ func (c *NodeGroupsListNodesCall) MaxResults(maxResults int64) *NodeGroupsListNo
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NodeGroupsListNodesCall) OrderBy(orderBy string) *NodeGroupsListNodesCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -77785,8 +79411,13 @@ func (r *NodeTemplatesService) AggregatedList(project string) *NodeTemplatesAggr
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NodeTemplatesAggregatedListCall) Filter(filter string) *NodeTemplatesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -77835,8 +79466,18 @@ func (c *NodeTemplatesAggregatedListCall) MaxResults(maxResults int64) *NodeTemp
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NodeTemplatesAggregatedListCall) OrderBy(orderBy string) *NodeTemplatesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -78560,8 +80201,13 @@ func (r *NodeTemplatesService) List(project string, region string) *NodeTemplate
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NodeTemplatesListCall) Filter(filter string) *NodeTemplatesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -78592,8 +80238,18 @@ func (c *NodeTemplatesListCall) MaxResults(maxResults int64) *NodeTemplatesListC
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NodeTemplatesListCall) OrderBy(orderBy string) *NodeTemplatesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -79035,8 +80691,13 @@ func (r *NodeTypesService) AggregatedList(project string) *NodeTypesAggregatedLi
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NodeTypesAggregatedListCall) Filter(filter string) *NodeTypesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -79085,8 +80746,18 @@ func (c *NodeTypesAggregatedListCall) MaxResults(maxResults int64) *NodeTypesAgg
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NodeTypesAggregatedListCall) OrderBy(orderBy string) *NodeTypesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -79426,8 +81097,13 @@ func (r *NodeTypesService) List(project string, zone string) *NodeTypesListCall 
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *NodeTypesListCall) Filter(filter string) *NodeTypesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -79458,8 +81134,18 @@ func (c *NodeTypesListCall) MaxResults(maxResults int64) *NodeTypesListCall {
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *NodeTypesListCall) OrderBy(orderBy string) *NodeTypesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -79675,8 +81361,13 @@ func (r *OrganizationGlobalVmExtensionPoliciesService) AggregatedList(organizati
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *OrganizationGlobalVmExtensionPoliciesAggregatedListCall) Filter(filter string) *OrganizationGlobalVmExtensionPoliciesAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -79725,8 +81416,18 @@ func (c *OrganizationGlobalVmExtensionPoliciesAggregatedListCall) MaxResults(max
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *OrganizationGlobalVmExtensionPoliciesAggregatedListCall) OrderBy(orderBy string) *OrganizationGlobalVmExtensionPoliciesAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -80438,8 +82139,13 @@ func (r *OrganizationGlobalVmExtensionPoliciesService) List(organization string)
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *OrganizationGlobalVmExtensionPoliciesListCall) Filter(filter string) *OrganizationGlobalVmExtensionPoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -80470,8 +82176,18 @@ func (c *OrganizationGlobalVmExtensionPoliciesListCall) MaxResults(maxResults in
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *OrganizationGlobalVmExtensionPoliciesListCall) OrderBy(orderBy string) *OrganizationGlobalVmExtensionPoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -80683,8 +82399,13 @@ func (r *OrganizationGlobalVmExtensionPoliciesService) ListVmExtensions(organiza
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *OrganizationGlobalVmExtensionPoliciesListVmExtensionsCall) Filter(filter string) *OrganizationGlobalVmExtensionPoliciesListVmExtensionsCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -80715,8 +82436,18 @@ func (c *OrganizationGlobalVmExtensionPoliciesListVmExtensionsCall) MaxResults(m
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *OrganizationGlobalVmExtensionPoliciesListVmExtensionsCall) OrderBy(orderBy string) *OrganizationGlobalVmExtensionPoliciesListVmExtensionsCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -82101,8 +83832,13 @@ func (r *OrganizationSecurityPoliciesService) List() *OrganizationSecurityPolici
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *OrganizationSecurityPoliciesListCall) Filter(filter string) *OrganizationSecurityPoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -82133,8 +83869,18 @@ func (c *OrganizationSecurityPoliciesListCall) MaxResults(maxResults int64) *Org
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *OrganizationSecurityPoliciesListCall) OrderBy(orderBy string) *OrganizationSecurityPoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -82465,8 +84211,13 @@ func (r *OrganizationSecurityPoliciesService) ListPreconfiguredExpressionSets() 
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *OrganizationSecurityPoliciesListPreconfiguredExpressionSetsCall) Filter(filter string) *OrganizationSecurityPoliciesListPreconfiguredExpressionSetsCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -82497,8 +84248,18 @@ func (c *OrganizationSecurityPoliciesListPreconfiguredExpressionSetsCall) MaxRes
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *OrganizationSecurityPoliciesListPreconfiguredExpressionSetsCall) OrderBy(orderBy string) *OrganizationSecurityPoliciesListPreconfiguredExpressionSetsCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -83861,8 +85622,13 @@ func (r *OrganizationZoneVmExtensionPoliciesService) List(organization string, z
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *OrganizationZoneVmExtensionPoliciesListCall) Filter(filter string) *OrganizationZoneVmExtensionPoliciesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -83893,8 +85659,18 @@ func (c *OrganizationZoneVmExtensionPoliciesListCall) MaxResults(maxResults int6
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *OrganizationZoneVmExtensionPoliciesListCall) OrderBy(orderBy string) *OrganizationZoneVmExtensionPoliciesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -84111,8 +85887,13 @@ func (r *OrganizationZoneVmExtensionPoliciesService) ListVmExtensions(organizati
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *OrganizationZoneVmExtensionPoliciesListVmExtensionsCall) Filter(filter string) *OrganizationZoneVmExtensionPoliciesListVmExtensionsCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -84143,8 +85924,18 @@ func (c *OrganizationZoneVmExtensionPoliciesListVmExtensionsCall) MaxResults(max
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *OrganizationZoneVmExtensionPoliciesListVmExtensionsCall) OrderBy(orderBy string) *OrganizationZoneVmExtensionPoliciesListVmExtensionsCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -84494,8 +86285,13 @@ func (r *PacketMirroringsService) AggregatedList(project string) *PacketMirrorin
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *PacketMirroringsAggregatedListCall) Filter(filter string) *PacketMirroringsAggregatedListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -84544,8 +86340,18 @@ func (c *PacketMirroringsAggregatedListCall) MaxResults(maxResults int64) *Packe
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *PacketMirroringsAggregatedListCall) OrderBy(orderBy string) *PacketMirroringsAggregatedListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -85145,8 +86951,13 @@ func (r *PacketMirroringsService) List(project string, region string) *PacketMir
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *PacketMirroringsListCall) Filter(filter string) *PacketMirroringsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -85177,8 +86988,18 @@ func (c *PacketMirroringsListCall) MaxResults(maxResults int64) *PacketMirroring
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *PacketMirroringsListCall) OrderBy(orderBy string) *PacketMirroringsListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c
@@ -85753,8 +87574,13 @@ func (r *PreviewFeaturesService) List(project string) *PreviewFeaturesListCall {
 // "instance",
 // you would use `name ne .*instance`.
 //
-// You cannot combine constraints on multiple fields using regular
+// You cannot combine constraints on multiple fields using
+// regular
 // expressions.
+//
+// Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot
+// be
+// combined in the same request.
 func (c *PreviewFeaturesListCall) Filter(filter string) *PreviewFeaturesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -85785,8 +87611,18 @@ func (c *PreviewFeaturesListCall) MaxResults(maxResults int64) *PreviewFeaturesL
 // resources like operations so that the newest operation is returned
 // first.
 //
-// Currently, only sorting by `name` or
-// `creationTimestamp desc` is supported.
+// Currently, only sorting by `name` (or `name asc`) and
+// `creationTimestamp desc` is supported. Sorting by `name desc`
+// or
+// `creationTimestamp` (which defaults to ascending order) is not
+// supported.
+//
+// For `aggregatedList` requests, `orderBy` sorts resources within
+// each
+// individual location (`zones/*`, `regions/*`, or `global`) rather than
+// across all locations. For non-aggregated `list` requests, `orderBy`
+// cannot
+// be combined with `filter` in the same request.
 func (c *PreviewFeaturesListCall) OrderBy(orderBy string) *PreviewFeaturesListCall {
 	c.urlParams_.Set("orderBy", orderBy)
 	return c

@@ -261,7 +261,12 @@ type ComputeScope3DetailedFlightEmissionsRequest struct {
 	// Flights: Required. Flights to return detailed emission estimates for.
 	Flights []*Scope3FlightSegment `json:"flights,omitempty"`
 	// ModelVersion: Optional. The model version under which emission estimates for
-	// all flights in this request were computed.
+	// all flights in this request were computed. If not specified, the latest
+	// supported Scope 3 model version is used. Only the major version is used to
+	// match the Scope 3 model version (e.g. `{"major": 2}`); minor, patch, and
+	// dated fields are ignored. See TIM versioning
+	// (https://github.com/google/travel-impact-model/blob/main/projects/scope3_cat6_flight_emissions.md#tim-versioning)
+	// for available Scope 3 model versions.
 	ModelVersion *ModelVersion `json:"modelVersion,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Flights") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -317,7 +322,12 @@ type ComputeScope3FlightEmissionsRequest struct {
 	// Flights: Required. Flights to return emission estimates for.
 	Flights []*Scope3FlightSegment `json:"flights,omitempty"`
 	// ModelVersion: Optional. The model version under which emission estimates for
-	// all flights in this request were computed.
+	// all flights in this request were computed. If not specified, the latest
+	// supported Scope 3 model version is used. Only the major version is used to
+	// match the Scope 3 model version (e.g. `{"major": 2}`); minor, patch, and
+	// dated fields are ignored. See TIM versioning
+	// (https://github.com/google/travel-impact-model/blob/main/projects/scope3_cat6_flight_emissions.md#tim-versioning)
+	// for available Scope 3 model versions.
 	ModelVersion *ModelVersion `json:"modelVersion,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Flights") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -511,12 +521,14 @@ type EmissionsBreakdown struct {
 	// TtwEmissionsGramsPerPax: Per-passenger tank-to-wake emission estimate
 	// numbers. Will not be present if emissions could not be computed. For the
 	// list of reasons why emissions could not be computed, see
-	// ComputeFlightEmissions.
+	// ComputeFlightEmissions. This value includes SLCP emissions and the SAF
+	// adjustment when a SAF mandate applies to the flight.
 	TtwEmissionsGramsPerPax *EmissionsGramsPerPax `json:"ttwEmissionsGramsPerPax,omitempty"`
 	// WttEmissionsGramsPerPax: Per-passenger well-to-tank emission estimate
 	// numbers. Will not be present if emissions could not be computed. For the
 	// list of reasons why emissions could not be computed, see
-	// ComputeFlightEmissions.
+	// ComputeFlightEmissions. This value includes the SAF adjustment when a SAF
+	// mandate applies to the flight.
 	WttEmissionsGramsPerPax *EmissionsGramsPerPax `json:"wttEmissionsGramsPerPax,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "TtwEmissionsGramsPerPax") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -533,6 +545,33 @@ type EmissionsBreakdown struct {
 
 func (s EmissionsBreakdown) MarshalJSON() ([]byte, error) {
 	type NoMethod EmissionsBreakdown
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// EmissionsBreakdownDetails: Represents the detailed breakdown of the
+// well-to-tank and tank-to-wake emissions into their individual components.
+type EmissionsBreakdownDetails struct {
+	// TtwEmissionsBreakdown: Output only. Breakdown of the per-passenger
+	// tank-to-wake emission estimate numbers.
+	TtwEmissionsBreakdown *TtwEmissionsBreakdown `json:"ttwEmissionsBreakdown,omitempty"`
+	// WttEmissionsBreakdown: Output only. Breakdown of the per-passenger
+	// well-to-tank emission estimate numbers.
+	WttEmissionsBreakdown *WttEmissionsBreakdown `json:"wttEmissionsBreakdown,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "TtwEmissionsBreakdown") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "TtwEmissionsBreakdown") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EmissionsBreakdownDetails) MarshalJSON() ([]byte, error) {
+	type NoMethod EmissionsBreakdownDetails
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -581,6 +620,10 @@ type EmissionsMetadata struct {
 	// to calculate the emissions data, including the contributing factors with
 	// their data sources.
 	EmissionsProvenance *EmissionsProvenance `json:"emissionsProvenance,omitempty"`
+	// SustainableAviationFuelMetadata: Output only. Metadata about the SAF mandate
+	// applied to the flight. Only set when a SAF mandate applies to the flight and
+	// the emissions data source is not EASA.
+	SustainableAviationFuelMetadata *SustainableAviationFuelMetadata `json:"sustainableAviationFuelMetadata,omitempty"`
 	// TimWebsiteEmissionsCalculatorUrl: Output only. Link to the
 	// `travelimpactmodel.org` Emissions Calculator website. Example:
 	// https://travelimpactmodel.org/lookup/flight?itinerary=ZRH-BOS-LX-52-20261225.
@@ -679,6 +722,23 @@ type EmissionsProvenanceEntry struct {
 	// factor (DAF). If not set, the estimated flight distance value is not
 	// available.
 	EstimatedFlightDistanceKm int64 `json:"estimatedFlightDistanceKm,omitempty"`
+	// FuelBurnCorrectionFactorData: Output only. The fuel burn correction factor
+	// data. If not set, the fuel burn correction factor value is not available.
+	FuelBurnCorrectionFactorData float64 `json:"fuelBurnCorrectionFactorData,omitempty"`
+	// FuelBurnCorrectionStrategy: Output only. Strategy for fuel burn correction.
+	//
+	// Possible values:
+	//   "STRATEGY_UNSPECIFIED" - Strategy unspecified.
+	//   "ORIGIN_DESTINATION_YEAR" - The fuel burn correction factor is based on
+	// the origin and destination airport pair and year.
+	//   "COUNTRY_PAIR_YEAR" - The fuel burn correction factor is based on the
+	// country pair and year.
+	//   "GLOBAL_YEAR" - The fuel burn correction factor is based on the year.
+	//   "ULTRA_SHORT_HAUL_DEFAULT" - Applies a default correction factor of `1.0`
+	// with a `17` nautical mile deduction to the flight distance when the flight
+	// distance is under 50 nautical miles and no airport pair and year correction
+	// factor is found.
+	FuelBurnCorrectionStrategy string `json:"fuelBurnCorrectionStrategy,omitempty"`
 	// FuelBurnEeaStrategy: Output only. Strategy for EEA fuel burn.
 	//
 	// Possible values:
@@ -696,6 +756,8 @@ type EmissionsProvenanceEntry struct {
 	//   "CARRIER_MONTH" - Data by carrier and month of travel.
 	//   "ACTUAL_CARRIER_YEAR_MONTH" - Historical data matching carrier, year, and
 	// month.
+	//   "CARRIER_QUARTER" - Data by carrier and quarter (Q1, Q2, Q3, Q4) of
+	// travel.
 	LoadFactorsChAviationStrategy string `json:"loadFactorsChAviationStrategy,omitempty"`
 	// LoadFactorsData: Output only. The load factors data value. If not set, the
 	// load factors value is not available.
@@ -722,6 +784,16 @@ type EmissionsProvenanceEntry struct {
 	//   "SEATING_CONFIG" - Seating configuration entry type.
 	//   "SEAT_AREA_RATIOS" - Seat area ratios entry type.
 	//   "DISTANCE_ADJUSTMENT" - Distance adjustment entry type.
+	//   "FUEL_BURN_CORRECTION" - Fuel burn correction entry type.
+	//   "SHORT_LIVED_CLIMATE_POLLUTANT_NOX" - Short-lived climate pollutant (SLCP)
+	// NOx entry type.
+	//   "SHORT_LIVED_CLIMATE_POLLUTANT_SOX" - Short-lived climate pollutant (SLCP)
+	// SOx entry type.
+	//   "SHORT_LIVED_CLIMATE_POLLUTANT_H2O" - Short-lived climate pollutant (SLCP)
+	// H2O entry type.
+	//   "SHORT_LIVED_CLIMATE_POLLUTANT_NVPM" - Short-lived climate pollutant
+	// (SLCP) nvPM entry type.
+	//   "SUSTAINABLE_AVIATION_FUEL" - SAF mandate entry type.
 	ProvenanceEntryType string `json:"provenanceEntryType,omitempty"`
 	// SeatAreaRatioIataStrategy: Output only. Strategy for IATA seat area ratios.
 	//
@@ -731,6 +803,16 @@ type EmissionsProvenanceEntry struct {
 	// used.
 	//   "WIDE_AIRCRAFT_BODY" - Seat area ratios for wide body aircraft were used.
 	SeatAreaRatioIataStrategy string `json:"seatAreaRatioIataStrategy,omitempty"`
+	// ShortLivedClimatePollutantStrategy: Output only. Strategy for short-lived
+	// climate pollutants.
+	//
+	// Possible values:
+	//   "STRATEGY_UNSPECIFIED" - Strategy unspecified.
+	//   "AIRCRAFT_MAPPING_FALLBACK_WITH_CORRECTION_FACTOR" - A static correction
+	// factor was applied.
+	//   "AIRCRAFT_MAPPING_EXACT" - Exact aircraft mapping was used.
+	//   "AIRCRAFT_MAPPING_FALLBACK" - Fallback aircraft mapping was used.
+	ShortLivedClimatePollutantStrategy string `json:"shortLivedClimatePollutantStrategy,omitempty"`
 	// Source: Output only. The source of the data.
 	//
 	// Possible values:
@@ -747,10 +829,23 @@ type EmissionsProvenanceEntry struct {
 	//   "IATA" - Data provided by the International Air Transport Association
 	// (IATA).
 	//   "ICL" - Data provided by Imperial College London.
+	//   "ICCT" - Data provided by the International Council on Clean
+	// Transportation.
+	//   "EASA" - Data provided by the European Union Aviation Safety Agency
+	// (EASA).
+	//   "UK_DEPARTMENT_FOR_TRANSPORT" - Data provided by the UK Department for
+	// Transport.
 	Source string `json:"source,omitempty"`
 	// SourceVersion: Output only. The version of the source data. For example,
 	// "2025/04".
 	SourceVersion string `json:"sourceVersion,omitempty"`
+	// SustainableAviationFuelStrategy: Output only. Strategy for SAF mandates.
+	//
+	// Possible values:
+	//   "STRATEGY_UNSPECIFIED" - Strategy unspecified.
+	//   "EU_SAF_MANDATE" - ReFuelEU Aviation SAF mandate.
+	//   "UK_SAF_MANDATE" - United Kingdom SAF mandate.
+	SustainableAviationFuelStrategy string `json:"sustainableAviationFuelStrategy,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "CargoMassFractionData") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -772,8 +867,9 @@ func (s EmissionsProvenanceEntry) MarshalJSON() ([]byte, error) {
 func (s *EmissionsProvenanceEntry) UnmarshalJSON(data []byte) error {
 	type NoMethod EmissionsProvenanceEntry
 	var s1 struct {
-		CargoMassFractionData gensupport.JSONFloat64 `json:"cargoMassFractionData"`
-		LoadFactorsData       gensupport.JSONFloat64 `json:"loadFactorsData"`
+		CargoMassFractionData        gensupport.JSONFloat64 `json:"cargoMassFractionData"`
+		FuelBurnCorrectionFactorData gensupport.JSONFloat64 `json:"fuelBurnCorrectionFactorData"`
+		LoadFactorsData              gensupport.JSONFloat64 `json:"loadFactorsData"`
 		*NoMethod
 	}
 	s1.NoMethod = (*NoMethod)(s)
@@ -781,6 +877,7 @@ func (s *EmissionsProvenanceEntry) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	s.CargoMassFractionData = float64(s1.CargoMassFractionData)
+	s.FuelBurnCorrectionFactorData = float64(s1.FuelBurnCorrectionFactorData)
 	s.LoadFactorsData = float64(s1.LoadFactorsData)
 	return nil
 }
@@ -835,10 +932,17 @@ type FlightEmissionsDetails struct {
 	// portions of the total emissions_grams_per_pax value. The value of the summed
 	// breakdowns should always equal emissions_grams_per_pax.
 	EmissionsBreakdown *EmissionsBreakdown `json:"emissionsBreakdown,omitempty"`
+	// EmissionsBreakdownDetails: Output only. Detailed breakdown of the
+	// well-to-tank and tank-to-wake emissions into their individual components.
+	// Not set when the emissions data source is EASA.
+	EmissionsBreakdownDetails *EmissionsBreakdownDetails `json:"emissionsBreakdownDetails,omitempty"`
 	// EmissionsGramsPerPax: Output only. Per-passenger emission estimate numbers.
 	// Will not be present if emissions could not be computed. For the list of
 	// reasons why emissions could not be computed, see
-	// ComputeDetailedFlightEmissions
+	// ComputeDetailedFlightEmissions This value represents the sum of well-to-tank
+	// and tank-to-wake emissions. Both include the SAF adjustment when a SAF
+	// mandate applies to the flight, and tank-to-wake also includes SLCP
+	// emissions.
 	EmissionsGramsPerPax *EmissionsGramsPerPax `json:"emissionsGramsPerPax,omitempty"`
 	// Source: Output only. The source of the emissions data.
 	//
@@ -916,6 +1020,10 @@ type FlightWithEmissions struct {
 	// EmissionsGramsPerPax: Optional. Per-passenger emission estimate numbers.
 	// Will not be present if emissions could not be computed. For the list of
 	// reasons why emissions could not be computed, see ComputeFlightEmissions.
+	// This value represents the sum of well-to-tank and tank-to-wake emissions. It
+	// includes SLCP emissions and the SAF adjustment when a SAF mandate applies to
+	// the flight. For a detailed breakdown, use the computeDetailedFlightEmissions
+	// API.
 	EmissionsGramsPerPax *EmissionsGramsPerPax `json:"emissionsGramsPerPax,omitempty"`
 	// Errors: Output only. Errors detailing why emission estimates could not be
 	// returned for the flight. Empty when emission estimates are present.
@@ -1050,11 +1158,11 @@ type Scope3FlightEmissions struct {
 	// Possible values:
 	//   "SCOPE3_DATA_TYPE_UNSPECIFIED" - Unspecified data type.
 	//   "TIM_EMISSIONS" - TIM-based emissions given origin, destination, carrier,
-	// flight number, departure date, and year.
+	// flight number, departure date, and year (Tier 1).
 	//   "TYPICAL_FLIGHT_EMISSIONS" - Typical flight emissions given origin,
-	// destination, and year.
+	// destination, and year (Tier 2).
 	//   "DISTANCE_BASED_EMISSIONS" - Distance-based emissions based on the
-	// distance traveled and year.
+	// distance traveled and year (Tier 3).
 	Source string `json:"source,omitempty"`
 	// TtwEmissionsGramsPerPax: Optional. Tank-to-wake flight emissions per
 	// passenger based on the requested info.
@@ -1118,10 +1226,12 @@ type Scope3FlightSegment struct {
 	// origin and destination airports. Otherwise, we will use the distance-based
 	// emissions model if the flight distance is provided.
 	Destination string `json:"destination,omitempty"`
-	// DistanceKm: Optional. Distance in kilometers, e.g. `2423`, from [`1`,
-	// `1e12`) km. This is used to match a flight to distance-based emissions when
-	// origin and destination are not provided or there are no matching typical
-	// flights.
+	// DistanceKm: Optional. Distance in kilometers, e.g. `2423`, from `1`, `1e12`)
+	// km. This is used to match a flight to distance-based emissions when origin
+	// and destination are not provided or there are no matching TIM-based or
+	// typical flight emissions. Note that distance is not computed from [origin
+	// and destination, so this field must be explicitly provided if you want to
+	// request or fall back to distance-based emissions.
 	DistanceKm int64 `json:"distanceKm,omitempty,string"`
 	// FlightNumber: Optional. Up to 4-digit flight number
 	// (https://en.wikipedia.org/wiki/Flight_number), e.g. `71`, from [1, 9999].
@@ -1184,6 +1294,39 @@ func (s Scope3FlightWithDetailedEmissions) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// SlcpEmissionsBreakdown: Details about the various emissions from short-lived
+// climate pollutants (SLCPs).
+type SlcpEmissionsBreakdown struct {
+	// H2oEmissionsCo2eGramsPerPax: Per-passenger H2O emissions converted to CO2e
+	// grams per passenger, using GWP100.
+	H2oEmissionsCo2eGramsPerPax *EmissionsGramsPerPax `json:"h2oEmissionsCo2eGramsPerPax,omitempty"`
+	// NoxEmissionsCo2eGramsPerPax: Per-passenger NOx emissions converted to CO2e
+	// grams per passenger, using GWP100.
+	NoxEmissionsCo2eGramsPerPax *EmissionsGramsPerPax `json:"noxEmissionsCo2eGramsPerPax,omitempty"`
+	// NvpmEmissionsCo2eGramsPerPax: Per-passenger non-volatile particulate matter
+	// (nvPM) emissions converted to CO2e grams per passenger, using GWP100.
+	NvpmEmissionsCo2eGramsPerPax *EmissionsGramsPerPax `json:"nvpmEmissionsCo2eGramsPerPax,omitempty"`
+	// SoxEmissionsCo2eGramsPerPax: Per-passenger SOx emissions converted to CO2e
+	// grams per passenger, using GWP100.
+	SoxEmissionsCo2eGramsPerPax *EmissionsGramsPerPax `json:"soxEmissionsCo2eGramsPerPax,omitempty"`
+	// ForceSendFields is a list of field names (e.g.
+	// "H2oEmissionsCo2eGramsPerPax") to unconditionally include in API requests.
+	// By default, fields with empty or default values are omitted from API
+	// requests. See https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields
+	// for more details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "H2oEmissionsCo2eGramsPerPax") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s SlcpEmissionsBreakdown) MarshalJSON() ([]byte, error) {
+	type NoMethod SlcpEmissionsBreakdown
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // Status: Represents an error encountered while processing an individual
 // flight or market in a request. When emission estimates cannot be computed
 // for a requested item, the `errors` field contains one or more `Status`
@@ -1222,6 +1365,79 @@ func (s Status) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// SustainableAviationFuelMetadata: Contains metadata about the SAF mandate
+// applied to a flight.
+type SustainableAviationFuelMetadata struct {
+	// BlendRatio: Output only. The fraction of the fuel that is SAF, calculated
+	// from the previous year's data. The values are in the interval [0, 1]. For
+	// example, 0.006 means 0.6%.
+	BlendRatio float64 `json:"blendRatio,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "BlendRatio") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BlendRatio") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s SustainableAviationFuelMetadata) MarshalJSON() ([]byte, error) {
+	type NoMethod SustainableAviationFuelMetadata
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *SustainableAviationFuelMetadata) UnmarshalJSON(data []byte) error {
+	type NoMethod SustainableAviationFuelMetadata
+	var s1 struct {
+		BlendRatio gensupport.JSONFloat64 `json:"blendRatio"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.BlendRatio = float64(s1.BlendRatio)
+	return nil
+}
+
+// TtwEmissionsBreakdown: Describes the components of the per-passenger
+// tank-to-wake emission estimate numbers. The sum of the values in this
+// message equals the total tank-to-wake emissions.
+type TtwEmissionsBreakdown struct {
+	// BaselineEmissionsGramsPerPax: Output only. Per-passenger tank-to-wake
+	// emission estimate numbers, assuming exclusively conventional fuel. Only
+	// covers Kyoto gases.
+	BaselineEmissionsGramsPerPax *EmissionsGramsPerPax `json:"baselineEmissionsGramsPerPax,omitempty"`
+	// SafAdjustmentEmissionsGramsPerPax: Output only. Change in per-passenger
+	// tank-to-wake emission estimate numbers due to the SAF mandate that applies
+	// to the flight, relative to `baseline_emissions_grams_per_pax`. This value is
+	// typically negative. Only set when a SAF mandate applies to the flight.
+	SafAdjustmentEmissionsGramsPerPax *EmissionsGramsPerPax `json:"safAdjustmentEmissionsGramsPerPax,omitempty"`
+	// SlcpEmissionsBreakdown: Output only. Breakdown of per-passenger emission
+	// estimate numbers from short-lived climate pollutants (SLCPs).
+	SlcpEmissionsBreakdown *SlcpEmissionsBreakdown `json:"slcpEmissionsBreakdown,omitempty"`
+	// ForceSendFields is a list of field names (e.g.
+	// "BaselineEmissionsGramsPerPax") to unconditionally include in API requests.
+	// By default, fields with empty or default values are omitted from API
+	// requests. See https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields
+	// for more details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BaselineEmissionsGramsPerPax") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s TtwEmissionsBreakdown) MarshalJSON() ([]byte, error) {
+	type NoMethod TtwEmissionsBreakdown
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // TypicalFlightEmissions: Typical flight emission estimates for a certain
 // market
 type TypicalFlightEmissions struct {
@@ -1230,6 +1446,10 @@ type TypicalFlightEmissions struct {
 	// computed. For the list of reasons why typical flight emissions could not be
 	// computed, see GitHub
 	// (https://github.com/google/travel-impact-model/blob/main/projects/typical_flight_emissions.md#step-7-validate-dataset).
+	// This value represents the sum of well-to-tank and tank-to-wake emissions.
+	// Both include the SAF adjustment when a SAF mandate applies to the flight,
+	// and tank-to-wake also includes SLCP emissions. The breakdown is not
+	// available for typical flight emissions.
 	EmissionsGramsPerPax *EmissionsGramsPerPax `json:"emissionsGramsPerPax,omitempty"`
 	// Errors: Output only. Errors detailing why typical flight emission estimates
 	// could not be returned for the market. Empty when emission estimates are
@@ -1253,6 +1473,37 @@ type TypicalFlightEmissions struct {
 
 func (s TypicalFlightEmissions) MarshalJSON() ([]byte, error) {
 	type NoMethod TypicalFlightEmissions
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// WttEmissionsBreakdown: Describes the components of the per-passenger
+// well-to-tank emission estimate numbers. The sum of the values in this
+// message equals the total well-to-tank emissions.
+type WttEmissionsBreakdown struct {
+	// BaselineEmissionsGramsPerPax: Output only. Per-passenger well-to-tank
+	// emission estimate numbers, assuming exclusively conventional fuel. Only
+	// covers Kyoto gases.
+	BaselineEmissionsGramsPerPax *EmissionsGramsPerPax `json:"baselineEmissionsGramsPerPax,omitempty"`
+	// SafAdjustmentEmissionsGramsPerPax: Output only. Change in per-passenger
+	// well-to-tank emission estimate numbers due to the SAF mandate that applies
+	// to the flight, relative to `baseline_emissions_grams_per_pax`. This value
+	// may be positive. Only set when a SAF mandate applies to the flight.
+	SafAdjustmentEmissionsGramsPerPax *EmissionsGramsPerPax `json:"safAdjustmentEmissionsGramsPerPax,omitempty"`
+	// ForceSendFields is a list of field names (e.g.
+	// "BaselineEmissionsGramsPerPax") to unconditionally include in API requests.
+	// By default, fields with empty or default values are omitted from API
+	// requests. See https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields
+	// for more details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BaselineEmissionsGramsPerPax") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s WttEmissionsBreakdown) MarshalJSON() ([]byte, error) {
+	type NoMethod WttEmissionsBreakdown
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -1489,36 +1740,40 @@ type FlightsComputeScope3DetailedFlightEmissionsCall struct {
 // segments, in the same order provided. For each flight segment, the estimates
 // will be computed using the following cascading logic (using the first one
 // that is available): 1. TIM-based emissions given origin, destination,
-// carrier, flightNumber, departureDate, and cabinClass. 2. Typical flight
-// emissions given origin, destination, year in departureDate, and cabinClass.
-// 3. Distance-based emissions calculated using distanceKm, year in
-// departureDate, and cabinClass. Detailed Flight Emissions are transparent
-// per-passenger greenhouse gas emission estimates supplemented by
+// carrier, flightNumber, departureDate, and cabinClass (Tier 1). 2. Typical
+// flight emissions given origin, destination, year in departureDate, and
+// cabinClass (Tier 2). 3. Distance-based emissions calculated using
+// distanceKm, year in departureDate, and cabinClass (Tier 3). Note that
+// distanceKm must be explicitly provided to allow fallback to Tier 3 (it is
+// not computed from origin and destination). Detailed Flight Emissions are
+// transparent per-passenger greenhouse gas emission estimates supplemented by
 // comprehensive metadata detailing the calculation methodology, emissions
-// breakdown, contrail impact, and data provenance. They are available only for
-// Tier 1 emissions (TIM-based). Details on how emission estimates are computed
-// are in GitHub (https://github.com/google/travel-impact-model). If there is a
-// future flight requested in this calendar year, we do not support Tier 1
-// emissions and will fallback to Tier 2 or 3 emissions. If the requested
-// future flight is not in this calendar year, we will return an empty
-// response. We recommend that for future flights, computeFlightEmissions API
-// is used instead. If there are no estimates available for a certain flight
-// with any of the three methods, the response will return a
-// Scope3FlightWithDetailedEmissions object with empty emission fields. The
-// request will still be considered successful. Generally, missing emissions
-// estimates occur when the flight is unknown to the server (e.g. no specific
-// flight exists, or typical flight emissions are not available for the
-// requested pair). The request will fail with an `INVALID_ARGUMENT` error with
-// a message describing the issue if: * The request contains more than 100
-// flight legs. * The input flight leg is missing one or more identifiers. For
-// example, missing origin/destination without a valid distance for TIM-based
-// or typical flight emissions, or missing distance for distance-based
-// emissions. * The flight date is before 2019 (Scope 3 data is only available
-// for 2019 and after). * The flight distance is 0 or lower. * Missing cabin
-// class. Because the request is processed with fallback logic, it is possible
-// that misconfigured requests return valid emissions estimates using fallback
-// methods. Consequently, one should check the source of the returned emissions
-// (source) to confirm the results are as expected.
+// breakdown, and data provenance. They are available only for Tier 1 emissions
+// (TIM-based). Details on how emission estimates are computed are available on
+// GitHub (https://github.com/google/travel-impact-model). If there is a future
+// flight requested in this calendar year, we do not support Tier 1 emissions
+// and will fallback to Tier 2 or 3 emissions. If the requested future flight
+// is not in this calendar year, we will return an empty response. We recommend
+// that for future flights, computeDetailedFlightEmissions API is used instead.
+// If there are no estimates available for a certain flight with any of the
+// three methods, the response will return a Scope3FlightWithDetailedEmissions
+// object with empty emission fields. The request will still be considered
+// successful. Generally, missing emissions estimates occur when the flight is
+// unknown to the server (e.g. no specific flight exists, or typical flight
+// emissions are not available for the requested origin/destination pair). The
+// request will fail with an `INVALID_ARGUMENT` error with a message describing
+// the issue if: * The request contains more than 100 flight segments. * The
+// input flight segment is missing one or more identifiers. For example,
+// missing origin/destination without a valid distance for TIM_EMISSIONS or
+// TYPICAL_FLIGHT_EMISSIONS type matching, or missing distance for a
+// DISTANCE_BASED_EMISSIONS type matching (if you want to fallback to
+// distance-based emissions or want a distance-based emissions estimate, you
+// need to specify a distance). * The flight date is before 2019 (Scope 3 data
+// is only available for 2019 and after). * The flight distance is 0 or lower.
+// * Missing cabin class. Because the request is processed with fallback logic,
+// it is possible that misconfigured requests return valid emissions estimates
+// using fallback methods. Consequently, one should check the source of the
+// returned emissions (source) to confirm the results are as expected.
 func (r *FlightsService) ComputeScope3DetailedFlightEmissions(computescope3detailedflightemissionsrequest *ComputeScope3DetailedFlightEmissionsRequest) *FlightsComputeScope3DetailedFlightEmissionsCall {
 	c := &FlightsComputeScope3DetailedFlightEmissionsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.computescope3detailedflightemissionsrequest = computescope3detailedflightemissionsrequest
@@ -1620,10 +1875,12 @@ type FlightsComputeScope3FlightEmissionsCall struct {
 // that match the input Scope3FlightSegment flight segments, in the same order
 // provided. The estimates will be computed using the following cascading logic
 // (using the first one that is available): 1. TIM-based emissions given
-// origin, destination, carrier, flightNumber, departureDate, and cabinClass.
-// 2. Typical flight emissions given origin, destination, year in
-// departureDate, and cabinClass. 3. Distance-based emissions calculated using
-// distanceKm, year in departureDate, and cabinClass. If there is a future
+// origin, destination, carrier, flightNumber, departureDate, and cabinClass
+// (Tier 1). 2. Typical flight emissions given origin, destination, year in
+// departureDate, and cabinClass (Tier 2). 3. Distance-based emissions
+// calculated using distanceKm, year in departureDate, and cabinClass (Tier 3).
+// Note that distanceKm must be explicitly provided to allow fallback to Tier 3
+// (it is not computed from origin and destination). If there is a future
 // flight requested in this calendar year, we do not support Tier 1 emissions
 // and will fallback to Tier 2 or 3 emissions. If the requested future flight
 // is in not in this calendar year, we will return an empty response. We
@@ -1633,25 +1890,25 @@ type FlightsComputeScope3FlightEmissionsCall struct {
 // object with empty emission fields. The request will still be considered
 // successful. Generally, missing emissions estimates occur when the flight is
 // unknown to the server (e.g. no specific flight exists, or typical flight
-// emissions are not available for the requested pair). The request will fail
-// with an `INVALID_ARGUMENT` error if: * The request contains more than 1,000
-// flight legs. * The input flight leg is missing one or more identifiers. For
-// example, missing origin/destination without a valid distance for
-// TIM_EMISSIONS or TYPICAL_FLIGHT_EMISSIONS type matching, or missing distance
-// for a DISTANCE_BASED_EMISSIONS type matching (if you want to fallback to
-// distance-based emissions or want a distance-based emissions estimate, you
-// need to specify a distance). * The flight date is before 2019 (Scope 3 data
-// is only available for 2019 and after). * The flight distance is 0 or lower.
-// * Missing cabin class. Because the request is processed with fallback logic,
-// it is possible that misconfigured requests return valid emissions estimates
-// using fallback methods. For example, if a request has the wrong flight
-// number but specifies the origin and destination, the request will still
-// succeed, but the returned emissions will be based solely on the typical
-// flight emissions. Similarly, if a request is missing the origin for a
-// typical flight emissions request, but specifies a valid distance, the
-// request could succeed based solely on the distance-based emissions.
-// Consequently, one should check the source of the returned emissions (source)
-// to confirm the results are as expected.
+// emissions are not available for the requested origin/destination pair). The
+// request will fail with an `INVALID_ARGUMENT` error if: * The request
+// contains more than 1,000 flight segments. * The input flight segment is
+// missing one or more identifiers. For example, missing origin/destination
+// without a valid distance for TIM_EMISSIONS or TYPICAL_FLIGHT_EMISSIONS type
+// matching, or missing distance for a DISTANCE_BASED_EMISSIONS type matching
+// (if you want to fallback to distance-based emissions or want a
+// distance-based emissions estimate, you need to specify a distance). * The
+// flight date is before 2019 (Scope 3 data is only available for 2019 and
+// after). * The flight distance is 0 or lower. * Missing cabin class. Because
+// the request is processed with fallback logic, it is possible that
+// misconfigured requests return valid emissions estimates using fallback
+// methods. For example, if a request has the wrong flight number but specifies
+// the origin and destination, the request will still succeed, but the returned
+// emissions will be based solely on the typical flight emissions. Similarly,
+// if a request is missing the origin for a typical flight emissions request,
+// but specifies a valid distance, the request could succeed based solely on
+// the distance-based emissions. Consequently, one should check the source of
+// the returned emissions (source) to confirm the results are as expected.
 func (r *FlightsService) ComputeScope3FlightEmissions(computescope3flightemissionsrequest *ComputeScope3FlightEmissionsRequest) *FlightsComputeScope3FlightEmissionsCall {
 	c := &FlightsComputeScope3FlightEmissionsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.computescope3flightemissionsrequest = computescope3flightemissionsrequest

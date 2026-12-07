@@ -768,6 +768,9 @@ type GoogleCloudRecaptchaenterpriseV1Bot struct {
 	// stop showing up in responses. New values can be pushed so this list should
 	// be taken as non exhaustive.
 	Name string `json:"name,omitempty"`
+	// VerificationInfo: Optional. Verification details and confidence tier for the
+	// bot's claimed or detected identity.
+	VerificationInfo *GoogleCloudRecaptchaenterpriseV1BotVerificationInfo `json:"verificationInfo,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "BotType") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
 	// omitted from API requests. See
@@ -783,6 +786,43 @@ type GoogleCloudRecaptchaenterpriseV1Bot struct {
 
 func (s GoogleCloudRecaptchaenterpriseV1Bot) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudRecaptchaenterpriseV1Bot
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudRecaptchaenterpriseV1BotVerificationInfo: Verification metadata
+// and trust assessment for a detected bot.
+type GoogleCloudRecaptchaenterpriseV1BotVerificationInfo struct {
+	// VerificationLevel: Optional. The verification level indicating reCAPTCHA's
+	// confidence in the bot's identity.
+	//
+	// Possible values:
+	//   "VERIFICATION_LEVEL_UNSPECIFIED" - Default value. The verification level
+	// is unspecified or unknown.
+	//   "SUSPECTED" - Bot identity is suspected based on heuristic signals, but
+	// not verified by reCAPTCHA. Suspected detections might evolve as bot
+	// signatures change.
+	//   "UNDECLARED" - Bot has not declared its identity, but reCAPTCHA identified
+	// it with high confidence based on technical signatures. Undeclared detections
+	// might evolve as bot signatures change.
+	//   "SELF_IDENTIFIED" - Bot has self-identified, but its identity has not been
+	// verified by reCAPTCHA.
+	//   "VERIFIED" - Bot identity has been verified by reCAPTCHA.
+	VerificationLevel string `json:"verificationLevel,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "VerificationLevel") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "VerificationLevel") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudRecaptchaenterpriseV1BotVerificationInfo) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudRecaptchaenterpriseV1BotVerificationInfo
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -823,7 +863,7 @@ func (s GoogleCloudRecaptchaenterpriseV1ChallengeMetrics) MarshalJSON() ([]byte,
 // GoogleCloudRecaptchaenterpriseV1ChallengeRule: A rule to configure the
 // behavior of reCAPTCHA for conditionally presenting a challenge.
 type GoogleCloudRecaptchaenterpriseV1ChallengeRule struct {
-	// Challenge: Present a challenge to the user.
+	// Challenge: Indicates that a challenge should be presented to the user.
 	Challenge *GoogleCloudRecaptchaenterpriseV1ChallengeRuleChallengeOutcome `json:"challenge,omitempty"`
 	// Condition: Optional. A CEL condition that must be met for this rule to
 	// apply. If unspecified, the rule applies unconditionally. The following
@@ -833,7 +873,7 @@ type GoogleCloudRecaptchaenterpriseV1ChallengeRule struct {
 	// "123.45.67.89" * `user_agent.contains("Chrome")` * `score < 0.5 &&
 	// user_ip_address == "123.45.67.89"
 	Condition string `json:"condition,omitempty"`
-	// NoChallenge: Do not present a challenge to the user.
+	// NoChallenge: Indicates that no challenge should be presented to the user.
 	NoChallenge *GoogleCloudRecaptchaenterpriseV1ChallengeRuleNoChallengeOutcome `json:"noChallenge,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Challenge") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -853,9 +893,8 @@ func (s GoogleCloudRecaptchaenterpriseV1ChallengeRule) MarshalJSON() ([]byte, er
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// GoogleCloudRecaptchaenterpriseV1ChallengeRuleChallengeOutcome: An outcome
-// that indicates that a challenge of a specified difficulty should be
-// presented to the user.
+// GoogleCloudRecaptchaenterpriseV1ChallengeRuleChallengeOutcome: Indicates
+// that a challenge should be presented to the user.
 type GoogleCloudRecaptchaenterpriseV1ChallengeRuleChallengeOutcome struct {
 	// Difficulty: Optional. The difficulty of the challenge to present to the
 	// user. If unspecified, `BALANCE` is used.
@@ -922,8 +961,8 @@ func (s GoogleCloudRecaptchaenterpriseV1ChallengeRuleGroup) MarshalJSON() ([]byt
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// GoogleCloudRecaptchaenterpriseV1ChallengeRuleNoChallengeOutcome: An outcome
-// that indicates that no challenge should be presented to the user.
+// GoogleCloudRecaptchaenterpriseV1ChallengeRuleNoChallengeOutcome: Indicates
+// that no challenge should be presented to the user.
 type GoogleCloudRecaptchaenterpriseV1ChallengeRuleNoChallengeOutcome struct {
 }
 
@@ -2303,6 +2342,12 @@ type GoogleCloudRecaptchaenterpriseV1RiskAnalysis struct {
 	//   "FAILED" - A solution was submitted that was incorrect or otherwise deemed
 	// suspicious.
 	Challenge string `json:"challenge,omitempty"`
+	// DetectedBots: Output only. Bots detected in the event, ordered from highest
+	// to lowest trust and confidence in the bot's identity (`VERIFIED`,
+	// `SELF_IDENTIFIED`, `UNDECLARED`, `SUSPECTED`). Empty when no bots are
+	// detected, and typically contains at most one entry unless multiple bot
+	// signatures match the event.
+	DetectedBots []*GoogleCloudRecaptchaenterpriseV1Bot `json:"detectedBots,omitempty"`
 	// ExtendedVerdictReasons: Output only. Additional reasons contributing to the
 	// risk analysis verdict. These reasons are available to Enterprise tier
 	// projects only. Contact sales for more information. The set of reasons is

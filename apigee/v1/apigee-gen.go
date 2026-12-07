@@ -24500,6 +24500,7 @@ func (c *OrganizationsAppsListCall) Apptype(apptype string) *OrganizationsAppsLi
 
 // Expand sets the optional parameter "expand": Flag that specifies whether to
 // return an expanded list of apps for the organization. Defaults to `false`.
+// **Note**: If set to `true`, the `apigee.apps.get` permission is required.
 func (c *OrganizationsAppsListCall) Expand(expand bool) *OrganizationsAppsListCall {
 	c.urlParams_.Set("expand", fmt.Sprint(expand))
 	return c
@@ -24510,6 +24511,8 @@ func (c *OrganizationsAppsListCall) Expand(expand bool) *OrganizationsAppsListCa
 // apiProduct, consumerKey, status, appId, appName, appType and appGroup.
 // Examples: "developerEmail=foo@bar.com", "appType=AppGroup", or
 // "appType=Developer" "filter" is supported from ver 1.10.0 and above.
+// **Note**: If set, the response contains expanded apps and the
+// `apigee.apps.get` permission is required.
 func (c *OrganizationsAppsListCall) Filter(filter string) *OrganizationsAppsListCall {
 	c.urlParams_.Set("filter", filter)
 	return c
@@ -24523,7 +24526,8 @@ func (c *OrganizationsAppsListCall) Ids(ids string) *OrganizationsAppsListCall {
 }
 
 // IncludeCred sets the optional parameter "includeCred": Flag that specifies
-// whether to include credentials in the response.
+// whether to include credentials in the response. **Note**: If set to `true`,
+// the `apigee.apps.get` permission is required.
 func (c *OrganizationsAppsListCall) IncludeCred(includeCred bool) *OrganizationsAppsListCall {
 	c.urlParams_.Set("includeCred", fmt.Sprint(includeCred))
 	return c
@@ -24539,7 +24543,9 @@ func (c *OrganizationsAppsListCall) KeyStatus(keyStatus string) *OrganizationsAp
 // PageSize sets the optional parameter "pageSize": Count of apps a single page
 // can have in the response. If unspecified, at most 1000 apps will be
 // returned. The maximum value is 1000; values above 1000 will be coerced to
-// 1000. "page_size" is supported from ver 1.10.0 and above.
+// 1000. "page_size" is supported from ver 1.10.0 and above. **Note**: If set,
+// the response contains expanded apps and the `apigee.apps.get` permission is
+// required.
 func (c *OrganizationsAppsListCall) PageSize(pageSize int64) *OrganizationsAppsListCall {
 	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
 	return c
@@ -24547,7 +24553,8 @@ func (c *OrganizationsAppsListCall) PageSize(pageSize int64) *OrganizationsAppsL
 
 // PageToken sets the optional parameter "pageToken": The starting index record
 // for listing the developers. "page_token" is supported from ver 1.10.0 and
-// above.
+// above. **Note**: If set, the response contains expanded apps and the
+// `apigee.apps.get` permission is required.
 func (c *OrganizationsAppsListCall) PageToken(pageToken string) *OrganizationsAppsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c

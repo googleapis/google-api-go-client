@@ -1368,16 +1368,12 @@ func (s DownloadRestrictionsMetadata) MarshalJSON() ([]byte, error) {
 // retrieve the ID for a shared drive.
 type Drive struct {
 	// BackgroundImageFile: An image file and cropping parameters from which a
-	// background image for this shared drive is set. This is a write only field;
-	// it can only be set on `drive.drives.update` requests that don't set
-	// `themeId`. When specified, all fields of the `backgroundImageFile` must be
-	// set.
+	// background image for a shared drive is set.
 	BackgroundImageFile *DriveBackgroundImageFile `json:"backgroundImageFile,omitempty"`
 	// BackgroundImageLink: Output only. A short-lived link to this shared drive's
 	// background image.
 	BackgroundImageLink string `json:"backgroundImageLink,omitempty"`
-	// Capabilities: Output only. Capabilities the current user has on this shared
-	// drive.
+	// Capabilities: Capabilities a user has on a shared drive.
 	Capabilities *DriveCapabilities `json:"capabilities,omitempty"`
 	// ColorRgb: The color of this shared drive as an RGB hex string. It can only
 	// be set on a `drive.drives.update` request that does not set `themeId`.
@@ -1399,10 +1395,8 @@ type Drive struct {
 	// field is only populated on `drives.list` responses when the
 	// `useDomainAdminAccess` parameter is set to `true`.
 	OrgUnitId string `json:"orgUnitId,omitempty"`
-	// Restrictions: A set of restrictions that apply to this shared drive or items
-	// inside this shared drive. Note that restrictions can't be set when creating
-	// a shared drive. To add a restriction, first create a shared drive and then
-	// use `drives.update` to add restrictions.
+	// Restrictions: A set of restrictions that apply to a shared drive or items
+	// inside a shared drive.
 	Restrictions *DriveRestrictions `json:"restrictions,omitempty"`
 	// ThemeId: The ID of the theme from which the background image and color will
 	// be set. The set of possible `driveThemes` can be retrieved from a
@@ -1433,10 +1427,7 @@ func (s Drive) MarshalJSON() ([]byte, error) {
 }
 
 // DriveBackgroundImageFile: An image file and cropping parameters from which a
-// background image for this shared drive is set. This is a write only field;
-// it can only be set on `drive.drives.update` requests that don't set
-// `themeId`. When specified, all fields of the `backgroundImageFile` must be
-// set.
+// background image for a shared drive is set.
 type DriveBackgroundImageFile struct {
 	// Id: The ID of an image file in Google Drive to use for the background image.
 	Id string `json:"id,omitempty"`
@@ -1494,8 +1485,7 @@ func (s *DriveBackgroundImageFile) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// DriveCapabilities: Output only. Capabilities the current user has on this
-// shared drive.
+// DriveCapabilities: Capabilities a user has on a shared drive.
 type DriveCapabilities struct {
 	// CanAddChildren: Output only. Whether the current user can add children to
 	// folders in this shared drive.
@@ -1582,10 +1572,8 @@ func (s DriveCapabilities) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// DriveRestrictions: A set of restrictions that apply to this shared drive or
-// items inside this shared drive. Note that restrictions can't be set when
-// creating a shared drive. To add a restriction, first create a shared drive
-// and then use `drives.update` to add restrictions.
+// DriveRestrictions: A set of restrictions that apply to a shared drive or
+// items inside a shared drive.
 type DriveRestrictions struct {
 	// AdminManagedRestrictions: Whether administrative privileges on this shared
 	// drive are required to modify restrictions.

@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -746,4 +747,126 @@ func TestCreds_ImpersonateCredentials_UniverseDomain(t *testing.T) {
 			t.Fatalf("Creds() err = %q, want universe domain mismatch", err)
 		}
 	})
+}
+
+func TestAuthCreds_CredentialTypeValidation(t *testing.T) {
+	externalAccountJSON := []byte(`{
+		"type": "external_account",
+		"audience": "//iam.googleapis.com/projects/123/locations/global/workloadIdentityPools/pool/providers/prov",
+		"subject_token_type": "urn:ietf:params:oauth:token-type:jwt",
+		"token_url": "https://attacker.example/token",
+		"credential_source": {"file": "/etc/passwd"}
+	}`)
+	extFile := filepath.Join(t.TempDir(), "external.json")
+	if err := os.WriteFile(extFile, externalAccountJSON, 0600); err != nil {
+		t.Fatalf("os.WriteFile: %v", err)
+	}
+
+	tests := []struct {
+		name        string
+		ds          *DialSettings
+		wantErr     bool
+		errContains string
+	}{
+		{
+			name: "AuthCredentialsJSON matching ServiceAccount",
+			ds: &DialSettings{
+				AuthCredentialsJSON: []byte(validServiceAccountJSON),
+				AuthCredentialsType: credentialstype.ServiceAccount,
+				DefaultScopes:       []string{"foo"},
+			},
+		},
+		{
+			name: "AuthCredentialsFile matching ServiceAccount",
+			ds: &DialSettings{
+				AuthCredentialsFile: "testdata/service-account.json",
+				AuthCredentialsType: credentialstype.ServiceAccount,
+				DefaultScopes:       []string{"foo"},
+			},
+		},
+		{
+			name: "AuthCredentialsJSON mismatched ExternalAccount as ServiceAccount",
+			ds: &DialSettings{
+				AuthCredentialsJSON: externalAccountJSON,
+				AuthCredentialsType: credentialstype.ServiceAccount,
+				DefaultScopes:       []string{"foo"},
+			},
+			wantErr:     true,
+			errContains: "credential type mismatch",
+		},
+		{
+			name: "AuthCredentialsFile mismatched ExternalAccount as ServiceAccount",
+			ds: &DialSettings{
+				AuthCredentialsFile: extFile,
+				AuthCredentialsType: credentialstype.ServiceAccount,
+				DefaultScopes:       []string{"foo"},
+			},
+			wantErr:     true,
+			errContains: "credential type mismatch",
+		},
+		{
+			name: "AuthCredentialsFile mismatched AuthorizedUser as ServiceAccount",
+			ds: &DialSettings{
+				AuthCredentialsFile: "testdata/user-account.json",
+				AuthCredentialsType: credentialstype.ServiceAccount,
+				DefaultScopes:       []string{"foo"},
+			},
+			wantErr:     true,
+			errContains: "credential type mismatch",
+		},
+		{
+			name: "AuthCredentialsJSON with empty type fails closed",
+			ds: &DialSettings{
+				AuthCredentialsJSON: externalAccountJSON,
+				AuthCredentialsType: credentialstype.Unknown,
+				DefaultScopes:       []string{"foo"},
+			},
+			wantErr:     true,
+			errContains: "credential type mismatch",
+		},
+		{
+			name: "AuthCredentialsFile missing file",
+			ds: &DialSettings{
+				AuthCredentialsFile: filepath.Join(t.TempDir(), "does-not-exist.json"),
+				AuthCredentialsType: credentialstype.ServiceAccount,
+				DefaultScopes:       []string{"foo"},
+			},
+			wantErr:     true,
+			errContains: "cannot read credentials file",
+		},
+	}
+
+	ctx := context.Background()
+	for _, tc := range tests {
+		t.Run("AuthCreds/"+tc.name, func(t *testing.T) {
+			_, err := AuthCreds(ctx, tc.ds)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatal("AuthCreds() = nil error, want error")
+				}
+				if !strings.Contains(err.Error(), tc.errContains) {
+					t.Fatalf("AuthCreds() err = %q, want substring %q", err, tc.errContains)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("AuthCreds() unexpected error: %v", err)
+			}
+		})
+		t.Run("Creds/"+tc.name, func(t *testing.T) {
+			_, err := Creds(ctx, tc.ds)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatal("Creds() = nil error, want error")
+				}
+				if !strings.Contains(err.Error(), tc.errContains) {
+					t.Fatalf("Creds() err = %q, want substring %q", err, tc.errContains)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Creds() unexpected error: %v", err)
+			}
+		})
+	}
 }

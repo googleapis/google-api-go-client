@@ -5191,6 +5191,32 @@ func (s DimensionRange) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// Drawing: A drawing in a sheet.
+type Drawing struct {
+	// DrawingId: The ID of the drawing.
+	DrawingId int64 `json:"drawingId,omitempty"`
+	// Position: The position of the drawing. Note that drawing can be positioned
+	// only on existing sheet. Also, width and height of drawing can be
+	// automatically adjusted to keep it within permitted limits.
+	Position *EmbeddedObjectPosition `json:"position,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "DrawingId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "DrawingId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Drawing) MarshalJSON() ([]byte, error) {
+	type NoMethod Drawing
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // DuplicateFilterViewRequest: Duplicates a particular filter view.
 type DuplicateFilterViewRequest struct {
 	// FilterId: The ID of the filter being duplicated.
@@ -5350,6 +5376,31 @@ func (s EmbeddedChart) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// EmbeddedImage: An image embedded in a sheet. Embedded images appear over the
+// sheet's grid.
+type EmbeddedImage struct {
+	// EmbeddedImageId: The ID of the embedded image.
+	EmbeddedImageId int64 `json:"embeddedImageId,omitempty"`
+	// Position: The position of the embedded image.
+	Position *EmbeddedObjectPosition `json:"position,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "EmbeddedImageId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "EmbeddedImageId") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EmbeddedImage) MarshalJSON() ([]byte, error) {
+	type NoMethod EmbeddedImage
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // EmbeddedObjectBorder: A border along an embedded object.
 type EmbeddedObjectBorder struct {
 	// Color: The color of the border. Deprecated: Use color_style.
@@ -5506,7 +5557,9 @@ type FilterCriteria struct {
 	// VisibleBackgroundColorStyle: The background fill color to filter by; only
 	// cells with this fill color are shown. This field is mutually exclusive with
 	// visible_foreground_color, and must be set to an RGB-type color. If
-	// visible_background_color is also set, this field takes precedence.
+	// visible_background_color is also set, this field takes precedence. Theme
+	// colors can be used by converting them to RGB colors before setting based on
+	// SpreadsheetTheme.
 	VisibleBackgroundColorStyle *ColorStyle `json:"visibleBackgroundColorStyle,omitempty"`
 	// VisibleForegroundColor: The foreground color to filter by; only cells with
 	// this foreground color are shown. Mutually exclusive with
@@ -5515,7 +5568,9 @@ type FilterCriteria struct {
 	// VisibleForegroundColorStyle: The foreground color to filter by; only cells
 	// with this foreground color are shown. This field is mutually exclusive with
 	// visible_background_color, and must be set to an RGB-type color. If
-	// visible_foreground_color is also set, this field takes precedence.
+	// visible_foreground_color is also set, this field takes precedence. Theme
+	// colors can be used by converting them to RGB colors before setting based on
+	// SpreadsheetTheme.
 	VisibleForegroundColorStyle *ColorStyle `json:"visibleForegroundColorStyle,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Condition") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -8190,6 +8245,10 @@ type Sheet struct {
 	Data []*GridData `json:"data,omitempty"`
 	// DeveloperMetadata: The developer metadata associated with a sheet.
 	DeveloperMetadata []*DeveloperMetadata `json:"developerMetadata,omitempty"`
+	// Drawings: The drawings on this sheet. This field is read-only.
+	Drawings []*Drawing `json:"drawings,omitempty"`
+	// EmbeddedImages: The embedded images on this sheet. This field is read-only.
+	EmbeddedImages []*EmbeddedImage `json:"embeddedImages,omitempty"`
 	// FilterViews: The filter views in this sheet.
 	FilterViews []*FilterView `json:"filterViews,omitempty"`
 	// Merges: The ranges that are merged together.
@@ -8403,7 +8462,8 @@ type SortSpec struct {
 	// BackgroundColorStyle: The background fill color to sort by; cells with this
 	// fill color are sorted to the top. Mutually exclusive with foreground_color,
 	// and must be an RGB-type color. If background_color is also set, this field
-	// takes precedence.
+	// takes precedence. Theme colors can be used by converting them to RGB colors
+	// before setting based on SpreadsheetTheme.
 	BackgroundColorStyle *ColorStyle `json:"backgroundColorStyle,omitempty"`
 	// DataSourceColumnReference: Reference to a data source column.
 	DataSourceColumnReference *DataSourceColumnReference `json:"dataSourceColumnReference,omitempty"`
@@ -8416,7 +8476,8 @@ type SortSpec struct {
 	// ForegroundColorStyle: The foreground color to sort by; cells with this
 	// foreground color are sorted to the top. Mutually exclusive with
 	// background_color, and must be an RGB-type color. If foreground_color is also
-	// set, this field takes precedence.
+	// set, this field takes precedence. Theme colors can be used by converting
+	// them to RGB colors before setting based on SpreadsheetTheme.
 	ForegroundColorStyle *ColorStyle `json:"foregroundColorStyle,omitempty"`
 	// SortOrder: The order data should be sorted.
 	//

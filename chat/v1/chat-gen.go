@@ -1657,15 +1657,20 @@ type CommonEventObject struct {
 	// (https://developers.google.com/workspace/add-ons/reference/rpc/google.apps.card.v1#google.apps.card.v1.Action.ActionParameter)
 	// or `Action.setParameters()`
 	// (https://developers.google.com/apps-script/reference/card-service/action#setparametersparameters).
-	// **Developer Preview:** For add-ons that extend Google Chat
-	// (https://developers.google.com/workspace/add-ons/chat), to suggest items
-	// based on what the users type in multiselect menus, use the value of the
-	// "autocomplete_widget_query" key
-	// (`event.commonEventObject.parameters["autocomplete_widget_query"]`). You can
-	// use this value to query a database and suggest selectable items to users as
-	// they type. For details, see Collect and process information from Google Chat
-	// users
+	// In addition to developer-supplied parameters, the system populates the
+	// following keys for specific widget interactions: *
+	// `autocomplete_widget_query`: **Developer Preview:** For add-ons that extend
+	// Google Chat (https://developers.google.com/workspace/add-ons/chat), when
+	// users type in a `SelectionInput` configured with an `external_data_source`,
+	// the value of
+	// `event.commonEventObject.parameters["autocomplete_widget_query"]` contains
+	// the user's query string. You can use this value to query a database and
+	// suggest selectable items to users as they type. For details, see Collect and
+	// process information from Google Chat users
 	// (https://developers.google.com/workspace/add-ons/chat/collect-information).
+	// * `grid_item_identifier`: When a user clicks a `GridItem` inside a `Grid`
+	// widget that has an `on_click` callback, the clicked item's `GridItem.id` is
+	// passed in `event.commonEventObject.parameters["grid_item_identifier"]`.
 	Parameters map[string]string `json:"parameters,omitempty"`
 	// Platform: The platform enum which indicates the platform where the event
 	// originates (`WEB`, `IOS`, or `ANDROID`). Not supported by Chat apps.
@@ -3139,11 +3144,15 @@ type GoogleAppsCardV1Column struct {
 	//
 	// Possible values:
 	//   "HORIZONTAL_SIZE_STYLE_UNSPECIFIED" - Don't use. Unspecified.
-	//   "FILL_AVAILABLE_SPACE" - Default value. Column fills the available space,
-	// up to 70% of the card's width. If both columns are set to
-	// `FILL_AVAILABLE_SPACE`, each column fills 50% of the space.
-	//   "FILL_MINIMUM_SPACE" - Column fills the least amount of space possible and
-	// no more than 30% of the card's width.
+	//   "FILL_AVAILABLE_SPACE" - Default value. Column fills the space that the
+	// other columns don't use. If both columns are set to `FILL_AVAILABLE_SPACE`,
+	// each column fills 50% of the space.
+	//   "FILL_MINIMUM_SPACE" - Column fills a smaller, fixed share of the card's
+	// width, about a third. The exact share varies by client, and the column
+	// doesn't shrink to fit narrow content, so a column with small content, such
+	// as an icon, can leave empty space. [Developer
+	// Preview](https://developers.google.com/workspace/preview): To size a column
+	// to its content, use `FILL_CONTENT`.
 	HorizontalSizeStyle string `json:"horizontalSizeStyle,omitempty"`
 	// VerticalAlignment: Specifies whether widgets align to the top, bottom, or
 	// center of a column.
@@ -3605,7 +3614,9 @@ func (s GoogleAppsCardV1Grid) MarshalJSON() ([]byte, error) {
 // and Chat apps (https://developers.google.com/workspace/extend):
 type GoogleAppsCardV1GridItem struct {
 	// Id: A user-specified identifier for this grid item. This identifier is
-	// returned in the parent grid's `onClick` callback parameters.
+	// returned in the parent grid's `onClick` callback parameters under the key
+	// "grid_item_identifier"
+	// (`CommonEventObject.parameters["grid_item_identifier"]`).
 	Id string `json:"id,omitempty"`
 	// Image: The image that displays in the grid item.
 	Image *GoogleAppsCardV1ImageComponent `json:"image,omitempty"`
@@ -4152,6 +4163,8 @@ type GoogleAppsCardV1SelectionInput struct {
 	// are set, only the first one is used.
 	DataSourceConfigs []*GoogleAppsCardV1DataSourceConfig `json:"dataSourceConfigs,omitempty"`
 	// ExternalDataSource: An external data source, such as a relational database.
+	// When users type in the widget, the query string is passed to this action in
+	// `CommonEventObject.parameters["autocomplete_widget_query"]`.
 	ExternalDataSource *GoogleAppsCardV1Action `json:"externalDataSource,omitempty"`
 	// HintText: Optional. Text that appears below the selection input field meant
 	// to assist users by prompting them to enter a certain value. This text is

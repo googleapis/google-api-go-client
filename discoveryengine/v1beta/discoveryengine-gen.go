@@ -2985,6 +2985,10 @@ type GoogleCloudDiscoveryengineV1Control struct {
 	// Name: Immutable. Fully qualified name
 	// `projects/*/locations/global/dataStore/*/controls/*`
 	Name string `json:"name,omitempty"`
+	// OnewaySynonymsAction: Treats specific term as a synonym with a group of
+	// terms. Group of terms will not be treated as synonyms with the specific
+	// term.
+	OnewaySynonymsAction *GoogleCloudDiscoveryengineV1ControlOnewaySynonymsAction `json:"onewaySynonymsAction,omitempty"`
 	// PromoteAction: Promote certain links based on predefined trigger queries.
 	PromoteAction *GoogleCloudDiscoveryengineV1ControlPromoteAction `json:"promoteAction,omitempty"`
 	// RedirectAction: Defines a redirect-type control.
@@ -3222,6 +3226,38 @@ type GoogleCloudDiscoveryengineV1ControlFilterAction struct {
 
 func (s GoogleCloudDiscoveryengineV1ControlFilterAction) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudDiscoveryengineV1ControlFilterAction
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudDiscoveryengineV1ControlOnewaySynonymsAction: Creates a one-way
+// mapping of terms in search query to synonyms. The specified synonyms will
+// act as synonyms for each of the specified search terms. The search terms
+// will not act as synonyms for each other. Example: Query with "shoes" will
+// also be considered as query with "running shoes", but query with "running
+// shoes" will not be considered as query with "shoes".
+type GoogleCloudDiscoveryengineV1ControlOnewaySynonymsAction struct {
+	// Synonyms: Required. Defines a set of synonyms. Cannot contain duplicates.
+	// Can specify up to 100 synonyms.
+	Synonyms []string `json:"synonyms,omitempty"`
+	// Terms: Required. Terms from the search query. Will treat synonyms as their
+	// synonyms. Not themselves synonyms of the synonyms. Can specify up to 100
+	// terms.
+	Terms []string `json:"terms,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Synonyms") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Synonyms") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDiscoveryengineV1ControlOnewaySynonymsAction) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDiscoveryengineV1ControlOnewaySynonymsAction
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -3473,6 +3509,14 @@ type GoogleCloudDiscoveryengineV1DataConnector struct {
 	ActionState string `json:"actionState,omitempty"`
 	// AlertPolicyConfigs: Optional. The connector level alert config.
 	AlertPolicyConfigs []*GoogleCloudDiscoveryengineV1AlertPolicyConfig `json:"alertPolicyConfigs,omitempty"`
+	// AuthProvider: Optional. Existing Agent Identity `AuthProvider` resource name
+	// bound to this connector's MCP server instead of a Gemini Enterprise-managed
+	// provider. Supported only when `data_source` is "custom_mcp". The
+	// `AuthProvider` must be in the same project and location as the
+	// `DataConnector` and in the `ENABLED` state. Its lifecycle is owned by the
+	// caller; Discovery Engine never mutates or deletes it. Format:
+	// `projects/{project}/locations/{location}/authProviders/{auth_provider}`
+	AuthProvider string `json:"authProvider,omitempty"`
 	// AutoRunDisabled: Optional. Indicates whether the connector is disabled for
 	// auto run. It can be used to pause periodical and real time sync. Update:
 	// with the introduction of incremental_sync_disabled, auto_run_disabled is
@@ -4914,7 +4958,9 @@ type GoogleCloudDiscoveryengineV1DynamicTool struct {
 	Description string `json:"description,omitempty"`
 	// DisplayName: Optional. The display name of the tool.
 	DisplayName string `json:"displayName,omitempty"`
-	// Enabled: Optional. Whether the tool is enabled.
+	// Enabled: Optional. Whether the tool is enabled. Because this is a proto3
+	// `bool`, omitting it defaults to `false` (disabled), so callers declaring
+	// tools must pass `enabled: true` explicitly for the tool to be active.
 	Enabled bool `json:"enabled,omitempty"`
 	// Name: Required. The name of the tool.
 	Name string `json:"name,omitempty"`
@@ -5307,10 +5353,14 @@ func (s GoogleCloudDiscoveryengineV1EngineCommonConfig) MarshalJSON() ([]byte, e
 type GoogleCloudDiscoveryengineV1EngineFeaturePolicy struct {
 	// AllowedMembers: Optional. Members who may use the feature.
 	AllowedMembers []*GoogleCloudDiscoveryengineV1EngineFeaturePolicyMember `json:"allowedMembers,omitempty"`
-	// DefaultAccess: Optional. Access for users who match neither list.
+	// DefaultAccess: Optional. Access for users who match neither list. If unset,
+	// a policy with `allowed_members` denies everyone else, and a policy with only
+	// `denied_members` allows everyone else.
 	//
 	// Possible values:
-	//   "DEFAULT_ACCESS_UNSPECIFIED" - Treated as `ALLOW`.
+	//   "DEFAULT_ACCESS_UNSPECIFIED" - Treated as `DENY` when `allowed_members` is
+	// non-empty, and as `ALLOW` otherwise. The server stores and returns the
+	// resolved value.
 	//   "ALLOW" - Users who match neither list may use the feature.
 	//   "DENY" - Users who match neither list may not use the feature.
 	DefaultAccess string `json:"defaultAccess,omitempty"`
@@ -10999,6 +11049,10 @@ type GoogleCloudDiscoveryengineV1alphaControl struct {
 	// Name: Immutable. Fully qualified name
 	// `projects/*/locations/global/dataStore/*/controls/*`
 	Name string `json:"name,omitempty"`
+	// OnewaySynonymsAction: Treats specific term as a synonym with a group of
+	// terms. Group of terms will not be treated as synonyms with the specific
+	// term.
+	OnewaySynonymsAction *GoogleCloudDiscoveryengineV1alphaControlOnewaySynonymsAction `json:"onewaySynonymsAction,omitempty"`
 	// PromoteAction: Promote certain links based on predefined trigger queries.
 	PromoteAction *GoogleCloudDiscoveryengineV1alphaControlPromoteAction `json:"promoteAction,omitempty"`
 	// RedirectAction: Defines a redirect-type control.
@@ -11236,6 +11290,38 @@ type GoogleCloudDiscoveryengineV1alphaControlFilterAction struct {
 
 func (s GoogleCloudDiscoveryengineV1alphaControlFilterAction) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudDiscoveryengineV1alphaControlFilterAction
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudDiscoveryengineV1alphaControlOnewaySynonymsAction: Creates a
+// one-way mapping of terms in search query to synonyms. The specified synonyms
+// will act as synonyms for each of the specified search terms. The search
+// terms will not act as synonyms for each other. Example: Query with "shoes"
+// will also be considered as query with "running shoes", but query with
+// "running shoes" will not be considered as query with "shoes".
+type GoogleCloudDiscoveryengineV1alphaControlOnewaySynonymsAction struct {
+	// Synonyms: Required. Defines a set of synonyms. Cannot contain duplicates.
+	// Can specify up to 100 synonyms.
+	Synonyms []string `json:"synonyms,omitempty"`
+	// Terms: Required. Terms from the search query. Will treat synonyms as their
+	// synonyms. Not themselves synonyms of the synonyms. Can specify up to 100
+	// terms.
+	Terms []string `json:"terms,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Synonyms") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Synonyms") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDiscoveryengineV1alphaControlOnewaySynonymsAction) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDiscoveryengineV1alphaControlOnewaySynonymsAction
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -11539,6 +11625,14 @@ type GoogleCloudDiscoveryengineV1alphaDataConnector struct {
 	ActionState string `json:"actionState,omitempty"`
 	// AlertPolicyConfigs: Optional. The connector level alert config.
 	AlertPolicyConfigs []*GoogleCloudDiscoveryengineV1alphaAlertPolicyConfig `json:"alertPolicyConfigs,omitempty"`
+	// AuthProvider: Optional. Existing Agent Identity `AuthProvider` resource name
+	// bound to this connector's MCP server instead of a Gemini Enterprise-managed
+	// provider. Supported only when `data_source` is "custom_mcp". The
+	// `AuthProvider` must be in the same project and location as the
+	// `DataConnector` and in the `ENABLED` state. Its lifecycle is owned by the
+	// caller; Discovery Engine never mutates or deletes it. Format:
+	// `projects/{project}/locations/{location}/authProviders/{auth_provider}`
+	AuthProvider string `json:"authProvider,omitempty"`
 	// AutoRunDisabled: Optional. Indicates whether the connector is disabled for
 	// auto run. It can be used to pause periodical and real time sync. Update:
 	// with the introduction of incremental_sync_disabled, auto_run_disabled is
@@ -13148,7 +13242,9 @@ type GoogleCloudDiscoveryengineV1alphaDynamicTool struct {
 	Description string `json:"description,omitempty"`
 	// DisplayName: Optional. The display name of the tool.
 	DisplayName string `json:"displayName,omitempty"`
-	// Enabled: Optional. Whether the tool is enabled.
+	// Enabled: Optional. Whether the tool is enabled. Because this is a proto3
+	// `bool`, omitting it defaults to `false` (disabled), so callers declaring
+	// tools must pass `enabled: true` explicitly for the tool to be active.
 	Enabled bool `json:"enabled,omitempty"`
 	// Name: Required. The name of the tool.
 	Name string `json:"name,omitempty"`
@@ -13548,10 +13644,14 @@ func (s GoogleCloudDiscoveryengineV1alphaEngineCommonConfig) MarshalJSON() ([]by
 type GoogleCloudDiscoveryengineV1alphaEngineFeaturePolicy struct {
 	// AllowedMembers: Optional. Members who may use the feature.
 	AllowedMembers []*GoogleCloudDiscoveryengineV1alphaEngineFeaturePolicyMember `json:"allowedMembers,omitempty"`
-	// DefaultAccess: Optional. Access for users who match neither list.
+	// DefaultAccess: Optional. Access for users who match neither list. If unset,
+	// a policy with `allowed_members` denies everyone else, and a policy with only
+	// `denied_members` allows everyone else.
 	//
 	// Possible values:
-	//   "DEFAULT_ACCESS_UNSPECIFIED" - Treated as `ALLOW`.
+	//   "DEFAULT_ACCESS_UNSPECIFIED" - Treated as `DENY` when `allowed_members` is
+	// non-empty, and as `ALLOW` otherwise. The server stores and returns the
+	// resolved value.
 	//   "ALLOW" - Users who match neither list may use the feature.
 	//   "DENY" - Users who match neither list may not use the feature.
 	DefaultAccess string `json:"defaultAccess,omitempty"`
@@ -15442,6 +15542,21 @@ type GoogleCloudDiscoveryengineV1alphaProject struct {
 	// project id are both acceptable, but the server will always respond in
 	// project number.
 	Name string `json:"name,omitempty"`
+	// OwnerDirectoryCustomerId: Output only. Obfuscated Cloud Identity customer ID
+	// of the organization that owns this project, for example `C01abc23d`. This is
+	// the `directoryCustomerId` form used by organization policies (distinct from
+	// a decimal Google Workspace customer ID). Populated on `GetProject`
+	// responses; empty if not populated, if the organization has none, or if it
+	// cannot be resolved.
+	OwnerDirectoryCustomerId string `json:"ownerDirectoryCustomerId,omitempty"`
+	// OwnerOrganizationId: Output only. Numeric ID of the Google Cloud
+	// organization that owns this project, for example `123456789012`.
+	// Administrators of another organization need it to permit this project's
+	// principals under the Domain Restricted Sharing constraint, as
+	// `is:principalSet://iam.googleapis.com/organizations/{id}`. Populated on
+	// `GetProject` responses; empty if not populated or if the organization cannot
+	// be resolved.
+	OwnerOrganizationId string `json:"ownerOrganizationId,omitempty"`
 	// ProvisionCompletionTime: Output only. The timestamp when this project is
 	// successfully provisioned. Empty value means this project is still
 	// provisioning and is not ready for use.
@@ -17008,6 +17123,16 @@ type GoogleCloudDiscoveryengineV1alphaSearchRequest struct {
 	// QueryExpansionSpec: The query expansion specification that specifies the
 	// conditions under which query expansion occurs.
 	QueryExpansionSpec *GoogleCloudDiscoveryengineV1alphaSearchRequestQueryExpansionSpec `json:"queryExpansionSpec,omitempty"`
+	// QueryKnowledgeEnhancement: Optional. Selects the category of KG knowledge
+	// used to enhance the query before retrieval. Defaults to UNSPECIFIED, which
+	// disables enhancement.
+	//
+	// Possible values:
+	//   "QUERY_KNOWLEDGE_ENHANCEMENT_UNSPECIFIED" - No query knowledge enhancement
+	// is applied. This is the default.
+	//   "QUERY_KNOWLEDGE_ENHANCEMENT_MEDIA" - Enhance the query using media
+	// knowledge.
+	QueryKnowledgeEnhancement string `json:"queryKnowledgeEnhancement,omitempty"`
 	// RankingExpression: Optional. The ranking expression controls the customized
 	// ranking on retrieval documents. This overrides
 	// ServingConfig.ranking_expression. The syntax and supported features depend
@@ -20417,6 +20542,10 @@ type GoogleCloudDiscoveryengineV1betaAnswerQueryRequest struct {
 	// use the wildcard symbol `-` as session ID. A new ID will be automatically
 	// generated and assigned.
 	Session string `json:"session,omitempty"`
+	// UserInfo: Optional. Information about the end user. UserInfo.user_id is
+	// recorded in Cloud Audit Logs so that callers can correlate answer requests
+	// with their own user identifiers. It is not used to personalize the answer.
+	UserInfo *GoogleCloudDiscoveryengineV1betaUserInfo `json:"userInfo,omitempty"`
 	// UserLabels: The user labels applied to a resource must meet the following
 	// requirements: * Each resource can have multiple labels, up to a maximum of
 	// 64. * Each label must be a key-value pair. * Keys have a minimum length of 1
@@ -20430,12 +20559,12 @@ type GoogleCloudDiscoveryengineV1betaAnswerQueryRequest struct {
 	// (https://cloud.google.com/resource-manager/docs/creating-managing-labels#requirements)
 	// for more details.
 	UserLabels map[string]string `json:"userLabels,omitempty"`
-	// UserPseudoId: A unique identifier for tracking visitors. For example, this
-	// could be implemented with an HTTP cookie, which should be able to uniquely
-	// identify a visitor on a single device. This unique identifier should not
-	// change if the visitor logs in or out of the website. This field should NOT
-	// have a fixed value such as `unknown_visitor`. The field must be a UTF-8
-	// encoded string with a length limit of 128 characters. Otherwise, an
+	// UserPseudoId: Optional. A unique identifier for tracking visitors. For
+	// example, this could be implemented with an HTTP cookie, which should be able
+	// to uniquely identify a visitor on a single device. This unique identifier
+	// should not change if the visitor logs in or out of the website. This field
+	// should NOT have a fixed value such as `unknown_visitor`. The field must be a
+	// UTF-8 encoded string with a length limit of 128 characters. Otherwise, an
 	// `INVALID_ARGUMENT` error is returned.
 	UserPseudoId string `json:"userPseudoId,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AnswerGenerationSpec") to
@@ -24017,6 +24146,10 @@ type GoogleCloudDiscoveryengineV1betaControl struct {
 	// Name: Immutable. Fully qualified name
 	// `projects/*/locations/global/dataStore/*/controls/*`
 	Name string `json:"name,omitempty"`
+	// OnewaySynonymsAction: Treats specific term as a synonym with a group of
+	// terms. Group of terms will not be treated as synonyms with the specific
+	// term.
+	OnewaySynonymsAction *GoogleCloudDiscoveryengineV1betaControlOnewaySynonymsAction `json:"onewaySynonymsAction,omitempty"`
 	// PromoteAction: Promote certain links based on predefined trigger queries.
 	PromoteAction *GoogleCloudDiscoveryengineV1betaControlPromoteAction `json:"promoteAction,omitempty"`
 	// RedirectAction: Defines a redirect-type control.
@@ -24257,6 +24390,38 @@ type GoogleCloudDiscoveryengineV1betaControlFilterAction struct {
 
 func (s GoogleCloudDiscoveryengineV1betaControlFilterAction) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudDiscoveryengineV1betaControlFilterAction
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudDiscoveryengineV1betaControlOnewaySynonymsAction: Creates a
+// one-way mapping of terms in search query to synonyms. The specified synonyms
+// will act as synonyms for each of the specified search terms. The search
+// terms will not act as synonyms for each other. Example: Query with "shoes"
+// will also be considered as query with "running shoes", but query with
+// "running shoes" will not be considered as query with "shoes".
+type GoogleCloudDiscoveryengineV1betaControlOnewaySynonymsAction struct {
+	// Synonyms: Required. Defines a set of synonyms. Cannot contain duplicates.
+	// Can specify up to 100 synonyms.
+	Synonyms []string `json:"synonyms,omitempty"`
+	// Terms: Required. Terms from the search query. Will treat synonyms as their
+	// synonyms. Not themselves synonyms of the synonyms. Can specify up to 100
+	// terms.
+	Terms []string `json:"terms,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Synonyms") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Synonyms") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDiscoveryengineV1betaControlOnewaySynonymsAction) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDiscoveryengineV1betaControlOnewaySynonymsAction
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -26468,10 +26633,14 @@ func (s GoogleCloudDiscoveryengineV1betaEngineCommonConfig) MarshalJSON() ([]byt
 type GoogleCloudDiscoveryengineV1betaEngineFeaturePolicy struct {
 	// AllowedMembers: Optional. Members who may use the feature.
 	AllowedMembers []*GoogleCloudDiscoveryengineV1betaEngineFeaturePolicyMember `json:"allowedMembers,omitempty"`
-	// DefaultAccess: Optional. Access for users who match neither list.
+	// DefaultAccess: Optional. Access for users who match neither list. If unset,
+	// a policy with `allowed_members` denies everyone else, and a policy with only
+	// `denied_members` allows everyone else.
 	//
 	// Possible values:
-	//   "DEFAULT_ACCESS_UNSPECIFIED" - Treated as `ALLOW`.
+	//   "DEFAULT_ACCESS_UNSPECIFIED" - Treated as `DENY` when `allowed_members` is
+	// non-empty, and as `ALLOW` otherwise. The server stores and returns the
+	// resolved value.
 	//   "ALLOW" - Users who match neither list may use the feature.
 	//   "DENY" - Users who match neither list may not use the feature.
 	DefaultAccess string `json:"defaultAccess,omitempty"`
@@ -29912,15 +30081,18 @@ type GoogleCloudDiscoveryengineV1betaProvisionProjectRequest struct {
 	// the location's AclConfig is set from it as part of provisioning.
 	IdpConfig *GoogleCloudDiscoveryengineV1betaIdpConfig `json:"idpConfig,omitempty"`
 	// PreProvisionMode: Optional. Runs only the common project-level
-	// pre-provisioning steps (service agents, agent identity pools, project-scoped
-	// extension bindings, App Hub registry, Sobi agent default identity, and Sobi
-	// default Model Armor template) without reading or writing the Customer,
-	// Collection, or UserStore tables, CapabilityConfig, tenant project, default
-	// engine, or trial licenses when `true`. Assumes no customer exists yet.
-	// Customer-level or non-SOBI fields (`accept_data_use_terms`,
-	// `data_use_terms_version`, `saas_params`, `idp_config`, and
-	// `PROVISION_INTENT_LEGACY`) are rejected with `INVALID_ARGUMENT`, and the
-	// returned completed `Operation` has an empty response.
+	// pre-provisioning steps (agent identity pools, project-scoped extension
+	// bindings, App Hub registry, and Sobi agent default identity) without reading
+	// or writing the Customer, Collection, or UserStore tables, CapabilityConfig,
+	// tenant project, default engine, or trial licenses when `true`. Assumes no
+	// customer exists yet unless `provision_intent` is
+	// `PROVISION_INTENT_AGENT_INFRA`, which also runs when a Customer row already
+	// exists and ensures the project's `AGENT_MANAGEMENT` `CapabilityConfig`,
+	// service agents, and Sobi default Model Armor template. Customer-level or
+	// non-SOBI fields (`accept_data_use_terms`, `data_use_terms_version`,
+	// `saas_params`, `idp_config`, and `PROVISION_INTENT_LEGACY`) are rejected
+	// with `INVALID_ARGUMENT`, and the returned completed `Operation` has an empty
+	// response.
 	PreProvisionMode bool `json:"preProvisionMode,omitempty"`
 	// ProvisionIntent: Optional. The caller states whether the provisioning is for
 	// the new or the classic Gemini Enterprise experience.
@@ -29931,6 +30103,12 @@ type GoogleCloudDiscoveryengineV1betaProvisionProjectRequest struct {
 	// Enterprise experience.
 	//   "PROVISION_INTENT_LEGACY" - The caller is provisioning for the classic
 	// Gemini Enterprise experience.
+	//   "PROVISION_INTENT_AGENT_INFRA" - The caller is pre-provisioning only the
+	// shared project-level agent infrastructure (including `CapabilityConfig`,
+	// service agents, agent identity pools, agent default identity, and
+	// project-scoped extension bindings) without creating or modifying a Gemini
+	// Enterprise app or customer experience state. Only supported when
+	// `pre_provision_mode` is `true`.
 	ProvisionIntent string `json:"provisionIntent,omitempty"`
 	// SaasParams: Optional. Parameters for Agentspace.
 	SaasParams *GoogleCloudDiscoveryengineV1betaProvisionProjectRequestSaasParams `json:"saasParams,omitempty"`
@@ -31472,6 +31650,16 @@ type GoogleCloudDiscoveryengineV1betaSearchRequest struct {
 	// QueryExpansionSpec: The query expansion specification that specifies the
 	// conditions under which query expansion occurs.
 	QueryExpansionSpec *GoogleCloudDiscoveryengineV1betaSearchRequestQueryExpansionSpec `json:"queryExpansionSpec,omitempty"`
+	// QueryKnowledgeEnhancement: Optional. Selects the category of KG knowledge
+	// used to enhance the query before retrieval. Defaults to UNSPECIFIED, which
+	// disables enhancement.
+	//
+	// Possible values:
+	//   "QUERY_KNOWLEDGE_ENHANCEMENT_UNSPECIFIED" - No query knowledge enhancement
+	// is applied. This is the default.
+	//   "QUERY_KNOWLEDGE_ENHANCEMENT_MEDIA" - Enhance the query using media
+	// knowledge.
+	QueryKnowledgeEnhancement string `json:"queryKnowledgeEnhancement,omitempty"`
 	// RankingExpression: Optional. The ranking expression controls the customized
 	// ranking on retrieval documents. This overrides
 	// ServingConfig.ranking_expression. The syntax and supported features depend
@@ -33004,6 +33192,11 @@ type GoogleCloudDiscoveryengineV1betaSearchResponse struct {
 	OneBoxResults []*GoogleCloudDiscoveryengineV1betaSearchResponseOneBoxResult `json:"oneBoxResults,omitempty"`
 	// QueryExpansionInfo: Query expansion information for the returned results.
 	QueryExpansionInfo *GoogleCloudDiscoveryengineV1betaSearchResponseQueryExpansionInfo `json:"queryExpansionInfo,omitempty"`
+	// QueryKnowledgeEnhanced: Output only. Whether the query was enhanced with
+	// Google's knowledge graph before retrieval (see
+	// SearchRequest.query_knowledge_enhancement). True only if enhancement was
+	// actually applied to this request.
+	QueryKnowledgeEnhanced bool `json:"queryKnowledgeEnhanced,omitempty"`
 	// RedirectUri: The URI of a customer-defined redirect page. If redirect action
 	// is triggered, no search is performed, and only redirect_uri and
 	// attribution_token are set in the response.

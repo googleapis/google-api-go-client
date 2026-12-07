@@ -2890,7 +2890,7 @@
       }
     }
   },
-  "revision": "20261129",
+  "revision": "20261130",
   "rootUrl": "https://chromemanagement.googleapis.com/",
   "schemas": {
     "GoogleChromeManagementV1AndroidAppInfo": {
@@ -2974,7 +2974,7 @@
           "type": "string"
         },
         "iconUri": {
-          "description": "Output only. A link to an image that can be used as an icon for the product.",
+          "description": "Output only. A link to an image that can be used as an icon for the product. For Chrome Web Store items, the link is temporary and may stop working after some time. Don't store it; get the app details again for a current link.",
           "readOnly": true,
           "type": "string"
         },
@@ -3590,7 +3590,7 @@
           "type": "string"
         },
         "iconUri": {
-          "description": "Output only. A link to an image that can be used as an icon for the product.",
+          "description": "Output only. A link to an image that can be used as an icon for the product. The link is temporary and may stop working after some time. Don't store it; request the data again for a current link.",
           "readOnly": true,
           "type": "string"
         },

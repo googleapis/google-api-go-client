@@ -4660,6 +4660,72 @@ func (r *ProjectsLocationsConnectionsEntityTypesEntitiesService) DeleteEntitiesW
 	return c
 }
 
+// ConditionParameterTypes sets the optional parameter
+// "conditionParameterTypes": Data types for each entry in
+// `condition_parameter_values`. Must be empty or the same length as
+// `condition_parameter_values`; empty lists and `DATA_TYPE_UNSPECIFIED`
+// entries default to `VARCHAR`.
+//
+// Possible values:
+//
+//	"DATA_TYPE_UNSPECIFIED" - Datatype unspecified.
+//	"INT" - Deprecated Int type, use INTEGER type instead.
+//	"SMALLINT" - Small int type.
+//	"DOUBLE" - Double type.
+//	"DATE" - Date type.
+//	"DATETIME" - Deprecated Datetime type.
+//	"TIME" - Time type.
+//	"STRING" - Deprecated string type, use VARCHAR type instead.
+//	"LONG" - Deprecated Long type, use BIGINT type instead.
+//	"BOOLEAN" - Boolean type.
+//	"DECIMAL" - Decimal type.
+//	"UUID" - Deprecated UUID type, use VARCHAR instead.
+//	"BLOB" - Blob type.
+//	"BIT" - Bit type.
+//	"TINYINT" - Tiny int type.
+//	"INTEGER" - Integer type.
+//	"BIGINT" - Big int type.
+//	"FLOAT" - Float type.
+//	"REAL" - Real type.
+//	"NUMERIC" - Numeric type.
+//	"CHAR" - Char type.
+//	"VARCHAR" - Varchar type.
+//	"LONGVARCHAR" - Long varchar type.
+//	"TIMESTAMP" - Timestamp type.
+//	"NCHAR" - Nchar type.
+//	"NVARCHAR" - Nvarchar type.
+//	"LONGNVARCHAR" - Long Nvarchar type.
+//	"NULL" - Null type.
+//	"OTHER" - Other type.
+//	"JAVA_OBJECT" - Java object type.
+//	"DISTINCT" - Distinct type keyword.
+//	"STRUCT" - Struct type.
+//	"ARRAY" - Array type.
+//	"CLOB" - Clob type.
+//	"REF" - Ref type.
+//	"DATALINK" - Datalink type.
+//	"ROWID" - Row ID type.
+//	"BINARY" - Binary type.
+//	"VARBINARY" - Varbinary type.
+//	"LONGVARBINARY" - Long Varbinary type.
+//	"NCLOB" - Nclob type.
+//	"SQLXML" - SQLXML type.
+//	"REF_CURSOR" - Ref_cursor type.
+//	"TIME_WITH_TIMEZONE" - Time with timezone type.
+//	"TIMESTAMP_WITH_TIMEZONE" - Timestamp with timezone type.
+func (c *ProjectsLocationsConnectionsEntityTypesEntitiesDeleteEntitiesWithConditionsCall) ConditionParameterTypes(conditionParameterTypes ...string) *ProjectsLocationsConnectionsEntityTypesEntitiesDeleteEntitiesWithConditionsCall {
+	c.urlParams_.SetMulti("conditionParameterTypes", append([]string{}, conditionParameterTypes...))
+	return c
+}
+
+// ConditionParameterValues sets the optional parameter
+// "conditionParameterValues": Values bound, in order, to the `?` placeholders
+// in `conditions`.
+func (c *ProjectsLocationsConnectionsEntityTypesEntitiesDeleteEntitiesWithConditionsCall) ConditionParameterValues(conditionParameterValues ...string) *ProjectsLocationsConnectionsEntityTypesEntitiesDeleteEntitiesWithConditionsCall {
+	c.urlParams_.SetMulti("conditionParameterValues", append([]string{}, conditionParameterValues...))
+	return c
+}
+
 // Conditions sets the optional parameter "conditions": Required. Conditions to
 // be used when deleting entities. From a proto standpoint, There are no
 // restrictions on what can be passed using this field. The connector
@@ -4909,6 +4975,72 @@ type ProjectsLocationsConnectionsEntityTypesEntitiesListCall struct {
 func (r *ProjectsLocationsConnectionsEntityTypesEntitiesService) List(parent string) *ProjectsLocationsConnectionsEntityTypesEntitiesListCall {
 	c := &ProjectsLocationsConnectionsEntityTypesEntitiesListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.parent = parent
+	return c
+}
+
+// ConditionParameterTypes sets the optional parameter
+// "conditionParameterTypes": Data types for each entry in
+// `condition_parameter_values`. Must be empty or the same length as
+// `condition_parameter_values`; empty lists and `DATA_TYPE_UNSPECIFIED`
+// entries default to `VARCHAR`.
+//
+// Possible values:
+//
+//	"DATA_TYPE_UNSPECIFIED" - Datatype unspecified.
+//	"INT" - Deprecated Int type, use INTEGER type instead.
+//	"SMALLINT" - Small int type.
+//	"DOUBLE" - Double type.
+//	"DATE" - Date type.
+//	"DATETIME" - Deprecated Datetime type.
+//	"TIME" - Time type.
+//	"STRING" - Deprecated string type, use VARCHAR type instead.
+//	"LONG" - Deprecated Long type, use BIGINT type instead.
+//	"BOOLEAN" - Boolean type.
+//	"DECIMAL" - Decimal type.
+//	"UUID" - Deprecated UUID type, use VARCHAR instead.
+//	"BLOB" - Blob type.
+//	"BIT" - Bit type.
+//	"TINYINT" - Tiny int type.
+//	"INTEGER" - Integer type.
+//	"BIGINT" - Big int type.
+//	"FLOAT" - Float type.
+//	"REAL" - Real type.
+//	"NUMERIC" - Numeric type.
+//	"CHAR" - Char type.
+//	"VARCHAR" - Varchar type.
+//	"LONGVARCHAR" - Long varchar type.
+//	"TIMESTAMP" - Timestamp type.
+//	"NCHAR" - Nchar type.
+//	"NVARCHAR" - Nvarchar type.
+//	"LONGNVARCHAR" - Long Nvarchar type.
+//	"NULL" - Null type.
+//	"OTHER" - Other type.
+//	"JAVA_OBJECT" - Java object type.
+//	"DISTINCT" - Distinct type keyword.
+//	"STRUCT" - Struct type.
+//	"ARRAY" - Array type.
+//	"CLOB" - Clob type.
+//	"REF" - Ref type.
+//	"DATALINK" - Datalink type.
+//	"ROWID" - Row ID type.
+//	"BINARY" - Binary type.
+//	"VARBINARY" - Varbinary type.
+//	"LONGVARBINARY" - Long Varbinary type.
+//	"NCLOB" - Nclob type.
+//	"SQLXML" - SQLXML type.
+//	"REF_CURSOR" - Ref_cursor type.
+//	"TIME_WITH_TIMEZONE" - Time with timezone type.
+//	"TIMESTAMP_WITH_TIMEZONE" - Timestamp with timezone type.
+func (c *ProjectsLocationsConnectionsEntityTypesEntitiesListCall) ConditionParameterTypes(conditionParameterTypes ...string) *ProjectsLocationsConnectionsEntityTypesEntitiesListCall {
+	c.urlParams_.SetMulti("conditionParameterTypes", append([]string{}, conditionParameterTypes...))
+	return c
+}
+
+// ConditionParameterValues sets the optional parameter
+// "conditionParameterValues": Values bound, in order, to the `?` placeholders
+// in `conditions`.
+func (c *ProjectsLocationsConnectionsEntityTypesEntitiesListCall) ConditionParameterValues(conditionParameterValues ...string) *ProjectsLocationsConnectionsEntityTypesEntitiesListCall {
+	c.urlParams_.SetMulti("conditionParameterValues", append([]string{}, conditionParameterValues...))
 	return c
 }
 
@@ -5208,6 +5340,72 @@ func (r *ProjectsLocationsConnectionsEntityTypesEntitiesService) UpdateEntitiesW
 	c := &ProjectsLocationsConnectionsEntityTypesEntitiesUpdateEntitiesWithConditionsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.entityType = entityType
 	c.entity = entity
+	return c
+}
+
+// ConditionParameterTypes sets the optional parameter
+// "conditionParameterTypes": Data types for each entry in
+// `condition_parameter_values`. Must be empty or the same length as
+// `condition_parameter_values`; empty lists and `DATA_TYPE_UNSPECIFIED`
+// entries default to `VARCHAR`.
+//
+// Possible values:
+//
+//	"DATA_TYPE_UNSPECIFIED" - Datatype unspecified.
+//	"INT" - Deprecated Int type, use INTEGER type instead.
+//	"SMALLINT" - Small int type.
+//	"DOUBLE" - Double type.
+//	"DATE" - Date type.
+//	"DATETIME" - Deprecated Datetime type.
+//	"TIME" - Time type.
+//	"STRING" - Deprecated string type, use VARCHAR type instead.
+//	"LONG" - Deprecated Long type, use BIGINT type instead.
+//	"BOOLEAN" - Boolean type.
+//	"DECIMAL" - Decimal type.
+//	"UUID" - Deprecated UUID type, use VARCHAR instead.
+//	"BLOB" - Blob type.
+//	"BIT" - Bit type.
+//	"TINYINT" - Tiny int type.
+//	"INTEGER" - Integer type.
+//	"BIGINT" - Big int type.
+//	"FLOAT" - Float type.
+//	"REAL" - Real type.
+//	"NUMERIC" - Numeric type.
+//	"CHAR" - Char type.
+//	"VARCHAR" - Varchar type.
+//	"LONGVARCHAR" - Long varchar type.
+//	"TIMESTAMP" - Timestamp type.
+//	"NCHAR" - Nchar type.
+//	"NVARCHAR" - Nvarchar type.
+//	"LONGNVARCHAR" - Long Nvarchar type.
+//	"NULL" - Null type.
+//	"OTHER" - Other type.
+//	"JAVA_OBJECT" - Java object type.
+//	"DISTINCT" - Distinct type keyword.
+//	"STRUCT" - Struct type.
+//	"ARRAY" - Array type.
+//	"CLOB" - Clob type.
+//	"REF" - Ref type.
+//	"DATALINK" - Datalink type.
+//	"ROWID" - Row ID type.
+//	"BINARY" - Binary type.
+//	"VARBINARY" - Varbinary type.
+//	"LONGVARBINARY" - Long Varbinary type.
+//	"NCLOB" - Nclob type.
+//	"SQLXML" - SQLXML type.
+//	"REF_CURSOR" - Ref_cursor type.
+//	"TIME_WITH_TIMEZONE" - Time with timezone type.
+//	"TIMESTAMP_WITH_TIMEZONE" - Timestamp with timezone type.
+func (c *ProjectsLocationsConnectionsEntityTypesEntitiesUpdateEntitiesWithConditionsCall) ConditionParameterTypes(conditionParameterTypes ...string) *ProjectsLocationsConnectionsEntityTypesEntitiesUpdateEntitiesWithConditionsCall {
+	c.urlParams_.SetMulti("conditionParameterTypes", append([]string{}, conditionParameterTypes...))
+	return c
+}
+
+// ConditionParameterValues sets the optional parameter
+// "conditionParameterValues": Values bound, in order, to the `?` placeholders
+// in `conditions`.
+func (c *ProjectsLocationsConnectionsEntityTypesEntitiesUpdateEntitiesWithConditionsCall) ConditionParameterValues(conditionParameterValues ...string) *ProjectsLocationsConnectionsEntityTypesEntitiesUpdateEntitiesWithConditionsCall {
+	c.urlParams_.SetMulti("conditionParameterValues", append([]string{}, conditionParameterValues...))
 	return c
 }
 

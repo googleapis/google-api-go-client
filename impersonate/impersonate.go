@@ -24,6 +24,7 @@ import (
 
 const (
 	iamCredentialsEndpointTemplate = "https://iamcredentials.UNIVERSE_DOMAIN"
+	iamCredentialsMTLSEndpoint     = "https://iamcredentials.mtls.googleapis.com"
 	oauth2Endpoint                 = "https://oauth2.googleapis.com"
 )
 
@@ -67,12 +68,16 @@ func defaultClientOptions(opts []option.ClientOption) []option.ClientOption {
 		opt.Apply(&ds)
 	}
 	ud := ds.GetUniverseDomain()
-	return []option.ClientOption{
+	defaultOpts := []option.ClientOption{
 		internaloption.WithDefaultEndpointTemplate(iamCredentialsEndpointTemplate),
 		internaloption.WithDefaultAudience(fmt.Sprintf("https://iamcredentials.%s/", ud)),
 		internaloption.WithDefaultScopes("https://www.googleapis.com/auth/cloud-platform"),
 		internaloption.EnableNewAuthLibrary(),
 	}
+	if ds.IsUniverseDomainGDU() {
+		defaultOpts = append(defaultOpts, internaloption.WithDefaultMTLSEndpoint(iamCredentialsMTLSEndpoint))
+	}
+	return defaultOpts
 }
 
 // CredentialsTokenSource returns an impersonated CredentialsTokenSource configured with the provided

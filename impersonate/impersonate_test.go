@@ -204,6 +204,64 @@ func TestCredentialsTokenSource_UniverseDomainMismatch(t *testing.T) {
 	}
 }
 
+func TestCredentialsTokenSource_MTLS(t *testing.T) {
+	t.Run("GDU mTLS uses iamcredentials.mtls.googleapis.com", func(t *testing.T) {
+		t.Setenv("GOOGLE_API_USE_MTLS_ENDPOINT", "always")
+		var gotHost string
+		client := &http.Client{
+			Transport: RoundTripFn(func(req *http.Request) *http.Response {
+				gotHost = req.URL.Host
+				resp := generateAccessTokenResp{
+					AccessToken: "mtls-token",
+					ExpireTime:  time.Now().Add(time.Hour).Format(time.RFC3339),
+				}
+				b, err := json.Marshal(&resp)
+				if err != nil {
+					t.Fatalf("unable to marshal response: %v", err)
+				}
+				return &http.Response{
+					StatusCode: 200,
+					Body:       io.NopCloser(bytes.NewReader(b)),
+					Header:     http.Header{},
+				}
+			}),
+		}
+		ts, err := CredentialsTokenSource(context.Background(), CredentialsConfig{
+			TargetPrincipal: "foo@project-id.iam.gserviceaccount.com",
+			Scopes:          []string{"https://www.googleapis.com/auth/cloud-platform"},
+		}, option.WithHTTPClient(client))
+		if err != nil {
+			t.Fatalf("CredentialsTokenSource() error = %v", err)
+		}
+		if _, err := ts.Token(); err != nil {
+			t.Fatalf("Token() error = %v", err)
+		}
+		if gotHost != "iamcredentials.mtls.googleapis.com" {
+			t.Fatalf("request host = %q, want %q", gotHost, "iamcredentials.mtls.googleapis.com")
+		}
+	})
+
+	t.Run("non-GDU mTLS fails closed", func(t *testing.T) {
+		t.Setenv("GOOGLE_API_USE_MTLS_ENDPOINT", "always")
+		client := &http.Client{
+			Transport: RoundTripFn(func(req *http.Request) *http.Response {
+				t.Fatalf("unexpected HTTP request to %s", req.URL)
+				return nil
+			}),
+		}
+		_, err := CredentialsTokenSource(context.Background(), CredentialsConfig{
+			TargetPrincipal: "foo@project-id.iam.gserviceaccount.com",
+			Scopes:          []string{"https://www.googleapis.com/auth/cloud-platform"},
+		}, option.WithHTTPClient(client), option.WithUniverseDomain("example.com"))
+		if err == nil {
+			t.Fatal("CredentialsTokenSource() = nil error, want mTLS universe error")
+		}
+		if !strings.Contains(err.Error(), "mTLS") {
+			t.Fatalf("CredentialsTokenSource() err = %q, want mTLS error", err)
+		}
+	})
+}
+
 type RoundTripFn func(req *http.Request) *http.Response
 
 func (f RoundTripFn) RoundTrip(req *http.Request) (*http.Response, error) { return f(req), nil }

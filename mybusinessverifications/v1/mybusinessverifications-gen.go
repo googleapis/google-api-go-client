@@ -464,6 +464,30 @@ func (s ListVerificationsResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// OfflineVideoVerificationData: Display data for verifications through offline
+// video.
+type OfflineVideoVerificationData struct {
+	// VideoCaptureUrl: Output only. Actionable URL directing the user to the
+	// first-party video capture flow.
+	VideoCaptureUrl string `json:"videoCaptureUrl,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "VideoCaptureUrl") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "VideoCaptureUrl") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s OfflineVideoVerificationData) MarshalJSON() ([]byte, error) {
+	type NoMethod OfflineVideoVerificationData
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // PostalAddress: Represents a postal address, such as for postal delivery or
 // payments addresses. With a postal address, a postal service can deliver
 // items to a premise, P.O. box, or similar. A postal address is not intended
@@ -615,6 +639,7 @@ type Verification struct {
 	//   "AUTO" - Verify the location without additional user action. This option
 	// may not be available for all locations.
 	//   "TRUSTED_PARTNER" - Verify the location via a trusted partner.
+	//   "OFFLINE_VIDEO" - Verify the location via offline video verification.
 	Method string `json:"method,omitempty"`
 	// Name: Resource name of the verification.
 	Name string `json:"name,omitempty"`
@@ -654,6 +679,8 @@ type VerificationOption struct {
 	Announcement string `json:"announcement,omitempty"`
 	// EmailData: Set only if the method is EMAIL.
 	EmailData *EmailVerificationData `json:"emailData,omitempty"`
+	// OfflineVideoData: Set only if the method is `OFFLINE_VIDEO`.
+	OfflineVideoData *OfflineVideoVerificationData `json:"offlineVideoData,omitempty"`
 	// PhoneNumber: Set only if the method is PHONE_CALL or SMS. Phone number that
 	// the PIN will be sent to.
 	PhoneNumber string `json:"phoneNumber,omitempty"`
@@ -672,6 +699,7 @@ type VerificationOption struct {
 	//   "AUTO" - Verify the location without additional user action. This option
 	// may not be available for all locations.
 	//   "TRUSTED_PARTNER" - Verify the location via a trusted partner.
+	//   "OFFLINE_VIDEO" - Verify the location via offline video verification.
 	VerificationMethod string `json:"verificationMethod,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AddressData") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -775,6 +803,7 @@ type VerifyLocationRequest struct {
 	//   "AUTO" - Verify the location without additional user action. This option
 	// may not be available for all locations.
 	//   "TRUSTED_PARTNER" - Verify the location via a trusted partner.
+	//   "OFFLINE_VIDEO" - Verify the location via offline video verification.
 	Method string `json:"method,omitempty"`
 	// PhoneNumber: Optional. The input for PHONE_CALL/SMS method The phone number
 	// that should be called or be sent SMS to. It must be one of the phone numbers

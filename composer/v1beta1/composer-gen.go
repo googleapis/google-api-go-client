@@ -293,6 +293,70 @@ func (s AirflowMetadataRetentionPolicyConfig) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// AirflowRbacBinding: A binding for identities to a specific Airflow role.
+type AirflowRbacBinding struct {
+	// Members: Required. Specifies the identities to which the role is granted.
+	// Each identity has one of the following forms: * `user:{email}`: the email
+	// address of a user account. For example, `user:alice@example.com`. *
+	// `group:{email}`: the email address of a group. For example,
+	// `group:admins@example.com`. * `serviceAccount:{email}`: the email address of
+	// a service account. For example,
+	// `serviceAccount:my-sa@my-project.iam.gserviceaccount.com`. *
+	// `principal://iam.googleapis.com/locations/global/workforcePools/{pool_id}/sub
+	// ject/{subject_attribute_value}`: a single identity in a workforce identity
+	// pool. Each `user:`, `group:`, or `serviceAccount:` identity must exist when
+	// it is added, and its prefix must match its type. All bindings together can
+	// list at most 1000 members, counting repetitions, and at most 50 distinct
+	// groups.
+	Members []string `json:"members,omitempty"`
+	// Role: Required. Specifies the name of the Airflow role.
+	Role string `json:"role,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Members") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Members") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AirflowRbacBinding) MarshalJSON() ([]byte, error) {
+	type NoMethod AirflowRbacBinding
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// AirflowRbacConfig: Declarative configuration for Airflow RBAC. The following
+// example: ``` { "bindings": [ { "role":"Admin", "members":
+// ["group:example-group@example.com"] }, { "role":"Viewer", "members":
+// ["user:example-user@example.com", "group:example-group@example.com"] } ] }
+// ``` would define an Airflow RBAC configuration with 2 bindings.
+type AirflowRbacConfig struct {
+	// Bindings: Required. Binds the identities (users, groups, service accounts,
+	// and workforce identity pool principals) to the Airflow roles. Must contain
+	// at least one binding.
+	Bindings []*AirflowRbacBinding `json:"bindings,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Bindings") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Bindings") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AirflowRbacConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod AirflowRbacConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // AllowedIpRange: Allowed IP range with user-provided description.
 type AllowedIpRange struct {
 	// Description: Optional. User-provided description. It must contain at most
@@ -506,6 +570,7 @@ type ComposerWorkloadStatus struct {
 	//   "ERROR" - Workload is not running due to an error.
 	//   "SUCCEEDED" - Workload has finished execution with success.
 	//   "FAILED" - Workload has finished execution with failure.
+	//   "RETIRING" - Workload is retiring.
 	State string `json:"state,omitempty"`
 	// StatusMessage: Output only. Text to provide more descriptive status.
 	StatusMessage string `json:"statusMessage,omitempty"`
@@ -1408,6 +1473,9 @@ type LoadSnapshotRequest struct {
 	// SkipAirflowOverridesSetting: Whether or not to skip setting Airflow
 	// overrides when loading the environment's state.
 	SkipAirflowOverridesSetting bool `json:"skipAirflowOverridesSetting,omitempty"`
+	// SkipAirflowRbacConfigSetting: Optional. Whether or not to skip setting
+	// Airflow RBAC configuration when loading the environment's state.
+	SkipAirflowRbacConfigSetting bool `json:"skipAirflowRbacConfigSetting,omitempty"`
 	// SkipEnvironmentVariablesSetting: Whether or not to skip setting environment
 	// variables when loading the environment's state.
 	SkipEnvironmentVariablesSetting bool `json:"skipEnvironmentVariablesSetting,omitempty"`
@@ -2169,6 +2237,9 @@ type SoftwareConfig struct {
 	// format. Certain Apache Airflow configuration property values are blocked
 	// (/composer/docs/concepts/airflow-configurations), and cannot be overridden.
 	AirflowConfigOverrides map[string]string `json:"airflowConfigOverrides,omitempty"`
+	// AirflowRbacConfig: Optional. The Airflow Role-Based Access Control (RBAC)
+	// configuration.
+	AirflowRbacConfig *AirflowRbacConfig `json:"airflowRbacConfig,omitempty"`
 	// AuditLogsReplicationMode: Optional. The selected mode of audit logs
 	// replication. This field is supported for Cloud Composer environments in
 	// versions composer-3-airflow-*.*.*-build.* and newer.

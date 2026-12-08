@@ -20,9 +20,10 @@ import (
 
 // user provides an auth flow for domain-wide delegation, setting
 // CredentialsConfig.Subject to be the impersonated user.
-func user(ctx context.Context, c CredentialsConfig, client *http.Client, lifetime time.Duration, isStaticToken bool) (oauth2.TokenSource, error) {
+func user(ctx context.Context, c CredentialsConfig, client *http.Client, endpoint string, lifetime time.Duration, isStaticToken bool) (oauth2.TokenSource, error) {
 	u := userTokenSource{
 		client:          client,
+		endpoint:        endpoint,
 		targetPrincipal: c.TargetPrincipal,
 		subject:         c.Subject,
 		lifetime:        lifetime,
@@ -73,7 +74,8 @@ type exchangeTokenResponse struct {
 }
 
 type userTokenSource struct {
-	client *http.Client
+	client   *http.Client
+	endpoint string
 
 	targetPrincipal string
 	subject         string
@@ -114,7 +116,7 @@ func (u userTokenSource) signJWT() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("impersonate: unable to marshal request: %v", err)
 	}
-	reqURL := fmt.Sprintf("%s/v1/%s:signJwt", iamCredentailsEndpoint, formatIAMServiceAccountName(u.targetPrincipal))
+	reqURL := iamCredentialsURL(u.endpoint, u.targetPrincipal, "signJwt")
 	req, err := http.NewRequest("POST", reqURL, bytes.NewReader(bodyBytes))
 	if err != nil {
 		return "", fmt.Errorf("impersonate: unable to create request: %v", err)
@@ -124,6 +126,7 @@ func (u userTokenSource) signJWT() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("impersonate: unable to sign JWT: %v", err)
 	}
+	defer rawResp.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(rawResp.Body, 1<<20))
 	if err != nil {
 		return "", fmt.Errorf("impersonate: unable to read body: %v", err)

@@ -221,7 +221,7 @@ func newTokenSource(ctx context.Context, audience string, ds *internal.DialSetti
 	// metadata service as the creds.TokenSource is not an ID token.
 	if metadata.OnGCE() {
 		clientUD := ds.GetUniverseDomain()
-		credUD, err := creds.GetUniverseDomain()
+		credUD, err := internal.GetUniverseDomain(creds)
 		if err != nil {
 			return nil, err
 		}

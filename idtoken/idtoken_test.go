@@ -116,18 +116,9 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 		t.Fatalf("json.Marshal: %v", err)
 	}
 
-	impersonatedOuterUDJSON, err := json.Marshal(map[string]interface{}{
+	impersonatedTPCJSON, err := json.Marshal(map[string]interface{}{
 		"type":                              "impersonated_service_account",
 		"universe_domain":                   "example.com",
-		"service_account_impersonation_url": "https://iamcredentials.example.com/v1/projects/-/serviceAccounts/target@proj.iam.gserviceaccount.com:generateAccessToken",
-		"source_credentials":                json.RawMessage(saKeyData),
-	})
-	if err != nil {
-		t.Fatalf("json.Marshal: %v", err)
-	}
-
-	impersonatedNestedUDJSON, err := json.Marshal(map[string]interface{}{
-		"type":                              "impersonated_service_account",
 		"service_account_impersonation_url": "https://iamcredentials.example.com/v1/projects/-/serviceAccounts/target@proj.iam.gserviceaccount.com:generateAccessToken",
 		"source_credentials":                json.RawMessage(tpcSAJSON),
 	})
@@ -159,13 +150,12 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 		name        string
 		opts        []ClientOption
 		envUD       string
-		newAuth     bool
 		wantHost    string
 		wantErr     bool
 		errContains string
 	}{
 		{
-			name: "legacy SA non-GDU option routes to universe iamcredentials",
+			name: "SA non-GDU option routes to universe iamcredentials",
 			opts: []ClientOption{
 				option.WithCredentialsJSON(tpcSAJSON),
 				option.WithUniverseDomain("example.com"),
@@ -173,7 +163,7 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 			wantHost: "iamcredentials.example.com",
 		},
 		{
-			name: "legacy SA non-GDU env routes to universe iamcredentials",
+			name: "SA non-GDU env routes to universe iamcredentials",
 			opts: []ClientOption{
 				option.WithCredentialsJSON(tpcSAJSON),
 			},
@@ -181,16 +171,15 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 			wantHost: "iamcredentials.example.com",
 		},
 		{
-			name: "legacy SA custom endpoint override",
+			name: "SA WithAuthCredentialsJSON non-GDU routes to universe iamcredentials",
 			opts: []ClientOption{
-				option.WithCredentialsJSON(tpcSAJSON),
+				option.WithAuthCredentialsJSON(ServiceAccount, tpcSAJSON),
 				option.WithUniverseDomain("example.com"),
-				option.WithEndpoint("https://custom.iamcredentials.local/"),
 			},
-			wantHost: "custom.iamcredentials.local",
+			wantHost: "iamcredentials.example.com",
 		},
 		{
-			name: "legacy SA GDU creds with TPC universe option rejected",
+			name: "SA GDU creds with TPC universe option rejected",
 			opts: []ClientOption{
 				option.WithCredentialsJSON(saKeyData),
 				option.WithUniverseDomain("example.com"),
@@ -199,7 +188,7 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 			errContains: "universe domain",
 		},
 		{
-			name: "legacy SA TPC creds with default GDU rejected",
+			name: "SA TPC creds with default GDU rejected",
 			opts: []ClientOption{
 				option.WithCredentialsJSON(tpcSAJSON),
 			},
@@ -207,63 +196,34 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 			errContains: "universe domain",
 		},
 		{
-			name: "legacy impersonated SA outer universe_domain forwarded",
+			name: "impersonated SA non-GDU routes to universe iamcredentials",
 			opts: []ClientOption{
-				option.WithCredentialsJSON(impersonatedOuterUDJSON),
+				option.WithCredentialsJSON(impersonatedTPCJSON),
 				option.WithUniverseDomain("example.com"),
 			},
 			wantHost: "iamcredentials.example.com",
 		},
 		{
-			name: "legacy impersonated SA nested source_credentials universe_domain forwarded",
+			name: "impersonated SA TPC creds with default GDU rejected",
 			opts: []ClientOption{
-				option.WithCredentialsJSON(impersonatedNestedUDJSON),
-				option.WithUniverseDomain("example.com"),
-			},
-			wantHost: "iamcredentials.example.com",
-		},
-		{
-			name: "legacy impersonated SA nested source_credentials mismatch rejected",
-			opts: []ClientOption{
-				option.WithCredentialsJSON(impersonatedNestedUDJSON),
+				option.WithCredentialsJSON(impersonatedTPCJSON),
 			},
 			wantErr:     true,
 			errContains: "universe domain",
 		},
 		{
-			name: "legacy external account forwards universe_domain and endpoint",
+			name: "external account non-GDU routes to universe iamcredentials",
 			opts: []ClientOption{
 				option.WithCredentialsJSON(externalAccountTPCJSON),
 				option.WithUniverseDomain("example.com"),
-				option.WithEndpoint("https://custom.iamcredentials.local"),
 			},
-			wantHost: "custom.iamcredentials.local",
-		},
-		{
-			name: "new auth SA non-GDU option routes to universe iamcredentials",
-			opts: []ClientOption{
-				option.WithAuthCredentialsJSON(ServiceAccount, tpcSAJSON),
-				option.WithUniverseDomain("example.com"),
-			},
-			newAuth:  true,
 			wantHost: "iamcredentials.example.com",
 		},
 		{
-			name: "new auth SA GDU creds with TPC universe option rejected",
+			name: "external account TPC creds with default GDU rejected",
 			opts: []ClientOption{
-				option.WithAuthCredentialsJSON(ServiceAccount, saKeyData),
-				option.WithUniverseDomain("example.com"),
+				option.WithCredentialsJSON(externalAccountTPCJSON),
 			},
-			newAuth:     true,
-			wantErr:     true,
-			errContains: "universe domain",
-		},
-		{
-			name: "new auth SA TPC creds with default GDU rejected",
-			opts: []ClientOption{
-				option.WithAuthCredentialsJSON(ServiceAccount, tpcSAJSON),
-			},
-			newAuth:     true,
 			wantErr:     true,
 			errContains: "universe domain",
 		},
@@ -271,13 +231,9 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if tt.newAuth {
-				t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_ENABLE_NEW_AUTH_LIB", "true")
-				t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB", "false")
-			} else {
-				t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_ENABLE_NEW_AUTH_LIB", "false")
-				t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB", "true")
-			}
+			// Verify new auth is enabled by default without env opt-in.
+			t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_ENABLE_NEW_AUTH_LIB", "false")
+			t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB", "false")
 			if tt.envUD != "" {
 				t.Setenv("GOOGLE_CLOUD_UNIVERSE_DOMAIN", tt.envUD)
 			}

@@ -81,6 +81,7 @@ var skipAPIGeneration = map[string]bool{
 	"sql:v1beta4":          true,
 	"datalineage:v1":       true,
 	"aiplatform:v1beta1":   true,
+	"aiplatform:v1":        true,
 }
 
 var apisToSplit = map[string]bool{

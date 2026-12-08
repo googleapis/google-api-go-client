@@ -5,16 +5,22 @@
 package internal
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
+	"io"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"cloud.google.com/go/auth"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 	"google.golang.org/api/internal/credentialstype"
+	"google.golang.org/api/internal/impersonate"
 )
 
 func TestCreds_DefaultServiceAccount(t *testing.T) {
@@ -663,6 +669,84 @@ func TestNewAuth_NoAuth(t *testing.T) {
 	if creds != nil {
 		t.Fatalf("got %v, want nil creds", creds)
 	}
+}
+
+type roundTripFn func(*http.Request) (*http.Response, error)
+
+func (f roundTripFn) RoundTrip(req *http.Request) (*http.Response, error) {
+	return f(req)
+}
+
+func TestCreds_ImpersonateCredentials_UniverseDomain(t *testing.T) {
+	tpcSAJSON := strings.Replace(validServiceAccountJSON, `"project_id": "dumba-504",`, `"project_id": "dumba-504", "universe_domain": "example.com",`, 1)
+
+	t.Run("routes to custom universe and preserves UniverseDomain", func(t *testing.T) {
+		var gotHost string
+		client := &http.Client{
+			Transport: roundTripFn(func(req *http.Request) (*http.Response, error) {
+				gotHost = req.URL.Host
+				b, err := json.Marshal(map[string]string{
+					"accessToken": "impersonated-tpc-token",
+					"expireTime":  time.Now().Add(time.Hour).Format(time.RFC3339),
+				})
+				if err != nil {
+					t.Fatalf("json.Marshal: %v", err)
+				}
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       io.NopCloser(bytes.NewReader(b)),
+					Header:     http.Header{},
+				}, nil
+			}),
+		}
+		ctx := context.WithValue(context.Background(), oauth2.HTTPClient, client)
+		ds := &DialSettings{
+			CredentialsJSON: []byte(tpcSAJSON),
+			Scopes:          []string{"https://www.googleapis.com/auth/cloud-platform"},
+			UniverseDomain:  "example.com",
+			ImpersonationConfig: &impersonate.Config{
+				Target: "target@dumba-504.iam.gserviceaccount.com",
+			},
+		}
+		creds, err := Creds(ctx, ds)
+		if err != nil {
+			t.Fatalf("Creds() error: %v", err)
+		}
+		ud, err := creds.GetUniverseDomain()
+		if err != nil {
+			t.Fatalf("creds.GetUniverseDomain() error: %v", err)
+		}
+		if ud != "example.com" {
+			t.Fatalf("creds.GetUniverseDomain() = %q, want %q", ud, "example.com")
+		}
+		tok, err := creds.TokenSource.Token()
+		if err != nil {
+			t.Fatalf("Token() error: %v", err)
+		}
+		if tok.AccessToken != "impersonated-tpc-token" {
+			t.Fatalf("tok.AccessToken = %q, want %q", tok.AccessToken, "impersonated-tpc-token")
+		}
+		if gotHost != "iamcredentials.example.com" {
+			t.Fatalf("request host = %q, want %q", gotHost, "iamcredentials.example.com")
+		}
+	})
+
+	t.Run("rejects universe domain mismatch", func(t *testing.T) {
+		ds := &DialSettings{
+			CredentialsJSON: []byte(tpcSAJSON),
+			Scopes:          []string{"https://www.googleapis.com/auth/cloud-platform"},
+			ImpersonationConfig: &impersonate.Config{
+				Target: "target@dumba-504.iam.gserviceaccount.com",
+			},
+		}
+		_, err := Creds(context.Background(), ds)
+		if err == nil {
+			t.Fatal("Creds() = nil error, want universe domain mismatch error")
+		}
+		if !strings.Contains(err.Error(), "universe domain") {
+			t.Fatalf("Creds() err = %q, want universe domain mismatch", err)
+		}
+	})
 }
 
 func TestAuthCreds_CredentialTypeValidation(t *testing.T) {

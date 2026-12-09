@@ -7,12 +7,15 @@ package internal
 import (
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -869,4 +872,112 @@ func TestAuthCreds_CredentialTypeValidation(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestCustomHTTPClient_DisablesRedirects(t *testing.T) {
+	var targetHits atomic.Int32
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		targetHits.Add(1)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer target.Close()
+
+	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, target.URL, http.StatusFound)
+	}))
+	defer origin.Close()
+
+	client := customHTTPClient(&tls.Config{})
+	resp, err := client.Get(origin.URL)
+	if err != nil {
+		t.Fatalf("client.Get() = %v, want nil", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusFound {
+		t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusFound)
+	}
+	if got, want := resp.Header.Get("Location"), target.URL; got != want {
+		t.Errorf("got Location %q, want %q", got, want)
+	}
+	if got := targetHits.Load(); got != 0 {
+		t.Errorf("target received %d requests, want 0", got)
+	}
+}
+
+func TestGetOAuth2Configuration_DisablesRedirects(t *testing.T) {
+	t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "false")
+
+	var targetHits atomic.Int32
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		targetHits.Add(1)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer target.Close()
+
+	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, target.URL, http.StatusFound)
+	}))
+	defer origin.Close()
+
+	t.Run("default client disables redirects", func(t *testing.T) {
+		_, client, err := GetOAuth2Configuration(context.Background(), &DialSettings{})
+		if err != nil {
+			t.Fatalf("GetOAuth2Configuration() = %v", err)
+		}
+		if client == http.DefaultClient {
+			t.Fatal("GetOAuth2Configuration() returned http.DefaultClient")
+		}
+		resp, err := client.Get(origin.URL)
+		if err != nil {
+			t.Fatalf("client.Get() = %v, want nil", err)
+		}
+		resp.Body.Close()
+
+		if resp.StatusCode != http.StatusFound {
+			t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusFound)
+		}
+		if got := targetHits.Load(); got != 0 {
+			t.Errorf("target received %d requests, want 0", got)
+		}
+	})
+
+	t.Run("custom client from context is preserved", func(t *testing.T) {
+		custom := &http.Client{}
+		ctx := context.WithValue(context.Background(), oauth2.HTTPClient, custom)
+		_, client, err := GetOAuth2Configuration(ctx, &DialSettings{})
+		if err != nil {
+			t.Fatalf("GetOAuth2Configuration() = %v", err)
+		}
+		if client != custom {
+			t.Fatalf("GetOAuth2Configuration() returned %p, want %p", client, custom)
+		}
+		if custom.CheckRedirect != nil {
+			t.Fatal("GetOAuth2Configuration() unexpectedly modified custom client CheckRedirect")
+		}
+	})
+
+	t.Run("mtls client disables redirects", func(t *testing.T) {
+		t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "true")
+		_, client, err := GetOAuth2Configuration(context.Background(), &DialSettings{
+			ClientCertSource: func(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
+				return &tls.Certificate{}, nil
+			},
+		})
+		if err != nil {
+			t.Fatalf("GetOAuth2Configuration() = %v", err)
+		}
+		resp, err := client.Get(origin.URL)
+		if err != nil {
+			t.Fatalf("client.Get() = %v, want nil", err)
+		}
+		resp.Body.Close()
+
+		if resp.StatusCode != http.StatusFound {
+			t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusFound)
+		}
+		if got := targetHits.Load(); got != 0 {
+			t.Errorf("target received %d requests, want 0", got)
+		}
+	})
 }

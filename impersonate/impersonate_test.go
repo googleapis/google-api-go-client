@@ -10,10 +10,13 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
+	"golang.org/x/oauth2"
 	"google.golang.org/api/option"
 )
 
@@ -265,3 +268,45 @@ func TestCredentialsTokenSource_MTLS(t *testing.T) {
 type RoundTripFn func(req *http.Request) *http.Response
 
 func (f RoundTripFn) RoundTrip(req *http.Request) (*http.Response, error) { return f(req), nil }
+
+func TestCredentialsTokenSource_DisablesRedirects(t *testing.T) {
+	var targetHits atomic.Int32
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		targetHits.Add(1)
+		b, _ := json.Marshal(generateAccessTokenResp{
+			AccessToken: "leaked-token",
+			ExpireTime:  time.Now().Add(time.Hour).Format(time.RFC3339),
+		})
+		w.WriteHeader(http.StatusOK)
+		w.Write(b)
+	}))
+	defer target.Close()
+
+	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, target.URL, http.StatusTemporaryRedirect)
+	}))
+	defer origin.Close()
+
+	ts, err := CredentialsTokenSource(
+		context.Background(),
+		CredentialsConfig{
+			TargetPrincipal: "foo@project-id.iam.gserviceaccount.com",
+			Scopes:          []string{"scope"},
+		},
+		option.WithEndpoint(origin.URL),
+		option.WithTokenSource(oauth2.StaticTokenSource(&oauth2.Token{AccessToken: "base-token"})),
+	)
+	if err != nil {
+		t.Fatalf("CredentialsTokenSource() = %v", err)
+	}
+	_, err = ts.Token()
+	if err == nil {
+		t.Fatal("Token() = nil error, want redirect error")
+	}
+	if !strings.Contains(err.Error(), "307") {
+		t.Errorf("Token() err = %q, want status 307", err)
+	}
+	if got := targetHits.Load(); got != 0 {
+		t.Errorf("target received %d requests, want 0", got)
+	}
+}

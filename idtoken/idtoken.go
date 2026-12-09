@@ -67,9 +67,9 @@ const (
 )
 
 // NewClient creates a HTTP Client that automatically adds an ID token to each
-// request via an Authorization header. The token will have the audience
-// provided and be configured with the supplied options. The parameter audience
-// may not be empty.
+// request via an Authorization header and disables following HTTP redirects by
+// default. The token will have the audience provided and be configured with the
+// supplied options. The parameter audience may not be empty.
 func NewClient(ctx context.Context, audience string, opts ...ClientOption) (*http.Client, error) {
 	var ds internal.DialSettings
 	for _, opt := range opts {
@@ -104,7 +104,10 @@ func NewClient(ctx context.Context, audience string, opts ...ClientOption) (*htt
 	if err != nil {
 		return nil, err
 	}
-	return &http.Client{Transport: t}, nil
+	return &http.Client{
+		Transport:     t,
+		CheckRedirect: internal.DisableRedirects,
+	}, nil
 }
 
 // NewTokenSource creates a TokenSource that returns ID tokens with the audience
@@ -164,7 +167,7 @@ func newTokenSourceNewAuth(ctx context.Context, audience string, ds *internal.Di
 		Audience:        audience,
 		CustomClaims:    ds.CustomClaims,
 		CredentialsJSON: credsJSON, // Pass the bytes to avoid re-reading the file.
-		Client:          oauth2.NewClient(ctx, nil),
+		Client:          internal.ContextClient(ctx),
 		Logger:          ds.Logger,
 	})
 	if err != nil {
@@ -209,6 +212,10 @@ func tokenSourceFromBytes(ctx context.Context, data []byte, audience string, ds 
 		cfg.PrivateClaims = customClaims
 		cfg.UseIDToken = true
 
+		if ctx == nil {
+			ctx = context.Background()
+		}
+		ctx = context.WithValue(ctx, oauth2.HTTPClient, internal.ContextClient(ctx))
 		ts := cfg.TokenSource(ctx)
 		tok, err := ts.Token()
 		if err != nil {

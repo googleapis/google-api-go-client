@@ -17,7 +17,12 @@ import (
 	"github.com/google/uuid"
 	"github.com/googleapis/gax-go/v2"
 	"github.com/googleapis/gax-go/v2/callctx"
+	"google.golang.org/api/internal"
 )
+
+var defaultClient = &http.Client{
+	CheckRedirect: internal.DisableRedirects,
+}
 
 // Use this error type to return an error which allows introspection of both
 // the context error and the error from the service.
@@ -98,7 +103,7 @@ func SendRequest(ctx context.Context, client *http.Client, req *http.Request) (*
 
 func send(ctx context.Context, client *http.Client, req *http.Request) (*http.Response, error) {
 	if client == nil {
-		client = http.DefaultClient
+		client = defaultClient
 	}
 	resp, err := client.Do(req.WithContext(ctx))
 	// If we got an error, and the context has been canceled,
@@ -134,7 +139,7 @@ func SendRequestWithRetry(ctx context.Context, client *http.Client, req *http.Re
 
 func sendAndRetry(ctx context.Context, client *http.Client, req *http.Request, retry *RetryConfig) (*http.Response, error) {
 	if client == nil {
-		client = http.DefaultClient
+		client = defaultClient
 	}
 
 	var resp *http.Response

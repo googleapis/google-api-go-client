@@ -7,6 +7,7 @@ package idtoken
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -67,9 +68,9 @@ const (
 )
 
 // NewClient creates a HTTP Client that automatically adds an ID token to each
-// request via an Authorization header. The token will have the audience
-// provided and be configured with the supplied options. The parameter audience
-// may not be empty.
+// request via an Authorization header and disables following HTTP redirects by
+// default. The token will have the audience provided and be configured with the
+// supplied options. The parameter audience may not be empty.
 func NewClient(ctx context.Context, audience string, opts ...ClientOption) (*http.Client, error) {
 	var ds internal.DialSettings
 	for _, opt := range opts {
@@ -112,7 +113,10 @@ func NewClient(ctx context.Context, audience string, opts ...ClientOption) (*htt
 	if err != nil {
 		return nil, err
 	}
-	return &http.Client{Transport: t}, nil
+	return &http.Client{
+		Transport:     t,
+		CheckRedirect: internal.DisableRedirects,
+	}, nil
 }
 
 // NewTokenSource creates a TokenSource that returns ID tokens with the audience
@@ -230,13 +234,17 @@ func tokenSourceFromBytes(ctx context.Context, data []byte, audience string, ds 
 		}
 		customClaims := ds.CustomClaims
 		if customClaims == nil {
-			customClaims = make(map[string]interface{})
+			customClaims = make(map[string]any)
 		}
 		customClaims["target_audience"] = audience
 
 		cfg.PrivateClaims = customClaims
 		cfg.UseIDToken = true
 
+		if ctx == nil {
+			return nil, errors.New("nil ctx provided")
+		}
+		ctx = context.WithValue(ctx, oauth2.HTTPClient, internal.ContextClient(ctx))
 		ts := cfg.TokenSource(ctx)
 		tok, err := ts.Token()
 		if err != nil {
@@ -303,7 +311,7 @@ func baseDataForImpersonation(credType credentialstype.CredType, data []byte) ([
 		baseData = s.SourceCredentials
 	} else {
 		// For ExternalAccount, we remove the service_account_impersonation_url
-		var m map[string]interface{}
+		var m map[string]any
 		if err := json.Unmarshal(data, &m); err != nil {
 			return nil, err
 		}
@@ -318,11 +326,11 @@ func baseDataForImpersonation(credType credentialstype.CredType, data []byte) ([
 }
 
 // WithCustomClaims optionally specifies custom private claims for an ID token.
-func WithCustomClaims(customClaims map[string]interface{}) ClientOption {
+func WithCustomClaims(customClaims map[string]any) ClientOption {
 	return withCustomClaims(customClaims)
 }
 
-type withCustomClaims map[string]interface{}
+type withCustomClaims map[string]any
 
 func (w withCustomClaims) Apply(o *internal.DialSettings) {
 	o.CustomClaims = w

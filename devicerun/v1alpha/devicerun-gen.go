@@ -1397,8 +1397,11 @@ type Empty struct {
 // ExecutionReport: The runtime information and result report of a single
 // on-device execution attempt.
 type ExecutionReport struct {
-	// DisplayName: Output only. The display_name set by users in the
-	// ExecutionConfig.
+	// DisplayName: Output only. The display name of the execution, e.g.
+	// `execution-000` or `execution-001-rerun-000`, which is unique within the
+	// job. It is based on the shard index and the retry attempt of the execution,
+	// and is also the name of the execution directory in the output directory if
+	// set.
 	DisplayName string `json:"displayName,omitempty"`
 	// EndTime: Output only. The end time of the execution.
 	EndTime string `json:"endTime,omitempty"`
@@ -1933,7 +1936,10 @@ func (s JobConfig) MarshalJSON() ([]byte, error) {
 
 // JobReport: The runtime information and result report of a job.
 type JobReport struct {
-	// DisplayName: Output only. The display_name set by users in the JobConfig.
+	// DisplayName: Output only. The display name of the job, which is unique
+	// within the session. It is the display_name set by users in the JobConfig, or
+	// `job-{index}` (e.g. `job-000`) based on the position of the job in the
+	// session if it is not set.
 	DisplayName string `json:"displayName,omitempty"`
 	// EndTime: Output only. The end time of the job.
 	EndTime string `json:"endTime,omitempty"`

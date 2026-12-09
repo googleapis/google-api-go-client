@@ -540,8 +540,9 @@ func (s *AdaptiveProtection) UnmarshalJSON(data []byte) error {
 }
 
 type AdcApplication struct {
-	Attributes *GoogleCloudSecuritycenterV1ResourceApplicationAttributes `json:"attributes,omitempty"`
-	Name       string                                                    `json:"name,omitempty"`
+	Attributes     *GoogleCloudSecuritycenterV1ResourceApplicationAttributes `json:"attributes,omitempty"`
+	Name           string                                                    `json:"name,omitempty"`
+	TargetResource string                                                    `json:"targetResource,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Attributes") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -561,7 +562,8 @@ func (s AdcApplication) MarshalJSON() ([]byte, error) {
 }
 
 type AdcApplicationTemplateRevision struct {
-	Name string `json:"name,omitempty"`
+	Name           string `json:"name,omitempty"`
+	TargetResource string `json:"targetResource,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
 	// omitted from API requests. See
@@ -581,7 +583,8 @@ func (s AdcApplicationTemplateRevision) MarshalJSON() ([]byte, error) {
 }
 
 type AdcSharedTemplateRevision struct {
-	Name string `json:"name,omitempty"`
+	Name           string `json:"name,omitempty"`
+	TargetResource string `json:"targetResource,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
 	// omitted from API requests. See
@@ -1790,6 +1793,26 @@ func (s Database) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+type Dataproc struct {
+	Clusters []*GoogleCloudSecuritycenterV1DataprocCluster `json:"clusters,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Clusters") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Clusters") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Dataproc) MarshalJSON() ([]byte, error) {
+	type NoMethod Dataproc
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 type Dataset struct {
 	DisplayName string `json:"displayName,omitempty"`
 	Name        string `json:"name,omitempty"`
@@ -2166,18 +2189,35 @@ func (s Expr) MarshalJSON() ([]byte, error) {
 }
 
 type ExternalExposure struct {
-	BackendBucket                     string          `json:"backendBucket,omitempty"`
-	BackendService                    string          `json:"backendService,omitempty"`
-	ExposedApplication                string          `json:"exposedApplication,omitempty"`
-	ExposedEndpoint                   string          `json:"exposedEndpoint,omitempty"`
-	ExposedService                    string          `json:"exposedService,omitempty"`
+	BackendBucket      string `json:"backendBucket,omitempty"`
+	BackendService     string `json:"backendService,omitempty"`
+	Detector           string `json:"detector,omitempty"`
+	ExposedApplication string `json:"exposedApplication,omitempty"`
+	ExposedEndpoint    string `json:"exposedEndpoint,omitempty"`
+	ExposedService     string `json:"exposedService,omitempty"`
+	// Possible values:
+	//   "FIREWALL_DIRECTION_UNSPECIFIED"
+	//   "FIREWALL_DIRECTION_INGRESS"
+	//   "FIREWALL_DIRECTION_EGRESS"
+	FirewallDirection                 string          `json:"firewallDirection,omitempty"`
+	FirewallPolicyPriority            int64           `json:"firewallPolicyPriority,omitempty"`
+	FirewallPriority                  int64           `json:"firewallPriority,omitempty"`
+	FirewallRuleType                  string          `json:"firewallRuleType,omitempty"`
+	FirewallSecureTargetTags          []string        `json:"firewallSecureTargetTags,omitempty"`
+	FirewallServiceAccount            string          `json:"firewallServiceAccount,omitempty"`
+	FirewallSourceRanges              []string        `json:"firewallSourceRanges,omitempty"`
+	FirewallTargetTags                []string        `json:"firewallTargetTags,omitempty"`
+	FirewallTargetType                string          `json:"firewallTargetType,omitempty"`
 	ForwardingRule                    string          `json:"forwardingRule,omitempty"`
 	HostnameUri                       string          `json:"hostnameUri,omitempty"`
 	HttpResponse                      []*HttpResponse `json:"httpResponse,omitempty"`
+	IapEnabled                        bool            `json:"iapEnabled,omitempty"`
 	InstanceGroup                     string          `json:"instanceGroup,omitempty"`
 	InternalBackendService            string          `json:"internalBackendService,omitempty"`
 	LoadBalancerFirewallPolicy        string          `json:"loadBalancerFirewallPolicy,omitempty"`
+	LoadBalancerType                  string          `json:"loadBalancerType,omitempty"`
 	NetworkEndpointGroup              string          `json:"networkEndpointGroup,omitempty"`
+	NetworkEndpointGroupType          string          `json:"networkEndpointGroupType,omitempty"`
 	NetworkIngressFirewallPolicy      string          `json:"networkIngressFirewallPolicy,omitempty"`
 	NetworkPathInsightsGenerationTime string          `json:"networkPathInsightsGenerationTime,omitempty"`
 	PrivateIpAddress                  string          `json:"privateIpAddress,omitempty"`
@@ -2293,6 +2333,7 @@ type Finding struct {
 	DataFlowEvents              []*DataFlowEvent                                     `json:"dataFlowEvents,omitempty"`
 	DataRetentionDeletionEvents []*DataRetentionDeletionEvent                        `json:"dataRetentionDeletionEvents,omitempty"`
 	Database                    *Database                                            `json:"database,omitempty"`
+	Dataproc                    *Dataproc                                            `json:"dataproc,omitempty"`
 	Description                 string                                               `json:"description,omitempty"`
 	DiscoveredWorkload          *DiscoveredWorkload                                  `json:"discoveredWorkload,omitempty"`
 	Disk                        *Disk                                                `json:"disk,omitempty"`
@@ -2590,6 +2631,26 @@ func (s GoogleCloudSecuritycenterV1CustomOutputSpec) MarshalJSON() ([]byte, erro
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+type GoogleCloudSecuritycenterV1DataprocCluster struct {
+	Name string `json:"name,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Name") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudSecuritycenterV1DataprocCluster) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudSecuritycenterV1DataprocCluster
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 type GoogleCloudSecuritycenterV1EffectiveSecurityHealthAnalyticsCustomModule struct {
 	// Possible values:
 	//   "CLOUD_PROVIDER_UNSPECIFIED"
@@ -2691,6 +2752,26 @@ type GoogleCloudSecuritycenterV1IamRolePermission struct {
 
 func (s GoogleCloudSecuritycenterV1IamRolePermission) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudSecuritycenterV1IamRolePermission
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type GoogleCloudSecuritycenterV1KubernetesCluster struct {
+	Name string `json:"name,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Name") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudSecuritycenterV1KubernetesCluster) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudSecuritycenterV1KubernetesCluster
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -3362,8 +3443,9 @@ func (s *GoogleCloudSecuritycenterV2AdaptiveProtection) UnmarshalJSON(data []byt
 }
 
 type GoogleCloudSecuritycenterV2AdcApplication struct {
-	Attributes *GoogleCloudSecuritycenterV2ResourceApplicationAttributes `json:"attributes,omitempty"`
-	Name       string                                                    `json:"name,omitempty"`
+	Attributes     *GoogleCloudSecuritycenterV2ResourceApplicationAttributes `json:"attributes,omitempty"`
+	Name           string                                                    `json:"name,omitempty"`
+	TargetResource string                                                    `json:"targetResource,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Attributes") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -3383,7 +3465,8 @@ func (s GoogleCloudSecuritycenterV2AdcApplication) MarshalJSON() ([]byte, error)
 }
 
 type GoogleCloudSecuritycenterV2AdcApplicationTemplateRevision struct {
-	Name string `json:"name,omitempty"`
+	Name           string `json:"name,omitempty"`
+	TargetResource string `json:"targetResource,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
 	// omitted from API requests. See
@@ -3403,7 +3486,8 @@ func (s GoogleCloudSecuritycenterV2AdcApplicationTemplateRevision) MarshalJSON()
 }
 
 type GoogleCloudSecuritycenterV2AdcSharedTemplateRevision struct {
-	Name string `json:"name,omitempty"`
+	Name           string `json:"name,omitempty"`
+	TargetResource string `json:"targetResource,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
 	// omitted from API requests. See
@@ -4589,6 +4673,46 @@ func (s GoogleCloudSecuritycenterV2Database) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+type GoogleCloudSecuritycenterV2Dataproc struct {
+	Clusters []*GoogleCloudSecuritycenterV2DataprocCluster `json:"clusters,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Clusters") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Clusters") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudSecuritycenterV2Dataproc) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudSecuritycenterV2Dataproc
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type GoogleCloudSecuritycenterV2DataprocCluster struct {
+	Name string `json:"name,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Name") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudSecuritycenterV2DataprocCluster) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudSecuritycenterV2DataprocCluster
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 type GoogleCloudSecuritycenterV2Dataset struct {
 	DisplayName string `json:"displayName,omitempty"`
 	Name        string `json:"name,omitempty"`
@@ -4855,18 +4979,35 @@ func (s GoogleCloudSecuritycenterV2Exfiltration) MarshalJSON() ([]byte, error) {
 }
 
 type GoogleCloudSecuritycenterV2ExternalExposure struct {
-	BackendBucket                     string                                     `json:"backendBucket,omitempty"`
-	BackendService                    string                                     `json:"backendService,omitempty"`
-	ExposedApplication                string                                     `json:"exposedApplication,omitempty"`
-	ExposedEndpoint                   string                                     `json:"exposedEndpoint,omitempty"`
-	ExposedService                    string                                     `json:"exposedService,omitempty"`
+	BackendBucket      string `json:"backendBucket,omitempty"`
+	BackendService     string `json:"backendService,omitempty"`
+	Detector           string `json:"detector,omitempty"`
+	ExposedApplication string `json:"exposedApplication,omitempty"`
+	ExposedEndpoint    string `json:"exposedEndpoint,omitempty"`
+	ExposedService     string `json:"exposedService,omitempty"`
+	// Possible values:
+	//   "FIREWALL_DIRECTION_UNSPECIFIED"
+	//   "FIREWALL_DIRECTION_INGRESS"
+	//   "FIREWALL_DIRECTION_EGRESS"
+	FirewallDirection                 string                                     `json:"firewallDirection,omitempty"`
+	FirewallPolicyPriority            int64                                      `json:"firewallPolicyPriority,omitempty"`
+	FirewallPriority                  int64                                      `json:"firewallPriority,omitempty"`
+	FirewallRuleType                  string                                     `json:"firewallRuleType,omitempty"`
+	FirewallSecureTargetTags          []string                                   `json:"firewallSecureTargetTags,omitempty"`
+	FirewallServiceAccount            string                                     `json:"firewallServiceAccount,omitempty"`
+	FirewallSourceRanges              []string                                   `json:"firewallSourceRanges,omitempty"`
+	FirewallTargetTags                []string                                   `json:"firewallTargetTags,omitempty"`
+	FirewallTargetType                string                                     `json:"firewallTargetType,omitempty"`
 	ForwardingRule                    string                                     `json:"forwardingRule,omitempty"`
 	HostnameUri                       string                                     `json:"hostnameUri,omitempty"`
 	HttpResponse                      []*GoogleCloudSecuritycenterV2HttpResponse `json:"httpResponse,omitempty"`
+	IapEnabled                        bool                                       `json:"iapEnabled,omitempty"`
 	InstanceGroup                     string                                     `json:"instanceGroup,omitempty"`
 	InternalBackendService            string                                     `json:"internalBackendService,omitempty"`
 	LoadBalancerFirewallPolicy        string                                     `json:"loadBalancerFirewallPolicy,omitempty"`
+	LoadBalancerType                  string                                     `json:"loadBalancerType,omitempty"`
 	NetworkEndpointGroup              string                                     `json:"networkEndpointGroup,omitempty"`
+	NetworkEndpointGroupType          string                                     `json:"networkEndpointGroupType,omitempty"`
 	NetworkIngressFirewallPolicy      string                                     `json:"networkIngressFirewallPolicy,omitempty"`
 	NetworkPathInsightsGenerationTime string                                     `json:"networkPathInsightsGenerationTime,omitempty"`
 	PrivateIpAddress                  string                                     `json:"privateIpAddress,omitempty"`
@@ -5013,6 +5154,7 @@ type GoogleCloudSecuritycenterV2Finding struct {
 	DataFlowEvents              []*GoogleCloudSecuritycenterV2DataFlowEvent              `json:"dataFlowEvents,omitempty"`
 	DataRetentionDeletionEvents []*GoogleCloudSecuritycenterV2DataRetentionDeletionEvent `json:"dataRetentionDeletionEvents,omitempty"`
 	Database                    *GoogleCloudSecuritycenterV2Database                     `json:"database,omitempty"`
+	Dataproc                    *GoogleCloudSecuritycenterV2Dataproc                     `json:"dataproc,omitempty"`
 	Description                 string                                                   `json:"description,omitempty"`
 	DiscoveredWorkload          *GoogleCloudSecuritycenterV2DiscoveredWorkload           `json:"discoveredWorkload,omitempty"`
 	Disk                        *GoogleCloudSecuritycenterV2Disk                         `json:"disk,omitempty"`
@@ -6027,13 +6169,14 @@ func (s GoogleCloudSecuritycenterV2KernelRootkit) MarshalJSON() ([]byte, error) 
 }
 
 type GoogleCloudSecuritycenterV2Kubernetes struct {
-	AccessReviews []*GoogleCloudSecuritycenterV2AccessReview `json:"accessReviews,omitempty"`
-	Bindings      []*GoogleCloudSecuritycenterV2Binding      `json:"bindings,omitempty"`
-	NodePools     []*GoogleCloudSecuritycenterV2NodePool     `json:"nodePools,omitempty"`
-	Nodes         []*GoogleCloudSecuritycenterV2Node         `json:"nodes,omitempty"`
-	Objects       []*GoogleCloudSecuritycenterV2Object       `json:"objects,omitempty"`
-	Pods          []*GoogleCloudSecuritycenterV2Pod          `json:"pods,omitempty"`
-	Roles         []*GoogleCloudSecuritycenterV2Role         `json:"roles,omitempty"`
+	AccessReviews []*GoogleCloudSecuritycenterV2AccessReview      `json:"accessReviews,omitempty"`
+	Bindings      []*GoogleCloudSecuritycenterV2Binding           `json:"bindings,omitempty"`
+	Clusters      []*GoogleCloudSecuritycenterV2KubernetesCluster `json:"clusters,omitempty"`
+	NodePools     []*GoogleCloudSecuritycenterV2NodePool          `json:"nodePools,omitempty"`
+	Nodes         []*GoogleCloudSecuritycenterV2Node              `json:"nodes,omitempty"`
+	Objects       []*GoogleCloudSecuritycenterV2Object            `json:"objects,omitempty"`
+	Pods          []*GoogleCloudSecuritycenterV2Pod               `json:"pods,omitempty"`
+	Roles         []*GoogleCloudSecuritycenterV2Role              `json:"roles,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AccessReviews") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -6049,6 +6192,26 @@ type GoogleCloudSecuritycenterV2Kubernetes struct {
 
 func (s GoogleCloudSecuritycenterV2Kubernetes) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudSecuritycenterV2Kubernetes
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type GoogleCloudSecuritycenterV2KubernetesCluster struct {
+	Name string `json:"name,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Name") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudSecuritycenterV2KubernetesCluster) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudSecuritycenterV2KubernetesCluster
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -6289,6 +6452,7 @@ type GoogleCloudSecuritycenterV2MitreAttack struct {
 	//   "DEPLOY_CONTAINER"
 	//   "ESCAPE_TO_HOST"
 	//   "CONTAINER_AND_RESOURCE_DISCOVERY"
+	//   "CLOUD_STORAGE_OBJECT_DISCOVERY"
 	//   "REFLECTIVE_CODE_LOADING"
 	//   "STEAL_OR_FORGE_AUTHENTICATION_CERTIFICATES"
 	//   "FINANCIAL_THEFT"
@@ -6447,6 +6611,7 @@ type GoogleCloudSecuritycenterV2MitreAttack struct {
 	//   "DEPLOY_CONTAINER"
 	//   "ESCAPE_TO_HOST"
 	//   "CONTAINER_AND_RESOURCE_DISCOVERY"
+	//   "CLOUD_STORAGE_OBJECT_DISCOVERY"
 	//   "REFLECTIVE_CODE_LOADING"
 	//   "STEAL_OR_FORGE_AUTHENTICATION_CERTIFICATES"
 	//   "FINANCIAL_THEFT"
@@ -7920,13 +8085,14 @@ func (s KernelRootkit) MarshalJSON() ([]byte, error) {
 }
 
 type Kubernetes struct {
-	AccessReviews []*AccessReview                       `json:"accessReviews,omitempty"`
-	Bindings      []*GoogleCloudSecuritycenterV1Binding `json:"bindings,omitempty"`
-	NodePools     []*NodePool                           `json:"nodePools,omitempty"`
-	Nodes         []*Node                               `json:"nodes,omitempty"`
-	Objects       []*Object                             `json:"objects,omitempty"`
-	Pods          []*Pod                                `json:"pods,omitempty"`
-	Roles         []*Role                               `json:"roles,omitempty"`
+	AccessReviews []*AccessReview                                 `json:"accessReviews,omitempty"`
+	Bindings      []*GoogleCloudSecuritycenterV1Binding           `json:"bindings,omitempty"`
+	Clusters      []*GoogleCloudSecuritycenterV1KubernetesCluster `json:"clusters,omitempty"`
+	NodePools     []*NodePool                                     `json:"nodePools,omitempty"`
+	Nodes         []*Node                                         `json:"nodes,omitempty"`
+	Objects       []*Object                                       `json:"objects,omitempty"`
+	Pods          []*Pod                                          `json:"pods,omitempty"`
+	Roles         []*Role                                         `json:"roles,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AccessReviews") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -8182,6 +8348,7 @@ type MitreAttack struct {
 	//   "DEPLOY_CONTAINER"
 	//   "ESCAPE_TO_HOST"
 	//   "CONTAINER_AND_RESOURCE_DISCOVERY"
+	//   "CLOUD_STORAGE_OBJECT_DISCOVERY"
 	//   "REFLECTIVE_CODE_LOADING"
 	//   "STEAL_OR_FORGE_AUTHENTICATION_CERTIFICATES"
 	//   "FINANCIAL_THEFT"
@@ -8340,6 +8507,7 @@ type MitreAttack struct {
 	//   "DEPLOY_CONTAINER"
 	//   "ESCAPE_TO_HOST"
 	//   "CONTAINER_AND_RESOURCE_DISCOVERY"
+	//   "CLOUD_STORAGE_OBJECT_DISCOVERY"
 	//   "REFLECTIVE_CODE_LOADING"
 	//   "STEAL_OR_FORGE_AUTHENTICATION_CERTIFICATES"
 	//   "FINANCIAL_THEFT"

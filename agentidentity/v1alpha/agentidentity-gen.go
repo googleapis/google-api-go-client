@@ -285,10 +285,14 @@ func (s AccessSummary) MarshalJSON() ([]byte, error) {
 type AgentIdentityPool struct {
 }
 
-// ApiKeyParams: Configuration for API key authentication.
+// ApiKeyParams: Provides configuration for API key authentication.
 type ApiKeyParams struct {
 	// ApiKey: Optional. Input only. The API key for this auth provider.
 	ApiKey string `json:"apiKey,omitempty"`
+	// ApiKeySecretVersion: Optional. Secret Manager secret version for the API
+	// key. This field is mutually exclusive with `api_key`. If both are provided,
+	// the request will fail.
+	ApiKeySecretVersion string `json:"apiKeySecretVersion,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ApiKey") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
 	// omitted from API requests. See
@@ -414,6 +418,10 @@ type AuthProvider struct {
 	// Name: Identifier. The full resource name of the auth provider. Format:
 	// projects/{project}/locations/{location}/authProviders/{auth_provider}
 	Name string `json:"name,omitempty"`
+	// PolicyMember: Output only. The IAM principal identifiers for this auth
+	// provider's resource identity, used to represent this resource in IAM
+	// policies.
+	PolicyMember *ResourcePolicyMember `json:"policyMember,omitempty"`
 	// State: Output only. The state of the auth provider.
 	//
 	// Possible values:
@@ -624,8 +632,8 @@ func (s Binding) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// ClientAssertionJwtAuth: Configuration for client ID and client assertion JWT
-// authentication.
+// ClientAssertionJwtAuth: Provides configuration for client ID and client
+// assertion JWT authentication.
 type ClientAssertionJwtAuth struct {
 	// ClientId: Required. The client identifier.
 	ClientId string `json:"clientId,omitempty"`
@@ -647,7 +655,7 @@ func (s ClientAssertionJwtAuth) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// ClientSecretAuth: Configuration for client ID and client secret
+// ClientSecretAuth: Provides configuration for client ID and client secret
 // authentication.
 type ClientSecretAuth struct {
 	// ClientId: Required. The client identifier.
@@ -672,14 +680,18 @@ func (s ClientSecretAuth) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// ConnectorReferenceAuthProvider: Configuration parameters for the Connector
-// Reference auth provider.
+// ConnectorReferenceAuthProvider: Provides configuration parameters for the
+// Connector Reference auth provider.
 type ConnectorReferenceAuthProvider struct {
 	// AuthorizationDetails: Optional. Rich Authorization Requests (RFC 9396)
 	// detailing targeted OAuth resources/scopes, formatted as a JSON array of JSON
 	// objects.
 	AuthorizationDetails []googleapi.RawMessage `json:"authorizationDetails,omitempty"`
-	// Connector: Required. The name of the referenced connector.
+	// Connector: Required. The name of the referenced connector. For Gemini
+	// Enterprise, this is either a Data Connector name
+	// (`projects/{project}/locations/{location}/collections/{collection}/dataConnec
+	// tor`) or an Authorization name
+	// (`projects/{project}/locations/{location}/authorizations/{authorization}`).
 	Connector string `json:"connector,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AuthorizationDetails") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -699,8 +711,8 @@ func (s ConnectorReferenceAuthProvider) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// CrossAppAccessAuthProvider: Configuration parameters for the Cross-App
-// Access auth provider.
+// CrossAppAccessAuthProvider: Provides configuration parameters for the
+// Cross-App Access auth provider.
 type CrossAppAccessAuthProvider struct {
 	// AdditionalParameters: Optional. Additional parameters to be passed to the
 	// token endpoint.
@@ -883,8 +895,8 @@ func (s Expr) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// GeminiEnterpriseAuthProviderParams: Configuration for Gemini Enterprise
-// authentication.
+// GeminiEnterpriseAuthProviderParams: Provides configuration for Gemini
+// Enterprise authentication.
 type GeminiEnterpriseAuthProviderParams struct {
 }
 
@@ -1277,6 +1289,42 @@ func (s ResolveAuthorizationResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ResourcePolicyMember: Output-only policy member strings of a Google Cloud
+// resource's built-in identity.
+type ResourcePolicyMember struct {
+	// IamPolicyNamePrincipal: Output only. IAM policy binding member referring to
+	// a Google Cloud resource by user-assigned name (https://google.aip.dev/122).
+	// If a resource is deleted and recreated with the same name, the binding will
+	// be applicable to the new resource. Example:
+	// `principal://parametermanager.googleapis.com/projects/12345/name/locations/us
+	// -central1-a/parameters/my-parameter`
+	IamPolicyNamePrincipal string `json:"iamPolicyNamePrincipal,omitempty"`
+	// IamPolicyUidPrincipal: Output only. IAM policy binding member referring to a
+	// Google Cloud resource by system-assigned unique identifier
+	// (https://google.aip.dev/148#uid). If a resource is deleted and recreated
+	// with the same name, the binding will not be applicable to the new resource
+	// Example:
+	// `principal://parametermanager.googleapis.com/projects/12345/uid/locations/us-
+	// central1-a/parameters/a918fed5`
+	IamPolicyUidPrincipal string `json:"iamPolicyUidPrincipal,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "IamPolicyNamePrincipal") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "IamPolicyNamePrincipal") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ResourcePolicyMember) MarshalJSON() ([]byte, error) {
+	type NoMethod ResourcePolicyMember
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // RevokeAuthorizationRequest: Request message for `RevokeAuthorization`.
 type RevokeAuthorizationRequest struct {
 	// UserId: Required. The identity of the user to revoke authorization for.
@@ -1386,7 +1434,8 @@ func (s TestIamPermissionsResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// ThreeLeggedOAuth: Configuration for 3-legged OAuth (3LO) authentication.
+// ThreeLeggedOAuth: Provides configuration for 3-legged OAuth (3LO)
+// authentication.
 type ThreeLeggedOAuth struct {
 	// AuthorizationUrl: Optional. The authorization endpoint to send users to for
 	// consenting to delegate to the agent. For example,
@@ -1396,6 +1445,10 @@ type ThreeLeggedOAuth struct {
 	ClientId string `json:"clientId,omitempty"`
 	// ClientSecret: Optional. Input only. The client secret of the OAuth client.
 	ClientSecret string `json:"clientSecret,omitempty"`
+	// ClientSecretSecretVersion: Optional. Secret Manager secret version for the
+	// client secret. This field is mutually exclusive with `client_secret`. If
+	// both are provided, the request will fail.
+	ClientSecretSecretVersion string `json:"clientSecretSecretVersion,omitempty"`
 	// DefaultContinueUri: Optional. The default continue URI for the 3LO flow,
 	// used when no continue URI is provided in the RetrieveCredentials request.
 	DefaultContinueUri string `json:"defaultContinueUri,omitempty"`
@@ -1427,12 +1480,17 @@ func (s ThreeLeggedOAuth) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// TwoLeggedOAuth: Configuration for 2-legged OAuth (2LO) authentication.
+// TwoLeggedOAuth: Provides configuration for 2-legged OAuth (2LO)
+// authentication.
 type TwoLeggedOAuth struct {
 	// ClientId: Optional. The client ID of the OAuth client.
 	ClientId string `json:"clientId,omitempty"`
 	// ClientSecret: Optional. Input only. The client secret of the OAuth client.
 	ClientSecret string `json:"clientSecret,omitempty"`
+	// ClientSecretSecretVersion: Optional. Secret Manager secret version for the
+	// client secret. This field is mutually exclusive with `client_secret`. If
+	// both are provided, the request will fail.
+	ClientSecretSecretVersion string `json:"clientSecretSecretVersion,omitempty"`
 	// TokenUrl: Optional. The token endpoint of the OAuth client.
 	TokenUrl string `json:"tokenUrl,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ClientId") to

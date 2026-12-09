@@ -1714,6 +1714,30 @@ type ReportRow struct {
 	ProductPerformanceView *ProductPerformanceView `json:"productPerformanceView,omitempty"`
 	// ProductView: Fields available for query in `product_view` table.
 	ProductView *ProductView `json:"productView,omitempty"`
+	// YoutubeCampaignProductsStatsView: Fields available for query in
+	// `youtube_campaign_products_stats_view` table.
+	YoutubeCampaignProductsStatsView *YoutubeCampaignProductsStatsView `json:"youtubeCampaignProductsStatsView,omitempty"`
+	// YoutubeCampaignVideosStatsView: Fields available for query in
+	// `youtube_campaign_videos_stats_view` table.
+	YoutubeCampaignVideosStatsView *YoutubeCampaignVideosStatsView `json:"youtubeCampaignVideosStatsView,omitempty"`
+	// YoutubeCampaignsStatsView: Fields available for query in
+	// `youtube_campaigns_stats_view` table.
+	YoutubeCampaignsStatsView *YoutubeCampaignsStatsView `json:"youtubeCampaignsStatsView,omitempty"`
+	// YoutubeContentPerformanceView: Fields available for query in
+	// `youtube_content_performance_view` table.
+	YoutubeContentPerformanceView *YoutubeContentPerformanceView `json:"youtubeContentPerformanceView,omitempty"`
+	// YoutubeCreatorPerformanceView: Fields available for query in
+	// `youtube_creator_performance_view` table.
+	YoutubeCreatorPerformanceView *YoutubeCreatorPerformanceView `json:"youtubeCreatorPerformanceView,omitempty"`
+	// YoutubeIndividualCampaignStatsView: Fields available for query in
+	// `youtube_individual_campaign_stats_view` table.
+	YoutubeIndividualCampaignStatsView *YoutubeIndividualCampaignStatsView `json:"youtubeIndividualCampaignStatsView,omitempty"`
+	// YoutubeProductSoldStatsView: Fields available for query in
+	// `youtube_product_sold_stats_view` table.
+	YoutubeProductSoldStatsView *YoutubeProductSoldStatsView `json:"youtubeProductSoldStatsView,omitempty"`
+	// YoutubeProductTaggedStatsView: Fields available for query in
+	// `youtube_product_tagged_stats_view` table.
+	YoutubeProductTaggedStatsView *YoutubeProductTaggedStatsView `json:"youtubeProductTaggedStatsView,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "BestSellersBrandView") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -1868,6 +1892,610 @@ type StatusPerReportingContext struct {
 func (s StatusPerReportingContext) MarshalJSON() ([]byte, error) {
 	type NoMethod StatusPerReportingContext
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// YoutubeCampaignProductsStatsView: Fields available for query in
+// `youtube_campaign_products_stats_view` table. For more information, see
+// Analyze YouTube Affiliate Performance
+// (https://developers.google.com/merchant/api/guides/reports/analyze-youtube-affiliate-performance).
+type YoutubeCampaignProductsStatsView struct {
+	// CampaignId: Required. The id of the campaign. Required filter in `WHERE`
+	// clause.
+	CampaignId string `json:"campaignId,omitempty"`
+	// ChannelTitle: Optional. The title of the creator channel.
+	ChannelTitle string `json:"channelTitle,omitempty"`
+	// Clicks: Optional. Number of product clicks.
+	Clicks int64 `json:"clicks,omitempty,string"`
+	// Commissions: Optional. Net commission amount includes both purchases and
+	// refunds.
+	Commissions *Price `json:"commissions,omitempty"`
+	// ContentType: Optional. The format of the video.
+	//
+	// Possible values:
+	//   "CONTENT_TYPE_UNSPECIFIED" - Not specified.
+	//   "LIVE_STREAM" - Video content streamed in real-time.
+	//   "SHORTS" - Short-form, vertical video format, typically up to 60 seconds.
+	//   "STORY" - Ephemeral, short-form video or image collections. Note: YouTube
+	// Stories are deprecated.
+	//   "VIDEO" - Standard on-demand video format (VOD). This includes
+	// pre-recorded uploads that are not classified as SHORTS or LIVE_STREAM.
+	//   "POST" - Community updates which can include text, images, polls, or
+	// videos, shared with channel subscribers.
+	ContentType string `json:"contentType,omitempty"`
+	// ConversionRate: Optional. Conversion rate.
+	ConversionRate float64 `json:"conversionRate,omitempty"`
+	// Date: Required. Date in the Merchant Center account timezone to which
+	// metrics apply. Segment. Required in the `WHERE` clause. Cannot be selected.
+	Date *Date `json:"date,omitempty"`
+	// GrossSales: Optional. Gross sales amount, excluding refunds.
+	GrossSales *Price `json:"grossSales,omitempty"`
+	// Impressions: Optional. Number of impressions.
+	Impressions int64 `json:"impressions,omitempty,string"`
+	// NetSales: Optional. Net sales amount includes both purchases and refunds.
+	NetSales *Price `json:"netSales,omitempty"`
+	// Orders: Optional. Number of orders.
+	Orders int64 `json:"orders,omitempty,string"`
+	// ProductTitle: Optional. The title of the product.
+	ProductTitle string `json:"productTitle,omitempty"`
+	// VideoId: Optional. The id of the video.
+	VideoId string `json:"videoId,omitempty"`
+	// VideoTitle: Optional. The title of the video.
+	VideoTitle string `json:"videoTitle,omitempty"`
+	// VideoUrl: Optional. The URL of the video.
+	VideoUrl string `json:"videoUrl,omitempty"`
+	// Views: Optional. Number of YouTube views.
+	Views int64 `json:"views,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "CampaignId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CampaignId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s YoutubeCampaignProductsStatsView) MarshalJSON() ([]byte, error) {
+	type NoMethod YoutubeCampaignProductsStatsView
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *YoutubeCampaignProductsStatsView) UnmarshalJSON(data []byte) error {
+	type NoMethod YoutubeCampaignProductsStatsView
+	var s1 struct {
+		ConversionRate gensupport.JSONFloat64 `json:"conversionRate"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.ConversionRate = float64(s1.ConversionRate)
+	return nil
+}
+
+// YoutubeCampaignVideosStatsView: Fields available for query in
+// `youtube_campaign_videos_stats_view` table. For more information, see
+// Analyze YouTube Affiliate Performance
+// (https://developers.google.com/merchant/api/guides/reports/analyze-youtube-affiliate-performance).
+type YoutubeCampaignVideosStatsView struct {
+	// CampaignId: The ID of the campaign. Required filter in `WHERE` clause.
+	CampaignId string `json:"campaignId,omitempty"`
+	// ChannelId: The ID of the creator channel. Required filter in `WHERE` clause.
+	ChannelId string `json:"channelId,omitempty"`
+	// Clicks: Number of product clicks.
+	Clicks int64 `json:"clicks,omitempty,string"`
+	// Commissions: Net commission amount includes both purchase and refunds.
+	Commissions *Price `json:"commissions,omitempty"`
+	// ContentType: Video format (e.g. video, shorts, live stream).
+	//
+	// Possible values:
+	//   "CONTENT_TYPE_UNSPECIFIED" - Not specified.
+	//   "LIVE_STREAM" - Video content streamed in real-time.
+	//   "SHORTS" - Short-form, vertical video format, typically up to 60 seconds.
+	//   "STORY" - Ephemeral, short-form video or image collections. Note: YouTube
+	// Stories are deprecated.
+	//   "VIDEO" - Standard on-demand video format (VOD). This includes
+	// pre-recorded uploads that are not classified as SHORTS or LIVE_STREAM.
+	//   "POST" - Community updates which can include text, images, polls, or
+	// videos, shared with channel subscribers.
+	ContentType string `json:"contentType,omitempty"`
+	// ConversionRate: Conversion rate.
+	ConversionRate float64 `json:"conversionRate,omitempty"`
+	// Date: Date in the Merchant Center account timezone to which metrics apply.
+	// Segment. Required in the `WHERE` clause. Cannot be selected.
+	Date *Date `json:"date,omitempty"`
+	// GrossSales: Gross sales amount, excluding refunds.
+	GrossSales *Price `json:"grossSales,omitempty"`
+	// Impressions: Number of impressions.
+	Impressions int64 `json:"impressions,omitempty,string"`
+	// NetSales: Net sales amount includes both purchase and refunds.
+	NetSales *Price `json:"netSales,omitempty"`
+	// Orders: Number of orders.
+	Orders int64 `json:"orders,omitempty,string"`
+	// ProductTitles: Set of unique product titles
+	// (https://support.google.com/merchants/answer/188494#id) tagged in the video.
+	ProductTitles string `json:"productTitles,omitempty"`
+	// VideoId: The ID of the video.
+	VideoId string `json:"videoId,omitempty"`
+	// VideoTitle: The title of the video.
+	VideoTitle string `json:"videoTitle,omitempty"`
+	// Views: Number of YouTube views.
+	Views int64 `json:"views,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "CampaignId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CampaignId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s YoutubeCampaignVideosStatsView) MarshalJSON() ([]byte, error) {
+	type NoMethod YoutubeCampaignVideosStatsView
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *YoutubeCampaignVideosStatsView) UnmarshalJSON(data []byte) error {
+	type NoMethod YoutubeCampaignVideosStatsView
+	var s1 struct {
+		ConversionRate gensupport.JSONFloat64 `json:"conversionRate"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.ConversionRate = float64(s1.ConversionRate)
+	return nil
+}
+
+// YoutubeCampaignsStatsView: Fields available for query in
+// `youtube_campaigns_stats_view` table. For more information, see Analyze
+// YouTube Affiliate Performance
+// (https://developers.google.com/merchant/api/guides/reports/analyze-youtube-affiliate-performance).
+type YoutubeCampaignsStatsView struct {
+	// ActiveCreators: The number of active creators in the campaign.
+	ActiveCreators int64 `json:"activeCreators,omitempty,string"`
+	// CampaignId: The ID of the campaign.
+	CampaignId string `json:"campaignId,omitempty"`
+	// CampaignName: The name of the campaign.
+	CampaignName string `json:"campaignName,omitempty"`
+	// Clicks: Number of product clicks.
+	Clicks int64 `json:"clicks,omitempty,string"`
+	// Commissions: Net commission amount. Includes both purchase and refunds.
+	Commissions *Price `json:"commissions,omitempty"`
+	// ConversionRate: Conversion rate.
+	ConversionRate float64 `json:"conversionRate,omitempty"`
+	// Date: Date in the Merchant Center account timezone to which metrics apply.
+	// Segment. Required in the `WHERE` clause. Cannot be selected.
+	Date *Date `json:"date,omitempty"`
+	// EndDate: The end date of the campaign.
+	EndDate *Date `json:"endDate,omitempty"`
+	// GrossSales: Gross sales amount, excluding refunds.
+	GrossSales *Price `json:"grossSales,omitempty"`
+	// Impressions: Number of impressions.
+	Impressions int64 `json:"impressions,omitempty,string"`
+	// NetSales: Net sales amount. Includes both purchase and refunds.
+	NetSales *Price `json:"netSales,omitempty"`
+	// Orders: Number of orders.
+	Orders int64 `json:"orders,omitempty,string"`
+	// StartDate: The start date of the campaign.
+	StartDate *Date `json:"startDate,omitempty"`
+	// Views: Number of YouTube views.
+	Views int64 `json:"views,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "ActiveCreators") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ActiveCreators") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s YoutubeCampaignsStatsView) MarshalJSON() ([]byte, error) {
+	type NoMethod YoutubeCampaignsStatsView
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *YoutubeCampaignsStatsView) UnmarshalJSON(data []byte) error {
+	type NoMethod YoutubeCampaignsStatsView
+	var s1 struct {
+		ConversionRate gensupport.JSONFloat64 `json:"conversionRate"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.ConversionRate = float64(s1.ConversionRate)
+	return nil
+}
+
+// YoutubeContentPerformanceView: Fields available for query in
+// `youtube_content_performance_view` table. YouTube content performance data
+// (https://support.google.com/merchants/answer/14947975) for your account.
+// This data is only available if an account is enrolled in the YouTube
+// Shopping Affiliate program
+// (https://support.google.com/merchants/answer/14815513). Values are only set
+// for fields requested explicitly in the request's search query. See Analyze
+// YouTube Affiliate Performance
+// (https://developers.google.com/merchant/api/guides/reports/analyze-youtube-affiliate-performance#expandable-2)
+// for the query example.
+type YoutubeContentPerformanceView struct {
+	// AccountId: Optional. Merchant Center Account ID. Can be stand alone account
+	// or a sub-account. **This field cannot be used for filtering the results.**
+	AccountId int64 `json:"accountId,omitempty,string"`
+	// ChannelId: The channel id.
+	ChannelId string `json:"channelId,omitempty"`
+	// ChannelTitle: The channel title.
+	ChannelTitle string `json:"channelTitle,omitempty"`
+	// Clicks: The number of product clicks.
+	Clicks int64 `json:"clicks,omitempty,string"`
+	// Commissions: The commissions amount (pending and paid).
+	Commissions *Price `json:"commissions,omitempty"`
+	// ContentType: The content type of the creator content.
+	//
+	// Possible values:
+	//   "CONTENT_TYPE_UNSPECIFIED" - Not specified.
+	//   "LIVE_STREAM" - Video content streamed in real-time.
+	//   "SHORTS" - Short-form, vertical video format, typically up to 60 seconds.
+	//   "STORY" - Ephemeral, short-form video or image collections. Note: YouTube
+	// Stories are deprecated.
+	//   "VIDEO" - Standard on-demand video format (VOD). This includes
+	// pre-recorded uploads that are not classified as SHORTS or LIVE_STREAM.
+	//   "POST" - Community updates which can include text, images, polls, or
+	// videos, shared with channel subscribers.
+	ContentType string `json:"contentType,omitempty"`
+	// ConversionRate: The conversion rate. This measures the ratio of orders to
+	// clicks.
+	ConversionRate float64 `json:"conversionRate,omitempty"`
+	// Date: Date in the Merchant Center account timezone to which metrics apply.
+	// Segment. Cannot be selected in the `SELECT` clause. Condition on `date` is
+	// required in the `WHERE` clause. When using date-range, reduce the range if
+	// `RESOURCE_EXHAUSTED` is returned.
+	Date *Date `json:"date,omitempty"`
+	// GrossSales: The gross sales amount, before refunds.
+	GrossSales *Price `json:"grossSales,omitempty"`
+	// Impressions: The number of product impressions.
+	Impressions int64 `json:"impressions,omitempty,string"`
+	// NetSales: The net sales amount (includes both purchase and refunds).
+	NetSales *Price `json:"netSales,omitempty"`
+	// Orders: The number of orders.
+	Orders int64 `json:"orders,omitempty,string"`
+	// PlatformCommissions: Optional. The commissions amount funded by the platform
+	// (pending and paid).
+	PlatformCommissions *Price `json:"platformCommissions,omitempty"`
+	// PublishedDate: The published date of the creator content.
+	PublishedDate *Date `json:"publishedDate,omitempty"`
+	// SellerCommissions: Optional. The commissions amount funded by sellers
+	// (pending and paid).
+	SellerCommissions *Price `json:"sellerCommissions,omitempty"`
+	// SubscriberCount: The number of subscribers of the creator channel.
+	SubscriberCount int64 `json:"subscriberCount,omitempty,string"`
+	// TaggedProductIds: Set of unique product IDs
+	// (https://support.google.com/merchants/answer/188494#id) tagged on the
+	// YouTube video. These IDs correspond to the `offer_id` in the Products API.
+	TaggedProductIds []string `json:"taggedProductIds,omitempty"`
+	// Title: The video title.
+	Title string `json:"title,omitempty"`
+	// VideoId: The video id.
+	VideoId string `json:"videoId,omitempty"`
+	// Views: The number of YouTube views.
+	Views int64 `json:"views,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "AccountId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AccountId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s YoutubeContentPerformanceView) MarshalJSON() ([]byte, error) {
+	type NoMethod YoutubeContentPerformanceView
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *YoutubeContentPerformanceView) UnmarshalJSON(data []byte) error {
+	type NoMethod YoutubeContentPerformanceView
+	var s1 struct {
+		ConversionRate gensupport.JSONFloat64 `json:"conversionRate"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.ConversionRate = float64(s1.ConversionRate)
+	return nil
+}
+
+// YoutubeCreatorPerformanceView: Fields available for query in
+// `youtube_creator_performance_view` table. YouTube creator performance data
+// (https://support.google.com/merchants/answer/14947975) for your account.
+// This data is only available if an account is enrolled in the YouTube
+// Shopping Affiliate program
+// (https://support.google.com/merchants/answer/14815513). Values are only set
+// for fields requested explicitly in the request's search query. For more
+// information, see Analyze YouTube Affiliate Performance
+// (https://developers.google.com/merchant/api/guides/reports/analyze-youtube-affiliate-performance).
+type YoutubeCreatorPerformanceView struct {
+	// ChannelId: The id for the creator channel.
+	ChannelId string `json:"channelId,omitempty"`
+	// Clicks: The number of product clicks.
+	Clicks int64 `json:"clicks,omitempty,string"`
+	// Commissions: The commissions amount (pending and paid).
+	Commissions *Price `json:"commissions,omitempty"`
+	// ConversionRate: The conversion rate for the creator channel.
+	ConversionRate float64 `json:"conversionRate,omitempty"`
+	// Date: Date in the Merchant Center account timezone to which metrics apply.
+	// Segment. Cannot be selected in the `SELECT` clause. Condition on `date` is
+	// required in the `WHERE` clause. When using date-range, reduce the range if
+	// `RESOURCE_EXHAUSTED` is returned.
+	Date *Date `json:"date,omitempty"`
+	// GrossSales: The gross sales amount, before refunds.
+	GrossSales *Price `json:"grossSales,omitempty"`
+	// NetSales: The net sales amount (includes both purchase and refunds).
+	NetSales *Price `json:"netSales,omitempty"`
+	// Orders: The number of orders.
+	Orders int64 `json:"orders,omitempty,string"`
+	// SubscriberCount: Optional. The number of subscribers of the creator channel.
+	// See YouTube creator performance data
+	// (https://support.google.com/merchants/answer/14947975) for more details.
+	SubscriberCount int64 `json:"subscriberCount,omitempty,string"`
+	// Title: The title of the creator channel.
+	Title string `json:"title,omitempty"`
+	// Views: The number of YouTube views.
+	Views int64 `json:"views,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "ChannelId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ChannelId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s YoutubeCreatorPerformanceView) MarshalJSON() ([]byte, error) {
+	type NoMethod YoutubeCreatorPerformanceView
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *YoutubeCreatorPerformanceView) UnmarshalJSON(data []byte) error {
+	type NoMethod YoutubeCreatorPerformanceView
+	var s1 struct {
+		ConversionRate gensupport.JSONFloat64 `json:"conversionRate"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.ConversionRate = float64(s1.ConversionRate)
+	return nil
+}
+
+// YoutubeIndividualCampaignStatsView: Fields available for query in
+// `youtube_individual_campaign_stats_view` table. For more information, see
+// Analyze YouTube Affiliate Performance
+// (https://developers.google.com/merchant/api/guides/reports/analyze-youtube-affiliate-performance).
+type YoutubeIndividualCampaignStatsView struct {
+	// CampaignId: The ID of the campaign. **Condition on `campaign_id` is required
+	// in the `WHERE` clause.**
+	CampaignId string `json:"campaignId,omitempty"`
+	// ChannelAvatarUri: The avatar URI of the creator channel.
+	ChannelAvatarUri string `json:"channelAvatarUri,omitempty"`
+	// ChannelId: The ID of the creator channel.
+	ChannelId string `json:"channelId,omitempty"`
+	// ChannelTitle: The title of the creator channel.
+	ChannelTitle string `json:"channelTitle,omitempty"`
+	// Clicks: Number of product clicks.
+	Clicks int64 `json:"clicks,omitempty,string"`
+	// Commissions: Net commission amount includes both purchase and refunds.
+	Commissions *Price `json:"commissions,omitempty"`
+	// ConversionRate: Conversion rate.
+	ConversionRate float64 `json:"conversionRate,omitempty"`
+	// Date: Date in the Merchant Center account timezone to which metrics apply.
+	// Segment. Required in the `WHERE` clause. Cannot be selected.
+	Date *Date `json:"date,omitempty"`
+	// GrossSales: Gross sales amount, excluding refunds.
+	GrossSales *Price `json:"grossSales,omitempty"`
+	// Impressions: Number of impressions.
+	Impressions int64 `json:"impressions,omitempty,string"`
+	// LiveCount: Number of Live streams.
+	LiveCount int64 `json:"liveCount,omitempty,string"`
+	// NetSales: Net sales amount includes both purchase and refunds.
+	NetSales *Price `json:"netSales,omitempty"`
+	// Orders: Number of orders.
+	Orders int64 `json:"orders,omitempty,string"`
+	// ProductTitles: A string containing all product titles, separated by newlines
+	// ('\n').
+	ProductTitles string `json:"productTitles,omitempty"`
+	// ShortsCount: Number of Shorts.
+	ShortsCount int64 `json:"shortsCount,omitempty,string"`
+	// StoryCount: Number of Stories.
+	StoryCount int64 `json:"storyCount,omitempty,string"`
+	// VideoCount: Total video count. Includes videos, shorts, live streams, and
+	// stories.
+	VideoCount int64 `json:"videoCount,omitempty,string"`
+	// Views: Number of YouTube views.
+	Views int64 `json:"views,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "CampaignId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CampaignId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s YoutubeIndividualCampaignStatsView) MarshalJSON() ([]byte, error) {
+	type NoMethod YoutubeIndividualCampaignStatsView
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *YoutubeIndividualCampaignStatsView) UnmarshalJSON(data []byte) error {
+	type NoMethod YoutubeIndividualCampaignStatsView
+	var s1 struct {
+		ConversionRate gensupport.JSONFloat64 `json:"conversionRate"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.ConversionRate = float64(s1.ConversionRate)
+	return nil
+}
+
+// YoutubeProductSoldStatsView: Fields available for query in
+// `youtube_product_sold_stats_view` table. YouTube product sold data
+// (https://support.google.com/merchants/answer/14947975) for your account.
+// This data is only available if an account is enrolled in the YouTube
+// Shopping Affiliate program
+// (https://support.google.com/merchants/answer/14815513). This view focuses
+// exclusively on products that were sold through the affiliate program. In
+// contrast, `YoutubeProductTaggedStatsView` focuses on products a merchant has
+// tagged in YouTube videos, and their subsequent performance in terms of both
+// engagement (views, clicks) and sales. Values are only set for fields
+// requested explicitly in the request's search query. For more information,
+// see Analyze YouTube Affiliate Performance
+// (https://developers.google.com/merchant/api/guides/reports/analyze-youtube-affiliate-performance).
+type YoutubeProductSoldStatsView struct {
+	// Commissions: Net commission amount (includes both purchase and refunds).
+	Commissions *Price `json:"commissions,omitempty"`
+	// Date: Date in the Merchant Center account timezone to which metrics apply.
+	// Segment. Cannot be present in the `SELECT` clause. Required in the `WHERE`
+	// clause.
+	Date *Date `json:"date,omitempty"`
+	// GrossSales: Gross sales amount, excluding refunds.
+	GrossSales *Price `json:"grossSales,omitempty"`
+	// NetSales: Net sales amount (includes both purchase and refunds).
+	NetSales *Price `json:"netSales,omitempty"`
+	// OfferId: Merchant-provided product id.
+	OfferId string `json:"offerId,omitempty"`
+	// Orders: Number of orders.
+	Orders int64 `json:"orders,omitempty,string"`
+	// ProductType: Category in merchant's own product taxonomy.
+	ProductType string `json:"productType,omitempty"`
+	// Title: Title of the product.
+	Title string `json:"title,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Commissions") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Commissions") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s YoutubeProductSoldStatsView) MarshalJSON() ([]byte, error) {
+	type NoMethod YoutubeProductSoldStatsView
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// YoutubeProductTaggedStatsView: Fields available for query in
+// `youtube_product_tagged_stats_view` table. YouTube product tagged data
+// (https://support.google.com/merchants/answer/14947975) for your account.
+// This data is only available if an account is enrolled in the YouTube
+// Shopping Affiliate program
+// (https://support.google.com/merchants/answer/14815513). This view focuses on
+// products a merchant has tagged in YouTube videos, and their subsequent
+// performance in terms of engagement (views, clicks) and sales. In contrast,
+// `YoutubeProductSoldStatsView` focuses exclusively on products that were sold
+// through the affiliate program. Values are only set for fields requested
+// explicitly in the request's search query. For more information, see Analyze
+// YouTube Affiliate Performance
+// (https://developers.google.com/merchant/api/guides/reports/analyze-youtube-affiliate-performance).
+type YoutubeProductTaggedStatsView struct {
+	// Clicks: Number of clicks.
+	Clicks int64 `json:"clicks,omitempty,string"`
+	// Commissions: Net commission amount (includes both purchase and refunds).
+	Commissions *Price `json:"commissions,omitempty"`
+	// ConversionRate: The conversion rate of the product.
+	ConversionRate float64 `json:"conversionRate,omitempty"`
+	// Date: Date in the Merchant Center account timezone to which metrics apply.
+	// Segment. Cannot be present in the `SELECT` clause. Required in the `WHERE`
+	// clause.
+	Date *Date `json:"date,omitempty"`
+	// GrossSales: Gross sales amount, excluding refunds.
+	GrossSales *Price `json:"grossSales,omitempty"`
+	// Impressions: Number of impressions.
+	Impressions int64 `json:"impressions,omitempty,string"`
+	// NetSales: Net sales amount (includes both purchase and refunds).
+	NetSales *Price `json:"netSales,omitempty"`
+	// OfferId: Merchant-provided product ID.
+	OfferId string `json:"offerId,omitempty"`
+	// Orders: Number of orders.
+	Orders int64 `json:"orders,omitempty,string"`
+	// ProductType: Category in merchant's own product taxonomy.
+	ProductType string `json:"productType,omitempty"`
+	// TaggedCreatorCount: The number of distinct creators that tagged the product.
+	TaggedCreatorCount int64 `json:"taggedCreatorCount,omitempty,string"`
+	// TaggedVideoCount: The number of distinct videos that tagged the product.
+	TaggedVideoCount int64 `json:"taggedVideoCount,omitempty,string"`
+	// Title: Title of the product.
+	Title string `json:"title,omitempty"`
+	// Views: Number of views.
+	Views int64 `json:"views,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "Clicks") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Clicks") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s YoutubeProductTaggedStatsView) MarshalJSON() ([]byte, error) {
+	type NoMethod YoutubeProductTaggedStatsView
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *YoutubeProductTaggedStatsView) UnmarshalJSON(data []byte) error {
+	type NoMethod YoutubeProductTaggedStatsView
+	var s1 struct {
+		ConversionRate gensupport.JSONFloat64 `json:"conversionRate"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.ConversionRate = float64(s1.ConversionRate)
+	return nil
 }
 
 type AccountsReportsSearchCall struct {

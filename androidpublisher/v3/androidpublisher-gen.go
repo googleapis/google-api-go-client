@@ -19821,7 +19821,10 @@ type ExternaltransactionsCreateexternaltransactionCall struct {
 	header_             http.Header
 }
 
-// Createexternaltransaction: Creates a new external transaction.
+// Createexternaltransaction: Creates a new external transaction. See Configure
+// Play Console permissions
+// (https://developer.android.com/google/play/billing/outside-gpb-backend#configure-permissions)
+// for required Play Console permissions to use this API.
 //
 //   - parent: The parent resource where this external transaction will be
 //     created. Format: applications/{package_name}.
@@ -19937,7 +19940,10 @@ type ExternaltransactionsGetexternaltransactionCall struct {
 	header_      http.Header
 }
 
-// Getexternaltransaction: Gets an existing external transaction.
+// Getexternaltransaction: Gets an existing external transaction. See Configure
+// Play Console permissions
+// (https://developer.android.com/google/play/billing/outside-gpb-backend#configure-permissions)
+// for required Play Console permissions to use this API.
 //
 //   - name: The name of the external transaction to retrieve. Format:
 //     applications/{package_name}/externalTransactions/{external_transaction}.
@@ -20049,7 +20055,9 @@ type ExternaltransactionsRefundexternaltransactionCall struct {
 }
 
 // Refundexternaltransaction: Refunds or partially refunds an existing external
-// transaction.
+// transaction. See Configure Play Console permissions
+// (https://developer.android.com/google/play/billing/outside-gpb-backend#configure-permissions)
+// for required Play Console permissions to use this API.
 //
 //   - name: The name of the external transaction that will be refunded. Format:
 //     applications/{package_name}/externalTransactions/{external_transaction}.

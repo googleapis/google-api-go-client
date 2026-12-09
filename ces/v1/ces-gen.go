@@ -1834,6 +1834,9 @@ type ChannelProfile struct {
 	DisableBargeInControl bool `json:"disableBargeInControl,omitempty"`
 	// DisableDtmf: Optional. Whether to disable DTMF (dual-tone multi-frequency).
 	DisableDtmf bool `json:"disableDtmf,omitempty"`
+	// GoogleTelephonyConfig: Optional. Configuration specific to Google Telephony
+	// Platform deployments.
+	GoogleTelephonyConfig *ChannelProfileGoogleTelephonyConfig `json:"googleTelephonyConfig,omitempty"`
 	// InstagramConfig: Optional. Configuration specific to Instagram deployments.
 	InstagramConfig *ChannelProfileInstagramConfig `json:"instagramConfig,omitempty"`
 	// NoiseSuppressionLevel: Optional. The noise suppression level of the channel
@@ -1862,6 +1865,73 @@ type ChannelProfile struct {
 
 func (s ChannelProfile) MarshalJSON() ([]byte, error) {
 	type NoMethod ChannelProfile
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ChannelProfileGoogleTelephonyConfig: Configuration specific to Google
+// Telephony Platform deployments.
+type ChannelProfileGoogleTelephonyConfig struct {
+	// CountryCode: Optional. The ITU country calling code for PSTN phone numbers
+	// (e.g. `1` for US). Defaults to `1` if unset.
+	CountryCode int64 `json:"countryCode,omitempty"`
+	// PhoneNumber: Output only. The provisioned Dialogflow phone number details.
+	PhoneNumber *ChannelProfileGoogleTelephonyConfigPhoneNumber `json:"phoneNumber,omitempty"`
+	// PhoneNumberType: Required. The type of phone number to provision.
+	//
+	// Possible values:
+	//   "PHONE_NUMBER_TYPE_UNSPECIFIED" - Unspecified phone number type.
+	//   "PSTN" - Public Switched Telephone Network (PSTN) phone number.
+	//   "VIRTUAL" - Virtual phone number.
+	PhoneNumberType string `json:"phoneNumberType,omitempty"`
+	// Region: Optional. The GCP region to provision the telephony resources in
+	// (e.g. `europe-west1`). Defaults to the deployment's location if unset.
+	Region string `json:"region,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CountryCode") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CountryCode") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ChannelProfileGoogleTelephonyConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod ChannelProfileGoogleTelephonyConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ChannelProfileGoogleTelephonyConfigPhoneNumber: Provisioned Dialogflow phone
+// number details.
+type ChannelProfileGoogleTelephonyConfigPhoneNumber struct {
+	// ConversationProfile: Output only. The Dialogflow ConversationProfile
+	// resource name linked to the provisioned phone number. Format:
+	// `projects/{project}/locations/{location}/conversationProfiles/{conversation_p
+	// rofile}`.
+	ConversationProfile string `json:"conversationProfile,omitempty"`
+	// Name: Output only. The Dialogflow PhoneNumber resource name. Format:
+	// `projects/{project}/locations/{location}/phoneNumbers/{phone_number}`.
+	Name string `json:"name,omitempty"`
+	// PhoneNumber: Output only. The provisioned phone number in E.164 format.
+	PhoneNumber string `json:"phoneNumber,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ConversationProfile") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ConversationProfile") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ChannelProfileGoogleTelephonyConfigPhoneNumber) MarshalJSON() ([]byte, error) {
+	type NoMethod ChannelProfileGoogleTelephonyConfigPhoneNumber
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -11899,6 +11969,22 @@ func (c *ProjectsLocationsAppsChangelogsListCall) PageSize(pageSize int64) *Proj
 // returned from a previous list AgentService.ListChangelogs call.
 func (c *ProjectsLocationsAppsChangelogsListCall) PageToken(pageToken string) *ProjectsLocationsAppsChangelogsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// View sets the optional parameter "view": Specifies whether response should
+// include all fields or just the metadata.
+//
+// Possible values:
+//
+//	"VIEW_UNSPECIFIED" - Not specified. Treated as BASIC.
+//	"BASIC" - Excludes large fields (original_resource, new_resource,
+//
+// dependent_resources).
+//
+//	"FULL" - Includes all fields.
+func (c *ProjectsLocationsAppsChangelogsListCall) View(view string) *ProjectsLocationsAppsChangelogsListCall {
+	c.urlParams_.Set("view", view)
 	return c
 }
 

@@ -2885,6 +2885,8 @@ type PackageData struct {
 	// SourceVersion: DEPRECATED
 	SourceVersion *PackageVersion `json:"sourceVersion,omitempty"`
 	Unused        string          `json:"unused,omitempty"`
+	// Vendor: The vendor of the package, used to disambiguate CPE matches.
+	Vendor string `json:"vendor,omitempty"`
 	// Version: The version of the package being analysed
 	Version string `json:"version,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Architecture") to

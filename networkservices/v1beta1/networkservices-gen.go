@@ -883,9 +883,7 @@ type AuthzExtension struct {
 	// UpdateTime: Output only. The timestamp when the resource was updated.
 	UpdateTime string `json:"updateTime,omitempty"`
 	// WireFormat: Optional. The format of communication supported by the callout
-	// extension. This field is supported only for regional `AuthzExtension`
-	// resources. If not specified, the default value `EXT_PROC_GRPC` is used.
-	// Global `AuthzExtension` resources use the `EXT_PROC_GRPC` wire format.
+	// extension. If not specified, the default value `EXT_PROC_GRPC` is used.
 	//
 	// Possible values:
 	//   "WIRE_FORMAT_UNSPECIFIED" - Not specified.
@@ -896,8 +894,7 @@ type AuthzExtension struct {
 	// stream.
 	//   "EXT_AUTHZ_GRPC" - The extension service uses Envoy's `ext_authz` gRPC
 	// API. The backend service for the extension must use HTTP2 or H2C as the
-	// protocol. `EXT_AUTHZ_GRPC` is only supported for regional `AuthzExtension`
-	// resources.
+	// protocol. `EXT_AUTHZ_GRPC` is only supported for `AuthzExtension` resources.
 	WireFormat string `json:"wireFormat,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.

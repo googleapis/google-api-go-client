@@ -1842,7 +1842,7 @@ type EntityDdl struct {
 	// DdlType: Type of DDL (Create, Alter).
 	DdlType string `json:"ddlType,omitempty"`
 	// EditedDdlKind: If ddl_kind is USER_EDIT, this holds the DDL kind of the
-	// original content - DETERMINISTIC or AI. Otherwise, this is
+	// original content - DETERMINISTIC, AI, or AI_EDIT. Otherwise, this is
 	// DDL_KIND_UNSPECIFIED.
 	//
 	// Possible values:
@@ -2160,7 +2160,8 @@ type EntityStatusView struct {
 	Dependencies []*EntityId `json:"dependencies,omitempty"`
 	// DraftDdlKind: The DDL Kind selected for apply. If UNSPECIFIED, the entity
 	// wasn't converted yet. For SUMMARY view, this rolls up from descendants with
-	// the logic of UNSPECIFIED < DETERMINISTIC < AI. USER_EDIT is not propagated.
+	// the logic of UNSPECIFIED < DETERMINISTIC < AI. USER_EDIT and AI_EDIT are not
+	// propagated.
 	//
 	// Possible values:
 	//   "DDL_KIND_UNSPECIFIED" - The kind of the DDL is unknown.
@@ -2172,7 +2173,7 @@ type EntityStatusView struct {
 	// DraftEntity: The entity short name and type from the DRAFT tree.
 	DraftEntity *EntityId `json:"draftEntity,omitempty"`
 	// EditedDdlKind: If ddl_kind is USER_EDIT, this holds the DDL kind of the
-	// original content - DETERMINISTIC or AI. Otherwise, this is
+	// original content - DETERMINISTIC, AI, or AI_EDIT. Otherwise, this is
 	// DDL_KIND_UNSPECIFIED. Relevant only for FULL view.
 	//
 	// Possible values:
@@ -4735,6 +4736,10 @@ type PostgresHomogeneousConfig struct {
 	// MaxAdditionalSubscriptions: Optional. Maximum number of additional
 	// subscriptions to use for the migration job.
 	MaxAdditionalSubscriptions int64 `json:"maxAdditionalSubscriptions,omitempty"`
+	// SkipBinaryReplication: Optional. Indicates whether binary format for initial
+	// data copy and logical replication (CDC) should be skipped (falling back to
+	// text format).
+	SkipBinaryReplication bool `json:"skipBinaryReplication,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "IsNativeLogical") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -5578,8 +5583,9 @@ func (s SequenceEntity) MarshalJSON() ([]byte, error) {
 // SetDraftEntityDdlRequest: Request message for
 // DataMigrationService.SetDraftEntityDdl.
 type SetDraftEntityDdlRequest struct {
-	// BasedOnDdlKind: Optional. Which DDL (Deterministic/AI) the updated DDL is
-	// based on. Defaults to DETERMINISTIC if not specified.
+	// BasedOnDdlKind: Optional. Which DDL (DETERMINISTIC, AI, AI_EDIT, or
+	// USER_EDIT) the updated DDL is based on when ddl_kind is USER_EDIT. Defaults
+	// to DETERMINISTIC if not specified.
 	//
 	// Possible values:
 	//   "DDL_KIND_UNSPECIFIED" - The kind of the DDL is unknown.
@@ -5590,8 +5596,8 @@ type SetDraftEntityDdlRequest struct {
 	BasedOnDdlKind string `json:"basedOnDdlKind,omitempty"`
 	// Ddl: Required. The DDL to set.
 	Ddl string `json:"ddl,omitempty"`
-	// DdlKind: Optional. The updated DDL Kind. Can be either USER_EDIT (default)
-	// or AI.
+	// DdlKind: Optional. The updated DDL Kind. Can be USER_EDIT (default), AI, or
+	// AI_EDIT.
 	//
 	// Possible values:
 	//   "DDL_KIND_UNSPECIFIED" - The kind of the DDL is unknown.
@@ -5624,7 +5630,7 @@ type SetDraftEntityDdlRequest struct {
 	//   "DATABASE_ENTITY_TYPE_DATABASE" - Database.
 	EntityType string `json:"entityType,omitempty"`
 	// Explanation: Optional. An optional explanation of the generated DDL if
-	// ddl_kind is AI.
+	// ddl_kind is AI or AI_EDIT.
 	Explanation string `json:"explanation,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "BasedOnDdlKind") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -6182,6 +6188,10 @@ type SqlServerDagConfig struct {
 	// SourceAg: Required. The name of the source availability group. Only used by
 	// DAG migrations.
 	SourceAg string `json:"sourceAg,omitempty"`
+	// UseManualSeeding: Optional. Whether to use manual seeding via backups in
+	// Cloud Storage before joining the Distributed Availability Group. Only used
+	// by DAG migrations.
+	UseManualSeeding bool `json:"useManualSeeding,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "LinkedServer") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See

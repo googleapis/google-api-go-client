@@ -194,6 +194,7 @@ func NewProjectsLocationsAppsService(s *Service) *ProjectsLocationsAppsService {
 	rs := &ProjectsLocationsAppsService{s: s}
 	rs.Agents = NewProjectsLocationsAppsAgentsService(s)
 	rs.AssistantSessions = NewProjectsLocationsAppsAssistantSessionsService(s)
+	rs.Branches = NewProjectsLocationsAppsBranchesService(s)
 	rs.Changelogs = NewProjectsLocationsAppsChangelogsService(s)
 	rs.Conversations = NewProjectsLocationsAppsConversationsService(s)
 	rs.Deployments = NewProjectsLocationsAppsDeploymentsService(s)
@@ -204,6 +205,7 @@ func NewProjectsLocationsAppsService(s *Service) *ProjectsLocationsAppsService {
 	rs.Examples = NewProjectsLocationsAppsExamplesService(s)
 	rs.Guardrails = NewProjectsLocationsAppsGuardrailsService(s)
 	rs.Message = NewProjectsLocationsAppsMessageService(s)
+	rs.PullRequests = NewProjectsLocationsAppsPullRequestsService(s)
 	rs.ScheduledEvaluationRuns = NewProjectsLocationsAppsScheduledEvaluationRunsService(s)
 	rs.Sessions = NewProjectsLocationsAppsSessionsService(s)
 	rs.Tools = NewProjectsLocationsAppsToolsService(s)
@@ -218,6 +220,8 @@ type ProjectsLocationsAppsService struct {
 	Agents *ProjectsLocationsAppsAgentsService
 
 	AssistantSessions *ProjectsLocationsAppsAssistantSessionsService
+
+	Branches *ProjectsLocationsAppsBranchesService
 
 	Changelogs *ProjectsLocationsAppsChangelogsService
 
@@ -238,6 +242,8 @@ type ProjectsLocationsAppsService struct {
 	Guardrails *ProjectsLocationsAppsGuardrailsService
 
 	Message *ProjectsLocationsAppsMessageService
+
+	PullRequests *ProjectsLocationsAppsPullRequestsService
 
 	ScheduledEvaluationRuns *ProjectsLocationsAppsScheduledEvaluationRunsService
 
@@ -265,6 +271,15 @@ func NewProjectsLocationsAppsAssistantSessionsService(s *Service) *ProjectsLocat
 }
 
 type ProjectsLocationsAppsAssistantSessionsService struct {
+	s *Service
+}
+
+func NewProjectsLocationsAppsBranchesService(s *Service) *ProjectsLocationsAppsBranchesService {
+	rs := &ProjectsLocationsAppsBranchesService{s: s}
+	return rs
+}
+
+type ProjectsLocationsAppsBranchesService struct {
 	s *Service
 }
 
@@ -379,6 +394,15 @@ func NewProjectsLocationsAppsMessageService(s *Service) *ProjectsLocationsAppsMe
 }
 
 type ProjectsLocationsAppsMessageService struct {
+	s *Service
+}
+
+func NewProjectsLocationsAppsPullRequestsService(s *Service) *ProjectsLocationsAppsPullRequestsService {
+	rs := &ProjectsLocationsAppsPullRequestsService{s: s}
+	return rs
+}
+
+type ProjectsLocationsAppsPullRequestsService struct {
 	s *Service
 }
 
@@ -600,6 +624,9 @@ type Agent struct {
 	// ChildAgents: Optional. List of child agents in the agent tree. Format:
 	// `projects/{project}/locations/{location}/apps/{app}/agents/{agent}`
 	ChildAgents []string `json:"childAgents,omitempty"`
+	// CommerceAgent: Optional. The prebuilt commerce agent
+	// (https://docs.cloud.google.com/gemini-enterprise-cx/commerce-agents).
+	CommerceAgent *AgentCommerceAgent `json:"commerceAgent,omitempty"`
 	// CreateTime: Output only. Timestamp when the agent was created.
 	CreateTime string `json:"createTime,omitempty"`
 	// Description: Optional. Human-readable description of the agent.
@@ -728,6 +755,29 @@ type AgentCard struct {
 
 func (s AgentCard) MarshalJSON() ([]byte, error) {
 	type NoMethod AgentCard
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// AgentCommerceAgent: The prebuilt commerce agent
+// (https://docs.cloud.google.com/gemini-enterprise-cx/commerce-agents).
+type AgentCommerceAgent struct {
+	// ClientId: Required. The client ID presents the brand of the merchant.
+	ClientId string `json:"clientId,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ClientId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ClientId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AgentCommerceAgent) MarshalJSON() ([]byte, error) {
+	type NoMethod AgentCommerceAgent
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -1421,6 +1471,8 @@ type App struct {
 	// RootAgent: Optional. The root agent is the entry point of the app. Format:
 	// `projects/{project}/locations/{location}/apps/{app}/agents/{agent}`
 	RootAgent string `json:"rootAgent,omitempty"`
+	// ScmSettings: Optional. Multi-lateral GitOps settings for the app.
+	ScmSettings *ScmSettings `json:"scmSettings,omitempty"`
 	// TimeZoneSettings: Optional. TimeZone settings of the app.
 	TimeZoneSettings *TimeZoneSettings `json:"timeZoneSettings,omitempty"`
 	// ToolExecutionMode: Optional. The tool execution mode for the app. If not
@@ -1847,6 +1899,9 @@ type AssistantSession struct {
 	// `projects/{project}/locations/{location}/apps/{app}/assistantSessions/{sessio
 	// n}`
 	Name string `json:"name,omitempty"`
+	// Pinned: Optional. Indicates whether the assistant session is pinned as a
+	// favorite by the user.
+	Pinned bool `json:"pinned,omitempty"`
 	// Requestor: Output only. The user who initiated the session.
 	Requestor string `json:"requestor,omitempty"`
 	// SessionCheckpoint: Output only. Session checkpoint containing user intent
@@ -2252,6 +2307,34 @@ func (s Blob) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// Branch: A virtual SCM Branch resource associated with a CES App.
+type Branch struct {
+	// CommitSha: Output only. The commit SHA that the branch points to.
+	CommitSha string `json:"commitSha,omitempty"`
+	// Name: Identifier. The unique identifier of the branch. Format:
+	// `projects/{project}/locations/{location}/apps/{app}/branches/{branch}`
+	Name string `json:"name,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "CommitSha") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CommitSha") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Branch) MarshalJSON() ([]byte, error) {
+	type NoMethod Branch
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // Callback: A callback defines the custom logic to be executed at various
 // stages of agent interaction.
 type Callback struct {
@@ -2359,6 +2442,8 @@ type Changelog struct {
 	// DisplayName: Output only. Display name of the change. It typically should be
 	// the display name of the resource that was changed.
 	DisplayName string `json:"displayName,omitempty"`
+	// GitMetadata: Output only. Git metadata associated with this changelog.
+	GitMetadata *ChangelogGitMetadata `json:"gitMetadata,omitempty"`
 	// Name: Identifier. The unique identifier of the changelog. Format:
 	// `projects/{project}/locations/{location}/apps/{app}/changelogs/{changelog}`
 	Name string `json:"name,omitempty"`
@@ -2394,6 +2479,40 @@ func (s Changelog) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ChangelogGitMetadata: Metadata correlating a Changelog entry with a Git
+// operation.
+type ChangelogGitMetadata struct {
+	// BaseCommitSha: Output only. The base commit SHA at the time of branching or
+	// merging.
+	BaseCommitSha string `json:"baseCommitSha,omitempty"`
+	// ChangedFilePaths: Output only. App-relative file paths pushed, pulled, or
+	// resolved in this Git operation.
+	ChangedFilePaths []string `json:"changedFilePaths,omitempty"`
+	// CommitSha: Output only. The Git commit SHA associated with this change.
+	CommitSha string `json:"commitSha,omitempty"`
+	// SourceBranch: Output only. The source or base Git branch when branching or
+	// pulling across branches.
+	SourceBranch string `json:"sourceBranch,omitempty"`
+	// TargetBranch: Output only. The target Git branch for the operation.
+	TargetBranch string `json:"targetBranch,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "BaseCommitSha") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BaseCommitSha") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ChangelogGitMetadata) MarshalJSON() ([]byte, error) {
+	type NoMethod ChangelogGitMetadata
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // ChannelProfile: A ChannelProfile configures the agent's behavior for a
 // specific communication channel, such as web UI or telephony.
 type ChannelProfile struct {
@@ -2422,6 +2541,9 @@ type ChannelProfile struct {
 	DisableBargeInControl bool `json:"disableBargeInControl,omitempty"`
 	// DisableDtmf: Optional. Whether to disable DTMF (dual-tone multi-frequency).
 	DisableDtmf bool `json:"disableDtmf,omitempty"`
+	// GoogleTelephonyConfig: Optional. Configuration specific to Google Telephony
+	// Platform deployments.
+	GoogleTelephonyConfig *ChannelProfileGoogleTelephonyConfig `json:"googleTelephonyConfig,omitempty"`
 	// InstagramConfig: Optional. Configuration specific to Instagram deployments.
 	InstagramConfig *ChannelProfileInstagramConfig `json:"instagramConfig,omitempty"`
 	// NoiseSuppressionLevel: Optional. The noise suppression level of the channel
@@ -2450,6 +2572,73 @@ type ChannelProfile struct {
 
 func (s ChannelProfile) MarshalJSON() ([]byte, error) {
 	type NoMethod ChannelProfile
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ChannelProfileGoogleTelephonyConfig: Configuration specific to Google
+// Telephony Platform deployments.
+type ChannelProfileGoogleTelephonyConfig struct {
+	// CountryCode: Optional. The ITU country calling code for PSTN phone numbers
+	// (e.g. `1` for US). Defaults to `1` if unset.
+	CountryCode int64 `json:"countryCode,omitempty"`
+	// PhoneNumber: Output only. The provisioned Dialogflow phone number details.
+	PhoneNumber *ChannelProfileGoogleTelephonyConfigPhoneNumber `json:"phoneNumber,omitempty"`
+	// PhoneNumberType: Required. The type of phone number to provision.
+	//
+	// Possible values:
+	//   "PHONE_NUMBER_TYPE_UNSPECIFIED" - Unspecified phone number type.
+	//   "PSTN" - Public Switched Telephone Network (PSTN) phone number.
+	//   "VIRTUAL" - Virtual phone number.
+	PhoneNumberType string `json:"phoneNumberType,omitempty"`
+	// Region: Optional. The GCP region to provision the telephony resources in
+	// (e.g. `europe-west1`). Defaults to the deployment's location if unset.
+	Region string `json:"region,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CountryCode") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CountryCode") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ChannelProfileGoogleTelephonyConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod ChannelProfileGoogleTelephonyConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ChannelProfileGoogleTelephonyConfigPhoneNumber: Provisioned Dialogflow phone
+// number details.
+type ChannelProfileGoogleTelephonyConfigPhoneNumber struct {
+	// ConversationProfile: Output only. The Dialogflow ConversationProfile
+	// resource name linked to the provisioned phone number. Format:
+	// `projects/{project}/locations/{location}/conversationProfiles/{conversation_p
+	// rofile}`.
+	ConversationProfile string `json:"conversationProfile,omitempty"`
+	// Name: Output only. The Dialogflow PhoneNumber resource name. Format:
+	// `projects/{project}/locations/{location}/phoneNumbers/{phone_number}`.
+	Name string `json:"name,omitempty"`
+	// PhoneNumber: Output only. The provisioned phone number in E.164 format.
+	PhoneNumber string `json:"phoneNumber,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ConversationProfile") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ConversationProfile") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ChannelProfileGoogleTelephonyConfigPhoneNumber) MarshalJSON() ([]byte, error) {
+	type NoMethod ChannelProfileGoogleTelephonyConfigPhoneNumber
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -2936,6 +3125,103 @@ func (s CodeBlock) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// CommitAndPushAppConfigRequest: Request message for
+// AgentService.CommitAndPushAppConfig.
+type CommitAndPushAppConfigRequest struct {
+	// Branch: Optional. The target branch to push to. If not specified, the active
+	// branch configured in ScmSettings will be used.
+	Branch string `json:"branch,omitempty"`
+	// CommitMessage: Optional. The commit message. Required unless validate_only
+	// is set to `true`.
+	CommitMessage string `json:"commitMessage,omitempty"`
+	// ValidateOnly: Optional. If set to `true`, the request is validated and the
+	// file diffs are computed in CommitAndPushAppConfigResponse.file_diffs without
+	// committing or pushing to the remote repository or modifying the local sync
+	// state.
+	ValidateOnly bool `json:"validateOnly,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Branch") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Branch") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CommitAndPushAppConfigRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod CommitAndPushAppConfigRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// CommitAndPushAppConfigResponse: Response message for
+// AgentService.CommitAndPushAppConfig.
+type CommitAndPushAppConfigResponse struct {
+	// CommitSha: The commit SHA of the pushed commit.
+	CommitSha string `json:"commitSha,omitempty"`
+	// FileDiffs: The list of file diffs between the remote branch and local
+	// console state.
+	FileDiffs []*CommitAndPushAppConfigResponseFileDiff `json:"fileDiffs,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CommitSha") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CommitSha") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CommitAndPushAppConfigResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod CommitAndPushAppConfigResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// CommitAndPushAppConfigResponseFileDiff: Represents the diff of a single file
+// between the remote branch and local console state.
+type CommitAndPushAppConfigResponseFileDiff struct {
+	// ChangeType: The type of change.
+	//
+	// Possible values:
+	//   "CHANGE_TYPE_UNSPECIFIED" - Unspecified change type.
+	//   "CREATED" - The file is newly created in the local console state.
+	//   "UPDATED" - The file exists in both remote and local states with modified
+	// content.
+	//   "DELETED" - The file exists in the remote branch and is deleted in the
+	// local console state.
+	ChangeType string `json:"changeType,omitempty"`
+	// FilePath: Relative file path (e.g. "agents/support_agent.json").
+	FilePath string `json:"filePath,omitempty"`
+	// LocalContent: The local console content of the file to be pushed. Empty for
+	// DELETED.
+	LocalContent string `json:"localContent,omitempty"`
+	// RemoteContent: The content of the file on the remote branch. Empty for
+	// CREATED.
+	RemoteContent string `json:"remoteContent,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ChangeType") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ChangeType") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CommitAndPushAppConfigResponseFileDiff) MarshalJSON() ([]byte, error) {
+	type NoMethod CommitAndPushAppConfigResponseFileDiff
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // ConnectorTool: A ConnectorTool allows connections to different integrations.
 // See: https://cloud.google.com/integration-connectors/docs/overview.
 type ConnectorTool struct {
@@ -3156,6 +3442,103 @@ func (s ConversationTurn) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// CopyAppRequest: Request message for AgentService.CopyApp.
+type CopyAppRequest struct {
+	// AppId: Optional. The ID to use for the target app, which will become the
+	// final component of the app's resource name. * If not specified, a unique ID
+	// will be automatically assigned for the app. * Otherwise, the target app will
+	// use this ID. If an app with the same ID already exists at the specified
+	// location in the project, the content of the existing app will be replaced.
+	// The ID must start with an alphanumeric character and can contain only
+	// alphanumeric characters, hyphens, and underscores. It must be between 5 and
+	// 36 characters long.
+	AppId string `json:"appId,omitempty"`
+	// AppLockIgnored: Optional. If set to true, the copy process will ignore the
+	// app lock of the target app. If the target app is locked and this is not set
+	// to true, the operation will fail.
+	AppLockIgnored bool `json:"appLockIgnored,omitempty"`
+	// DisplayName: Optional. The display name of the target app. * If the app is
+	// created, and the display name is specified, the app will use this display
+	// name. If a conflict is detected with an existing app, a timestamp will be
+	// appended to the display name to make it unique. * If the app is overwritten,
+	// this field should not be set.
+	DisplayName string `json:"displayName,omitempty"`
+	// Parent: Required. The parent resource name where the target app will be
+	// created. Format: projects/{project}/locations/{location}
+	Parent string `json:"parent,omitempty"`
+	// ScmOptions: Optional. SCM options for the copied app.
+	ScmOptions *CopyAppRequestScmOptions `json:"scmOptions,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AppId") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AppId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CopyAppRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod CopyAppRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// CopyAppRequestScmOptions: Configuration options for SCM settings when
+// copying an app.
+type CopyAppRequestScmOptions struct {
+	// Branch: Optional. The branch name for the new remote feature branch when
+	// preserve_scm_settings is true. If not specified, defaults to the target app
+	// ID.
+	Branch string `json:"branch,omitempty"`
+	// PreserveScmSettings: Optional. If set to true, preserves SCM settings from
+	// the source app. A new remote feature branch will be created for the copied
+	// app. If false or not specified, all SCM settings and GitOps information are
+	// stripped, except `scm_settings.parent_app` which always points to the source
+	// app.
+	PreserveScmSettings bool `json:"preserveScmSettings,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Branch") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Branch") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CopyAppRequestScmOptions) MarshalJSON() ([]byte, error) {
+	type NoMethod CopyAppRequestScmOptions
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// CopyAppResponse: Response message for AgentService.CopyApp.
+type CopyAppResponse struct {
+	// Name: The resource name of the app that was copied.
+	Name string `json:"name,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Name") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CopyAppResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod CopyAppResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // CreateAssistantSessionRequest: Request message for
 // AssistantService.CreateAssistantSession.
 type CreateAssistantSessionRequest struct {
@@ -3182,6 +3565,30 @@ type CreateAssistantSessionRequest struct {
 
 func (s CreateAssistantSessionRequest) MarshalJSON() ([]byte, error) {
 	type NoMethod CreateAssistantSessionRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// CreateBranchRequest: Request message for AgentService.CreateBranch.
+type CreateBranchRequest struct {
+	// BranchId: Required. The branch ID (e.g. branch name) to create.
+	BranchId string `json:"branchId,omitempty"`
+	// Ref: Required. The starting ref (commit SHA, branch, or tag) to branch from.
+	Ref string `json:"ref,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "BranchId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BranchId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CreateBranchRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod CreateBranchRequest
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -3970,6 +4377,9 @@ type Deployment struct {
 	Name string `json:"name,omitempty"`
 	// UpdateTime: Output only. Timestamp when this deployment was last updated.
 	UpdateTime string `json:"updateTime,omitempty"`
+	// Updater: Output only. Email of the user who last created or updated the
+	// deployment.
+	Updater string `json:"updater,omitempty"`
 	// WhatsappCredentials: Optional. Input only. Ephemeral WhatsApp credentials
 	// required when configuring a WhatsApp channel profile.
 	WhatsappCredentials *WhatsAppCredentials `json:"whatsappCredentials,omitempty"`
@@ -4567,13 +4977,19 @@ type EvaluationGoldenExpectation struct {
 	// check.
 	//
 	// Possible values:
-	//   "COMPARISON_TYPE_UNSPECIFIED" - Unspecified comparison type. Behavior
-	// defaults to SEMANTIC_SIMILARITY for agent responses and tool calls.
+	//   "COMPARISON_TYPE_UNSPECIFIED" - Unspecified comparison type. Default
+	// behavior depends on the expectation type: defaults to SEMANTIC_SIMILARITY
+	// for golden expectations (agent responses and tool calls), and defaults to
+	// CONTAINS for scenario expectations.
 	//   "EQUALS" - Exact string match.
 	//   "CONTAINS" - Substring match (checks if the expected string is contained
 	// in the actual response).
 	//   "SEMANTIC_SIMILARITY" - Semantic similarity match (evaluates meaning
 	// similarity using an LLM).
+	//   "CONTAINS_ANY" - Substring match with OR semantics for `agent_response`
+	// expectations (case-insensitive check that any non-blank trimmed `text` or
+	// `transcript` chunk in `agent_response.chunks` is contained in the actual
+	// response).
 	ComparisonType string `json:"comparisonType,omitempty"`
 	// ExpectationLevelMetricsThresholdsOverride: Optional. Overrides metrics at
 	// the step level.
@@ -6285,6 +6701,25 @@ func (s EvaluationScenario) MarshalJSON() ([]byte, error) {
 type EvaluationScenarioExpectation struct {
 	// AgentResponse: Optional. The agent response to be evaluated.
 	AgentResponse *Message `json:"agentResponse,omitempty"`
+	// ComparisonType: Optional. The comparison type to use for the agent response
+	// expectation check. Only CONTAINS and CONTAINS_ANY are supported for scenario
+	// expectations; defaults to CONTAINS when unspecified.
+	//
+	// Possible values:
+	//   "COMPARISON_TYPE_UNSPECIFIED" - Unspecified comparison type. Default
+	// behavior depends on the expectation type: defaults to SEMANTIC_SIMILARITY
+	// for golden expectations (agent responses and tool calls), and defaults to
+	// CONTAINS for scenario expectations.
+	//   "EQUALS" - Exact string match.
+	//   "CONTAINS" - Substring match (checks if the expected string is contained
+	// in the actual response).
+	//   "SEMANTIC_SIMILARITY" - Semantic similarity match (evaluates meaning
+	// similarity using an LLM).
+	//   "CONTAINS_ANY" - Substring match with OR semantics for `agent_response`
+	// expectations (case-insensitive check that any non-blank trimmed `text` or
+	// `transcript` chunk in `agent_response.chunks` is contained in the actual
+	// response).
+	ComparisonType string `json:"comparisonType,omitempty"`
 	// ToolExpectation: Optional. The tool call and response pair to be evaluated.
 	ToolExpectation *EvaluationScenarioExpectationToolExpectation `json:"toolExpectation,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AgentResponse") to
@@ -7019,6 +7454,51 @@ func (s ExpressionCondition) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// FetchGitStatusResponse: Response message for AgentService.FetchGitStatus.
+type FetchGitStatusResponse struct {
+	// DefaultDeleteBranchOnMerge: Output only. Whether the connected remote
+	// repository is configured to delete the source branch after a pull/merge
+	// request is merged by default (for example, GitLab's project-level
+	// `remove_source_branch_after_merge` setting).
+	DefaultDeleteBranchOnMerge bool `json:"defaultDeleteBranchOnMerge,omitempty"`
+	// LocalCommitSha: Output only. The latest commit SHA that local is synced to.
+	LocalCommitSha string `json:"localCommitSha,omitempty"`
+	// MainBranchState: Output only. The comparison state relative to the remote
+	// main branch.
+	MainBranchState *ScmSettingsGitStateMainBranchState `json:"mainBranchState,omitempty"`
+	// RemoteHeadCommitSha: Output only. The head commit SHA on the remote branch.
+	RemoteHeadCommitSha string `json:"remoteHeadCommitSha,omitempty"`
+	// State: Output only. The synchronization state.
+	//
+	// Possible values:
+	//   "STATE_UNSPECIFIED" - Default value. Unspecified state.
+	//   "IN_SYNC" - Local config is in sync with remote.
+	//   "HAS_LOCAL_CHANGES" - Local config has changes that are not committed to
+	// Git.
+	//   "BEHIND_REMOTE" - Remote Git has changes that are not synced to local.
+	//   "DIVERGED" - Both local changes exist and remote has changes.
+	State string `json:"state,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "DefaultDeleteBranchOnMerge")
+	// to unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "DefaultDeleteBranchOnMerge") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s FetchGitStatusResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod FetchGitStatusResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // FileContext: Files to be used as context. Files can be provided as raw
 // bytes.
 type FileContext struct {
@@ -7740,6 +8220,57 @@ func (s GenerateOnboardingSuggestionsResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GitOpsSyncConflictDetails: Detailed error payload returned when
+// AgentService.SyncAppConfig detects conflicts.
+type GitOpsSyncConflictDetails struct {
+	// Conflicts: The list of conflicting components.
+	Conflicts []*GitOpsSyncConflictDetailsConflict `json:"conflicts,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Conflicts") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Conflicts") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GitOpsSyncConflictDetails) MarshalJSON() ([]byte, error) {
+	type NoMethod GitOpsSyncConflictDetails
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GitOpsSyncConflictDetailsConflict: Represents a single conflicting file.
+type GitOpsSyncConflictDetailsConflict struct {
+	// BaseContent: Original content of the component at the base commit SHA.
+	BaseContent string `json:"baseContent,omitempty"`
+	// FilePath: Relative file path (e.g. "agents/support_agent.json").
+	FilePath string `json:"filePath,omitempty"`
+	// LocalContent: The unpushed console content of the component.
+	LocalContent string `json:"localContent,omitempty"`
+	// RemoteContent: The remote SCM content of the component.
+	RemoteContent string `json:"remoteContent,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "BaseContent") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BaseContent") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GitOpsSyncConflictDetailsConflict) MarshalJSON() ([]byte, error) {
+	type NoMethod GitOpsSyncConflictDetailsConflict
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // GoogleSearchSuggestions: Search suggestions from Google Search Tool.
 type GoogleSearchSuggestions struct {
 	// Htmls: Compliant HTML and CSS styling for search suggestions. The provided
@@ -8263,6 +8794,12 @@ type ImportAppRequest struct {
 	// If an app with the same ID already exists at the specified location in the
 	// project, the content of the existing app will be replaced.
 	AppId string `json:"appId,omitempty"`
+	// BasePath: Optional. The directory path within the repository where the app
+	// configuration is stored.
+	BasePath string `json:"basePath,omitempty"`
+	// Branch: Optional. The Git branch name to import from when using a Git
+	// repository.
+	Branch string `json:"branch,omitempty"`
 	// DisplayName: Optional. The display name of the app to import. * If the app
 	// is created on import, and the display name is specified, the imported app
 	// will use this display name. If a conflict is detected with an existing app,
@@ -8270,9 +8807,17 @@ type ImportAppRequest struct {
 	// app is a reimport, this field should not be set. Providing a display name
 	// during reimport will result in an INVALID_ARGUMENT error.
 	DisplayName string `json:"displayName,omitempty"`
+	// EnvironmentOverlayPath: Optional. The relative path within the repository to
+	// a declarative environment overlay file (e.g. `environments/dev.json`) to
+	// apply on top of the base app configuration during Git import.
+	EnvironmentOverlayPath string `json:"environmentOverlayPath,omitempty"`
 	// GcsUri: The Google Cloud Storage (https://cloud.google.com/storage/docs/)
 	// URI from which to import app. The format of this URI must be `gs:///`.
 	GcsUri string `json:"gcsUri,omitempty"`
+	// GitRepositoryLink: The Developer Connect Git repository link from which to
+	// import the app. The format of this link must be
+	// `projects//locations//connections//gitRepositoryLinks/`.
+	GitRepositoryLink string `json:"gitRepositoryLink,omitempty"`
 	// IgnoreAppLock: Optional. Flag for overriding the app lock during import. If
 	// set to true, the import process will ignore the app lock.
 	IgnoreAppLock bool `json:"ignoreAppLock,omitempty"`
@@ -8283,6 +8828,9 @@ type ImportAppRequest struct {
 	// JsonPatchGcsUri: Optional. A Cloud Storage URI pointing to a JSON file
 	// containing the patches.
 	JsonPatchGcsUri string `json:"jsonPatchGcsUri,omitempty"`
+	// ParentApp: Optional. The resource name of the parent app (main branch app).
+	// Format: projects/{project}/locations/{location}/apps/{app}
+	ParentApp string `json:"parentApp,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AppContent") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -10040,6 +10588,35 @@ func (s ListAssistantSessionsResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ListBranchesResponse: Response message for AgentService.ListBranches.
+type ListBranchesResponse struct {
+	// Branches: The list of Branches.
+	Branches []*Branch `json:"branches,omitempty"`
+	// NextPageToken: A token to retrieve next page of results. Pass this value in
+	// the ListBranchesRequest.page_token in the subsequent call to `ListBranches`
+	// method to retrieve the next page of results.
+	NextPageToken string `json:"nextPageToken,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "Branches") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Branches") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ListBranchesResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod ListBranchesResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // ListChangelogsResponse: Response message for AgentService.ListChangelogs.
 type ListChangelogsResponse struct {
 	// Changelogs: The list of changelogs.
@@ -10393,6 +10970,36 @@ type ListOperationsResponse struct {
 
 func (s ListOperationsResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod ListOperationsResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ListPullRequestsResponse: Response message for
+// AgentService.ListPullRequests.
+type ListPullRequestsResponse struct {
+	// NextPageToken: A token to retrieve next page of results. Pass this value in
+	// the ListPullRequestsRequest.page_token in the subsequent call to
+	// `ListPullRequests` method to retrieve the next page of results.
+	NextPageToken string `json:"nextPageToken,omitempty"`
+	// PullRequests: The list of PullRequests.
+	PullRequests []*PullRequest `json:"pullRequests,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "NextPageToken") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "NextPageToken") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ListPullRequestsResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod ListPullRequestsResponse
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -11365,6 +11972,246 @@ func (s PersonaRunConfig) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// PrebuiltTool: A prebuilt tool provided by the platform.
+type PrebuiltTool struct {
+	// ApiAuthentication: Optional. Authentication information required by the API.
+	ApiAuthentication *ApiAuthentication `json:"apiAuthentication,omitempty"`
+	// BuiltinTool: Optional. Built-in implementation provided by the service.
+	BuiltinTool *PrebuiltToolBuiltinTool `json:"builtinTool,omitempty"`
+	// ProductDetailConfig: Optional. Configuration specific to the PRODUCT_DETAIL
+	// tool.
+	ProductDetailConfig *PrebuiltToolProductDetailConfig `json:"productDetailConfig,omitempty"`
+	// ProductSearchConfig: Optional. Configuration specific to the PRODUCT_SEARCH
+	// tool.
+	ProductSearchConfig *PrebuiltToolProductSearchConfig `json:"productSearchConfig,omitempty"`
+	// PythonCode: Optional. The Python code containing the `execute` function.
+	PythonCode string `json:"pythonCode,omitempty"`
+	// Type: Required. The identifier of the prebuilt tool type (e.g.
+	// "ORDER_HISTORY").
+	Type string `json:"type,omitempty"`
+	// VaiscTool: Optional. VAISC (Vertex AI Search for Commerce) tool
+	// configuration for product search.
+	VaiscTool *VaiscTool `json:"vaiscTool,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ApiAuthentication") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ApiAuthentication") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s PrebuiltTool) MarshalJSON() ([]byte, error) {
+	type NoMethod PrebuiltTool
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// PrebuiltToolBuiltinTool: Built-in implementation of a prebuilt tool,
+// provided by the service.
+type PrebuiltToolBuiltinTool struct {
+}
+
+// PrebuiltToolProductDetailConfig: Configuration specific to the
+// PRODUCT_DETAIL tool.
+type PrebuiltToolProductDetailConfig struct {
+	// ExcludeUnavailableProducts: Optional. Whether to exclude unavailable
+	// products from the tool output.
+	ExcludeUnavailableProducts bool `json:"excludeUnavailableProducts,omitempty"`
+	// NormalizeProductIds: Optional. Whether to normalize product IDs (e.g. strip
+	// leading zeros) for this tool.
+	NormalizeProductIds bool `json:"normalizeProductIds,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ExcludeUnavailableProducts")
+	// to unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ExcludeUnavailableProducts") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s PrebuiltToolProductDetailConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod PrebuiltToolProductDetailConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// PrebuiltToolProductSearchConfig: Configuration specific to the
+// PRODUCT_SEARCH tool.
+type PrebuiltToolProductSearchConfig struct {
+	// EnableDynamicResultLimits: Optional. Whether to expose
+	// `max_results_per_input` in the tool schema so the LLM can dynamically
+	// request more or fewer results.
+	EnableDynamicResultLimits bool `json:"enableDynamicResultLimits,omitempty"`
+	// EnforceSingleCategoryPerInput: Optional. Whether to instruct the model in
+	// the tool and field descriptions to send at most one product category per
+	// search input.
+	EnforceSingleCategoryPerInput bool `json:"enforceSingleCategoryPerInput,omitempty"`
+	// FilterConfig: Optional. Configuration for structured filters. When unset or
+	// empty, the `filters` field is hidden from the tool input schema.
+	FilterConfig *PrebuiltToolProductSearchConfigFilterConfig `json:"filterConfig,omitempty"`
+	// HiddenInputFields: Optional. Field names of `ProductSearchInput` to hide
+	// from the tool parameter schema exposed to the model (e.g. "zip_code",
+	// "store_id").
+	HiddenInputFields []string `json:"hiddenInputFields,omitempty"`
+	// NoResultsFormatInstruction: Optional. Instructions for formatting the output
+	// when no results are found.
+	NoResultsFormatInstruction string `json:"noResultsFormatInstruction,omitempty"`
+	// ProductSearchProgressiveFormatInstruction: Optional. Instructions for
+	// formatting the output when this tool returns products.
+	ProductSearchProgressiveFormatInstruction string `json:"productSearchProgressiveFormatInstruction,omitempty"`
+	// ReturnFacets: Optional. Whether to expose `return_facets` in the tool input
+	// schema and preserve it during request sanitization and output
+	// post-processing.
+	ReturnFacets bool `json:"returnFacets,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "EnableDynamicResultLimits")
+	// to unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "EnableDynamicResultLimits") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s PrebuiltToolProductSearchConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod PrebuiltToolProductSearchConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// PrebuiltToolProductSearchConfigFilterAttributeConfig: Configuration for a
+// single filterable attribute. Each filter passed by the model at runtime
+// consists of `(key, filter_operator, values)`. This configuration specifies
+// which operators and (optionally) which values are valid for a given `key`.
+type PrebuiltToolProductSearchConfigFilterAttributeConfig struct {
+	// AllowedOperators: Optional. Comparison operators that the model is allowed
+	// to use with this attribute key when constructing a filter `(key,
+	// filter_operator, values)`. Any filter submitted with an operator not in this
+	// list is ignored.
+	//
+	// Possible values:
+	//   "FILTER_OPERATOR_UNSPECIFIED" - Unspecified operator.
+	//   "EQUALS" - Equality check.
+	//   "CONTAINS" - Contains substring check.
+	//   "GREATER" - Greater than check.
+	//   "LESS" - Less than check.
+	AllowedOperators []string `json:"allowedOperators,omitempty"`
+	// AllowedValues: Optional. Optional closed set of value strings that the model
+	// is allowed to pass in `values` for this attribute key (e.g. `["Men's",
+	// "Women's", "Unisex"]` with `allowed_operators = [EQUALS]`). When set, any
+	// filter value not in this list is stripped. Leave empty for open-ended text
+	// or numeric attributes (e.g. `brand` with `[EQUALS, CONTAINS]` or `price`
+	// with `[EQUALS, GREATER, LESS]`) where any value string is accepted as long
+	// as the operator is in `allowed_operators`.
+	AllowedValues []string `json:"allowedValues,omitempty"`
+	// Description: Optional. Human-readable description of the attribute for the
+	// LLM.
+	Description string `json:"description,omitempty"`
+	// Key: Optional. The attribute key used in filter expressions (e.g. "brand",
+	// "gender", "price").
+	Key string `json:"key,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AllowedOperators") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AllowedOperators") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s PrebuiltToolProductSearchConfigFilterAttributeConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod PrebuiltToolProductSearchConfigFilterAttributeConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// PrebuiltToolProductSearchConfigFilterConfig: Configuration for structured
+// filters in product search.
+type PrebuiltToolProductSearchConfigFilterConfig struct {
+	// SupportedAttributes: Optional. The list of attributes that can be used for
+	// filtering.
+	SupportedAttributes []*PrebuiltToolProductSearchConfigFilterAttributeConfig `json:"supportedAttributes,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "SupportedAttributes") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "SupportedAttributes") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s PrebuiltToolProductSearchConfigFilterConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod PrebuiltToolProductSearchConfigFilterConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// PullRequest: A virtual SCM Pull Request resource associated with a CES App.
+type PullRequest struct {
+	// Body: Optional. The body/description of the pull request.
+	Body string `json:"body,omitempty"`
+	// Name: Identifier. The unique identifier of the pull request. Format:
+	// `projects/{project}/locations/{location}/apps/{app}/pullRequests/{pull_reques
+	// t}`
+	Name string `json:"name,omitempty"`
+	// PullRequestNumber: Output only. The SCM-assigned pull request number (e.g.,
+	// 123 on GitHub).
+	PullRequestNumber int64 `json:"pullRequestNumber,omitempty,string"`
+	// RemoveSourceBranch: Optional. Whether to delete the source branch after the
+	// pull/merge request is merged. Supported by GitLab and Bitbucket.
+	RemoveSourceBranch bool `json:"removeSourceBranch,omitempty"`
+	// SourceBranch: Required. The source branch (head) being merged.
+	SourceBranch string `json:"sourceBranch,omitempty"`
+	// State: Optional. The state of the pull request.
+	//
+	// Possible values:
+	//   "STATE_UNSPECIFIED" - State unspecified.
+	//   "OPEN" - Pull request is open.
+	//   "CLOSED" - Pull request is closed.
+	//   "MERGED" - Pull request is merged.
+	State string `json:"state,omitempty"`
+	// TargetBranch: Required. The target branch (base) being merged into.
+	TargetBranch string `json:"targetBranch,omitempty"`
+	// Title: Required. The title of the pull request.
+	Title string `json:"title,omitempty"`
+	// Url: Output only. The HTML URL of the pull request on the SCM provider.
+	Url string `json:"url,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "Body") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Body") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s PullRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod PullRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // PythonCodeCondition: Python code block to evaluate the condition.
 type PythonCodeCondition struct {
 	// PythonCode: Required. The python code to execute.
@@ -11616,6 +12463,59 @@ type RemoteAgentTool struct {
 
 func (s RemoteAgentTool) MarshalJSON() ([]byte, error) {
 	type NoMethod RemoteAgentTool
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ResolveGitOpsConflictsRequest: Request message for
+// AgentService.ResolveGitOpsConflicts.
+type ResolveGitOpsConflictsRequest struct {
+	// ResolvedFiles: Required. Maps relative file paths to the finalized contents
+	// chosen by the user.
+	ResolvedFiles map[string]string `json:"resolvedFiles,omitempty"`
+	// TargetCommitSha: Required. The remote commit SHA that we are merging against
+	// (to prevent race conditions).
+	TargetCommitSha string `json:"targetCommitSha,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ResolvedFiles") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ResolvedFiles") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ResolveGitOpsConflictsRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod ResolveGitOpsConflictsRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ResolveGitOpsConflictsResponse: Response message for
+// AgentService.ResolveGitOpsConflicts.
+type ResolveGitOpsConflictsResponse struct {
+	// GitState: The latest SCM settings GitState after resolving conflicts.
+	GitState *ScmSettingsGitState `json:"gitState,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "GitState") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "GitState") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ResolveGitOpsConflictsResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod ResolveGitOpsConflictsResponse
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -11969,6 +12869,39 @@ func (s RunSessionResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ScheduledActionPolicy: Restricts the email domains that scheduled action
+// reports can be sent to.
+type ScheduledActionPolicy struct {
+	// AllowedRecipientDomains: Optional. Email domains that scheduled action
+	// reports can be sent to (in addition to the action creator/updater's own
+	// address). For example, "example.com" allows reports to be sent to
+	// "*@example.com" addresses. This setting only restricts destination email
+	// domains; it does not control who can create or edit scheduled actions (that
+	// is governed by IAM). Unauthorized recipient addresses outside these domains
+	// are rejected when a scheduled action is created or updated, and are skipped
+	// when a report is sent. Each value must be a lowercase domain without
+	// surrounding whitespace; duplicates are rejected. At most 50 domains.
+	// Consumer email domains (for example, "gmail.com") are rejected. When empty,
+	// the Google-managed default applies.
+	AllowedRecipientDomains []string `json:"allowedRecipientDomains,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AllowedRecipientDomains") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AllowedRecipientDomains") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ScheduledActionPolicy) MarshalJSON() ([]byte, error) {
+	type NoMethod ScheduledActionPolicy
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // ScheduledEvaluationRun: Represents a scheduled evaluation run configuration.
 type ScheduledEvaluationRun struct {
 	// Active: Optional. Whether this config is active
@@ -12166,6 +13099,203 @@ func (s *Schema) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// ScmSettings: Multi-lateral GitOps settings for the app.
+type ScmSettings struct {
+	// BasePath: Optional. Optional: The directory path within the repository where
+	// configuration is stored.
+	BasePath string `json:"basePath,omitempty"`
+	// DeveloperConnectConfig: Optional. Configuration for Developer Connect.
+	DeveloperConnectConfig *ScmSettingsDeveloperConnectConfig `json:"developerConnectConfig,omitempty"`
+	// Enabled: Optional. Whether SCM integration is enabled.
+	Enabled bool `json:"enabled,omitempty"`
+	// EnvironmentOverlayPath: Optional. The relative path within the repository to
+	// a declarative environment overlay file (e.g. `environments/dev.json`) whose
+	// fields override the base application and resource manifests during Git
+	// import and sync.
+	EnvironmentOverlayPath string `json:"environmentOverlayPath,omitempty"`
+	// GitState: Optional. Git synchronization state.
+	GitState *ScmSettingsGitState `json:"gitState,omitempty"`
+	// ParentApp: Optional. The resource name of the parent app. Format:
+	// projects/{project}/locations/{location}/apps/{app}
+	ParentApp string `json:"parentApp,omitempty"`
+	// ProtectedBranch: Optional. Indicates whether the branch is protected. If the
+	// branch is protected, modifications to the app resources will be rejected
+	// (read-only branch).
+	ProtectedBranch bool `json:"protectedBranch,omitempty"`
+	// ProviderType: Optional. The SCM provider type.
+	//
+	// Possible values:
+	//   "PROVIDER_TYPE_UNSPECIFIED" - Unspecified provider type.
+	//   "BYOR_DEV_CONNECT" - Bring your own repo via Developer Connect.
+	ProviderType string `json:"providerType,omitempty"`
+	// RepositoryUri: Optional. Static repository configuration settings
+	RepositoryUri string `json:"repositoryUri,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "BasePath") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BasePath") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ScmSettings) MarshalJSON() ([]byte, error) {
+	type NoMethod ScmSettings
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ScmSettingsDeveloperConnectConfig: Configuration for Developer Connect.
+type ScmSettingsDeveloperConnectConfig struct {
+	// GitRepositoryLink: Required. The GCP resource name of the GitRepositoryLink.
+	// Format:
+	// projects/{project}/locations/{location}/connections/{connection}/gitRepositor
+	// yLinks/{link} Difference from ScmSettings.repository_uri: -
+	// ScmSettings.repository_uri is the raw SCM clone URL (e.g.,
+	// https://github.com/user/repo.git). - git_repository_link is the GCP resource
+	// identifier used to call DevConnect APIs.
+	GitRepositoryLink string `json:"gitRepositoryLink,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "GitRepositoryLink") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "GitRepositoryLink") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ScmSettingsDeveloperConnectConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod ScmSettingsDeveloperConnectConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ScmSettingsGitState: Dynamic Git synchronization state
+type ScmSettingsGitState struct {
+	// AutoStrippedPaths: Output only. JSON field paths in `app.json` that were
+	// automatically stripped during the most recent Git import/pull due to
+	// environment validation errors and should be preserved from the remote Git
+	// baseline on subsequent Git pushes unless explicitly reconfigured locally.
+	AutoStrippedPaths []string `json:"autoStrippedPaths,omitempty"`
+	// CesignoreContent: Output only. The raw content of the `.cesignore` file
+	// detected and applied during the most recent Git import or sync, if present
+	// in the repository.
+	CesignoreContent string `json:"cesignoreContent,omitempty"`
+	// EnvironmentJsonContent: Output only. The raw content of the declarative
+	// environment overlay file (e.g. `environment.json` or configured
+	// `environment_overlay_path`) detected and applied during the most recent Git
+	// import or sync, if present in the repository.
+	EnvironmentJsonContent string `json:"environmentJsonContent,omitempty"`
+	// FeatureBranchState: Optional. Comparison state relative to the remote
+	// feature branch.
+	FeatureBranchState *ScmSettingsGitStateFeatureBranchState `json:"featureBranchState,omitempty"`
+	// MainBranchState: Output only. Comparison state relative to the remote main
+	// branch.
+	MainBranchState *ScmSettingsGitStateMainBranchState `json:"mainBranchState,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AutoStrippedPaths") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AutoStrippedPaths") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ScmSettingsGitState) MarshalJSON() ([]byte, error) {
+	type NoMethod ScmSettingsGitState
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ScmSettingsGitStateFeatureBranchState: Synchronization and comparison state
+// relative to the remote feature branch.
+type ScmSettingsGitStateFeatureBranchState struct {
+	// Branch: Optional. The name of the active feature branch.
+	Branch string `json:"branch,omitempty"`
+	// LastSyncTime: Output only. The last time the console was synced with the
+	// remote repository.
+	LastSyncTime string `json:"lastSyncTime,omitempty"`
+	// LatestCommitSha: Output only. The latest commit SHA synced on the feature
+	// branch.
+	LatestCommitSha string `json:"latestCommitSha,omitempty"`
+	// PendingChangesCount: Output only. Number of local Console changes pending
+	// push to the remote feature branch.
+	PendingChangesCount int64 `json:"pendingChangesCount,omitempty"`
+	// SyncState: Output only. The synchronization state of the console relative to
+	// the remote feature branch.
+	//
+	// Possible values:
+	//   "SYNC_STATE_UNSPECIFIED" - Default value. Unspecified state.
+	//   "IN_SYNC" - Local config is in sync with remote.
+	//   "OUT_OF_SYNC" - Local config has changes that are not committed to Git or
+	// remote has changes.
+	//   "FAILED" - Synchronization failed.
+	SyncState string `json:"syncState,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Branch") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Branch") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ScmSettingsGitStateFeatureBranchState) MarshalJSON() ([]byte, error) {
+	type NoMethod ScmSettingsGitStateFeatureBranchState
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ScmSettingsGitStateMainBranchState: Synchronization and comparison state
+// relative to the remote main branch.
+type ScmSettingsGitStateMainBranchState struct {
+	// BaseCommitSha: Output only. The commit SHA on main from which this branch
+	// branched off or last merged with.
+	BaseCommitSha string `json:"baseCommitSha,omitempty"`
+	// CheckTime: Output only. The last time the main branch status was evaluated.
+	CheckTime string `json:"checkTime,omitempty"`
+	// LatestCommitSha: Output only. The latest commit SHA on remote main.
+	LatestCommitSha string `json:"latestCommitSha,omitempty"`
+	// SyncState: Output only. The synchronization state relative to main.
+	//
+	// Possible values:
+	//   "MAIN_SYNC_STATE_UNSPECIFIED" - Default unspecified state.
+	//   "UP_TO_DATE" - Feature branch base commit is aligned with remote main
+	// HEAD.
+	//   "BEHIND_MAIN" - Remote main has new commits not in this feature branch.
+	//   "DIVERGED" - Both feature branch has commits and remote main has
+	// progressed.
+	SyncState string `json:"syncState,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "BaseCommitSha") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BaseCommitSha") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ScmSettingsGitStateMainBranchState) MarshalJSON() ([]byte, error) {
+	type NoMethod ScmSettingsGitStateMainBranchState
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // SecuritySettings: Project/Location level security settings for CES.
 type SecuritySettings struct {
 	// CreateTime: Output only. Create time of the security settings.
@@ -12177,6 +13307,9 @@ type SecuritySettings struct {
 	// Name: Identifier. The unique identifier of the security settings. Format:
 	// `projects/{project}/locations/{location}/securitySettings`
 	Name string `json:"name,omitempty"`
+	// ScheduledActionPolicy: Optional. Controls which email domains scheduled
+	// action reports can be sent to.
+	ScheduledActionPolicy *ScheduledActionPolicy `json:"scheduledActionPolicy,omitempty"`
 	// UpdateTime: Output only. Last update time of the security settings.
 	UpdateTime string `json:"updateTime,omitempty"`
 
@@ -12747,6 +13880,72 @@ func (s StreamChatAiAssistantResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// SyncAppConfigRequest: Request message for AgentService.SyncAppConfig.
+type SyncAppConfigRequest struct {
+	// Branch: Optional. The target branch to pull from. If not specified, the
+	// active branch configured in ScmSettings will be used.
+	Branch string `json:"branch,omitempty"`
+	// ConflictResolutionStrategy: Optional. Conflict resolution strategy. Reuses
+	// the strategy from ImportAppRequest.
+	//
+	// Possible values:
+	//   "CONFLICT_RESOLUTION_STRATEGY_UNSPECIFIED" - The conflict resolution
+	// strategy is unspecified.
+	//   "REPLACE" - Replace existing data with imported data. If an app with the
+	// same `app_id` already exists, its content will be updated based on the
+	// imported app. - Resources (App, Agents, Tools, Examples, Guardrails,
+	// Toolsets) in the imported app that have the same display name as existing
+	// resources will overwrite the existing ones. - Imported resources with new
+	// display names will be created. - Existing resources that do not have a
+	// matching display name in the imported app will remain untouched.
+	//   "OVERWRITE" - Overwrite existing data with imported data. If an app with
+	// the same `app_id` already exists, its content will be overwritten with the
+	// imported app. - Existing resources (Agents, Tools, Examples, Guardrails,
+	// Toolsets) in the app will be deleted. - Imported resources will be created
+	// as new resources.
+	ConflictResolutionStrategy string `json:"conflictResolutionStrategy,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Branch") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Branch") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s SyncAppConfigRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod SyncAppConfigRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// SyncAppConfigResponse: Response message for AgentService.SyncAppConfig.
+type SyncAppConfigResponse struct {
+	// CommitSha: The commit SHA that was synced to.
+	CommitSha string `json:"commitSha,omitempty"`
+	// Warnings: Warnings encountered during sync.
+	Warnings []string `json:"warnings,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CommitSha") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CommitSha") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s SyncAppConfigResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod SyncAppConfigResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // SynthesizeSpeechConfig: Configuration for how the agent response should be
 // synthesized.
 type SynthesizeSpeechConfig struct {
@@ -13003,6 +14202,8 @@ type Tool struct {
 	Name string `json:"name,omitempty"`
 	// OpenApiTool: Optional. The open API tool.
 	OpenApiTool *OpenApiTool `json:"openApiTool,omitempty"`
+	// PrebuiltTool: Optional. The prebuilt tool.
+	PrebuiltTool *PrebuiltTool `json:"prebuiltTool,omitempty"`
 	// PythonFunction: Optional. The python function tool.
 	PythonFunction *PythonFunction `json:"pythonFunction,omitempty"`
 	// ReadOnly: Output only. Indicates whether the tool is read-only. If true, the
@@ -13807,6 +15008,11 @@ type UserResponseSuggestions struct {
 func (s UserResponseSuggestions) MarshalJSON() ([]byte, error) {
 	type NoMethod UserResponseSuggestions
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// VaiscTool: Represents a tool to search products using Vertex AI Search for
+// Commerce (VAISC).
+type VaiscTool struct {
 }
 
 // VpcScSettings: VPC-SC settings for the app.
@@ -14644,6 +15850,215 @@ func (c *ProjectsLocationsAppsChatAiAssistantCall) Do(opts ...googleapi.CallOpti
 	return ret, nil
 }
 
+type ProjectsLocationsAppsCommitAndPushAppConfigCall struct {
+	s                             *Service
+	name                          string
+	commitandpushappconfigrequest *CommitAndPushAppConfigRequest
+	urlParams_                    gensupport.URLParams
+	ctx_                          context.Context
+	header_                       http.Header
+}
+
+// CommitAndPushAppConfig: Commits local console changes and pushes them to the
+// remote Git repository.
+//
+//   - name: The resource name of the app to commit and push. Format:
+//     projects/{project}/locations/{location}/apps/{app}.
+func (r *ProjectsLocationsAppsService) CommitAndPushAppConfig(name string, commitandpushappconfigrequest *CommitAndPushAppConfigRequest) *ProjectsLocationsAppsCommitAndPushAppConfigCall {
+	c := &ProjectsLocationsAppsCommitAndPushAppConfigCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.commitandpushappconfigrequest = commitandpushappconfigrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAppsCommitAndPushAppConfigCall) Fields(s ...googleapi.Field) *ProjectsLocationsAppsCommitAndPushAppConfigCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAppsCommitAndPushAppConfigCall) Context(ctx context.Context) *ProjectsLocationsAppsCommitAndPushAppConfigCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAppsCommitAndPushAppConfigCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAppsCommitAndPushAppConfigCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.commitandpushappconfigrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+name}:commitAndPushAppConfig")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.commitAndPushAppConfig", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.apps.commitAndPushAppConfig" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsAppsCommitAndPushAppConfigCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.commitAndPushAppConfig", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAppsCopyAppCall struct {
+	s              *Service
+	name           string
+	copyapprequest *CopyAppRequest
+	urlParams_     gensupport.URLParams
+	ctx_           context.Context
+	header_        http.Header
+}
+
+// CopyApp: Copies an existing app.
+//
+//   - name: The resource name of the source app to copy. Format:
+//     projects/{project}/locations/{location}/apps/{app}.
+func (r *ProjectsLocationsAppsService) CopyApp(name string, copyapprequest *CopyAppRequest) *ProjectsLocationsAppsCopyAppCall {
+	c := &ProjectsLocationsAppsCopyAppCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.copyapprequest = copyapprequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAppsCopyAppCall) Fields(s ...googleapi.Field) *ProjectsLocationsAppsCopyAppCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAppsCopyAppCall) Context(ctx context.Context) *ProjectsLocationsAppsCopyAppCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAppsCopyAppCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAppsCopyAppCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.copyapprequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+name}:copyApp")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.copyApp", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.apps.copyApp" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsAppsCopyAppCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.copyApp", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
 type ProjectsLocationsAppsCreateCall struct {
 	s          *Service
 	parent     string
@@ -15066,6 +16481,116 @@ func (c *ProjectsLocationsAppsExportAppCall) Do(opts ...googleapi.CallOption) (*
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.exportApp", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAppsFetchGitStatusCall struct {
+	s            *Service
+	name         string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// FetchGitStatus: Fetches the Git status of the app configuration.
+//
+// - name: The resource name of the app.
+func (r *ProjectsLocationsAppsService) FetchGitStatus(name string) *ProjectsLocationsAppsFetchGitStatusCall {
+	c := &ProjectsLocationsAppsFetchGitStatusCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAppsFetchGitStatusCall) Fields(s ...googleapi.Field) *ProjectsLocationsAppsFetchGitStatusCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsAppsFetchGitStatusCall) IfNoneMatch(entityTag string) *ProjectsLocationsAppsFetchGitStatusCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAppsFetchGitStatusCall) Context(ctx context.Context) *ProjectsLocationsAppsFetchGitStatusCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAppsFetchGitStatusCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAppsFetchGitStatusCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+name}:fetchGitStatus")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.fetchGitStatus", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.apps.fetchGitStatus" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *FetchGitStatusResponse.ServerResponse.Header or (if a response was returned
+// at all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to
+// check whether the returned error was because http.StatusNotModified was
+// returned.
+func (c *ProjectsLocationsAppsFetchGitStatusCall) Do(opts ...googleapi.CallOption) (*FetchGitStatusResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &FetchGitStatusResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.fetchGitStatus", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 
@@ -15984,6 +17509,112 @@ func (c *ProjectsLocationsAppsPatchCall) Do(opts ...googleapi.CallOption) (*App,
 	return ret, nil
 }
 
+type ProjectsLocationsAppsResolveGitOpsConflictsCall struct {
+	s                             *Service
+	name                          string
+	resolvegitopsconflictsrequest *ResolveGitOpsConflictsRequest
+	urlParams_                    gensupport.URLParams
+	ctx_                          context.Context
+	header_                       http.Header
+}
+
+// ResolveGitOpsConflicts: Resolves SCM conflicts by transactionally applying
+// merged configurations to Spanner and re-anchoring baseline commit pointers.
+//
+//   - name: The resource name of the app to resolve conflicts for. Format:
+//     projects/{project}/locations/{location}/apps/{app}.
+func (r *ProjectsLocationsAppsService) ResolveGitOpsConflicts(name string, resolvegitopsconflictsrequest *ResolveGitOpsConflictsRequest) *ProjectsLocationsAppsResolveGitOpsConflictsCall {
+	c := &ProjectsLocationsAppsResolveGitOpsConflictsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.resolvegitopsconflictsrequest = resolvegitopsconflictsrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAppsResolveGitOpsConflictsCall) Fields(s ...googleapi.Field) *ProjectsLocationsAppsResolveGitOpsConflictsCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAppsResolveGitOpsConflictsCall) Context(ctx context.Context) *ProjectsLocationsAppsResolveGitOpsConflictsCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAppsResolveGitOpsConflictsCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAppsResolveGitOpsConflictsCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.resolvegitopsconflictsrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+name}:resolveGitOpsConflicts")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.resolveGitOpsConflicts", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.apps.resolveGitOpsConflicts" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *ResolveGitOpsConflictsResponse.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsAppsResolveGitOpsConflictsCall) Do(opts ...googleapi.CallOption) (*ResolveGitOpsConflictsResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &ResolveGitOpsConflictsResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.resolveGitOpsConflicts", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
 type ProjectsLocationsAppsRetrieveToolSchemaCall struct {
 	s                         *Service
 	parent                    string
@@ -16296,6 +17927,110 @@ func (c *ProjectsLocationsAppsRunEvaluationCall) Do(opts ...googleapi.CallOption
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.runEvaluation", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAppsSyncAppConfigCall struct {
+	s                    *Service
+	name                 string
+	syncappconfigrequest *SyncAppConfigRequest
+	urlParams_           gensupport.URLParams
+	ctx_                 context.Context
+	header_              http.Header
+}
+
+// SyncAppConfig: Pulls the latest changes from the remote Git repository and
+// applies them to the console.
+//
+// - name: The resource name of the app to sync.
+func (r *ProjectsLocationsAppsService) SyncAppConfig(name string, syncappconfigrequest *SyncAppConfigRequest) *ProjectsLocationsAppsSyncAppConfigCall {
+	c := &ProjectsLocationsAppsSyncAppConfigCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.syncappconfigrequest = syncappconfigrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAppsSyncAppConfigCall) Fields(s ...googleapi.Field) *ProjectsLocationsAppsSyncAppConfigCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAppsSyncAppConfigCall) Context(ctx context.Context) *ProjectsLocationsAppsSyncAppConfigCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAppsSyncAppConfigCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAppsSyncAppConfigCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.syncappconfigrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+name}:syncAppConfig")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.syncAppConfig", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.apps.syncAppConfig" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsAppsSyncAppConfigCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.syncAppConfig", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 
@@ -17592,6 +19327,120 @@ func (c *ProjectsLocationsAppsAssistantSessionsListCall) Pages(ctx context.Conte
 	}
 }
 
+type ProjectsLocationsAppsAssistantSessionsPatchCall struct {
+	s                *Service
+	nameid           string
+	assistantsession *AssistantSession
+	urlParams_       gensupport.URLParams
+	ctx_             context.Context
+	header_          http.Header
+}
+
+// Patch: Updates the specified assistant session.
+//
+//   - name: Identifier. The unique identifier of the session. Format:
+//     `projects/{project}/locations/{location}/apps/{app}/assistantSessions/{sess
+//     ion}`.
+func (r *ProjectsLocationsAppsAssistantSessionsService) Patch(nameid string, assistantsession *AssistantSession) *ProjectsLocationsAppsAssistantSessionsPatchCall {
+	c := &ProjectsLocationsAppsAssistantSessionsPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.nameid = nameid
+	c.assistantsession = assistantsession
+	return c
+}
+
+// UpdateMask sets the optional parameter "updateMask": Field mask is used to
+// control which fields get updated. If the mask is not present, all mutable
+// fields (`display_name`, `pinned`) will be updated.
+func (c *ProjectsLocationsAppsAssistantSessionsPatchCall) UpdateMask(updateMask string) *ProjectsLocationsAppsAssistantSessionsPatchCall {
+	c.urlParams_.Set("updateMask", updateMask)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAppsAssistantSessionsPatchCall) Fields(s ...googleapi.Field) *ProjectsLocationsAppsAssistantSessionsPatchCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAppsAssistantSessionsPatchCall) Context(ctx context.Context) *ProjectsLocationsAppsAssistantSessionsPatchCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAppsAssistantSessionsPatchCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAppsAssistantSessionsPatchCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.assistantsession)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("PATCH", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.nameid,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.assistantSessions.patch", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.apps.assistantSessions.patch" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *AssistantSession.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to
+// check whether the returned error was because http.StatusNotModified was
+// returned.
+func (c *ProjectsLocationsAppsAssistantSessionsPatchCall) Do(opts ...googleapi.CallOption) (*AssistantSession, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &AssistantSession{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.assistantSessions.patch", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
 type ProjectsLocationsAppsAssistantSessionsStreamChatAiAssistantCall struct {
 	s                            *Service
 	name                         string
@@ -17697,6 +19546,467 @@ func (c *ProjectsLocationsAppsAssistantSessionsStreamChatAiAssistantCall) Do(opt
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.assistantSessions.streamChatAiAssistant", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
+}
+
+type ProjectsLocationsAppsBranchesCreateCall struct {
+	s                   *Service
+	parent              string
+	createbranchrequest *CreateBranchRequest
+	urlParams_          gensupport.URLParams
+	ctx_                context.Context
+	header_             http.Header
+}
+
+// Create: Creates a Branch for SCM integration.
+//
+//   - parent: The parent resource where this branch will be created. Format:
+//     `projects/{project}/locations/{location}/apps/{app}`.
+func (r *ProjectsLocationsAppsBranchesService) Create(parent string, createbranchrequest *CreateBranchRequest) *ProjectsLocationsAppsBranchesCreateCall {
+	c := &ProjectsLocationsAppsBranchesCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.createbranchrequest = createbranchrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAppsBranchesCreateCall) Fields(s ...googleapi.Field) *ProjectsLocationsAppsBranchesCreateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAppsBranchesCreateCall) Context(ctx context.Context) *ProjectsLocationsAppsBranchesCreateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAppsBranchesCreateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAppsBranchesCreateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.createbranchrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+parent}/branches")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.branches.create", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.apps.branches.create" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Branch.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsAppsBranchesCreateCall) Do(opts ...googleapi.CallOption) (*Branch, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Branch{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.branches.create", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAppsBranchesDeleteCall struct {
+	s          *Service
+	name       string
+	urlParams_ gensupport.URLParams
+	ctx_       context.Context
+	header_    http.Header
+}
+
+// Delete: Deletes a Branch for SCM integration.
+//
+//   - name: The name of the branch to delete. Format:
+//     `projects/{project}/locations/{location}/apps/{app}/branches/{branch}`.
+func (r *ProjectsLocationsAppsBranchesService) Delete(name string) *ProjectsLocationsAppsBranchesDeleteCall {
+	c := &ProjectsLocationsAppsBranchesDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAppsBranchesDeleteCall) Fields(s ...googleapi.Field) *ProjectsLocationsAppsBranchesDeleteCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAppsBranchesDeleteCall) Context(ctx context.Context) *ProjectsLocationsAppsBranchesDeleteCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAppsBranchesDeleteCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAppsBranchesDeleteCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("DELETE", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.branches.delete", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.apps.branches.delete" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Empty.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsAppsBranchesDeleteCall) Do(opts ...googleapi.CallOption) (*Empty, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Empty{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.branches.delete", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAppsBranchesGetCall struct {
+	s            *Service
+	name         string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// Get: Gets a Branch for SCM integration.
+//
+//   - name: The name of the branch resource to retrieve. Format:
+//     `projects/{project}/locations/{location}/apps/{app}/branches/{branch}`.
+func (r *ProjectsLocationsAppsBranchesService) Get(name string) *ProjectsLocationsAppsBranchesGetCall {
+	c := &ProjectsLocationsAppsBranchesGetCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAppsBranchesGetCall) Fields(s ...googleapi.Field) *ProjectsLocationsAppsBranchesGetCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsAppsBranchesGetCall) IfNoneMatch(entityTag string) *ProjectsLocationsAppsBranchesGetCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAppsBranchesGetCall) Context(ctx context.Context) *ProjectsLocationsAppsBranchesGetCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAppsBranchesGetCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAppsBranchesGetCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.branches.get", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.apps.branches.get" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Branch.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsAppsBranchesGetCall) Do(opts ...googleapi.CallOption) (*Branch, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Branch{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.branches.get", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAppsBranchesListCall struct {
+	s            *Service
+	parent       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// List: Lists Branches for SCM integration.
+//
+//   - parent: The parent resource, which owns this collection of branches.
+//     Format: `projects/{project}/locations/{location}/apps/{app}`.
+func (r *ProjectsLocationsAppsBranchesService) List(parent string) *ProjectsLocationsAppsBranchesListCall {
+	c := &ProjectsLocationsAppsBranchesListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	return c
+}
+
+// PageSize sets the optional parameter "pageSize": Requested page size. The
+// server may return fewer results than requested. If unspecified, the server
+// will pick an appropriate default.
+func (c *ProjectsLocationsAppsBranchesListCall) PageSize(pageSize int64) *ProjectsLocationsAppsBranchesListCall {
+	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
+	return c
+}
+
+// PageToken sets the optional parameter "pageToken": A token identifying a
+// page of results the server should return. Typically, this is the value of
+// ListBranchesResponse.next_page_token returned from the previous call to
+// `ListBranches` method.
+func (c *ProjectsLocationsAppsBranchesListCall) PageToken(pageToken string) *ProjectsLocationsAppsBranchesListCall {
+	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAppsBranchesListCall) Fields(s ...googleapi.Field) *ProjectsLocationsAppsBranchesListCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsAppsBranchesListCall) IfNoneMatch(entityTag string) *ProjectsLocationsAppsBranchesListCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAppsBranchesListCall) Context(ctx context.Context) *ProjectsLocationsAppsBranchesListCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAppsBranchesListCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAppsBranchesListCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+parent}/branches")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.branches.list", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.apps.branches.list" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *ListBranchesResponse.ServerResponse.Header or (if a response was returned
+// at all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to
+// check whether the returned error was because http.StatusNotModified was
+// returned.
+func (c *ProjectsLocationsAppsBranchesListCall) Do(opts ...googleapi.CallOption) (*ListBranchesResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &ListBranchesResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.branches.list", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+// Pages invokes f for each page of results.
+// A non-nil error returned from f will halt the iteration.
+// The provided context supersedes any context provided to the Context method.
+func (c *ProjectsLocationsAppsBranchesListCall) Pages(ctx context.Context, f func(*ListBranchesResponse) error) error {
+	c.ctx_ = ctx
+	defer c.PageToken(c.urlParams_.Get("pageToken"))
+	for {
+		x, err := c.Do()
+		if err != nil {
+			return err
+		}
+		if err := f(x); err != nil {
+			return err
+		}
+		if x.NextPageToken == "" {
+			return nil
+		}
+		c.PageToken(x.NextPageToken)
+	}
 }
 
 type ProjectsLocationsAppsChangelogsGetCall struct {
@@ -17861,6 +20171,22 @@ func (c *ProjectsLocationsAppsChangelogsListCall) PageSize(pageSize int64) *Proj
 // returned from a previous list AgentService.ListChangelogs call.
 func (c *ProjectsLocationsAppsChangelogsListCall) PageToken(pageToken string) *ProjectsLocationsAppsChangelogsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// View sets the optional parameter "view": Specifies whether response should
+// include all fields or just the metadata.
+//
+// Possible values:
+//
+//	"VIEW_UNSPECIFIED" - Not specified. Treated as BASIC.
+//	"BASIC" - Excludes large fields (original_resource, new_resource,
+//
+// dependent_resources).
+//
+//	"FULL" - Includes all fields.
+func (c *ProjectsLocationsAppsChangelogsListCall) View(view string) *ProjectsLocationsAppsChangelogsListCall {
+	c.urlParams_.Set("view", view)
 	return c
 }
 
@@ -24100,6 +26426,489 @@ func (c *ProjectsLocationsAppsMessageStreamCall) Do(opts ...googleapi.CallOption
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.message.stream", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAppsPullRequestsCreateCall struct {
+	s           *Service
+	parent      string
+	pullrequest *PullRequest
+	urlParams_  gensupport.URLParams
+	ctx_        context.Context
+	header_     http.Header
+}
+
+// Create: Creates a Pull Request (PR) for SCM integration.
+//
+//   - parent: The parent resource where this pull request will be created.
+//     Format: `projects/{project}/locations/{location}/apps/{app}`.
+func (r *ProjectsLocationsAppsPullRequestsService) Create(parent string, pullrequest *PullRequest) *ProjectsLocationsAppsPullRequestsCreateCall {
+	c := &ProjectsLocationsAppsPullRequestsCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.pullrequest = pullrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAppsPullRequestsCreateCall) Fields(s ...googleapi.Field) *ProjectsLocationsAppsPullRequestsCreateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAppsPullRequestsCreateCall) Context(ctx context.Context) *ProjectsLocationsAppsPullRequestsCreateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAppsPullRequestsCreateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAppsPullRequestsCreateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.pullrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+parent}/pullRequests")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.pullRequests.create", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.apps.pullRequests.create" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *PullRequest.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsAppsPullRequestsCreateCall) Do(opts ...googleapi.CallOption) (*PullRequest, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &PullRequest{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.pullRequests.create", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAppsPullRequestsGetCall struct {
+	s            *Service
+	name         string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// Get: Gets a Pull Request (PR) for SCM integration.
+//
+//   - name: The name of the pull request resource to retrieve. Format:
+//     `projects/{project}/locations/{location}/apps/{app}/pullRequests/{pull_requ
+//     est}`.
+func (r *ProjectsLocationsAppsPullRequestsService) Get(name string) *ProjectsLocationsAppsPullRequestsGetCall {
+	c := &ProjectsLocationsAppsPullRequestsGetCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAppsPullRequestsGetCall) Fields(s ...googleapi.Field) *ProjectsLocationsAppsPullRequestsGetCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsAppsPullRequestsGetCall) IfNoneMatch(entityTag string) *ProjectsLocationsAppsPullRequestsGetCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAppsPullRequestsGetCall) Context(ctx context.Context) *ProjectsLocationsAppsPullRequestsGetCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAppsPullRequestsGetCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAppsPullRequestsGetCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.pullRequests.get", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.apps.pullRequests.get" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *PullRequest.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsAppsPullRequestsGetCall) Do(opts ...googleapi.CallOption) (*PullRequest, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &PullRequest{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.pullRequests.get", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAppsPullRequestsListCall struct {
+	s            *Service
+	parent       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// List: Lists Pull Requests (PRs) for SCM integration.
+//
+//   - parent: The parent resource, which owns this collection of pull requests.
+//     Format: `projects/{project}/locations/{location}/apps/{app}`.
+func (r *ProjectsLocationsAppsPullRequestsService) List(parent string) *ProjectsLocationsAppsPullRequestsListCall {
+	c := &ProjectsLocationsAppsPullRequestsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	return c
+}
+
+// Filter sets the optional parameter "filter": A filter to apply to the list.
+// E.g. state=OPEN or state=CLOSED.
+func (c *ProjectsLocationsAppsPullRequestsListCall) Filter(filter string) *ProjectsLocationsAppsPullRequestsListCall {
+	c.urlParams_.Set("filter", filter)
+	return c
+}
+
+// PageSize sets the optional parameter "pageSize": Requested page size. The
+// server may return fewer results than requested. If unspecified, the server
+// will pick an appropriate default.
+func (c *ProjectsLocationsAppsPullRequestsListCall) PageSize(pageSize int64) *ProjectsLocationsAppsPullRequestsListCall {
+	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
+	return c
+}
+
+// PageToken sets the optional parameter "pageToken": A token identifying a
+// page of results the server should return. Typically, this is the value of
+// ListPullRequestsResponse.next_page_token returned from the previous call to
+// `ListPullRequests` method.
+func (c *ProjectsLocationsAppsPullRequestsListCall) PageToken(pageToken string) *ProjectsLocationsAppsPullRequestsListCall {
+	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAppsPullRequestsListCall) Fields(s ...googleapi.Field) *ProjectsLocationsAppsPullRequestsListCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsAppsPullRequestsListCall) IfNoneMatch(entityTag string) *ProjectsLocationsAppsPullRequestsListCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAppsPullRequestsListCall) Context(ctx context.Context) *ProjectsLocationsAppsPullRequestsListCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAppsPullRequestsListCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAppsPullRequestsListCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+parent}/pullRequests")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.pullRequests.list", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.apps.pullRequests.list" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *ListPullRequestsResponse.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsAppsPullRequestsListCall) Do(opts ...googleapi.CallOption) (*ListPullRequestsResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &ListPullRequestsResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.pullRequests.list", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+// Pages invokes f for each page of results.
+// A non-nil error returned from f will halt the iteration.
+// The provided context supersedes any context provided to the Context method.
+func (c *ProjectsLocationsAppsPullRequestsListCall) Pages(ctx context.Context, f func(*ListPullRequestsResponse) error) error {
+	c.ctx_ = ctx
+	defer c.PageToken(c.urlParams_.Get("pageToken"))
+	for {
+		x, err := c.Do()
+		if err != nil {
+			return err
+		}
+		if err := f(x); err != nil {
+			return err
+		}
+		if x.NextPageToken == "" {
+			return nil
+		}
+		c.PageToken(x.NextPageToken)
+	}
+}
+
+type ProjectsLocationsAppsPullRequestsPatchCall struct {
+	s           *Service
+	nameid      string
+	pullrequest *PullRequest
+	urlParams_  gensupport.URLParams
+	ctx_        context.Context
+	header_     http.Header
+}
+
+// Patch: Updates a Pull Request (PR) for SCM integration.
+//
+//   - name: Identifier. The unique identifier of the pull request. Format:
+//     `projects/{project}/locations/{location}/apps/{app}/pullRequests/{pull_requ
+//     est}`.
+func (r *ProjectsLocationsAppsPullRequestsService) Patch(nameid string, pullrequest *PullRequest) *ProjectsLocationsAppsPullRequestsPatchCall {
+	c := &ProjectsLocationsAppsPullRequestsPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.nameid = nameid
+	c.pullrequest = pullrequest
+	return c
+}
+
+// UpdateMask sets the optional parameter "updateMask": The list of fields to
+// update.
+func (c *ProjectsLocationsAppsPullRequestsPatchCall) UpdateMask(updateMask string) *ProjectsLocationsAppsPullRequestsPatchCall {
+	c.urlParams_.Set("updateMask", updateMask)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAppsPullRequestsPatchCall) Fields(s ...googleapi.Field) *ProjectsLocationsAppsPullRequestsPatchCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAppsPullRequestsPatchCall) Context(ctx context.Context) *ProjectsLocationsAppsPullRequestsPatchCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAppsPullRequestsPatchCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAppsPullRequestsPatchCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.pullrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("PATCH", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.nameid,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.pullRequests.patch", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.apps.pullRequests.patch" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *PullRequest.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsAppsPullRequestsPatchCall) Do(opts ...googleapi.CallOption) (*PullRequest, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &PullRequest{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.pullRequests.patch", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 

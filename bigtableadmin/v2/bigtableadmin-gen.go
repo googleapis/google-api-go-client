@@ -575,8 +575,9 @@ type AutomatedBackupPolicy struct {
 	// `projects/{project}/locations/{zone}`. You can set this field only for
 	// tables in Enterprise Plus instances.
 	Locations []string `json:"locations,omitempty"`
-	// RetentionPeriod: Required. How long the automated backups should be
-	// retained. Values must be at least 3 days and at most 90 days.
+	// RetentionPeriod: Optional. How long the automated backups should be
+	// retained. Values must be at least 3 days and at most 90 days. Required
+	// unless automated backups are disabled.
 	RetentionPeriod string `json:"retentionPeriod,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Disabled") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -2151,25 +2152,6 @@ func (s GoogleBigtableAdminV2MaterializedViewClusterState) MarshalJSON() ([]byte
 // GoogleBigtableAdminV2MemoryLayerMemoryConfig: Configuration of a memory
 // layer.
 type GoogleBigtableAdminV2MemoryLayerMemoryConfig struct {
-	// StorageSizeGib: Output only. Reporting the current size of the memory layer
-	// in GiB.
-	StorageSizeGib int64 `json:"storageSizeGib,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "StorageSizeGib") to
-	// unconditionally include in API requests. By default, fields with empty or
-	// default values are omitted from API requests. See
-	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
-	// details.
-	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "StorageSizeGib") to include in
-	// API requests with the JSON null value. By default, fields with empty values
-	// are omitted from API requests. See
-	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
-	NullFields []string `json:"-"`
-}
-
-func (s GoogleBigtableAdminV2MemoryLayerMemoryConfig) MarshalJSON() ([]byte, error) {
-	type NoMethod GoogleBigtableAdminV2MemoryLayerMemoryConfig
-	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
 // GoogleBigtableAdminV2TypeAggregate: A value that combines incremental
@@ -11594,7 +11576,7 @@ type ProjectsInstancesTablesGenerateConsistencyTokenCall struct {
 // GenerateConsistencyToken: Generates a consistency token for a Table, which
 // can be used in CheckConsistency to check whether mutations to the table that
 // finished before this call started have been replicated. The tokens will be
-// available for 90 days.
+// available for 30 days.
 //
 //   - name: The unique name of the Table for which to create a consistency
 //     token. Values are of the form
@@ -12258,7 +12240,13 @@ func (r *ProjectsInstancesTablesService) Patch(name string, table *Table) *Proje
 }
 
 // IgnoreWarnings sets the optional parameter "ignoreWarnings": If true, ignore
-// safety checks when updating the table.
+// the following safety checks when updating the table: * Clearing
+// `row_key_schema` on the table, which might be a backward-incompatible
+// change. Otherwise, clearing an existing `row_key_schema` fails with an
+// `INVALID_ARGUMENT` error. * Enabling `tiered_storage_config` on an existing
+// table, which can increase read latency if appropriate time range filters are
+// missing. Otherwise, enabling tiered storage on an existing table fails with
+// a `FAILED_PRECONDITION` error.
 func (c *ProjectsInstancesTablesPatchCall) IgnoreWarnings(ignoreWarnings bool) *ProjectsInstancesTablesPatchCall {
 	c.urlParams_.Set("ignoreWarnings", fmt.Sprint(ignoreWarnings))
 	return c
@@ -12273,8 +12261,11 @@ func (c *ProjectsInstancesTablesPatchCall) IgnoreWarnings(ignoreWarnings bool) *
 // `change_stream_config.retention_period` * `deletion_protection` *
 // `automated_backup_policy` * `automated_backup_policy.retention_period` *
 // `automated_backup_policy.frequency` * `automated_backup_policy.locations` *
-// `row_key_schema` If `column_families` is set in `update_mask`, it will
-// return an UNIMPLEMENTED error.
+// `row_key_schema` * `tiered_storage_config` *
+// `tiered_storage_config.infrequent_access` *
+// `tiered_storage_config.infrequent_access.include_if_older_than` If
+// `column_families` is set in `update_mask`, it will return an UNIMPLEMENTED
+// error.
 func (c *ProjectsInstancesTablesPatchCall) UpdateMask(updateMask string) *ProjectsInstancesTablesPatchCall {
 	c.urlParams_.Set("updateMask", updateMask)
 	return c

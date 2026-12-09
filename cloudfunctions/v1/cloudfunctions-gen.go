@@ -461,8 +461,8 @@ type CloudFunction struct {
 	// worker pool. If the project id is not the same as the function, then the
 	// Cloud Functions Service Agent
 	// (`service-@gcf-admin-robot.iam.gserviceaccount.com`) must be granted the
-	// role Cloud Build Custom Workers Builder
-	// (`roles/cloudbuild.customworkers.builder`) in the project.
+	// role Cloud Build WorkerPool User (`roles/cloudbuild.workerPoolUser`) in the
+	// project.
 	BuildWorkerPool string `json:"buildWorkerPool,omitempty"`
 	// Description: User-provided description of a function.
 	Description string `json:"description,omitempty"`

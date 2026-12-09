@@ -895,6 +895,14 @@ func (s DataProvider) MarshalJSON() ([]byte, error) {
 // DcrExchangeConfig: Data Clean Room (DCR), used for privacy-safe and secured
 // data sharing.
 type DcrExchangeConfig struct {
+	// SecureDcrEnabled: Optional. If true, this DCR is a secure DCR: every listing
+	// in this DCR is hidden in the subscriber's linked dataset
+	// (`Listing.allow_only_metadata_sharing` is set to true and cannot be
+	// changed), so the shared tables and views can only be queried through
+	// approved query templates. If false, listings follow the regular DCR
+	// behavior. If not specified when the DCR is created, defaults to true. This
+	// field cannot be updated.
+	SecureDcrEnabled bool `json:"secureDcrEnabled,omitempty"`
 	// SingleLinkedDatasetPerCleanroom: Output only. If True, when subscribing to
 	// this DCR, it will create only one linked dataset containing all resources
 	// shared within the cleanroom. If False, when subscribing to this DCR, it will
@@ -909,16 +917,15 @@ type DcrExchangeConfig struct {
 	// This is not configurable, and by default, all new DCRs will have the
 	// restriction set to True.
 	SingleSelectedResourceSharingRestriction bool `json:"singleSelectedResourceSharingRestriction,omitempty"`
-	// ForceSendFields is a list of field names (e.g.
-	// "SingleLinkedDatasetPerCleanroom") to unconditionally include in API
-	// requests. By default, fields with empty or default values are omitted from
-	// API requests. See
+	// ForceSendFields is a list of field names (e.g. "SecureDcrEnabled") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "SingleLinkedDatasetPerCleanroom")
-	// to include in API requests with the JSON null value. By default, fields with
-	// empty values are omitted from API requests. See
+	// NullFields is a list of field names (e.g. "SecureDcrEnabled") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
 	NullFields []string `json:"-"`
 }

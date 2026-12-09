@@ -1282,10 +1282,7 @@ type Product struct {
 	// `accounts/{account}/products/{product}` where the last section `product`
 	// consists of: `content_language~feed_label~offer_id` example for product name
 	// is `accounts/123/products/en~US~sku123`. A legacy local product name would
-	// be `accounts/123/products/local~en~US~sku123`. Note: For calls to the v1beta
-	// version, the `product` section consists of:
-	// `channel~content_language~feed_label~offer_id`, for example:
-	// `accounts/123/products/online~en~US~sku123`.
+	// be `accounts/123/products/local~en~US~sku123`.
 	Name string `json:"name,omitempty"`
 	// OfferId: Output only. Your unique identifier for the product. This is the
 	// same for the product input and processed product. Leading and trailing
@@ -3951,9 +3948,7 @@ type AccountsProductsGetCall struct {
 //     **Encoded Format** for all product IDs to ensure correct parsing,
 //     especially those containing special characters. The presence of tilde
 //     (`~`) characters in the `{product}` segment is used to differentiate
-//     between the two formats. Note: For calls to the v1beta version, the plain
-//     format is `channel~content_language~feed_label~offer_id`, for example:
-//     `accounts/123/products/online~en~US~sku123`.
+//     between the two formats.
 func (r *AccountsProductsService) Get(nameid string) *AccountsProductsGetCall {
 	c := &AccountsProductsGetCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.nameid = nameid

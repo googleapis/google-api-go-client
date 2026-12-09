@@ -305,8 +305,9 @@ type AutomatedBackupPolicy struct {
 	// long. There is no upper bound on the window. If not set, it defaults to 1
 	// hour.
 	BackupWindow string `json:"backupWindow,omitempty"`
-	// Enabled: Whether automated automated backups are enabled. If not set,
-	// defaults to true.
+	// Enabled: Whether automated backups are enabled. Automated backups are
+	// disabled by default; if not set, defaults to false. Must be explicitly set
+	// to true to enable automated backups.
 	Enabled bool `json:"enabled,omitempty"`
 	// EncryptionConfig: Optional. The encryption config can be specified to
 	// encrypt the backups with a customer-managed encryption key (CMEK). When this
@@ -723,9 +724,11 @@ type Cluster struct {
 	// Annotations: Annotations to allow client tools to store small amount of
 	// arbitrary data. This is distinct from labels. https://google.aip.dev/128
 	Annotations map[string]string `json:"annotations,omitempty"`
-	// AutomatedBackupPolicy: The automated backup policy for this cluster. If no
-	// policy is provided then the default policy will be used. If backups are
-	// supported for the cluster, the default policy takes one backup a day, has a
+	// AutomatedBackupPolicy: The automated backup policy for this cluster.
+	// Automated backups are disabled by default and must be explicitly enabled by
+	// setting `enabled` to true. If no policy is provided then the default policy
+	// (with `enabled` set to false) will be used. When enabled with default
+	// settings on a supported cluster, the policy takes one backup a day, has a
 	// backup window of 1 hour, and retains backups for 14 days. For more
 	// information on the defaults, consult the documentation for the message type.
 	AutomatedBackupPolicy *AutomatedBackupPolicy `json:"automatedBackupPolicy,omitempty"`
@@ -2561,7 +2564,7 @@ type ObservabilityInstanceConfig struct {
 	// flag is turned "off" by default.
 	PreserveComments bool `json:"preserveComments,omitempty"`
 	// QueryPlansPerMinute: Number of query execution plans captured by Insights
-	// per minute for all queries combined. The default value is 200. Any integer
+	// per minute for all queries combined. The default value is 20. Any integer
 	// between 0 to 200 is considered valid.
 	QueryPlansPerMinute int64 `json:"queryPlansPerMinute,omitempty"`
 	// RecordApplicationTags: Record application tags for an instance. This flag is
@@ -5839,8 +5842,10 @@ func (s UserPassword) MarshalJSON() ([]byte, error) {
 // `start_times` field to have one element "22:00" and the `days_of_week` field
 // to have all seven days of the week.
 type WeeklySchedule struct {
-	// DaysOfWeek: The days of the week to perform a backup. If this field is left
-	// empty, the default of every day of the week is used.
+	// DaysOfWeek: The days of the week to perform a backup. At least one day of
+	// the week is required when automated backups are enabled and
+	// `weekly_schedule` is set. Every day of the week is used by default only when
+	// `weekly_schedule` is omitted.
 	//
 	// Possible values:
 	//   "DAY_OF_WEEK_UNSPECIFIED" - The day of the week is unspecified.
@@ -5853,8 +5858,10 @@ type WeeklySchedule struct {
 	//   "SUNDAY" - Sunday
 	DaysOfWeek []string `json:"daysOfWeek,omitempty"`
 	// StartTimes: The times during the day to start a backup. The start times are
-	// assumed to be in UTC and to be an exact hour (e.g., 04:00:00). If no start
-	// times are provided, a single fixed start time is chosen arbitrarily.
+	// assumed to be in UTC and to be an exact hour (e.g., 04:00:00). At least one
+	// start time is required when automated backups are enabled and
+	// `weekly_schedule` is set. An arbitrary start time is chosen only when
+	// `weekly_schedule` is omitted.
 	StartTimes []*GoogleTypeTimeOfDay `json:"startTimes,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "DaysOfWeek") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -6557,7 +6564,10 @@ type ProjectsLocationsBackupsListCall struct {
 
 // List: Lists Backups in a given project and location.
 //
-// - parent: Parent value for ListBackupsRequest.
+//   - parent: The name of the parent resource. For the required format, see the
+//     comment on the `Backup.name` field. Additionally, you can perform an
+//     aggregated list operation by specifying a value with the following format:
+//   - `projects/{project}/locations/-`.
 func (r *ProjectsLocationsBackupsService) List(parent string) *ProjectsLocationsBackupsListCall {
 	c := &ProjectsLocationsBackupsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.parent = parent

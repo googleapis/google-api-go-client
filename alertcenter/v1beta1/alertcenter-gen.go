@@ -460,6 +460,29 @@ func (s ActivityRule) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// AdminPasswordResetEvent: * Event occurred when password was reset for admin
+// in customer's account.
+type AdminPasswordResetEvent struct {
+	// UserEmail: email of person whose password was reset
+	UserEmail string `json:"userEmail,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "UserEmail") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "UserEmail") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AdminPasswordResetEvent) MarshalJSON() ([]byte, error) {
+	type NoMethod AdminPasswordResetEvent
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // Alert: An alert affecting a customer.
 type Alert struct {
 	// AlertId: Output only. The unique identifier for the alert.
@@ -2184,6 +2207,9 @@ func (s SSOProfileUpdatedEvent) MarshalJSON() ([]byte, error) {
 type SensitiveAdminAction struct {
 	// ActorEmail: Email of person who performed the action
 	ActorEmail string `json:"actorEmail,omitempty"`
+	// AdminPasswordResetEvent: Event occurred when password was reset for admin in
+	// customer's account
+	AdminPasswordResetEvent *AdminPasswordResetEvent `json:"adminPasswordResetEvent,omitempty"`
 	// EventTime: The time at which event occurred
 	EventTime string `json:"eventTime,omitempty"`
 	// PrimaryAdminChangedEvent: Event occurred when primary admin changed in

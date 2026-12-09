@@ -1496,7 +1496,7 @@ type Policy struct {
 	// Per-kubernetes-service-account admission rules. Service account spec format:
 	// `namespace:serviceaccount`. e.g. `test-ns:default`
 	KubernetesServiceAccountAdmissionRules map[string]AdmissionRule `json:"kubernetesServiceAccountAdmissionRules,omitempty"`
-	// Name: Output only. The resource name, in the format `projects/*/policy`.
+	// Name: Identifier. The resource name, in the format `projects/*/policy`.
 	// There is at most one policy per project.
 	Name string `json:"name,omitempty"`
 	// UpdateTime: Output only. Time when the policy was last updated.
@@ -2271,7 +2271,7 @@ type ProjectsUpdatePolicyCall struct {
 // Returns `NOT_FOUND` if the project does not exist, `INVALID_ARGUMENT` if the
 // request is malformed.
 //
-//   - name: Output only. The resource name, in the format `projects/*/policy`.
+//   - name: Identifier. The resource name, in the format `projects/*/policy`.
 //     There is at most one policy per project.
 func (r *ProjectsService) UpdatePolicy(name string, policy *Policy) *ProjectsUpdatePolicyCall {
 	c := &ProjectsUpdatePolicyCall{s: r.s, urlParams_: make(gensupport.URLParams)}

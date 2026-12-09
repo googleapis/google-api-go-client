@@ -1667,6 +1667,105 @@
               ]
             }
           }
+        },
+        "threads": {
+          "methods": {
+            "get": {
+              "description": "Gets details about a thread in a 1:1 App DM space. Supports the following types of [authentication](https://developers.google.com/workspace/chat/authenticate-authorize): - [App authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) with the authorization scope: - `https://www.googleapis.com/auth/chat.bot` Only supported in 1:1 App DM spaces. Calls in other space types or using user authentication will return an error.",
+              "flatPath": "v1/spaces/{spacesId}/threads/{threadsId}",
+              "httpMethod": "GET",
+              "id": "chat.spaces.threads.get",
+              "parameterOrder": [
+                "name"
+              ],
+              "parameters": {
+                "name": {
+                  "description": "Required. Resource name of the thread to retrieve. Format: `spaces/{space}/threads/{thread}`",
+                  "location": "path",
+                  "pattern": "^spaces/[^/]+/threads/[^/]+$",
+                  "required": true,
+                  "type": "string"
+                }
+              },
+              "path": "v1/{+name}",
+              "response": {
+                "$ref": "Thread"
+              },
+              "scopes": [
+                "https://www.googleapis.com/auth/chat.bot"
+              ]
+            },
+            "list": {
+              "description": "Lists threads in a 1:1 App DM space. Supports the following types of [authentication](https://developers.google.com/workspace/chat/authenticate-authorize): - [App authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) with the authorization scope: - `https://www.googleapis.com/auth/chat.bot` Only supported in 1:1 App DM spaces. Calls in other space types or using user authentication will return an error.",
+              "flatPath": "v1/spaces/{spacesId}/threads",
+              "httpMethod": "GET",
+              "id": "chat.spaces.threads.list",
+              "parameterOrder": [
+                "parent"
+              ],
+              "parameters": {
+                "pageSize": {
+                  "description": "Optional. The maximum number of threads to return. The service may return fewer than this value. If unspecified, at most 50 threads will be returned. The maximum value is 1000; values above 1000 will be coerced to 1000.",
+                  "format": "int32",
+                  "location": "query",
+                  "type": "integer"
+                },
+                "pageToken": {
+                  "description": "Optional. A page token received from a previous `ListThreads` call. Provide this to retrieve the subsequent page.",
+                  "location": "query",
+                  "type": "string"
+                },
+                "parent": {
+                  "description": "Required. The resource name of the space to list threads from. Format: `spaces/{space}`",
+                  "location": "path",
+                  "pattern": "^spaces/[^/]+$",
+                  "required": true,
+                  "type": "string"
+                }
+              },
+              "path": "v1/{+parent}/threads",
+              "response": {
+                "$ref": "ListThreadsResponse"
+              },
+              "scopes": [
+                "https://www.googleapis.com/auth/chat.bot"
+              ]
+            },
+            "patch": {
+              "description": "Updates a thread in a 1:1 App DM space. Supports the following types of [authentication](https://developers.google.com/workspace/chat/authenticate-authorize): - [App authentication](https://developers.google.com/workspace/chat/authenticate-authorize-chat-app) with the authorization scope: - `https://www.googleapis.com/auth/chat.bot` Only supported in 1:1 App DM spaces. Calls in other space types or using user authentication will return an error.",
+              "flatPath": "v1/spaces/{spacesId}/threads/{threadsId}",
+              "httpMethod": "PATCH",
+              "id": "chat.spaces.threads.patch",
+              "parameterOrder": [
+                "name"
+              ],
+              "parameters": {
+                "name": {
+                  "description": "Identifier. Resource name of the thread. Example: `spaces/{space}/threads/{thread}`",
+                  "location": "path",
+                  "pattern": "^spaces/[^/]+/threads/[^/]+$",
+                  "required": true,
+                  "type": "string"
+                },
+                "updateMask": {
+                  "description": "Required. The list of fields to update. Specifying `*` or `thread_metadata` replaces all `thread_metadata` fields, so the request must include both `title` and `icon`. To update a single field, specify `thread_metadata.title` or `thread_metadata.icon`. Currently supported field paths: - `thread_metadata` - `thread_metadata.title` - `thread_metadata.icon`",
+                  "format": "google-fieldmask",
+                  "location": "query",
+                  "type": "string"
+                }
+              },
+              "path": "v1/{+name}",
+              "request": {
+                "$ref": "Thread"
+              },
+              "response": {
+                "$ref": "Thread"
+              },
+              "scopes": [
+                "https://www.googleapis.com/auth/chat.bot"
+              ]
+            }
+          }
         }
       }
     },
@@ -2248,7 +2347,7 @@
       }
     }
   },
-  "revision": "20261201",
+  "revision": "20261203",
   "rootUrl": "https://chat.googleapis.com/",
   "schemas": {
     "AccessPermissionSetting": {
@@ -4996,6 +5095,21 @@
       },
       "type": "object"
     },
+    "GoogleChatV1Icon": {
+      "description": "An icon displayed in a prompt or thread.",
+      "id": "GoogleChatV1Icon",
+      "properties": {
+        "altText": {
+          "description": "Optional. The alternative text of this icon that's used for accessibility.",
+          "type": "string"
+        },
+        "materialIcon": {
+          "$ref": "GoogleAppsCardV1MaterialIcon",
+          "description": "Displays one of the [Google Material Icons](https://fonts.google.com/icons). For example, to display a [checkbox icon](https://fonts.google.com/icons?selected=Material%20Symbols%20Outlined%3Acheck_box%3AFILL%400%3Bwght%40400%3BGRAD%400%3Bopsz%4048), use ``` \"material_icon\": { \"name\": \"check_box\" } ```"
+        }
+      },
+      "type": "object"
+    },
     "GoogleChatV1Section": {
       "description": "Represents a [section](https://support.google.com/chat/answer/16059854) in Google Chat. Sections help users organize their spaces. There are two types of sections: 1. **System Sections:** These are predefined sections managed by Google Chat. Their resource names are fixed, and they cannot be created, deleted, or have their `display_name` modified. Examples include: * `users/{user}/sections/default-direct-messages` * `users/{user}/sections/default-spaces` * `users/{user}/sections/default-apps` 2. **Custom Sections:** These are sections created and managed by the user. Creating a custom section using `CreateSection` **requires** a `display_name`. Custom sections can be updated using `UpdateSection` and deleted using `DeleteSection`.",
       "id": "GoogleChatV1Section",
@@ -5453,6 +5567,24 @@
           "description": "List of spaces in the requested (or first) page. Note: The `permissionSettings` field is not returned in the Space object for list requests.",
           "items": {
             "$ref": "Space"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ListThreadsResponse": {
+      "description": "Response message for ListThreads.",
+      "id": "ListThreadsResponse",
+      "properties": {
+        "nextPageToken": {
+          "description": "A token that can be sent as `pageToken` to retrieve the next page of results. If empty, there are no subsequent pages.",
+          "type": "string"
+        },
+        "threads": {
+          "description": "List of threads. Ordered in reverse chronological order based on the thread creation timestamp.",
+          "items": {
+            "$ref": "Thread"
           },
           "type": "array"
         }
@@ -6723,6 +6855,27 @@
           ],
           "type": "string"
         },
+        "sessionEnableTime": {
+          "description": "Output only. Timestamp at which the space's session support status becomes supported. Unset if the space does not have session support enabled.",
+          "format": "google-datetime",
+          "readOnly": true,
+          "type": "string"
+        },
+        "sessionState": {
+          "description": "Output only. Session state of the space.",
+          "enum": [
+            "SPACE_SESSION_STATE_UNSPECIFIED",
+            "NOT_SUPPORTED",
+            "THREAD"
+          ],
+          "enumDescriptions": [
+            "Unspecified. Don't use.",
+            "Space does not have session support.",
+            "Space supports session based on threads."
+          ],
+          "readOnly": true,
+          "type": "string"
+        },
         "singleUserBotDm": {
           "description": "Optional. Whether the space is a DM between a Chat app and a single human.",
           "type": "boolean"
@@ -7086,6 +7239,25 @@
         },
         "threadKey": {
           "description": "Optional. Input for creating or updating a thread. Otherwise, output only. ID for the thread. Supports up to 4000 characters. This ID is unique to the Chat app that sets it. For example, if multiple Chat apps create a message using the same thread key, the messages are posted in different threads. To reply in a thread created by a person or another Chat app, specify the thread `name` field instead.",
+          "type": "string"
+        },
+        "threadMetadata": {
+          "$ref": "ThreadMetadata",
+          "description": "Optional. Thread metadata for rendering and managing this thread as a session. For details, see [Organize conversations into sessions](https://developers.google.com/workspace/chat/sessions)."
+        }
+      },
+      "type": "object"
+    },
+    "ThreadMetadata": {
+      "description": "Thread metadata used to render and manage a session in Google Chat. Only applicable to agentic features enabled apps.",
+      "id": "ThreadMetadata",
+      "properties": {
+        "icon": {
+          "$ref": "GoogleChatV1Icon",
+          "description": "Optional. Icon of the thread. An icon displayed next to the session title. Only material icons are supported. If not specified, it defaults to the [Notes](https://fonts.google.com/icons?selected=Material+Symbols+Outlined:notes) Material Icon."
+        },
+        "title": {
+          "description": "Optional. Title of the thread. A title describing the session's topic. The maximum length is 1024 characters. If not specified, it defaults to the first message in the session.",
           "type": "string"
         }
       },

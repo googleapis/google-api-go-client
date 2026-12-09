@@ -9902,7 +9902,7 @@
       }
     }
   },
-  "revision": "20261202",
+  "revision": "20261206",
   "rootUrl": "https://discoveryengine.googleapis.com/",
   "schemas": {
     "A2aV1APIKeySecurityScheme": {
@@ -15005,7 +15005,7 @@
       "type": "object"
     },
     "GoogleCloudDiscoveryengineV1ControlOnewaySynonymsAction": {
-      "description": "Creates a one-way mapping of terms in search query to synonyms. The specified synonyms will act as synonyms for each of the specified search terms. The search terms will not act as synonyms for each other. Example: Query with \"shoes\" will also be considered as query with \"running shoes\", but query with \"running shoes\" will not be considered as query with \"shoes\".",
+      "description": "Creates a one-way mapping of terms in search query to synonyms. The specified synonyms will act as synonyms for each of the specified search terms. The search terms will not act as synonyms for each other. Example: With term \"sandals\" and synonyms \"flip-flops\" and \"slides\", a query with \"sandals\" will also be considered as a query with \"flip-flops\" and \"slides\", but a query with \"flip-flops\" will not be considered as a query with \"sandals\" or \"slides\".",
       "id": "GoogleCloudDiscoveryengineV1ControlOnewaySynonymsAction",
       "properties": {
         "synonyms": {
@@ -23975,6 +23975,14 @@
           },
           "readOnly": true,
           "type": "array"
+        },
+        "virtualModels": {
+          "description": "Output only. Virtual models available in the selector, in display order. Kept separate from `resolved_models` for backward compatibility with clients that only send concrete model ids. Populated only on Sobi surfaces when a virtual model entry is offered and resolves to a concrete `model_id` present in `resolved_models`.",
+          "items": {
+            "$ref": "GoogleCloudDiscoveryengineV1WidgetConfigUiSettingsModelConfigInfoVirtualModel"
+          },
+          "readOnly": true,
+          "type": "array"
         }
       },
       "type": "object"
@@ -24057,6 +24065,33 @@
           },
           "readOnly": true,
           "type": "array"
+        },
+        "sensitivePromptLogging": {
+          "description": "Output only. Whether this model's prompts and responses may be logged for abuse monitoring.",
+          "readOnly": true,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "GoogleCloudDiscoveryengineV1WidgetConfigUiSettingsModelConfigInfoVirtualModel": {
+      "description": "A virtual model entry whose concrete backing model is resolved server-side. Kept separate from `resolved_models` so clients that do not recognize virtual entries only see concrete models.",
+      "id": "GoogleCloudDiscoveryengineV1WidgetConfigUiSettingsModelConfigInfoVirtualModel",
+      "properties": {
+        "model": {
+          "$ref": "GoogleCloudDiscoveryengineV1WidgetConfigUiSettingsModelConfigInfoResolvedModel",
+          "description": "Output only. Display metadata and virtual identifier of the model (e.g. `gemini-flash-next`, `gemini-pro-next`).",
+          "readOnly": true
+        },
+        "sobiModelSelectionMode": {
+          "description": "Output only. The `ModelSelectionMode` enum value name to pass on Sobi Task API requests when this virtual entry is selected (e.g. `GEMINI_FLASH_NEXT`, `GEMINI_PRO_NEXT`). Valid values are the enum value names of `TaskSpec.ModelConfig.ModelSelectionMode` in the Sobi TaskService API . Clients should ignore virtual models whose `sobi_model_selection_mode` is unrecognized.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "targetModelId": {
+          "description": "Output only. The concrete `model_id` from `resolved_models` that the client sends as the task's model when this virtual entry is selected.",
+          "readOnly": true,
+          "type": "string"
         }
       },
       "type": "object"
@@ -26658,7 +26693,7 @@
       "type": "object"
     },
     "GoogleCloudDiscoveryengineV1alphaControlOnewaySynonymsAction": {
-      "description": "Creates a one-way mapping of terms in search query to synonyms. The specified synonyms will act as synonyms for each of the specified search terms. The search terms will not act as synonyms for each other. Example: Query with \"shoes\" will also be considered as query with \"running shoes\", but query with \"running shoes\" will not be considered as query with \"shoes\".",
+      "description": "Creates a one-way mapping of terms in search query to synonyms. The specified synonyms will act as synonyms for each of the specified search terms. The search terms will not act as synonyms for each other. Example: With term \"sandals\" and synonyms \"flip-flops\" and \"slides\", a query with \"sandals\" will also be considered as a query with \"flip-flops\" and \"slides\", but a query with \"flip-flops\" will not be considered as a query with \"sandals\" or \"slides\".",
       "id": "GoogleCloudDiscoveryengineV1alphaControlOnewaySynonymsAction",
       "properties": {
         "synonyms": {
@@ -28335,6 +28370,13 @@
         },
         "dataStoreIds": {
           "description": "Optional. The data stores associated with this engine. For SOLUTION_TYPE_SEARCH and SOLUTION_TYPE_RECOMMENDATION type of engines, they can only associate with at most one data store. If solution_type is SOLUTION_TYPE_CHAT, multiple DataStores in the same Collection can be associated here. Note that when used in CreateEngineRequest, one DataStore id must be provided as the system will use it for necessary initializations.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dataStores": {
+          "description": "Optional. Fully qualified resource names of associated data stores. Data stores may be in different collections, but must be in the same project and location as the engine. Supported for SOLUTION_TYPE_SEARCH, SOLUTION_TYPE_AI_MODE, and SOLUTION_TYPE_GENERATIVE_CHAT engines. SOLUTION_TYPE_CHAT and SOLUTION_TYPE_RECOMMENDATION do not support `data_stores`; use data_store_ids instead. Format: `projects/{project_number}/locations/{location}/collections/{collection}/dataStores/{data_store}` A numeric `{project_number}` and the full collection-qualified resource name are required; project IDs and collection-less `DataStore` names are rejected. Note this field is a superset of data_store_ids. If both `data_stores` and `data_store_ids` are set, they are merged and deduplicated, and data stores in `default_collection` are also returned in `data_store_ids`.",
           "items": {
             "type": "string"
           },
@@ -33375,7 +33417,7 @@
       "type": "object"
     },
     "GoogleCloudDiscoveryengineV1betaControlOnewaySynonymsAction": {
-      "description": "Creates a one-way mapping of terms in search query to synonyms. The specified synonyms will act as synonyms for each of the specified search terms. The search terms will not act as synonyms for each other. Example: Query with \"shoes\" will also be considered as query with \"running shoes\", but query with \"running shoes\" will not be considered as query with \"shoes\".",
+      "description": "Creates a one-way mapping of terms in search query to synonyms. The specified synonyms will act as synonyms for each of the specified search terms. The search terms will not act as synonyms for each other. Example: With term \"sandals\" and synonyms \"flip-flops\" and \"slides\", a query with \"sandals\" will also be considered as a query with \"flip-flops\" and \"slides\", but a query with \"flip-flops\" will not be considered as a query with \"sandals\" or \"slides\".",
       "id": "GoogleCloudDiscoveryengineV1betaControlOnewaySynonymsAction",
       "properties": {
         "synonyms": {

@@ -464,8 +464,8 @@ type BuildConfig struct {
 	// worker pool is defined and {workerPool} is the short name of the worker
 	// pool. If the project id is not the same as the function, then the Cloud
 	// Functions Service Agent (service-@gcf-admin-robot.iam.gserviceaccount.com)
-	// must be granted the role Cloud Build Custom Workers Builder
-	// (roles/cloudbuild.customworkers.builder) in the project.
+	// must be granted the role Cloud Build WorkerPool User
+	// (roles/cloudbuild.workerPoolUser) in the project.
 	WorkerPool string `json:"workerPool,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AutomaticUpdatePolicy") to
 	// unconditionally include in API requests. By default, fields with empty or

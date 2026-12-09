@@ -9645,7 +9645,7 @@
       }
     }
   },
-  "revision": "20261202",
+  "revision": "20261206",
   "rootUrl": "https://discoveryengine.googleapis.com/",
   "schemas": {
     "ApiservingMcpMcpToolVisibility": {
@@ -11044,7 +11044,7 @@
       "type": "object"
     },
     "GoogleCloudDiscoveryengineV1ControlOnewaySynonymsAction": {
-      "description": "Creates a one-way mapping of terms in search query to synonyms. The specified synonyms will act as synonyms for each of the specified search terms. The search terms will not act as synonyms for each other. Example: Query with \"shoes\" will also be considered as query with \"running shoes\", but query with \"running shoes\" will not be considered as query with \"shoes\".",
+      "description": "Creates a one-way mapping of terms in search query to synonyms. The specified synonyms will act as synonyms for each of the specified search terms. The search terms will not act as synonyms for each other. Example: With term \"sandals\" and synonyms \"flip-flops\" and \"slides\", a query with \"sandals\" will also be considered as a query with \"flip-flops\" and \"slides\", but a query with \"flip-flops\" will not be considered as a query with \"sandals\" or \"slides\".",
       "id": "GoogleCloudDiscoveryengineV1ControlOnewaySynonymsAction",
       "properties": {
         "synonyms": {
@@ -17470,7 +17470,7 @@
       "type": "object"
     },
     "GoogleCloudDiscoveryengineV1alphaControlOnewaySynonymsAction": {
-      "description": "Creates a one-way mapping of terms in search query to synonyms. The specified synonyms will act as synonyms for each of the specified search terms. The search terms will not act as synonyms for each other. Example: Query with \"shoes\" will also be considered as query with \"running shoes\", but query with \"running shoes\" will not be considered as query with \"shoes\".",
+      "description": "Creates a one-way mapping of terms in search query to synonyms. The specified synonyms will act as synonyms for each of the specified search terms. The search terms will not act as synonyms for each other. Example: With term \"sandals\" and synonyms \"flip-flops\" and \"slides\", a query with \"sandals\" will also be considered as a query with \"flip-flops\" and \"slides\", but a query with \"flip-flops\" will not be considered as a query with \"sandals\" or \"slides\".",
       "id": "GoogleCloudDiscoveryengineV1alphaControlOnewaySynonymsAction",
       "properties": {
         "synonyms": {
@@ -19147,6 +19147,13 @@
         },
         "dataStoreIds": {
           "description": "Optional. The data stores associated with this engine. For SOLUTION_TYPE_SEARCH and SOLUTION_TYPE_RECOMMENDATION type of engines, they can only associate with at most one data store. If solution_type is SOLUTION_TYPE_CHAT, multiple DataStores in the same Collection can be associated here. Note that when used in CreateEngineRequest, one DataStore id must be provided as the system will use it for necessary initializations.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "dataStores": {
+          "description": "Optional. Fully qualified resource names of associated data stores. Data stores may be in different collections, but must be in the same project and location as the engine. Supported for SOLUTION_TYPE_SEARCH, SOLUTION_TYPE_AI_MODE, and SOLUTION_TYPE_GENERATIVE_CHAT engines. SOLUTION_TYPE_CHAT and SOLUTION_TYPE_RECOMMENDATION do not support `data_stores`; use data_store_ids instead. Format: `projects/{project_number}/locations/{location}/collections/{collection}/dataStores/{data_store}` A numeric `{project_number}` and the full collection-qualified resource name are required; project IDs and collection-less `DataStore` names are rejected. Note this field is a superset of data_store_ids. If both `data_stores` and `data_store_ids` are set, they are merged and deduplicated, and data stores in `default_collection` are also returned in `data_store_ids`.",
           "items": {
             "type": "string"
           },
@@ -27307,7 +27314,7 @@
       "type": "object"
     },
     "GoogleCloudDiscoveryengineV1betaControlOnewaySynonymsAction": {
-      "description": "Creates a one-way mapping of terms in search query to synonyms. The specified synonyms will act as synonyms for each of the specified search terms. The search terms will not act as synonyms for each other. Example: Query with \"shoes\" will also be considered as query with \"running shoes\", but query with \"running shoes\" will not be considered as query with \"shoes\".",
+      "description": "Creates a one-way mapping of terms in search query to synonyms. The specified synonyms will act as synonyms for each of the specified search terms. The search terms will not act as synonyms for each other. Example: With term \"sandals\" and synonyms \"flip-flops\" and \"slides\", a query with \"sandals\" will also be considered as a query with \"flip-flops\" and \"slides\", but a query with \"flip-flops\" will not be considered as a query with \"sandals\" or \"slides\".",
       "id": "GoogleCloudDiscoveryengineV1betaControlOnewaySynonymsAction",
       "properties": {
         "synonyms": {

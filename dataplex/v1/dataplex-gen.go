@@ -1727,8 +1727,8 @@ func (s GoogleCloudDataplexV1BatchChangeMetadataRequestDescription) MarshalJSON(
 type GoogleCloudDataplexV1BatchChangeMetadataRequestDescriptionJob struct {
 	// Name: Optional. The name of the job that created the batch change. For
 	// example:
-	// projects/{project_number}/locations/{location_id}/enrichmentTasks/{enrichment
-	// _task_id}/runs/{enrichment_run_id}
+	// projects/{project_number}/locations/{location_id}/agentTasks/{agent_task_id}/
+	// runs/{agent_run_id}
 	Name string `json:"name,omitempty"`
 	// RunTime: Optional. The start time of the job run that created the batch
 	// change.
@@ -6741,6 +6741,200 @@ func (s GoogleCloudDataplexV1EntryLinkEvent) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudDataplexV1EntryLinkType: Entry Link Type is a template for
+// creating Entry Links.
+type GoogleCloudDataplexV1EntryLinkType struct {
+	// Authorization: Optional. Immutable. Authorization defined for this type.
+	Authorization *GoogleCloudDataplexV1EntryLinkTypeAuthorization `json:"authorization,omitempty"`
+	// CreateTime: Output only. The time when the EntryLinkType was created.
+	CreateTime string `json:"createTime,omitempty"`
+	// Description: Optional. Description of the EntryLinkType.
+	Description string `json:"description,omitempty"`
+	// Directed: Defines the configuration of a directional EntryLinkType.
+	Directed *GoogleCloudDataplexV1EntryLinkTypeDirectedConfig `json:"directed,omitempty"`
+	// DisplayName: Optional. The display name of the EntryLinkType.
+	DisplayName string `json:"displayName,omitempty"`
+	// Etag: This checksum is computed by the service, and might be sent on update
+	// and delete requests to ensure the client has an up-to-date value before
+	// proceeding.
+	Etag string `json:"etag,omitempty"`
+	// Labels: Optional. User-defined labels for the EntryLinkType.
+	Labels map[string]string `json:"labels,omitempty"`
+	// Name: Output only. Immutable. Identifier. The relative resource name of
+	// EntryLinkType, of the form:
+	// projects/{project_number}/locations/{location_id}/entryLinkTypes/{entry_link_
+	// type}.
+	Name string `json:"name,omitempty"`
+	// RequiredAspects: List of AspectInfo containing the resource names of Aspect
+	// Types that are considered required for entry links of this type. Currently,
+	// only a single Dataplex-owned Aspect Type is allowed.
+	RequiredAspects []*GoogleCloudDataplexV1EntryLinkTypeAspectInfo `json:"requiredAspects,omitempty"`
+	// Uid: Output only. System generated globally unique ID for the EntryLinkType.
+	// This ID will be different if the EntryLinkType is deleted and re-created
+	// with the same name.
+	Uid string `json:"uid,omitempty"`
+	// Undirected: Defines the configuration of a non-directional EntryLinkType.
+	Undirected *GoogleCloudDataplexV1EntryLinkTypeUndirectedConfig `json:"undirected,omitempty"`
+	// UpdateTime: Output only. The time when the EntryLinkType was last updated.
+	UpdateTime string `json:"updateTime,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "Authorization") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Authorization") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1EntryLinkType) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1EntryLinkType
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudDataplexV1EntryLinkTypeAspectInfo: Defines the information about
+// an aspect that is required for the entry link type.
+type GoogleCloudDataplexV1EntryLinkTypeAspectInfo struct {
+	// Type: Required. Resource name of the aspect type that is required for the
+	// entry link type.
+	Type string `json:"type,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Type") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Type") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1EntryLinkTypeAspectInfo) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1EntryLinkTypeAspectInfo
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudDataplexV1EntryLinkTypeAuthorization: Authorization for an
+// EntryLinkType.
+type GoogleCloudDataplexV1EntryLinkTypeAuthorization struct {
+	// AlternateUsePermission: Optional. Immutable. The IAM permission grantable on
+	// the EntryGroup to allow access to instantiate EntryLinks of Knowledge
+	// Catalog owned EntryLinkTypes, only settable for Knowledge Catalog owned
+	// Types.
+	AlternateUsePermission string `json:"alternateUsePermission,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AlternateUsePermission") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AlternateUsePermission") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1EntryLinkTypeAuthorization) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1EntryLinkTypeAuthorization
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudDataplexV1EntryLinkTypeDirectedConfig: Defines the configuration
+// of a directional EntryLinkType.
+type GoogleCloudDataplexV1EntryLinkTypeDirectedConfig struct {
+	// Source: Required. Entry configuration for the source entry.
+	Source *GoogleCloudDataplexV1EntryLinkTypeEntryConfig `json:"source,omitempty"`
+	// Target: Required. Entry configuration for the target entry.
+	Target *GoogleCloudDataplexV1EntryLinkTypeEntryConfig `json:"target,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Source") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Source") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1EntryLinkTypeDirectedConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1EntryLinkTypeDirectedConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudDataplexV1EntryLinkTypeEntryConfig: Defines the type of entries
+// that are allowed to be referenced in the entry links.
+type GoogleCloudDataplexV1EntryLinkTypeEntryConfig struct {
+	// AllowAllTypes: Optional. If true, all Entry Types are allowed. Explicitly
+	// setting this to false is not supported.
+	AllowAllTypes bool `json:"allowAllTypes,omitempty"`
+	// AllowedTypes: Optional. List of allowed Entry Types.
+	AllowedTypes *GoogleCloudDataplexV1EntryLinkTypeEntryConfigEntryTypeList `json:"allowedTypes,omitempty"`
+	// DisableAuthorizedRetrieval: Optional. Immutable. If set to true, source
+	// system read permission check is skipped on the underlying source system
+	// resource represented by the Entry when looking up EntryLinks.
+	DisableAuthorizedRetrieval bool `json:"disableAuthorizedRetrieval,omitempty"`
+	// DisablePermissionCheck: Optional. Immutable. If set to true, IAM permission
+	// validation on the authorizing target is bypassed when creating an EntryLink.
+	DisablePermissionCheck bool `json:"disablePermissionCheck,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AllowAllTypes") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AllowAllTypes") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1EntryLinkTypeEntryConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1EntryLinkTypeEntryConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudDataplexV1EntryLinkTypeEntryConfigEntryTypeList: List of Entry
+// Types.
+type GoogleCloudDataplexV1EntryLinkTypeEntryConfigEntryTypeList struct {
+	// Names: Optional. The list of Entry Types. Must be non-empty on create, with
+	// a maximum of 100 elements. Each referenced EntryType must be in global or in
+	// the same location as the EntryLinkType. Updates are additive-only (existing
+	// EntryTypes cannot be removed). The EntryTypes must be specified in the
+	// format:
+	// "projects/{project_id_or_number}/locations/{location_id}/entryTypes/{entry_ty
+	// pe_id}".
+	Names []string `json:"names,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Names") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Names") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1EntryLinkTypeEntryConfigEntryTypeList) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1EntryLinkTypeEntryConfigEntryTypeList
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // GoogleCloudDataplexV1EntryLinkTypeEvent: Payload associated with
 // EntryLinkType related log events.
 type GoogleCloudDataplexV1EntryLinkTypeEvent struct {
@@ -6771,6 +6965,29 @@ type GoogleCloudDataplexV1EntryLinkTypeEvent struct {
 
 func (s GoogleCloudDataplexV1EntryLinkTypeEvent) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudDataplexV1EntryLinkTypeEvent
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudDataplexV1EntryLinkTypeUndirectedConfig: Defines the
+// configuration of a non-directional EntryLinkType.
+type GoogleCloudDataplexV1EntryLinkTypeUndirectedConfig struct {
+	// Entries: Required. Entry configuration for the referenced entries.
+	Entries *GoogleCloudDataplexV1EntryLinkTypeEntryConfig `json:"entries,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Entries") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Entries") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1EntryLinkTypeUndirectedConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1EntryLinkTypeUndirectedConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -8025,6 +8242,67 @@ type GoogleCloudDataplexV1ListEntryGroupsResponse struct {
 
 func (s GoogleCloudDataplexV1ListEntryGroupsResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudDataplexV1ListEntryGroupsResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudDataplexV1ListEntryLinkTypesResponse: List EntryLinkTypes
+// response.
+type GoogleCloudDataplexV1ListEntryLinkTypesResponse struct {
+	// EntryLinkTypes: EntryLinkTypes under the given parent location.
+	EntryLinkTypes []*GoogleCloudDataplexV1EntryLinkType `json:"entryLinkTypes,omitempty"`
+	// NextPageToken: Token to retrieve the next page of results, or empty if there
+	// are no more results in the list.
+	NextPageToken string `json:"nextPageToken,omitempty"`
+	// UnreachableLocations: Unordered list. Locations that the service couldn't
+	// reach.
+	UnreachableLocations []string `json:"unreachableLocations,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "EntryLinkTypes") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "EntryLinkTypes") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1ListEntryLinkTypesResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1ListEntryLinkTypesResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudDataplexV1ListEntryLinksResponse: Response message for
+// ListEntryLinks.
+type GoogleCloudDataplexV1ListEntryLinksResponse struct {
+	// EntryLinks: List of entry links under the specified parent.
+	EntryLinks []*GoogleCloudDataplexV1EntryLink `json:"entryLinks,omitempty"`
+	// NextPageToken: Token to retrieve the next page of results, or empty if there
+	// are no more results in the list.
+	NextPageToken string `json:"nextPageToken,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "EntryLinks") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "EntryLinks") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1ListEntryLinksResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1ListEntryLinksResponse
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -13094,7 +13372,12 @@ type ProjectsLocationsLookupContextCall struct {
 	header_                                   http.Header
 }
 
-// LookupContext: Looks up LLM Context for the specified resources.
+// LookupContext: Looks up LLM Context for the specified resources.Note: For
+// each resource, LookupContext retrieves up to 5 linked Business Glossary
+// terms (definition entry links) and includes up to 25 top-level schema fields
+// by default (when all_schema_fields is false, subject to context_budget). On
+// wide tables with many column-level glossary terms, some linked terms may not
+// be returned.
 //
 //   - name: The project to which the request should be attributed in the
 //     following form: projects/{project}/locations/{location}.
@@ -24377,6 +24660,172 @@ func (c *ProjectsLocationsEntryGroupsEntryLinksGetCall) Do(opts ...googleapi.Cal
 	return ret, nil
 }
 
+type ProjectsLocationsEntryGroupsEntryLinksListCall struct {
+	s            *Service
+	parent       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// List: Lists Entry Links within an Entry Group.
+//
+//   - parent: The resource name of the EntryGroup, of the form:
+//     projects/{project_number}/locations/{location_id}/entryGroups/{entry_group_
+//     id}.
+func (r *ProjectsLocationsEntryGroupsEntryLinksService) List(parent string) *ProjectsLocationsEntryGroupsEntryLinksListCall {
+	c := &ProjectsLocationsEntryGroupsEntryLinksListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	return c
+}
+
+// Filter sets the optional parameter "filter": A filter on the entry links to
+// return. Filters are case-sensitive. You can filter the request by the
+// following fields: entry_link_type: Filters all the entry links of the
+// specified entry link type. entry_references.name: Filters all the entry
+// links that have the specified entry as a reference.Example filter
+// expressions:
+// entry_link_type="projects/{project_number}/locations/{location_id}/entryLinkT
+// ypes/{entry_link_type}"
+// entry_references.name="projects/{project_number}/locations/{location_id}/entr
+// yGroups/{entry_group_id}/entries/{entry_id}"Note that filter supports only
+// project number in the filter expression. Project ID is not supported.
+func (c *ProjectsLocationsEntryGroupsEntryLinksListCall) Filter(filter string) *ProjectsLocationsEntryGroupsEntryLinksListCall {
+	c.urlParams_.Set("filter", filter)
+	return c
+}
+
+// PageSize sets the optional parameter "pageSize": Maximum number of
+// EntryLinks to return. The service may return fewer than this value. If
+// unspecified, at most 10 EntryLinks will be returned. The maximum value is
+// 1000; values above 1000 will be coerced to 1000.
+func (c *ProjectsLocationsEntryGroupsEntryLinksListCall) PageSize(pageSize int64) *ProjectsLocationsEntryGroupsEntryLinksListCall {
+	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
+	return c
+}
+
+// PageToken sets the optional parameter "pageToken": Page token received from
+// a previous ListEntryLinks call. Provide this to retrieve the subsequent
+// page.
+func (c *ProjectsLocationsEntryGroupsEntryLinksListCall) PageToken(pageToken string) *ProjectsLocationsEntryGroupsEntryLinksListCall {
+	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsEntryGroupsEntryLinksListCall) Fields(s ...googleapi.Field) *ProjectsLocationsEntryGroupsEntryLinksListCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsEntryGroupsEntryLinksListCall) IfNoneMatch(entityTag string) *ProjectsLocationsEntryGroupsEntryLinksListCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsEntryGroupsEntryLinksListCall) Context(ctx context.Context) *ProjectsLocationsEntryGroupsEntryLinksListCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsEntryGroupsEntryLinksListCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsEntryGroupsEntryLinksListCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+parent}/entryLinks")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryGroups.entryLinks.list", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "dataplex.projects.locations.entryGroups.entryLinks.list" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleCloudDataplexV1ListEntryLinksResponse.ServerResponse.Header or (if a
+// response was returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsEntryGroupsEntryLinksListCall) Do(opts ...googleapi.CallOption) (*GoogleCloudDataplexV1ListEntryLinksResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleCloudDataplexV1ListEntryLinksResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryGroups.entryLinks.list", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+// Pages invokes f for each page of results.
+// A non-nil error returned from f will halt the iteration.
+// The provided context supersedes any context provided to the Context method.
+func (c *ProjectsLocationsEntryGroupsEntryLinksListCall) Pages(ctx context.Context, f func(*GoogleCloudDataplexV1ListEntryLinksResponse) error) error {
+	c.ctx_ = ctx
+	defer c.PageToken(c.urlParams_.Get("pageToken"))
+	for {
+		x, err := c.Do()
+		if err != nil {
+			return err
+		}
+		if err := f(x); err != nil {
+			return err
+		}
+		if x.NextPageToken == "" {
+			return nil
+		}
+		c.PageToken(x.NextPageToken)
+	}
+}
+
 type ProjectsLocationsEntryGroupsEntryLinksPatchCall struct {
 	s                              *Service
 	name                           string
@@ -24499,6 +24948,349 @@ func (c *ProjectsLocationsEntryGroupsEntryLinksPatchCall) Do(opts ...googleapi.C
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryGroups.entryLinks.patch", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsEntryLinkTypesCreateCall struct {
+	s                                  *Service
+	parent                             string
+	googleclouddataplexv1entrylinktype *GoogleCloudDataplexV1EntryLinkType
+	urlParams_                         gensupport.URLParams
+	ctx_                               context.Context
+	header_                            http.Header
+}
+
+// Create: Creates an EntryLinkType
+//
+//   - parent: The resource name of the parent Location, of the form:
+//     projects/{project_number}/locations/{location_id} where location_id refers
+//     to a Google Cloud region.
+func (r *ProjectsLocationsEntryLinkTypesService) Create(parent string, googleclouddataplexv1entrylinktype *GoogleCloudDataplexV1EntryLinkType) *ProjectsLocationsEntryLinkTypesCreateCall {
+	c := &ProjectsLocationsEntryLinkTypesCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.googleclouddataplexv1entrylinktype = googleclouddataplexv1entrylinktype
+	return c
+}
+
+// EntryLinkTypeId sets the optional parameter "entryLinkTypeId": Required.
+// EntryLinkType identifier. * Must contain only lowercase letters, numbers and
+// hyphens. * Must start with a letter. * Must be between 1-63 characters. *
+// Must end with a number or a letter. * Must be unique within the Project.
+func (c *ProjectsLocationsEntryLinkTypesCreateCall) EntryLinkTypeId(entryLinkTypeId string) *ProjectsLocationsEntryLinkTypesCreateCall {
+	c.urlParams_.Set("entryLinkTypeId", entryLinkTypeId)
+	return c
+}
+
+// ValidateOnly sets the optional parameter "validateOnly": The service
+// validates the request without performing any mutations. The default is
+// false.
+func (c *ProjectsLocationsEntryLinkTypesCreateCall) ValidateOnly(validateOnly bool) *ProjectsLocationsEntryLinkTypesCreateCall {
+	c.urlParams_.Set("validateOnly", fmt.Sprint(validateOnly))
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsEntryLinkTypesCreateCall) Fields(s ...googleapi.Field) *ProjectsLocationsEntryLinkTypesCreateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsEntryLinkTypesCreateCall) Context(ctx context.Context) *ProjectsLocationsEntryLinkTypesCreateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsEntryLinkTypesCreateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsEntryLinkTypesCreateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.googleclouddataplexv1entrylinktype)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+parent}/entryLinkTypes")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryLinkTypes.create", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "dataplex.projects.locations.entryLinkTypes.create" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleLongrunningOperation.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsEntryLinkTypesCreateCall) Do(opts ...googleapi.CallOption) (*GoogleLongrunningOperation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleLongrunningOperation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryLinkTypes.create", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsEntryLinkTypesDeleteCall struct {
+	s          *Service
+	name       string
+	urlParams_ gensupport.URLParams
+	ctx_       context.Context
+	header_    http.Header
+}
+
+// Delete: Deletes an EntryLinkType resource.
+//
+//   - name: The resource name of the EntryLinkType:
+//     projects/{project_number}/locations/{location_id}/entryLinkTypes/{entry_lin
+//     k_type}.
+func (r *ProjectsLocationsEntryLinkTypesService) Delete(name string) *ProjectsLocationsEntryLinkTypesDeleteCall {
+	c := &ProjectsLocationsEntryLinkTypesDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Etag sets the optional parameter "etag": If the client provided etag value
+// does not match the current etag value, the DeleteEntryLinkType method
+// returns an ABORTED error response.
+func (c *ProjectsLocationsEntryLinkTypesDeleteCall) Etag(etag string) *ProjectsLocationsEntryLinkTypesDeleteCall {
+	c.urlParams_.Set("etag", etag)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsEntryLinkTypesDeleteCall) Fields(s ...googleapi.Field) *ProjectsLocationsEntryLinkTypesDeleteCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsEntryLinkTypesDeleteCall) Context(ctx context.Context) *ProjectsLocationsEntryLinkTypesDeleteCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsEntryLinkTypesDeleteCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsEntryLinkTypesDeleteCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("DELETE", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryLinkTypes.delete", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "dataplex.projects.locations.entryLinkTypes.delete" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleLongrunningOperation.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsEntryLinkTypesDeleteCall) Do(opts ...googleapi.CallOption) (*GoogleLongrunningOperation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleLongrunningOperation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryLinkTypes.delete", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsEntryLinkTypesGetCall struct {
+	s            *Service
+	name         string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// Get: Retrieves an EntryLinkType resource.
+//
+//   - name: The resource name of the EntryLinkType:
+//     projects/{project_number}/locations/{location_id}/entryLinkTypes/{entry_lin
+//     k_type}.
+func (r *ProjectsLocationsEntryLinkTypesService) Get(name string) *ProjectsLocationsEntryLinkTypesGetCall {
+	c := &ProjectsLocationsEntryLinkTypesGetCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsEntryLinkTypesGetCall) Fields(s ...googleapi.Field) *ProjectsLocationsEntryLinkTypesGetCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsEntryLinkTypesGetCall) IfNoneMatch(entityTag string) *ProjectsLocationsEntryLinkTypesGetCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsEntryLinkTypesGetCall) Context(ctx context.Context) *ProjectsLocationsEntryLinkTypesGetCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsEntryLinkTypesGetCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsEntryLinkTypesGetCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryLinkTypes.get", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "dataplex.projects.locations.entryLinkTypes.get" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleCloudDataplexV1EntryLinkType.ServerResponse.Header or (if a response
+// was returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsEntryLinkTypesGetCall) Do(opts ...googleapi.CallOption) (*GoogleCloudDataplexV1EntryLinkType, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleCloudDataplexV1EntryLinkType{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryLinkTypes.get", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 
@@ -24629,6 +25421,294 @@ func (c *ProjectsLocationsEntryLinkTypesGetIamPolicyCall) Do(opts ...googleapi.C
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryLinkTypes.getIamPolicy", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsEntryLinkTypesListCall struct {
+	s            *Service
+	parent       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// List: Lists EntryLinkType resources in a project and location.
+//
+//   - parent: The resource name of the EntryLinkType location, of the form:
+//     projects/{project_number}/locations/{location_id} where location_id refers
+//     to a Google Cloud region.
+func (r *ProjectsLocationsEntryLinkTypesService) List(parent string) *ProjectsLocationsEntryLinkTypesListCall {
+	c := &ProjectsLocationsEntryLinkTypesListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	return c
+}
+
+// Filter sets the optional parameter "filter": Filter request. Filters are
+// case-sensitive. The service supports the following formats: labels.key1 =
+// "value1" labels:key1 name = "value"These restrictions can be combined using
+// logical operators AND and OR, and negation operators NOT and -.
+func (c *ProjectsLocationsEntryLinkTypesListCall) Filter(filter string) *ProjectsLocationsEntryLinkTypesListCall {
+	c.urlParams_.Set("filter", filter)
+	return c
+}
+
+// OrderBy sets the optional parameter "orderBy": Orders the result by name or
+// create_time fields. If not specified, the ordering is undefined.
+func (c *ProjectsLocationsEntryLinkTypesListCall) OrderBy(orderBy string) *ProjectsLocationsEntryLinkTypesListCall {
+	c.urlParams_.Set("orderBy", orderBy)
+	return c
+}
+
+// PageSize sets the optional parameter "pageSize": Maximum number of
+// EntryLinkTypes to return. The service may return fewer than this value. If
+// unspecified, the service returns at most 10 EntryLinkTypes. The maximum
+// value is 1000; values above 1000 will be coerced to 1000.
+func (c *ProjectsLocationsEntryLinkTypesListCall) PageSize(pageSize int64) *ProjectsLocationsEntryLinkTypesListCall {
+	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
+	return c
+}
+
+// PageToken sets the optional parameter "pageToken": Page token received from
+// a previous ListEntryLinkTypes call. Provide this to retrieve the subsequent
+// page. When paginating, all other parameters you provided to
+// ListEntryLinkTypes must match the call that provided the page token.
+func (c *ProjectsLocationsEntryLinkTypesListCall) PageToken(pageToken string) *ProjectsLocationsEntryLinkTypesListCall {
+	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsEntryLinkTypesListCall) Fields(s ...googleapi.Field) *ProjectsLocationsEntryLinkTypesListCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsEntryLinkTypesListCall) IfNoneMatch(entityTag string) *ProjectsLocationsEntryLinkTypesListCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsEntryLinkTypesListCall) Context(ctx context.Context) *ProjectsLocationsEntryLinkTypesListCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsEntryLinkTypesListCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsEntryLinkTypesListCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+parent}/entryLinkTypes")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryLinkTypes.list", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "dataplex.projects.locations.entryLinkTypes.list" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleCloudDataplexV1ListEntryLinkTypesResponse.ServerResponse.Header or
+// (if a response was returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsEntryLinkTypesListCall) Do(opts ...googleapi.CallOption) (*GoogleCloudDataplexV1ListEntryLinkTypesResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleCloudDataplexV1ListEntryLinkTypesResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryLinkTypes.list", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+// Pages invokes f for each page of results.
+// A non-nil error returned from f will halt the iteration.
+// The provided context supersedes any context provided to the Context method.
+func (c *ProjectsLocationsEntryLinkTypesListCall) Pages(ctx context.Context, f func(*GoogleCloudDataplexV1ListEntryLinkTypesResponse) error) error {
+	c.ctx_ = ctx
+	defer c.PageToken(c.urlParams_.Get("pageToken"))
+	for {
+		x, err := c.Do()
+		if err != nil {
+			return err
+		}
+		if err := f(x); err != nil {
+			return err
+		}
+		if x.NextPageToken == "" {
+			return nil
+		}
+		c.PageToken(x.NextPageToken)
+	}
+}
+
+type ProjectsLocationsEntryLinkTypesPatchCall struct {
+	s                                  *Service
+	name                               string
+	googleclouddataplexv1entrylinktype *GoogleCloudDataplexV1EntryLinkType
+	urlParams_                         gensupport.URLParams
+	ctx_                               context.Context
+	header_                            http.Header
+}
+
+// Patch: Updates an EntryLinkType resource.
+//
+//   - name: Output only. Immutable. Identifier. The relative resource name of
+//     EntryLinkType, of the form:
+//     projects/{project_number}/locations/{location_id}/entryLinkTypes/{entry_lin
+//     k_type}.
+func (r *ProjectsLocationsEntryLinkTypesService) Patch(name string, googleclouddataplexv1entrylinktype *GoogleCloudDataplexV1EntryLinkType) *ProjectsLocationsEntryLinkTypesPatchCall {
+	c := &ProjectsLocationsEntryLinkTypesPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.googleclouddataplexv1entrylinktype = googleclouddataplexv1entrylinktype
+	return c
+}
+
+// UpdateMask sets the optional parameter "updateMask": Required. Mask of
+// fields to update.
+func (c *ProjectsLocationsEntryLinkTypesPatchCall) UpdateMask(updateMask string) *ProjectsLocationsEntryLinkTypesPatchCall {
+	c.urlParams_.Set("updateMask", updateMask)
+	return c
+}
+
+// ValidateOnly sets the optional parameter "validateOnly": Only validate the
+// request, but do not perform mutations. The default is false.
+func (c *ProjectsLocationsEntryLinkTypesPatchCall) ValidateOnly(validateOnly bool) *ProjectsLocationsEntryLinkTypesPatchCall {
+	c.urlParams_.Set("validateOnly", fmt.Sprint(validateOnly))
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsEntryLinkTypesPatchCall) Fields(s ...googleapi.Field) *ProjectsLocationsEntryLinkTypesPatchCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsEntryLinkTypesPatchCall) Context(ctx context.Context) *ProjectsLocationsEntryLinkTypesPatchCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsEntryLinkTypesPatchCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsEntryLinkTypesPatchCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.googleclouddataplexv1entrylinktype)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("PATCH", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryLinkTypes.patch", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "dataplex.projects.locations.entryLinkTypes.patch" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleLongrunningOperation.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsEntryLinkTypesPatchCall) Do(opts ...googleapi.CallOption) (*GoogleLongrunningOperation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleLongrunningOperation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryLinkTypes.patch", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 

@@ -2072,8 +2072,12 @@ type Principal struct {
 	// `principalSet://cloudresourcemanager.googleapis.com/organizations/{organizati
 	// on_id}/type/WorkforcePool` Bindings created for all Workforce Pools in a
 	// Google Cloud organization support only `scoped_access_settings` with the
-	// `restricted_project` client scope and active `session_settings`. No other
-	// configurations are allowed.
+	// `restricted_project` or `restricted_client_application` client scope and
+	// active `session_settings`. A `restricted_project` scope applies to all OAuth
+	// apps owned by the specified project. For `restricted_client_application`,
+	// only supported Google Cloud applications are allowed, and each application
+	// must be identified by `name` (for example, `Gemini Enterprise Desktop`);
+	// `client_id` isn't supported. No other configurations are allowed.
 	FederatedPrincipal string `json:"federatedPrincipal,omitempty"`
 	// ServiceAccount: Immutable. Service account email used to assign policies to
 	// a specific service account. If a service account is subject to multiple

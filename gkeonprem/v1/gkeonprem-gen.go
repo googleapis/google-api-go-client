@@ -2068,6 +2068,8 @@ type BareMetalNodePool struct {
 	UpdateTime string `json:"updateTime,omitempty"`
 	// UpgradePolicy: The worker node pool upgrade policy.
 	UpgradePolicy *BareMetalNodePoolUpgradePolicy `json:"upgradePolicy,omitempty"`
+	// ValidationCheck: Output only. The validation check for the node pool.
+	ValidationCheck *ValidationCheck `json:"validationCheck,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
 	googleapi.ServerResponse `json:"-"`

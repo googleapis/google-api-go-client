@@ -3785,18 +3785,15 @@ type MachineConfiguration struct {
 	// slots are in increments of 50.
 	BaselineSlots int64 `json:"baselineSlots,omitempty,string"`
 	// CpuCount: The number of CPUs. Deprecated. Use vcpu_count instead.
-	// TODO(b/342344482) add proto validations again after bug fix.
 	CpuCount int64 `json:"cpuCount,omitempty"`
 	// MaxReservationSlots: Optional. Max slots for BigQuery Reservations. Max
 	// slots are in increments of 50.
 	MaxReservationSlots int64 `json:"maxReservationSlots,omitempty,string"`
-	// MemorySizeInBytes: Memory size in bytes. TODO(b/342344482) add proto
-	// validations again after bug fix.
+	// MemorySizeInBytes: Memory size in bytes.
 	MemorySizeInBytes int64 `json:"memorySizeInBytes,omitempty,string"`
 	// ShardCount: Optional. Number of shards (if applicable).
 	ShardCount int64 `json:"shardCount,omitempty"`
-	// VcpuCount: Optional. The number of vCPUs. TODO(b/342344482) add proto
-	// validations again after bug fix.
+	// VcpuCount: Optional. The number of vCPUs.
 	VcpuCount float64 `json:"vcpuCount,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "BaselineSlots") to
 	// unconditionally include in API requests. By default, fields with empty or

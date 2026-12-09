@@ -224,9 +224,17 @@ type AppEngineHttpTarget struct {
 	// `X-CloudScheduler-JobName`: This header will contain the job name. *
 	// `X-CloudScheduler-ScheduleTime`: For Cloud Scheduler jobs specified in the
 	// unix-cron format, this header will contain the job schedule as an offset of
-	// UTC parsed according to RFC3339. Remains constant across retries and can be
-	// used for job request deduplication
-	// (https://docs.cloud.google.com/scheduler/docs/overview#job-deduplication).
+	// UTC parsed according to RFC3339. This value remains constant across retries
+	// and can be used for job request deduplication
+	// (https://docs.cloud.google.com/scheduler/docs/configuring/deduplicate-job-requests).
+	// The `X-CloudScheduler*` headers are informational only. They aren't
+	// authenticated or stripped from incoming external requests, and any caller
+	// can set them. Don't use these headers for authentication or access control.
+	// Instead, restrict access to your handler by configuring App Engine firewall
+	// rules or, for supported App Engine standard environment runtimes, specifying
+	// `login: admin` in your `app.yaml` file. For more information, see Require
+	// authentication on your target endpoint
+	// (https://docs.cloud.google.com/scheduler/docs/configuring/deduplicate-job-requests#require-authentication).
 	// If the job has a body and the following headers are not set by the user,
 	// Cloud Scheduler sets default values: * `Content-Type`: This will be set to
 	// "application/octet-stream". You can override this default by explicitly
@@ -235,8 +243,8 @@ type AppEngineHttpTarget struct {
 	// below are output only. They cannot be set or overridden: * `Content-Length`:
 	// This is computed by Cloud Scheduler. * `X-Google-*`: For Google internal use
 	// only. * `X-AppEngine-*`: For Google internal use only. In addition, some App
-	// Engine headers, which contain job-specific information, are also be sent to
-	// the job handler.
+	// Engine headers, which contain job-specific information, are also sent to the
+	// job handler.
 	Headers map[string]string `json:"headers,omitempty"`
 	// HttpMethod: The HTTP method to use for the request. PATCH and OPTIONS are
 	// not permitted.
@@ -416,11 +424,18 @@ type HttpTarget struct {
 	// `X-CloudScheduler-JobName`: This header will contain the job name. *
 	// `X-CloudScheduler-ScheduleTime`: For Cloud Scheduler jobs specified in the
 	// unix-cron format, this header will contain the job schedule as an offset of
-	// UTC parsed according to RFC3339. Remains constant across retries and can be
-	// used for job request deduplication
-	// (https://docs.cloud.google.com/scheduler/docs/overview#job-deduplication).
-	// If the job has a body and the following headers are not set by the user,
-	// Cloud Scheduler sets default values: * `Content-Type`: This will be set to
+	// UTC parsed according to RFC3339. This value remains constant across retries
+	// and can be used for job request deduplication
+	// (https://docs.cloud.google.com/scheduler/docs/configuring/deduplicate-job-requests).
+	// The `X-CloudScheduler*` headers are informational only. They aren't
+	// authenticated or stripped from incoming external requests, and any caller
+	// can set them. Don't use these headers for authentication or access control.
+	// To authenticate requests, configure oidc_token or oauth_token and require
+	// authentication on your target endpoint (or verify the token in your
+	// handler). For more information, see Use authentication with HTTP targets
+	// (https://docs.cloud.google.com/scheduler/docs/http-target-auth). If the job
+	// has a body and the following headers are not set by the user, Cloud
+	// Scheduler sets default values: * `Content-Type`: This will be set to
 	// "application/octet-stream". You can override this default by explicitly
 	// setting `Content-Type` to a particular media type when creating the job. For
 	// example, you can set `Content-Type` to "application/json". The total size

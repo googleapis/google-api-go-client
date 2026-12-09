@@ -3114,10 +3114,8 @@ type ProjectsLocationsGetSkillEncryptionSpecCall struct {
 	header_      http.Header
 }
 
-// GetSkillEncryptionSpec:
-// ========================================================================= #
-// Skill Encryption Spec Service Methods Gets the customer-managed encryption
-// key (CMEK) configuration for Skills in a specific project and location.
+// GetSkillEncryptionSpec: Gets the customer-managed encryption key (CMEK)
+// configuration for Skills in a specific project and location.
 //
 //   - name: The name of the SkillEncryptionSpec to retrieve. Format:
 //     `projects/{project}/locations/{location}/skillEncryptionSpec`.
@@ -8439,11 +8437,8 @@ type ProjectsLocationsSkillsCreateCall struct {
 	header_    http.Header
 }
 
-// Create:
-// ========================================================================= #
-// Skills Collection APIs Creates a Skill resource container, optionally
-// publishing the initial SkillRevision inline in a single, atomic CRUD
-// roundtrip.
+// Create: Creates a Skill resource container, optionally publishing the
+// initial SkillRevision inline in a single, atomic CRUD roundtrip.
 //
 // - parent: The project and location location to bootstrap.
 func (r *ProjectsLocationsSkillsService) Create(parent string, skill *Skill) *ProjectsLocationsSkillsCreateCall {

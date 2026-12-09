@@ -3232,9 +3232,10 @@ func (s GoogleCloudDiscoveryengineV1ControlFilterAction) MarshalJSON() ([]byte, 
 // GoogleCloudDiscoveryengineV1ControlOnewaySynonymsAction: Creates a one-way
 // mapping of terms in search query to synonyms. The specified synonyms will
 // act as synonyms for each of the specified search terms. The search terms
-// will not act as synonyms for each other. Example: Query with "shoes" will
-// also be considered as query with "running shoes", but query with "running
-// shoes" will not be considered as query with "shoes".
+// will not act as synonyms for each other. Example: With term "sandals" and
+// synonyms "flip-flops" and "slides", a query with "sandals" will also be
+// considered as a query with "flip-flops" and "slides", but a query with
+// "flip-flops" will not be considered as a query with "sandals" or "slides".
 type GoogleCloudDiscoveryengineV1ControlOnewaySynonymsAction struct {
 	// Synonyms: Required. Defines a set of synonyms. Cannot contain duplicates.
 	// Can specify up to 100 synonyms.
@@ -11296,9 +11297,10 @@ func (s GoogleCloudDiscoveryengineV1alphaControlFilterAction) MarshalJSON() ([]b
 // GoogleCloudDiscoveryengineV1alphaControlOnewaySynonymsAction: Creates a
 // one-way mapping of terms in search query to synonyms. The specified synonyms
 // will act as synonyms for each of the specified search terms. The search
-// terms will not act as synonyms for each other. Example: Query with "shoes"
-// will also be considered as query with "running shoes", but query with
-// "running shoes" will not be considered as query with "shoes".
+// terms will not act as synonyms for each other. Example: With term "sandals"
+// and synonyms "flip-flops" and "slides", a query with "sandals" will also be
+// considered as a query with "flip-flops" and "slides", but a query with
+// "flip-flops" will not be considered as a query with "sandals" or "slides".
 type GoogleCloudDiscoveryengineV1alphaControlOnewaySynonymsAction struct {
 	// Synonyms: Required. Defines a set of synonyms. Cannot contain duplicates.
 	// Can specify up to 100 synonyms.
@@ -13351,6 +13353,20 @@ type GoogleCloudDiscoveryengineV1alphaEngine struct {
 	// associated here. Note that when used in CreateEngineRequest, one DataStore
 	// id must be provided as the system will use it for necessary initializations.
 	DataStoreIds []string `json:"dataStoreIds,omitempty"`
+	// DataStores: Optional. Fully qualified resource names of associated data
+	// stores. Data stores may be in different collections, but must be in the same
+	// project and location as the engine. Supported for SOLUTION_TYPE_SEARCH,
+	// SOLUTION_TYPE_AI_MODE, and SOLUTION_TYPE_GENERATIVE_CHAT engines.
+	// SOLUTION_TYPE_CHAT and SOLUTION_TYPE_RECOMMENDATION do not support
+	// `data_stores`; use data_store_ids instead. Format:
+	// `projects/{project_number}/locations/{location}/collections/{collection}/data
+	// Stores/{data_store}` A numeric `{project_number}` and the full
+	// collection-qualified resource name are required; project IDs and
+	// collection-less `DataStore` names are rejected. Note this field is a
+	// superset of data_store_ids. If both `data_stores` and `data_store_ids` are
+	// set, they are merged and deduplicated, and data stores in
+	// `default_collection` are also returned in `data_store_ids`.
+	DataStores []string `json:"dataStores,omitempty"`
 	// DelayedGlobalFeatureToggleStateAllowed: Output only. Whether the project is
 	// allowed to set `global_feature_toggle_state` to `DELAYED`.
 	DelayedGlobalFeatureToggleStateAllowed bool `json:"delayedGlobalFeatureToggleStateAllowed,omitempty"`
@@ -24396,9 +24412,10 @@ func (s GoogleCloudDiscoveryengineV1betaControlFilterAction) MarshalJSON() ([]by
 // GoogleCloudDiscoveryengineV1betaControlOnewaySynonymsAction: Creates a
 // one-way mapping of terms in search query to synonyms. The specified synonyms
 // will act as synonyms for each of the specified search terms. The search
-// terms will not act as synonyms for each other. Example: Query with "shoes"
-// will also be considered as query with "running shoes", but query with
-// "running shoes" will not be considered as query with "shoes".
+// terms will not act as synonyms for each other. Example: With term "sandals"
+// and synonyms "flip-flops" and "slides", a query with "sandals" will also be
+// considered as a query with "flip-flops" and "slides", but a query with
+// "flip-flops" will not be considered as a query with "sandals" or "slides".
 type GoogleCloudDiscoveryengineV1betaControlOnewaySynonymsAction struct {
 	// Synonyms: Required. Defines a set of synonyms. Cannot contain duplicates.
 	// Can specify up to 100 synonyms.

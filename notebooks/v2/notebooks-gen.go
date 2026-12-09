@@ -37,7 +37,7 @@
 // By default, all available scopes (see "Constants") are used to authenticate.
 // To restrict scopes, use [google.golang.org/api/option.WithScopes]:
 //
-//	notebooksService, err := notebooks.NewService(ctx, option.WithScopes(notebooks.NotebooksScope))
+//	notebooksService, err := notebooks.NewService(ctx, option.WithScopes(notebooks.NotebooksReadonlyScope))
 //
 // To use an API key for authentication (note: some APIs do not support API
 // keys), use [google.golang.org/api/option.WithAPIKey]:
@@ -110,6 +110,10 @@ const (
 	// See, edit, configure, and delete your Google Cloud Agent Platform Workbench
 	// Instances data and see the email address for your Google Account
 	NotebooksScope = "https://www.googleapis.com/auth/notebooks"
+
+	// See your Google Cloud Agent Platform Workbench Instances data and the email
+	// address of your Google Account
+	NotebooksReadonlyScope = "https://www.googleapis.com/auth/notebooks.readonly"
 )
 
 // NewService creates a new Service.
@@ -117,6 +121,7 @@ func NewService(ctx context.Context, opts ...option.ClientOption) (*Service, err
 	scopesOption := internaloption.WithDefaultScopes(
 		"https://www.googleapis.com/auth/cloud-platform",
 		"https://www.googleapis.com/auth/notebooks",
+		"https://www.googleapis.com/auth/notebooks.readonly",
 	)
 	// NOTE: prepend, so we don't override user-specified scopes.
 	opts = append([]option.ClientOption{scopesOption}, opts...)
@@ -289,6 +294,149 @@ func (s AccessConfig) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// AgentSessionStart: An AI agent session started on the instance.
+type AgentSessionStart struct {
+	// Agent: Required. The agent.
+	//
+	// Possible values:
+	//   "AGENT_UNSPECIFIED" - Not used.
+	//   "ANTIGRAVITY" - The Antigravity CLI.
+	Agent string `json:"agent,omitempty"`
+	// Surface: Required. Where the user started the session.
+	//
+	// Possible values:
+	//   "SURFACE_UNSPECIFIED" - Not used.
+	//   "TERMINAL" - An interactive session in a terminal.
+	//   "NON_INTERACTIVE" - A single request without the interactive interface.
+	//   "NOTEBOOK_MAGIC" - A notebook cell that runs the %%agy magic.
+	Surface string `json:"surface,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Agent") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Agent") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AgentSessionStart) MarshalJSON() ([]byte, error) {
+	type NoMethod AgentSessionStart
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// BigQueryFeatureUse: A use of a feature of the BigQuery JupyterLab plugin.
+type BigQueryFeatureUse struct {
+	// Feature: Required. The feature that was used.
+	//
+	// Possible values:
+	//   "FEATURE_UNSPECIFIED" - Not used.
+	//   "FORMAT_SQL" - Format SQL in the query editor.
+	//   "COPY_DATAFRAME_CODE" - Copy code that runs the editor's query into a
+	// DataFrame.
+	//   "COPY_TABLE_ID" - Copy a table's ID.
+	//   "COPY_SELECT_STATEMENT" - Copy a SELECT statement for a table.
+	//   "SEARCH" - Search tables and datasets.
+	//   "TABLE_PREVIEW" - Load a table's preview rows.
+	//   "OPEN_DETAILS" - Open a dataset's or table's details.
+	//   "OPEN_HISTORY" - Open the query history panel.
+	//   "GENERATE_STATS" - Generate statistics for a table's columns.
+	//   "OTHER_FEATURE" - Any other feature.
+	Feature string `json:"feature,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Feature") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Feature") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s BigQueryFeatureUse) MarshalJSON() ([]byte, error) {
+	type NoMethod BigQueryFeatureUse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// BigQueryJob: A query that the BigQuery JupyterLab plugin ran.
+type BigQueryJob struct {
+	// CacheHit: Whether BigQuery answered from its cache of query results.
+	CacheHit bool `json:"cacheHit,omitempty"`
+	// DurationMs: Optional. Time from submitting the query until it ended, in
+	// milliseconds.
+	DurationMs int64 `json:"durationMs,omitempty,string"`
+	// FailureReason: Optional. Why the query failed. Set only when it failed.
+	//
+	// Possible values:
+	//   "FAILURE_REASON_UNSPECIFIED" - Not used.
+	//   "ACCESS_DENIED" - Access was denied.
+	//   "NOT_FOUND" - A resource was not found.
+	//   "INVALID_REQUEST" - BigQuery rejected the request.
+	//   "QUOTA_EXCEEDED" - A quota or rate limit was exceeded.
+	//   "OTHER_FAILURE" - Any other failure.
+	//   "RESOURCES_EXCEEDED" - The query needed more resources than it was
+	// allowed.
+	//   "RESPONSE_TOO_LARGE" - The query's results were too large to return.
+	//   "BILLING_NOT_ENABLED" - Billing isn't enabled for the project that runs
+	// the query.
+	//   "POLICY_VIOLATION" - A policy blocked the query.
+	//   "BACKEND_ERROR" - An error inside BigQuery.
+	FailureReason string `json:"failureReason,omitempty"`
+	// Outcome: Required. How the query ended.
+	//
+	// Possible values:
+	//   "OUTCOME_UNSPECIFIED" - Not used.
+	//   "SUCCEEDED" - The query succeeded.
+	//   "FAILED" - The query failed.
+	//   "CANCELLED" - The user cancelled the query.
+	//   "TIMED_OUT" - The plugin stopped waiting for the query to finish.
+	Outcome string `json:"outcome,omitempty"`
+	// ProcessedBytes: Bytes that BigQuery reported as processed.
+	ProcessedBytes int64 `json:"processedBytes,omitempty,string"`
+	// RanSelection: Whether the query editor ran only the selected text.
+	RanSelection bool `json:"ranSelection,omitempty"`
+	// StatementKind: Optional. The kind of statement. Set whatever the outcome
+	// when the kind is known.
+	//
+	// Possible values:
+	//   "STATEMENT_KIND_UNSPECIFIED" - Not used.
+	//   "SELECT" - A SELECT statement.
+	//   "DML" - A data manipulation statement.
+	//   "DDL" - A data definition statement.
+	//   "SCRIPT" - A multi-statement script.
+	//   "OTHER_STATEMENT" - Any other statement.
+	StatementKind string `json:"statementKind,omitempty"`
+	// Surface: Required. Where in the plugin the query ran.
+	//
+	// Possible values:
+	//   "SURFACE_UNSPECIFIED" - Not used.
+	//   "QUERY_EDITOR" - The query editor.
+	//   "TABLE_STATS" - Generate statistics in a table's details.
+	Surface string `json:"surface,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CacheHit") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CacheHit") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s BigQueryJob) MarshalJSON() ([]byte, error) {
+	type NoMethod BigQueryJob
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // Binding: Associates `members`, or principals, with a `role`.
 type Binding struct {
 	// Condition: The condition that is associated with this binding. If the
@@ -447,6 +595,32 @@ func (s BootDisk) MarshalJSON() ([]byte, error) {
 
 // CancelOperationRequest: The request message for Operations.CancelOperation.
 type CancelOperationRequest struct {
+}
+
+// CellExecution: A notebook cell finished running.
+type CellExecution struct {
+	// CellTags: Optional. Tags on the cell that are on a Google-maintained
+	// allowlist.
+	CellTags []string `json:"cellTags,omitempty"`
+	// ImportedPackages: Optional. Packages that the cell imports and that are on a
+	// Google-maintained allowlist.
+	ImportedPackages []string `json:"importedPackages,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CellTags") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CellTags") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CellExecution) MarshalJSON() ([]byte, error) {
+	type NoMethod CellExecution
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
 // CheckAuthorizationRequest: Request message for checking authorization for
@@ -782,6 +956,29 @@ func (s DiagnosticConfig) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// EditingSession: A notebook was open in JupyterLab until the user closed it
+// or left it idle.
+type EditingSession struct {
+	// DurationMs: Optional. How long the notebook was open, in milliseconds.
+	DurationMs int64 `json:"durationMs,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "DurationMs") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "DurationMs") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EditingSession) MarshalJSON() ([]byte, error) {
+	type NoMethod EditingSession
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // Empty: A generic empty message that you can re-use to avoid defining
 // duplicated empty messages in your APIs. A typical example is to use it as
 // the request or the response type of an API method. For instance: service Foo
@@ -877,6 +1074,32 @@ type Expr struct {
 
 func (s Expr) MarshalJSON() ([]byte, error) {
 	type NoMethod Expr
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ExtensionUsage: The user used a JupyterLab extension.
+type ExtensionUsage struct {
+	// DurationMs: Optional. How long the user worked in a panel that the extension
+	// adds, in milliseconds. Unset when the use was a command.
+	DurationMs int64 `json:"durationMs,omitempty,string"`
+	// ExtensionName: Optional. Package name of the extension, when it is on a
+	// Google-maintained allowlist.
+	ExtensionName string `json:"extensionName,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "DurationMs") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "DurationMs") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ExtensionUsage) MarshalJSON() ([]byte, error) {
+	type NoMethod ExtensionUsage
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -1081,6 +1304,63 @@ func (s ImageRelease) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// InstalledPackage: An installed package.
+type InstalledPackage struct {
+	// Manager: Optional. The package manager that installed the package.
+	//
+	// Possible values:
+	//   "MANAGER_UNSPECIFIED" - Not used.
+	//   "PIP" - pip.
+	//   "CONDA" - conda, mamba or micromamba.
+	//   "R" - R's own installer.
+	//   "OTHER_MANAGER" - Any other package manager.
+	Manager string `json:"manager,omitempty"`
+	// Name: Optional. The package name.
+	Name string `json:"name,omitempty"`
+	// Version: Optional. The public release version.
+	Version string `json:"version,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Manager") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Manager") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s InstalledPackage) MarshalJSON() ([]byte, error) {
+	type NoMethod InstalledPackage
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// InstalledPackages: The packages installed in one kernel environment on the
+// instance.
+type InstalledPackages struct {
+	// Packages: Optional. Packages whose names are on a Google-maintained
+	// allowlist.
+	Packages []*InstalledPackage `json:"packages,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Packages") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Packages") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s InstalledPackages) MarshalJSON() ([]byte, error) {
+	type NoMethod InstalledPackages
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // Instance: The definition of a notebook instance.
 type Instance struct {
 	// CreateTime: Output only. Instance creation time.
@@ -1190,6 +1470,46 @@ func (s Instance) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// Kernel: A kernel.
+type Kernel struct {
+	// Language: Optional. The kernel's language.
+	//
+	// Possible values:
+	//   "LANGUAGE_UNSPECIFIED" - Not used.
+	//   "PYTHON" - Python.
+	//   "R" - R.
+	//   "SCALA" - Scala.
+	//   "JULIA" - Julia.
+	//   "OTHER_LANGUAGE" - Any other language.
+	Language string `json:"language,omitempty"`
+	// Origin: Optional. Where the kernel spec comes from.
+	//
+	// Possible values:
+	//   "ORIGIN_UNSPECIFIED" - Not used.
+	//   "IMAGE_PROVIDED" - The kernel spec ships with the Workbench image.
+	//   "USER_CREATED" - The kernel spec was added on the instance.
+	//   "DATAPROC_CLUSTER" - A Dataproc cluster runs the kernel.
+	//   "DATAPROC_SERVERLESS" - Dataproc Serverless runs the kernel.
+	//   "OTHER_REMOTE" - The kernel runs remotely somewhere else.
+	Origin string `json:"origin,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Language") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Language") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Kernel) MarshalJSON() ([]byte, error) {
+	type NoMethod Kernel
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // ListInstancesResponse: Response for listing notebook instances.
 type ListInstancesResponse struct {
 	// Instances: A list of returned instances.
@@ -1198,9 +1518,8 @@ type ListInstancesResponse struct {
 	// result in the next list call.
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// Unreachable: Unordered list. Locations that could not be reached. For
-	// example, ['projects/{project_id}/locations/us-west1-a',
-	// 'projects/{project_id}/locations/us-central1-b']. A ListInstancesResponse
-	// will only contain either instances or unreachables,
+	// example, ['us-west1-a', 'us-central1-b']. A ListInstancesResponse will only
+	// contain either instances or unreachables,
 	Unreachable []string `json:"unreachable,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -1364,6 +1683,62 @@ type NetworkInterface struct {
 
 func (s NetworkInterface) MarshalJSON() ([]byte, error) {
 	type NoMethod NetworkInterface
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// NotebookFileAction: A file operation on a notebook (.ipynb) file in
+// JupyterLab.
+type NotebookFileAction struct {
+	// Action: Required. The operation.
+	//
+	// Possible values:
+	//   "ACTION_UNSPECIFIED" - Not used.
+	//   "CREATE" - The user created a new notebook.
+	//   "UPLOAD" - The user uploaded a notebook from their computer.
+	//   "COPY" - The user copied or duplicated a notebook.
+	//   "RENAME" - The user renamed or moved a notebook.
+	//   "SAVE" - JupyterLab saved the notebook, because the user asked or through
+	// autosave.
+	//   "DELETE" - The user deleted a notebook.
+	//   "OPEN" - The user opened the notebook.
+	Action string `json:"action,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Action") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Action") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s NotebookFileAction) MarshalJSON() ([]byte, error) {
+	type NoMethod NotebookFileAction
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// NotebookInventory: Number of notebooks on the instance.
+type NotebookInventory struct {
+	// NotebookCount: Notebook (.ipynb) files under the Jupyter root directory.
+	NotebookCount int64 `json:"notebookCount,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "NotebookCount") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "NotebookCount") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s NotebookInventory) MarshalJSON() ([]byte, error) {
+	type NoMethod NotebookInventory
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -1569,6 +1944,59 @@ func (s ReportInstanceInfoSystemRequest) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ReportInstanceTelemetryRequest: Request for a Workbench instance to report
+// usage events.
+type ReportInstanceTelemetryRequest struct {
+	// Events: Required. The events to report, in the order they happened. At most
+	// 1,000 per request.
+	Events []*UsageEvent `json:"events,omitempty"`
+	// VmId: Required. The VM identity token (a JWT) for authenticating the VM.
+	// https://cloud.google.com/compute/docs/instances/verifying-instance-identity
+	VmId string `json:"vmId,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Events") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Events") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ReportInstanceTelemetryRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod ReportInstanceTelemetryRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ReportInstanceTelemetryResponse: Response for a Workbench instance's report
+// of usage events.
+type ReportInstanceTelemetryResponse struct {
+	// NextReportDelay: How long the instance should wait before its next report.
+	NextReportDelay string `json:"nextReportDelay,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "NextReportDelay") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "NextReportDelay") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ReportInstanceTelemetryResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod ReportInstanceTelemetryResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // ReservationAffinity: A reservation that an instance can consume from.
 type ReservationAffinity struct {
 	// ConsumeReservationType: Required. Specifies the type of reservation from
@@ -1641,6 +2069,53 @@ func (s ResizeDiskRequest) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ResourceUsage: CPU, GPU and disk use on the instance over a window of time.
+// Percentages are rounded to whole numbers.
+type ResourceUsage struct {
+	// BootDiskTotalBytes: Size of the boot disk's filesystem, in bytes.
+	BootDiskTotalBytes int64 `json:"bootDiskTotalBytes,omitempty,string"`
+	// BootDiskUsedPercent: Highest share of the boot disk's space in use, from 0
+	// to 100.
+	BootDiskUsedPercent int64 `json:"bootDiskUsedPercent,omitempty"`
+	// CpuUtilizationMaxPercent: The highest CPU utilization over a single sample,
+	// from 0 to 100.
+	CpuUtilizationMaxPercent int64 `json:"cpuUtilizationMaxPercent,omitempty"`
+	// CpuUtilizationPercent: Share of the time that the vCPUs were busy, from 0 to
+	// 100.
+	CpuUtilizationPercent int64 `json:"cpuUtilizationPercent,omitempty"`
+	// DataDiskTotalBytes: Size of the data disk's filesystem, in bytes.
+	DataDiskTotalBytes int64 `json:"dataDiskTotalBytes,omitempty,string"`
+	// DataDiskUsedPercent: Highest share of the data disk's space in use, from 0
+	// to 100.
+	DataDiskUsedPercent int64 `json:"dataDiskUsedPercent,omitempty"`
+	// GpuCount: Number of GPUs sampled. Unset when there are none.
+	GpuCount int64 `json:"gpuCount,omitempty"`
+	// GpuMemoryUsedPercent: Share of GPU memory in use, from 0 to 100, averaged
+	// over the GPUs.
+	GpuMemoryUsedPercent int64 `json:"gpuMemoryUsedPercent,omitempty"`
+	// GpuUtilizationPercent: GPU utilization, from 0 to 100, averaged over the
+	// GPUs.
+	GpuUtilizationPercent int64 `json:"gpuUtilizationPercent,omitempty"`
+	// WindowMs: Optional. Length of the window, in milliseconds.
+	WindowMs int64 `json:"windowMs,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "BootDiskTotalBytes") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BootDiskTotalBytes") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ResourceUsage) MarshalJSON() ([]byte, error) {
+	type NoMethod ResourceUsage
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // RestoreInstanceRequest: Request for restoring the notebook instance from a
 // BackupSource.
 type RestoreInstanceRequest struct {
@@ -1686,6 +2161,90 @@ type RollbackInstanceRequest struct {
 
 func (s RollbackInstanceRequest) MarshalJSON() ([]byte, error) {
 	type NoMethod RollbackInstanceRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// RuntimeSession: A Jupyter Server session ended.
+type RuntimeSession struct {
+	// DurationMs: Optional. How long the session lasted, in milliseconds.
+	DurationMs int64 `json:"durationMs,omitempty,string"`
+	// EndReason: Optional. Why the session ended.
+	//
+	// Possible values:
+	//   "END_REASON_UNSPECIFIED" - Not used.
+	//   "SHUT_DOWN" - The session closed while Jupyter Server kept running.
+	//   "SERVER_STOPPED" - Jupyter Server stopped.
+	EndReason string `json:"endReason,omitempty"`
+	// Kernel: Optional. The kernel when the session ended.
+	Kernel *Kernel `json:"kernel,omitempty"`
+	// Type: Optional. What the session connects to the kernel.
+	//
+	// Possible values:
+	//   "TYPE_UNSPECIFIED" - Not used.
+	//   "NOTEBOOK" - A notebook.
+	//   "CONSOLE" - A console.
+	//   "OTHER_TYPE" - Anything else.
+	Type string `json:"type,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "DurationMs") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "DurationMs") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s RuntimeSession) MarshalJSON() ([]byte, error) {
+	type NoMethod RuntimeSession
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// SaveAttempt: JupyterLab tried to save a notebook.
+type SaveAttempt struct {
+	// DurationMs: Optional. Time from the save request until Jupyter Server
+	// responded or the request failed, in milliseconds.
+	DurationMs int64 `json:"durationMs,omitempty,string"`
+	// FailureReason: Optional. Why the save failed. Set only when it failed.
+	//
+	// Possible values:
+	//   "FAILURE_REASON_UNSPECIFIED" - Not used.
+	//   "NETWORK_ERROR" - Jupyter Server never responded.
+	//   "TIMEOUT" - The save timed out.
+	//   "CONFLICT" - The file changed on disk after JupyterLab loaded it.
+	//   "PERMISSION_DENIED" - The notebook's folder isn't writable.
+	//   "DISK_FULL" - The disk is full.
+	//   "OTHER_FAILURE" - Any other failure.
+	FailureReason string `json:"failureReason,omitempty"`
+	// StorageType: Optional. Where the notebook is stored.
+	//
+	// Possible values:
+	//   "STORAGE_TYPE_UNSPECIFIED" - Not used.
+	//   "LOCAL_DISK" - A disk attached to the instance.
+	//   "GCS_FUSE" - A Cloud Storage bucket mounted with Cloud Storage FUSE.
+	//   "NFS" - An NFS share.
+	//   "OTHER_STORAGE" - Any other storage.
+	StorageType string `json:"storageType,omitempty"`
+	// Succeeded: Whether the save succeeded.
+	Succeeded bool `json:"succeeded,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "DurationMs") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "DurationMs") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s SaveAttempt) MarshalJSON() ([]byte, error) {
+	type NoMethod SaveAttempt
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -2021,6 +2580,53 @@ type UpgradeInstanceSystemRequest struct {
 
 func (s UpgradeInstanceSystemRequest) MarshalJSON() ([]byte, error) {
 	type NoMethod UpgradeInstanceSystemRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// UsageEvent: A usage event from a Workbench instance.
+type UsageEvent struct {
+	// AgentSessionStart: An AI agent session started on the instance.
+	AgentSessionStart *AgentSessionStart `json:"agentSessionStart,omitempty"`
+	// BigqueryFeatureUse: The user used a feature of the BigQuery JupyterLab
+	// plugin.
+	BigqueryFeatureUse *BigQueryFeatureUse `json:"bigqueryFeatureUse,omitempty"`
+	// BigqueryJob: The BigQuery JupyterLab plugin ran a query.
+	BigqueryJob *BigQueryJob `json:"bigqueryJob,omitempty"`
+	// CellExecution: A notebook cell finished running.
+	CellExecution *CellExecution `json:"cellExecution,omitempty"`
+	// EditingSession: A notebook was open in JupyterLab.
+	EditingSession *EditingSession `json:"editingSession,omitempty"`
+	// EventTime: Required. When the event happened on the instance.
+	EventTime string `json:"eventTime,omitempty"`
+	// ExtensionUsage: The user used a JupyterLab extension.
+	ExtensionUsage *ExtensionUsage `json:"extensionUsage,omitempty"`
+	// InstalledPackages: The packages installed in one kernel environment.
+	InstalledPackages *InstalledPackages `json:"installedPackages,omitempty"`
+	// NotebookFileAction: A file operation on a notebook.
+	NotebookFileAction *NotebookFileAction `json:"notebookFileAction,omitempty"`
+	// NotebookInventory: Number of notebooks on the instance.
+	NotebookInventory *NotebookInventory `json:"notebookInventory,omitempty"`
+	// ResourceUsage: CPU, GPU and disk use on the instance over a window of time.
+	ResourceUsage *ResourceUsage `json:"resourceUsage,omitempty"`
+	// RuntimeSession: A Jupyter Server session ended.
+	RuntimeSession *RuntimeSession `json:"runtimeSession,omitempty"`
+	// SaveAttempt: JupyterLab tried to save a notebook.
+	SaveAttempt *SaveAttempt `json:"saveAttempt,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AgentSessionStart") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AgentSessionStart") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s UsageEvent) MarshalJSON() ([]byte, error) {
+	type NoMethod UsageEvent
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -3353,10 +3959,7 @@ type ProjectsLocationsInstancesListCall struct {
 
 // List: Lists instances in a given project and location.
 //
-//   - parent: The parent of the instance. Formats: -
-//     `projects/{project_id}/locations/{location}` to list instances in a
-//     specific zone. - `projects/{project_id}/locations/-` to list instances in
-//     all locations.
+// - parent: Format: `parent=projects/{project_id}/locations/{location}`.
 func (r *ProjectsLocationsInstancesService) List(parent string) *ProjectsLocationsInstancesListCall {
 	c := &ProjectsLocationsInstancesListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.parent = parent
@@ -3744,6 +4347,113 @@ func (c *ProjectsLocationsInstancesReportInfoSystemCall) Do(opts ...googleapi.Ca
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "notebooks.projects.locations.instances.reportInfoSystem", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsInstancesReportTelemetryCall struct {
+	s                              *Service
+	name                           string
+	reportinstancetelemetryrequest *ReportInstanceTelemetryRequest
+	urlParams_                     gensupport.URLParams
+	ctx_                           context.Context
+	header_                        http.Header
+}
+
+// ReportTelemetry: Called by the telemetry agent on Workbench Instances to
+// report usage events, such as notebook file actions in JupyterLab. Do not use
+// this method directly. Design doc: go/wbi_telemetry
+//
+//   - name: Format:
+//     `projects/{project_id}/locations/{location}/instances/{instance_id}`.
+func (r *ProjectsLocationsInstancesService) ReportTelemetry(name string, reportinstancetelemetryrequest *ReportInstanceTelemetryRequest) *ProjectsLocationsInstancesReportTelemetryCall {
+	c := &ProjectsLocationsInstancesReportTelemetryCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.reportinstancetelemetryrequest = reportinstancetelemetryrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsInstancesReportTelemetryCall) Fields(s ...googleapi.Field) *ProjectsLocationsInstancesReportTelemetryCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsInstancesReportTelemetryCall) Context(ctx context.Context) *ProjectsLocationsInstancesReportTelemetryCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsInstancesReportTelemetryCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsInstancesReportTelemetryCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.reportinstancetelemetryrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v2/{+name}:reportTelemetry")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "notebooks.projects.locations.instances.reportTelemetry", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "notebooks.projects.locations.instances.reportTelemetry" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *ReportInstanceTelemetryResponse.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsInstancesReportTelemetryCall) Do(opts ...googleapi.CallOption) (*ReportInstanceTelemetryResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &ReportInstanceTelemetryResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "notebooks.projects.locations.instances.reportTelemetry", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 

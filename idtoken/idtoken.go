@@ -72,7 +72,6 @@ const (
 // may not be empty.
 func NewClient(ctx context.Context, audience string, opts ...ClientOption) (*http.Client, error) {
 	var ds internal.DialSettings
-	internaloption.EnableNewAuthLibrary().Apply(&ds)
 	for _, opt := range opts {
 		opt.Apply(&ds)
 	}
@@ -96,11 +95,14 @@ func NewClient(ctx context.Context, audience string, opts ...ClientOption) (*htt
 	// Skip DialSettings validation so added credentials will not conflict with user
 	// provided credentials.
 	ud := ds.GetUniverseDomain()
-	opts = append([]ClientOption{internaloption.EnableNewAuthLibrary()}, opts...)
-	opts = append(opts, option.WithCredentials(&google.Credentials{
-		TokenSource:            ts,
-		UniverseDomainProvider: func() (string, error) { return ud, nil },
-	}), internaloption.SkipDialSettingsValidation())
+	opts = append(opts,
+		internaloption.EnableNewAuthLibrary(),
+		option.WithCredentials(&google.Credentials{
+			TokenSource:            ts,
+			UniverseDomainProvider: func() (string, error) { return ud, nil },
+		}),
+		internaloption.SkipDialSettingsValidation(),
+	)
 	defaultTrans := http.DefaultTransport
 	if trans, ok := defaultTrans.(*http.Transport); ok {
 		defaultTrans = trans.Clone()
@@ -120,8 +122,8 @@ func NewTokenSource(ctx context.Context, audience string, opts ...ClientOption) 
 	if audience == "" {
 		return nil, fmt.Errorf("idtoken: must supply a non-empty audience")
 	}
+	opts = append(opts, internaloption.EnableNewAuthLibrary())
 	var ds internal.DialSettings
-	internaloption.EnableNewAuthLibrary().Apply(&ds)
 	for _, opt := range opts {
 		opt.Apply(&ds)
 	}

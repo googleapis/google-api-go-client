@@ -92,9 +92,17 @@ func NewClient(ctx context.Context, audience string, opts ...ClientOption) (*htt
 	if err != nil {
 		return nil, err
 	}
-	// Skip DialSettings validation so added TokenSource will not conflict with user
+	// Skip DialSettings validation so added credentials will not conflict with user
 	// provided credentials.
-	opts = append(opts, option.WithTokenSource(ts), internaloption.SkipDialSettingsValidation())
+	ud := ds.GetUniverseDomain()
+	opts = append(opts,
+		internaloption.EnableNewAuthLibrary(),
+		option.WithCredentials(&google.Credentials{
+			TokenSource:            ts,
+			UniverseDomainProvider: func() (string, error) { return ud, nil },
+		}),
+		internaloption.SkipDialSettingsValidation(),
+	)
 	defaultTrans := http.DefaultTransport
 	if trans, ok := defaultTrans.(*http.Transport); ok {
 		defaultTrans = trans.Clone()
@@ -114,6 +122,7 @@ func NewTokenSource(ctx context.Context, audience string, opts ...ClientOption) 
 	if audience == "" {
 		return nil, fmt.Errorf("idtoken: must supply a non-empty audience")
 	}
+	opts = append(opts, internaloption.EnableNewAuthLibrary())
 	var ds internal.DialSettings
 	for _, opt := range opts {
 		opt.Apply(&ds)
@@ -151,6 +160,9 @@ func newTokenSourceNewAuth(ctx context.Context, audience string, ds *internal.Di
 		credsType = fileCredsType
 	} else {
 		credsJSON, credsType = ds.GetAuthCredentialsJSON()
+		if len(credsJSON) == 0 && ds.Credentials != nil && len(ds.Credentials.JSON) > 0 {
+			credsJSON = ds.Credentials.JSON
+		}
 	}
 
 	if credsType != credentialstype.Unknown {
@@ -160,15 +172,31 @@ func newTokenSourceNewAuth(ctx context.Context, audience string, ds *internal.Di
 		}
 	}
 
+	clientUD := ds.GetUniverseDomain()
+	client := ds.HTTPClient
+	if client == nil {
+		if ctxClient, ok := ctx.Value(oauth2.HTTPClient).(*http.Client); ok && ctxClient != nil {
+			client = ctxClient
+		}
+	}
+
 	creds, err := newidtoken.NewCredentials(&newidtoken.Options{
 		Audience:        audience,
 		CustomClaims:    ds.CustomClaims,
 		CredentialsJSON: credsJSON, // Pass the bytes to avoid re-reading the file.
-		Client:          oauth2.NewClient(ctx, nil),
+		Client:          client,
+		UniverseDomain:  clientUD,
 		Logger:          ds.Logger,
 	})
 	if err != nil {
 		return nil, err
+	}
+	credUD, err := creds.UniverseDomain(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if credUD != "" && credUD != clientUD {
+		return nil, fmt.Errorf("idtoken: configured universe domain (%q) does not match credentials universe domain (%q)", clientUD, credUD)
 	}
 	return oauth2adapt.TokenSourceFromTokenProvider(creds), nil
 }

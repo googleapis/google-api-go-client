@@ -1989,6 +1989,12 @@ type MongodbSslConfig struct {
 	// and the 'ca_certificate' fields are mandatory. Mutually exclusive with the
 	// `client_key` field.
 	SecretManagerStoredClientKey string `json:"secretManagerStoredClientKey,omitempty"`
+	// ServerCertificateHostname: Optional. The hostname mentioned in the Subject
+	// or SAN extension of the server certificate. If not provided, the server
+	// certificate is verified against the configured host address. For multi-host
+	// or SRV clusters, this single value applies to all discovered members, which
+	// must present a shared or wildcard SAN.
+	ServerCertificateHostname string `json:"serverCertificateHostname,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "CaCertificate") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See

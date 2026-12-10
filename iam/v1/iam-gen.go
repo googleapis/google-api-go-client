@@ -192,6 +192,7 @@ type LocationsService struct {
 
 func NewLocationsWorkforcePoolsService(s *Service) *LocationsWorkforcePoolsService {
 	rs := &LocationsWorkforcePoolsService{s: s}
+	rs.InstalledApps = NewLocationsWorkforcePoolsInstalledAppsService(s)
 	rs.Operations = NewLocationsWorkforcePoolsOperationsService(s)
 	rs.Providers = NewLocationsWorkforcePoolsProvidersService(s)
 	rs.Subjects = NewLocationsWorkforcePoolsSubjectsService(s)
@@ -201,11 +202,22 @@ func NewLocationsWorkforcePoolsService(s *Service) *LocationsWorkforcePoolsServi
 type LocationsWorkforcePoolsService struct {
 	s *Service
 
+	InstalledApps *LocationsWorkforcePoolsInstalledAppsService
+
 	Operations *LocationsWorkforcePoolsOperationsService
 
 	Providers *LocationsWorkforcePoolsProvidersService
 
 	Subjects *LocationsWorkforcePoolsSubjectsService
+}
+
+func NewLocationsWorkforcePoolsInstalledAppsService(s *Service) *LocationsWorkforcePoolsInstalledAppsService {
+	rs := &LocationsWorkforcePoolsInstalledAppsService{s: s}
+	return rs
+}
+
+type LocationsWorkforcePoolsInstalledAppsService struct {
+	s *Service
 }
 
 func NewLocationsWorkforcePoolsOperationsService(s *Service) *LocationsWorkforcePoolsOperationsService {
@@ -641,6 +653,29 @@ type AdminAuditData struct {
 
 func (s AdminAuditData) MarshalJSON() ([]byte, error) {
 	type NoMethod AdminAuditData
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// AppMetadata: Represents the metadata for an installed app.
+type AppMetadata struct {
+	// ClientId: Required. Immutable. The OAuth client ID of the app to be
+	// installed.
+	ClientId string `json:"clientId,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ClientId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ClientId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AppMetadata) MarshalJSON() ([]byte, error) {
+	type NoMethod AppMetadata
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -1951,6 +1986,37 @@ type ListServiceAccountsResponse struct {
 
 func (s ListServiceAccountsResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod ListServiceAccountsResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ListWorkforcePoolInstalledAppsResponse: Response message for
+// ListWorkforcePoolInstalledApps.
+type ListWorkforcePoolInstalledAppsResponse struct {
+	// NextPageToken: Optional. A token, which can be sent as `page_token` to
+	// retrieve the next page. If this field is omitted, there are no subsequent
+	// pages.
+	NextPageToken string `json:"nextPageToken,omitempty"`
+	// WorkforcePoolInstalledApps: Output only. A list of workforce pool installed
+	// apps.
+	WorkforcePoolInstalledApps []*WorkforcePoolInstalledApp `json:"workforcePoolInstalledApps,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "NextPageToken") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "NextPageToken") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ListWorkforcePoolInstalledAppsResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod ListWorkforcePoolInstalledAppsResponse
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -3654,6 +3720,11 @@ func (s UndeleteServiceAccountResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// UndeleteWorkforcePoolInstalledAppRequest: Request message for
+// UndeleteWorkforcePoolInstalledApp.
+type UndeleteWorkforcePoolInstalledAppRequest struct {
+}
+
 // UndeleteWorkforcePoolProviderKeyRequest: Request message for
 // UndeleteWorkforcePoolProviderKey.
 type UndeleteWorkforcePoolProviderKeyRequest struct {
@@ -3793,6 +3864,60 @@ type WorkforcePool struct {
 
 func (s WorkforcePool) MarshalJSON() ([]byte, error) {
 	type NoMethod WorkforcePool
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// WorkforcePoolInstalledApp: Represents a workforce pool installed app. Used
+// to indicate that a workforce pool administrator has completed the
+// installation process, thereby giving consent for the installed app, that is,
+// OAuth Client, to access workforce pool users' information and resources.
+type WorkforcePoolInstalledApp struct {
+	// AllScopesGranted: All scopes supported by Workforce Identity Federation are
+	// granted for the installed application.
+	AllScopesGranted bool `json:"allScopesGranted,omitempty"`
+	// AppMetadata: Immutable. Metadata for the app.
+	AppMetadata *AppMetadata `json:"appMetadata,omitempty"`
+	// Description: Optional. A description of the workforce pool installed app.
+	// Cannot exceed 256 characters.
+	Description string `json:"description,omitempty"`
+	// DisplayName: Optional. A display name of the workforce pool installed app
+	// Cannot exceed 32 characters.
+	DisplayName string `json:"displayName,omitempty"`
+	// ExpireTime: Output only. Time after which the workforce pool installed app
+	// will be permanently purged and cannot be recovered.
+	ExpireTime string `json:"expireTime,omitempty"`
+	// Name: Identifier. The resource name of the workforce pool installed app.
+	// Format:
+	// `locations/{location}/workforcePools/{workforce_pool}/installedApps/{installe
+	// d_app}`
+	Name string `json:"name,omitempty"`
+	// State: Output only. The state of the workforce pool installed app.
+	//
+	// Possible values:
+	//   "STATE_UNSPECIFIED" - Default value. This value is unused.
+	//   "ACTIVE" - The workforce pool installed app is active.
+	//   "DELETED" - The workforce pool installed app is soft-deleted. Soft-deleted
+	// workforce pool installed apps are permanently deleted after approximately 30
+	// days unless restored via UndeleteWorkforcePoolInstalledApp.
+	State string `json:"state,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "AllScopesGranted") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AllScopesGranted") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s WorkforcePoolInstalledApp) MarshalJSON() ([]byte, error) {
+	type NoMethod WorkforcePoolInstalledApp
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -5753,6 +5878,718 @@ func (c *LocationsWorkforcePoolsUndeleteCall) Do(opts ...googleapi.CallOption) (
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.undelete", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type LocationsWorkforcePoolsInstalledAppsCreateCall struct {
+	s                         *Service
+	parent                    string
+	workforcepoolinstalledapp *WorkforcePoolInstalledApp
+	urlParams_                gensupport.URLParams
+	ctx_                      context.Context
+	header_                   http.Header
+}
+
+// Create: Creates a new WorkforcePoolInstalledApp in a WorkforcePool. You
+// cannot reuse the name of a deleted workforce pool installed app until 30
+// days after deletion.
+//
+//   - parent: The pool to create this workforce pool installed app in. Format:
+//     `locations/{location}/workforcePools/{workforce_pool}`.
+func (r *LocationsWorkforcePoolsInstalledAppsService) Create(parent string, workforcepoolinstalledapp *WorkforcePoolInstalledApp) *LocationsWorkforcePoolsInstalledAppsCreateCall {
+	c := &LocationsWorkforcePoolsInstalledAppsCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.workforcepoolinstalledapp = workforcepoolinstalledapp
+	return c
+}
+
+// WorkforcePoolInstalledAppId sets the optional parameter
+// "workforcePoolInstalledAppId": Required. The ID to use for the workforce
+// pool installed app, which becomes the final component of the resource name.
+// This value should be 4-32 characters, and may contain the characters
+// `[a-z0-9-]`. The prefix `gcp-` is reserved for use by Google, and may not be
+// specified.
+func (c *LocationsWorkforcePoolsInstalledAppsCreateCall) WorkforcePoolInstalledAppId(workforcePoolInstalledAppId string) *LocationsWorkforcePoolsInstalledAppsCreateCall {
+	c.urlParams_.Set("workforcePoolInstalledAppId", workforcePoolInstalledAppId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *LocationsWorkforcePoolsInstalledAppsCreateCall) Fields(s ...googleapi.Field) *LocationsWorkforcePoolsInstalledAppsCreateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *LocationsWorkforcePoolsInstalledAppsCreateCall) Context(ctx context.Context) *LocationsWorkforcePoolsInstalledAppsCreateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *LocationsWorkforcePoolsInstalledAppsCreateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *LocationsWorkforcePoolsInstalledAppsCreateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.workforcepoolinstalledapp)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+parent}/installedApps")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.installedApps.create", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "iam.locations.workforcePools.installedApps.create" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *WorkforcePoolInstalledApp.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *LocationsWorkforcePoolsInstalledAppsCreateCall) Do(opts ...googleapi.CallOption) (*WorkforcePoolInstalledApp, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &WorkforcePoolInstalledApp{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.installedApps.create", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type LocationsWorkforcePoolsInstalledAppsDeleteCall struct {
+	s          *Service
+	name       string
+	urlParams_ gensupport.URLParams
+	ctx_       context.Context
+	header_    http.Header
+}
+
+// Delete: Deletes a WorkforcePoolInstalledApp. You can undelete a workforce
+// pool installed app for 30 days. After 30 days, deletion is permanent. You
+// cannot update deleted workforce pool installed apps. However, you can view
+// and list them.
+//
+//   - name: The name of the workforce pool installed app to delete. Format:
+//     `locations/{location}/workforcePools/{workforce_pool}/installedApps/{instal
+//     led_app}`.
+func (r *LocationsWorkforcePoolsInstalledAppsService) Delete(name string) *LocationsWorkforcePoolsInstalledAppsDeleteCall {
+	c := &LocationsWorkforcePoolsInstalledAppsDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *LocationsWorkforcePoolsInstalledAppsDeleteCall) Fields(s ...googleapi.Field) *LocationsWorkforcePoolsInstalledAppsDeleteCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *LocationsWorkforcePoolsInstalledAppsDeleteCall) Context(ctx context.Context) *LocationsWorkforcePoolsInstalledAppsDeleteCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *LocationsWorkforcePoolsInstalledAppsDeleteCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *LocationsWorkforcePoolsInstalledAppsDeleteCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("DELETE", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.installedApps.delete", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "iam.locations.workforcePools.installedApps.delete" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *WorkforcePoolInstalledApp.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *LocationsWorkforcePoolsInstalledAppsDeleteCall) Do(opts ...googleapi.CallOption) (*WorkforcePoolInstalledApp, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &WorkforcePoolInstalledApp{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.installedApps.delete", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type LocationsWorkforcePoolsInstalledAppsGetCall struct {
+	s            *Service
+	name         string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// Get: Gets an individual WorkforcePoolInstalledApp.
+//
+//   - name: The name of the workforce pool installed app to retrieve. Format:
+//     `locations/{location}/workforcePools/{workforce_pool}/installedApps/{instal
+//     led_app}`.
+func (r *LocationsWorkforcePoolsInstalledAppsService) Get(name string) *LocationsWorkforcePoolsInstalledAppsGetCall {
+	c := &LocationsWorkforcePoolsInstalledAppsGetCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *LocationsWorkforcePoolsInstalledAppsGetCall) Fields(s ...googleapi.Field) *LocationsWorkforcePoolsInstalledAppsGetCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *LocationsWorkforcePoolsInstalledAppsGetCall) IfNoneMatch(entityTag string) *LocationsWorkforcePoolsInstalledAppsGetCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *LocationsWorkforcePoolsInstalledAppsGetCall) Context(ctx context.Context) *LocationsWorkforcePoolsInstalledAppsGetCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *LocationsWorkforcePoolsInstalledAppsGetCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *LocationsWorkforcePoolsInstalledAppsGetCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.installedApps.get", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "iam.locations.workforcePools.installedApps.get" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *WorkforcePoolInstalledApp.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *LocationsWorkforcePoolsInstalledAppsGetCall) Do(opts ...googleapi.CallOption) (*WorkforcePoolInstalledApp, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &WorkforcePoolInstalledApp{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.installedApps.get", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type LocationsWorkforcePoolsInstalledAppsListCall struct {
+	s            *Service
+	parent       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// List: Lists all non-deleted WorkforcePoolInstalledApps in a WorkforcePool.
+// If `show_deleted` is set to `true`, then deleted installed apps are also
+// listed.
+//
+//   - parent: The parent to list installed apps, format:
+//     'locations/{location}/workforcePools/{workforce_pool}'.
+func (r *LocationsWorkforcePoolsInstalledAppsService) List(parent string) *LocationsWorkforcePoolsInstalledAppsListCall {
+	c := &LocationsWorkforcePoolsInstalledAppsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	return c
+}
+
+// PageSize sets the optional parameter "pageSize": The maximum number of
+// workforce pool installed apps to return. If unspecified, at most 50
+// workforce pool installed apps will be returned. The maximum value is 100;
+// values above 100 are truncated to 100.
+func (c *LocationsWorkforcePoolsInstalledAppsListCall) PageSize(pageSize int64) *LocationsWorkforcePoolsInstalledAppsListCall {
+	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
+	return c
+}
+
+// PageToken sets the optional parameter "pageToken": A page token, received
+// from a previous `ListWorkforcePoolInstalledApps` call. Provide this to
+// retrieve the subsequent page.
+func (c *LocationsWorkforcePoolsInstalledAppsListCall) PageToken(pageToken string) *LocationsWorkforcePoolsInstalledAppsListCall {
+	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// ShowDeleted sets the optional parameter "showDeleted": Whether to return
+// soft-deleted workforce pool installed apps.
+func (c *LocationsWorkforcePoolsInstalledAppsListCall) ShowDeleted(showDeleted bool) *LocationsWorkforcePoolsInstalledAppsListCall {
+	c.urlParams_.Set("showDeleted", fmt.Sprint(showDeleted))
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *LocationsWorkforcePoolsInstalledAppsListCall) Fields(s ...googleapi.Field) *LocationsWorkforcePoolsInstalledAppsListCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *LocationsWorkforcePoolsInstalledAppsListCall) IfNoneMatch(entityTag string) *LocationsWorkforcePoolsInstalledAppsListCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *LocationsWorkforcePoolsInstalledAppsListCall) Context(ctx context.Context) *LocationsWorkforcePoolsInstalledAppsListCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *LocationsWorkforcePoolsInstalledAppsListCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *LocationsWorkforcePoolsInstalledAppsListCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+parent}/installedApps")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.installedApps.list", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "iam.locations.workforcePools.installedApps.list" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *ListWorkforcePoolInstalledAppsResponse.ServerResponse.Header or (if a
+// response was returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *LocationsWorkforcePoolsInstalledAppsListCall) Do(opts ...googleapi.CallOption) (*ListWorkforcePoolInstalledAppsResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &ListWorkforcePoolInstalledAppsResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.installedApps.list", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+// Pages invokes f for each page of results.
+// A non-nil error returned from f will halt the iteration.
+// The provided context supersedes any context provided to the Context method.
+func (c *LocationsWorkforcePoolsInstalledAppsListCall) Pages(ctx context.Context, f func(*ListWorkforcePoolInstalledAppsResponse) error) error {
+	c.ctx_ = ctx
+	defer c.PageToken(c.urlParams_.Get("pageToken"))
+	for {
+		x, err := c.Do()
+		if err != nil {
+			return err
+		}
+		if err := f(x); err != nil {
+			return err
+		}
+		if x.NextPageToken == "" {
+			return nil
+		}
+		c.PageToken(x.NextPageToken)
+	}
+}
+
+type LocationsWorkforcePoolsInstalledAppsPatchCall struct {
+	s                         *Service
+	name                      string
+	workforcepoolinstalledapp *WorkforcePoolInstalledApp
+	urlParams_                gensupport.URLParams
+	ctx_                      context.Context
+	header_                   http.Header
+}
+
+// Patch: Updates an existing WorkforcePoolInstalledApp.
+//
+//   - name: Identifier. The resource name of the workforce pool installed app.
+//     Format:
+//     `locations/{location}/workforcePools/{workforce_pool}/installedApps/{instal
+//     led_app}`.
+func (r *LocationsWorkforcePoolsInstalledAppsService) Patch(name string, workforcepoolinstalledapp *WorkforcePoolInstalledApp) *LocationsWorkforcePoolsInstalledAppsPatchCall {
+	c := &LocationsWorkforcePoolsInstalledAppsPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.workforcepoolinstalledapp = workforcepoolinstalledapp
+	return c
+}
+
+// UpdateMask sets the optional parameter "updateMask": Required. The list of
+// fields to update.
+func (c *LocationsWorkforcePoolsInstalledAppsPatchCall) UpdateMask(updateMask string) *LocationsWorkforcePoolsInstalledAppsPatchCall {
+	c.urlParams_.Set("updateMask", updateMask)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *LocationsWorkforcePoolsInstalledAppsPatchCall) Fields(s ...googleapi.Field) *LocationsWorkforcePoolsInstalledAppsPatchCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *LocationsWorkforcePoolsInstalledAppsPatchCall) Context(ctx context.Context) *LocationsWorkforcePoolsInstalledAppsPatchCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *LocationsWorkforcePoolsInstalledAppsPatchCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *LocationsWorkforcePoolsInstalledAppsPatchCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.workforcepoolinstalledapp)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("PATCH", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.installedApps.patch", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "iam.locations.workforcePools.installedApps.patch" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *WorkforcePoolInstalledApp.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *LocationsWorkforcePoolsInstalledAppsPatchCall) Do(opts ...googleapi.CallOption) (*WorkforcePoolInstalledApp, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &WorkforcePoolInstalledApp{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.installedApps.patch", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type LocationsWorkforcePoolsInstalledAppsUndeleteCall struct {
+	s                                        *Service
+	name                                     string
+	undeleteworkforcepoolinstalledapprequest *UndeleteWorkforcePoolInstalledAppRequest
+	urlParams_                               gensupport.URLParams
+	ctx_                                     context.Context
+	header_                                  http.Header
+}
+
+// Undelete: Undeletes a WorkforcePoolInstalledApp, as long as it was deleted
+// fewer than 30 days ago.
+//
+//   - name: The name of the workforce pool installed app to undelete. Format:
+//     `locations/{location}/workforcePools/{workforce_pool}/installedApps/{instal
+//     led_app}`.
+func (r *LocationsWorkforcePoolsInstalledAppsService) Undelete(name string, undeleteworkforcepoolinstalledapprequest *UndeleteWorkforcePoolInstalledAppRequest) *LocationsWorkforcePoolsInstalledAppsUndeleteCall {
+	c := &LocationsWorkforcePoolsInstalledAppsUndeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.undeleteworkforcepoolinstalledapprequest = undeleteworkforcepoolinstalledapprequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *LocationsWorkforcePoolsInstalledAppsUndeleteCall) Fields(s ...googleapi.Field) *LocationsWorkforcePoolsInstalledAppsUndeleteCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *LocationsWorkforcePoolsInstalledAppsUndeleteCall) Context(ctx context.Context) *LocationsWorkforcePoolsInstalledAppsUndeleteCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *LocationsWorkforcePoolsInstalledAppsUndeleteCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *LocationsWorkforcePoolsInstalledAppsUndeleteCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.undeleteworkforcepoolinstalledapprequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}:undelete")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.installedApps.undelete", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "iam.locations.workforcePools.installedApps.undelete" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *WorkforcePoolInstalledApp.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *LocationsWorkforcePoolsInstalledAppsUndeleteCall) Do(opts ...googleapi.CallOption) (*WorkforcePoolInstalledApp, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &WorkforcePoolInstalledApp{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "iam.locations.workforcePools.installedApps.undelete", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 

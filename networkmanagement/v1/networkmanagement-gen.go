@@ -1543,10 +1543,13 @@ type EffectiveVpcFlowLogsConfig struct {
 	//   "INCLUDE_ALL_METADATA" - Include all metadata fields.
 	//   "EXCLUDE_ALL_METADATA" - Exclude all metadata fields.
 	//   "CUSTOM_METADATA" - Include only custom fields (specified in
-	// metadata_fields).
+	// metadata_fields). If metadata_fields is empty, only base fields are exported
+	// (matching EXCLUDE_ALL_METADATA).
 	Metadata string `json:"metadata,omitempty"`
 	// MetadataFields: Custom metadata fields to include in the reported VPC flow
-	// logs. Can only be specified if "metadata" was set to CUSTOM_METADATA.
+	// logs. Can only be specified if "metadata" was set to CUSTOM_METADATA. If
+	// empty when "metadata" is CUSTOM_METADATA, only base fields are exported
+	// (matching EXCLUDE_ALL_METADATA).
 	MetadataFields []string `json:"metadataFields,omitempty"`
 	// Name: Unique name of the configuration. The name can have one of the
 	// following forms: - For project-level configurations:
@@ -2325,6 +2328,48 @@ type GkePodInfo struct {
 
 func (s GkePodInfo) MarshalJSON() ([]byte, error) {
 	type NoMethod GkePodInfo
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleManagedServiceInfo: For display only. Metadata associated with
+// ARRIVE_AT_GOOGLE_MANAGED_SERVICE state.
+type GoogleManagedServiceInfo struct {
+	// IpAddress: IP address of the Google-managed service endpoint (if relevant).
+	IpAddress string `json:"ipAddress,omitempty"`
+	// NetworkUri: URI of the Google-managed service endpoint network (if
+	// relevant). Format: `projects/{project}/global/networks/{network}`
+	NetworkUri string `json:"networkUri,omitempty"`
+	// ServiceType: Type of a Google-managed service.
+	//
+	// Possible values:
+	//   "SERVICE_TYPE_UNSPECIFIED" - Service type is unspecified.
+	//   "CLOUD_SQL" - Cloud SQL Instance.
+	//   "GKE_CLUSTER_CONTROL_PLANE" - GKE Cluster control plane.
+	//   "REDIS_CLUSTER" - Redis Cluster.
+	//   "REDIS_INSTANCE" - Redis Instance.
+	//   "DMS_PRIVATE_CONNECTION" - DMS Private Connection.
+	//   "DATASTREAM_PRIVATE_CONNECTION" - Datastream Private Connection.
+	ServiceType string `json:"serviceType,omitempty"`
+	// ServiceUri: URI of the Google-managed service. For example: *
+	// "projects/{project}/instances/{instance}" (Cloud SQL) *
+	// "projects/{project}/locations/{location}/instances/{instance}" (Redis
+	// Instance)
+	ServiceUri string `json:"serviceUri,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "IpAddress") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "IpAddress") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleManagedServiceInfo) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleManagedServiceInfo
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -4508,6 +4553,8 @@ type Step struct {
 	GkeNetworkPolicySkipped *GkeNetworkPolicySkippedInfo `json:"gkeNetworkPolicySkipped,omitempty"`
 	// GkePod: Display information of a Google Kubernetes Engine Pod.
 	GkePod *GkePodInfo `json:"gkePod,omitempty"`
+	// GoogleManagedService: Display information of a Google-managed service.
+	GoogleManagedService *GoogleManagedServiceInfo `json:"googleManagedService,omitempty"`
 	// GoogleService: Display information of a Google service
 	GoogleService *GoogleServiceInfo `json:"googleService,omitempty"`
 	// HybridSubnet: Display information of a hybrid subnet.
@@ -4640,6 +4687,8 @@ type Step struct {
 	//   "SERVERLESS_EXTERNAL_CONNECTION" - Forwarding state: for packets
 	// originating from a serverless endpoint forwarded through public (external)
 	// connectivity.
+	//   "ARRIVE_AT_GOOGLE_MANAGED_SERVICE" - Forwarding state: arriving at a
+	// Google-managed service endpoint.
 	//   "NGFW_PACKET_INSPECTION" - Forwarding state: Layer 7 packet inspection by
 	// the firewall endpoint based on the configured security profile group.
 	//   "NAT" - Transition state: packet header translated. The `nat` field is
@@ -4938,11 +4987,13 @@ type VpcFlowLogsConfig struct {
 	//   "INCLUDE_ALL_METADATA" - Include all metadata fields.
 	//   "EXCLUDE_ALL_METADATA" - Exclude all metadata fields.
 	//   "CUSTOM_METADATA" - Include only custom fields (specified in
-	// metadata_fields).
+	// metadata_fields). If metadata_fields is empty, only base fields are exported
+	// (matching EXCLUDE_ALL_METADATA).
 	Metadata string `json:"metadata,omitempty"`
 	// MetadataFields: Optional. Custom metadata fields to include in the reported
 	// VPC flow logs. Can only be specified if "metadata" was set to
-	// CUSTOM_METADATA.
+	// CUSTOM_METADATA. If empty when "metadata" is CUSTOM_METADATA, only base
+	// fields are exported (matching EXCLUDE_ALL_METADATA).
 	MetadataFields []string `json:"metadataFields,omitempty"`
 	// Name: Identifier. Unique name of the configuration. The name can have one of
 	// the following forms: - For project-level configurations:
@@ -9447,7 +9498,9 @@ type ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadRecreate
 }
 
 // DownloadRecreateInstallScript: Downloads an install script for a specific
-// Container MonitoringPoint.
+// Container MonitoringPoint. Only MonitoringPoints whose `connection_status`
+// isn't `ONLINE` can be recreated; otherwise, the request fails with
+// `FAILED_PRECONDITION`.
 //
 //   - name: Resource name of the MonitoringPoint. Format:
 //     projects/{project}/locations/{location}/networkMonitoringProviders/{network

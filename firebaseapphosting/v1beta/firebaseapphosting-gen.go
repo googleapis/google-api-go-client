@@ -344,7 +344,8 @@ type Backend struct {
 	Reconciling bool `json:"reconciling,omitempty"`
 	// RequestLogsDisabled: Optional. A field that, if true, indicates that
 	// incoming request logs are disabled for this backend. Incoming request logs
-	// are enabled by default.
+	// are enabled by default. See Firebase documentation
+	// (https://firebase.google.com/docs/app-hosting/logging) for more details.
 	RequestLogsDisabled bool `json:"requestLogsDisabled,omitempty"`
 	// Runtime: Optional. The runtime that the backend will be built on. A default
 	// base_image will be chosen for a given runtime.

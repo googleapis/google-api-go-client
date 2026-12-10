@@ -529,8 +529,8 @@ type Container struct {
 	// permission to pull the specified image. Otherwise, the image must be
 	// publicly accessible.
 	Image string `json:"image,omitempty"`
-	// RunAsUser: Optional. If set, overrides the USER specified in the image with
-	// the given uid.
+	// RunAsUser: Optional. Deprecated: Specify USER in your container image
+	// instead. This still runs the container in privileged mode.
 	RunAsUser int64 `json:"runAsUser,omitempty"`
 	// WorkingDir: Optional. If set, overrides the default DIR specified by the
 	// image.

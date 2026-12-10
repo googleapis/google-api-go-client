@@ -242,7 +242,7 @@ func tokenSourceFromBytes(ctx context.Context, data []byte, audience string, ds 
 		cfg.UseIDToken = true
 
 		if ctx == nil {
-			return nil, errors.New("nil ctx provided")
+			return nil, errors.New("idtoken: nil ctx provided")
 		}
 		ctx = context.WithValue(ctx, oauth2.HTTPClient, internal.ContextClient(ctx))
 		ts := cfg.TokenSource(ctx)

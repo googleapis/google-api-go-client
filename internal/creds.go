@@ -92,7 +92,7 @@ func GetOAuth2Configuration(ctx context.Context, settings *DialSettings) (string
 		}
 		oauth2Client = customHTTPClient(tlsConfig)
 	} else {
-		oauth2Client = oauth2.NewClient(ctx, nil)
+		oauth2Client = ContextClient(ctx)
 	}
 	return tokenURL, oauth2Client, nil
 }
@@ -360,11 +360,15 @@ func impersonateCredentials(ctx context.Context, creds *google.Credentials, ds *
 	}, nil
 }
 
-// customHTTPClient constructs an HTTPClient using the provided tlsConfig, to support mTLS.
+// customHTTPClient constructs an HTTPClient using the provided tlsConfig, to
+// support mTLS. HTTP redirects are disabled by default.
 func customHTTPClient(tlsConfig *tls.Config) *http.Client {
 	trans := baseTransport()
 	trans.TLSClientConfig = tlsConfig
-	return &http.Client{Transport: trans}
+	return &http.Client{
+		Transport:     trans,
+		CheckRedirect: DisableRedirects,
+	}
 }
 
 func baseTransport() *http.Transport {

@@ -19,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	"google.golang.org/api/internal"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
 	htransport "google.golang.org/api/transport/http"
@@ -31,7 +32,7 @@ const (
 )
 
 var (
-	defaultValidator = &Validator{client: newCachingClient(http.DefaultClient)}
+	defaultValidator = &Validator{client: newCachingClient(&http.Client{CheckRedirect: internal.DisableRedirects})}
 	// now aliases time.Now for testing.
 	now = time.Now
 )
@@ -45,12 +46,12 @@ func defaultValidatorOpts() []ClientOption {
 
 // Payload represents a decoded payload of an ID Token.
 type Payload struct {
-	Issuer   string                 `json:"iss"`
-	Audience string                 `json:"aud"`
-	Expires  int64                  `json:"exp"`
-	IssuedAt int64                  `json:"iat"`
-	Subject  string                 `json:"sub,omitempty"`
-	Claims   map[string]interface{} `json:"-"`
+	Issuer   string         `json:"iss"`
+	Audience string         `json:"aud"`
+	Expires  int64          `json:"exp"`
+	IssuedAt int64          `json:"iat"`
+	Subject  string         `json:"sub,omitempty"`
+	Claims   map[string]any `json:"-"`
 }
 
 // jwt represents the segments of a jwt and exposes convenience methods for
@@ -95,7 +96,9 @@ type Validator struct {
 }
 
 // NewValidator creates a Validator that uses the options provided to configure
-// a the internal http.Client that will be used to make requests to fetch JWKs.
+// the internal http.Client that will be used to make requests to fetch JWKs.
+// HTTP redirects are disabled by default unless a custom client is provided
+// via [option.WithHTTPClient].
 func NewValidator(ctx context.Context, opts ...ClientOption) (*Validator, error) {
 	opts = append(defaultValidatorOpts(), opts...)
 	client, _, err := htransport.NewClient(ctx, opts...)

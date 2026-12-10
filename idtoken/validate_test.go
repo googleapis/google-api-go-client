@@ -17,7 +17,9 @@ import (
 	"io"
 	"math/big"
 	"net/http"
+	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -412,3 +414,64 @@ func commonToken(t *testing.T, alg string) *jwt {
 type RoundTripFn func(req *http.Request) *http.Response
 
 func (f RoundTripFn) RoundTrip(req *http.Request) (*http.Response, error) { return f(req), nil }
+
+func TestDefaultValidator_DisablesRedirects(t *testing.T) {
+	if defaultValidator.client.client == http.DefaultClient {
+		t.Fatal("defaultValidator uses http.DefaultClient")
+	}
+
+	var targetHits atomic.Int32
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		targetHits.Add(1)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer target.Close()
+
+	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, target.URL, http.StatusFound)
+	}))
+	defer origin.Close()
+
+	resp, err := defaultValidator.client.client.Get(origin.URL)
+	if err != nil {
+		t.Fatalf("client.Get() = %v, want nil", err)
+	}
+	resp.Body.Close()
+
+	if resp.StatusCode != http.StatusFound {
+		t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusFound)
+	}
+	if got := targetHits.Load(); got != 0 {
+		t.Errorf("target received %d requests, want 0", got)
+	}
+}
+
+func TestNewValidator_DisablesRedirects(t *testing.T) {
+	var targetHits atomic.Int32
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		targetHits.Add(1)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer target.Close()
+
+	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, target.URL, http.StatusFound)
+	}))
+	defer origin.Close()
+
+	v, err := NewValidator(context.Background())
+	if err != nil {
+		t.Fatalf("NewValidator() = %v", err)
+	}
+
+	_, err = v.client.getCert(context.Background(), origin.URL)
+	if err == nil {
+		t.Fatal("getCert() = nil error, want error on redirect response")
+	}
+	if !strings.Contains(err.Error(), "302") {
+		t.Errorf("getCert() err = %q, want status 302", err)
+	}
+	if got := targetHits.Load(); got != 0 {
+		t.Errorf("target received %d requests, want 0", got)
+	}
+}

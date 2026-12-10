@@ -9,7 +9,9 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"regexp"
+	"sync/atomic"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -137,4 +139,73 @@ func TestCanceledContextDoesNotPerformRequest(t *testing.T) {
 			t.Fatalf("got %v, want %v", err, context.Canceled)
 		}
 	}
+}
+
+func TestSendRequest_NilClientDisablesRedirects(t *testing.T) {
+	var originHits, targetHits atomic.Int32
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		targetHits.Add(1)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer target.Close()
+
+	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		originHits.Add(1)
+		http.Redirect(w, r, target.URL, http.StatusFound)
+	}))
+	defer origin.Close()
+
+	t.Run("SendRequest", func(t *testing.T) {
+		originHits.Store(0)
+		targetHits.Store(0)
+		req, err := http.NewRequest(http.MethodGet, origin.URL, nil)
+		if err != nil {
+			t.Fatalf("http.NewRequest: %v", err)
+		}
+		resp, err := SendRequest(context.Background(), nil, req)
+		if err != nil {
+			t.Fatalf("SendRequest() = %v, want nil", err)
+		}
+		resp.Body.Close()
+
+		if resp.StatusCode != http.StatusFound {
+			t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusFound)
+		}
+		if got, want := resp.Header.Get("Location"), target.URL; got != want {
+			t.Errorf("got Location %q, want %q", got, want)
+		}
+		if got := originHits.Load(); got != 1 {
+			t.Errorf("origin received %d requests, want 1", got)
+		}
+		if got := targetHits.Load(); got != 0 {
+			t.Errorf("target received %d requests, want 0", got)
+		}
+	})
+
+	t.Run("SendRequestWithRetry", func(t *testing.T) {
+		originHits.Store(0)
+		targetHits.Store(0)
+		req, err := http.NewRequest(http.MethodGet, origin.URL, nil)
+		if err != nil {
+			t.Fatalf("http.NewRequest: %v", err)
+		}
+		resp, err := SendRequestWithRetry(context.Background(), nil, req, nil)
+		if err != nil {
+			t.Fatalf("SendRequestWithRetry() = %v, want nil", err)
+		}
+		resp.Body.Close()
+
+		if resp.StatusCode != http.StatusFound {
+			t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusFound)
+		}
+		if got, want := resp.Header.Get("Location"), target.URL; got != want {
+			t.Errorf("got Location %q, want %q", got, want)
+		}
+		if got := originHits.Load(); got != 1 {
+			t.Errorf("origin received %d requests, want 1", got)
+		}
+		if got := targetHits.Load(); got != 0 {
+			t.Errorf("target received %d requests, want 0", got)
+		}
+	})
 }

@@ -11,9 +11,11 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -106,7 +108,7 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 	if err != nil {
 		t.Fatalf("os.ReadFile: %v", err)
 	}
-	var saMap map[string]interface{}
+	var saMap map[string]any
 	if err := json.Unmarshal(saKeyData, &saMap); err != nil {
 		t.Fatalf("json.Unmarshal: %v", err)
 	}
@@ -116,7 +118,7 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 		t.Fatalf("json.Marshal: %v", err)
 	}
 
-	impersonatedTPCJSON, err := json.Marshal(map[string]interface{}{
+	impersonatedTPCJSON, err := json.Marshal(map[string]any{
 		"type":                              "impersonated_service_account",
 		"universe_domain":                   "example.com",
 		"service_account_impersonation_url": "https://iamcredentials.example.com/v1/projects/-/serviceAccounts/target@proj.iam.gserviceaccount.com:generateAccessToken",
@@ -137,7 +139,7 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 	}`)
 
 	headerBytes, _ := json.Marshal(map[string]string{"alg": "RS256", "typ": "JWT"})
-	claimsBytes, _ := json.Marshal(map[string]interface{}{
+	claimsBytes, _ := json.Marshal(map[string]any{
 		"aud": "https://aud.example.com",
 		"exp": time.Now().Add(time.Hour).Unix(),
 		"iat": time.Now().Unix(),
@@ -280,5 +282,120 @@ func TestNewTokenSource_UniverseDomain(t *testing.T) {
 				t.Fatalf("request host = %q, want %q", gotHost, tt.wantHost)
 			}
 		})
+	}
+}
+
+func makeTestServiceAccountJSON(t *testing.T, tokenURI string) []byte {
+	t.Helper()
+	saKeyData, err := os.ReadFile("../internal/testdata/service-account.json")
+	if err != nil {
+		t.Fatalf("os.ReadFile: %v", err)
+	}
+	var saMap map[string]any
+	if err := json.Unmarshal(saKeyData, &saMap); err != nil {
+		t.Fatalf("json.Unmarshal: %v", err)
+	}
+	saMap["token_uri"] = tokenURI
+	b, err := json.Marshal(saMap)
+	if err != nil {
+		t.Fatalf("json.Marshal: %v", err)
+	}
+	return b
+}
+
+func TestNewClient_DisablesRedirects(t *testing.T) {
+	headerBytes, _ := json.Marshal(map[string]string{"alg": "RS256", "typ": "JWT"})
+	claimsBytes, _ := json.Marshal(map[string]any{
+		"aud": "test-audience",
+		"exp": time.Now().Add(time.Hour).Unix(),
+		"iat": time.Now().Unix(),
+	})
+	fakeIDToken := base64.RawURLEncoding.EncodeToString(headerBytes) + "." +
+		base64.RawURLEncoding.EncodeToString(claimsBytes) + "." +
+		base64.RawURLEncoding.EncodeToString([]byte("sig"))
+
+	tokenServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{"id_token": fakeIDToken})
+	}))
+	defer tokenServer.Close()
+
+	saJSON := makeTestServiceAccountJSON(t, tokenServer.URL)
+
+	var targetHits atomic.Int32
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		targetHits.Add(1)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer target.Close()
+
+	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, target.URL, http.StatusFound)
+	}))
+	defer origin.Close()
+
+	client, err := NewClient(context.Background(), "test-audience", WithAuthCredentialsJSON(ServiceAccount, saJSON))
+	if err != nil {
+		t.Fatalf("NewClient() = %v", err)
+	}
+
+	resp, err := client.Get(origin.URL)
+	if err != nil {
+		t.Fatalf("client.Get() = %v, want nil", err)
+	}
+	resp.Body.Close()
+
+	if resp.StatusCode != http.StatusFound {
+		t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusFound)
+	}
+	if got, want := resp.Header.Get("Location"), target.URL; got != want {
+		t.Errorf("got Location %q, want %q", got, want)
+	}
+	if got := targetHits.Load(); got != 0 {
+		t.Errorf("target received %d requests, want 0", got)
+	}
+
+	// Callers can still opt in to following redirects by overriding CheckRedirect.
+	client.CheckRedirect = nil
+	resp, err = client.Get(origin.URL)
+	if err != nil {
+		t.Fatalf("client.Get() after overriding CheckRedirect = %v, want nil", err)
+	}
+	resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("got status %d, want %d", resp.StatusCode, http.StatusOK)
+	}
+	if got := targetHits.Load(); got != 1 {
+		t.Errorf("target received %d requests, want 1", got)
+	}
+}
+
+func TestNewTokenSource_LegacyDisablesRedirects(t *testing.T) {
+	t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB", "true")
+
+	var targetHits atomic.Int32
+	target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		targetHits.Add(1)
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"id_token":"leaked-id-token"}`))
+	}))
+	defer target.Close()
+
+	origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, target.URL, http.StatusTemporaryRedirect)
+	}))
+	defer origin.Close()
+
+	saJSON := makeTestServiceAccountJSON(t, origin.URL)
+	ts, err := NewTokenSource(context.Background(), "test-audience", WithCredentialsJSON(saJSON))
+	if err == nil {
+		_, err = ts.Token()
+	}
+	if err == nil {
+		t.Fatal("expected error on redirect from token endpoint, got nil")
+	}
+	if got := targetHits.Load(); got != 0 {
+		t.Errorf("target received %d requests, want 0", got)
 	}
 }

@@ -5,7 +5,6 @@
 package http
 
 import (
-	"context"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -24,7 +23,7 @@ func TestNewClient(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping integration test")
 	}
-	client, endpoint, err := NewClient(context.Background())
+	client, endpoint, err := NewClient(t.Context())
 
 	if err != nil {
 		t.Fatalf("unable to create client: %v", err)
@@ -83,10 +82,9 @@ func TestNewClient_AuthCredentialsTypeValidation(t *testing.T) {
 		},
 	}
 
-	ctx := context.Background()
 	for _, tc := range tests {
 		t.Run("NewClient/"+tc.name, func(t *testing.T) {
-			_, _, err := NewClient(ctx, tc.opt)
+			_, _, err := NewClient(t.Context(), tc.opt)
 			if tc.wantErr {
 				if err == nil {
 					t.Fatal("NewClient() = nil error, want error")
@@ -101,7 +99,7 @@ func TestNewClient_AuthCredentialsTypeValidation(t *testing.T) {
 			}
 		})
 		t.Run("NewTransport/"+tc.name, func(t *testing.T) {
-			_, err := NewTransport(ctx, http.DefaultTransport, tc.opt)
+			_, err := NewTransport(t.Context(), http.DefaultTransport, tc.opt)
 			if tc.wantErr {
 				if err == nil {
 					t.Fatal("NewTransport() = nil error, want error")
@@ -159,10 +157,9 @@ func TestNewClient_DisablesRedirects(t *testing.T) {
 		},
 	}
 
-	ctx := context.Background()
 	for _, cc := range clientCases {
 		t.Run(cc.name, func(t *testing.T) {
-			client, _, err := NewClient(ctx, cc.opts...)
+			client, _, err := NewClient(t.Context(), cc.opts...)
 			if err != nil {
 				t.Fatalf("NewClient() = %v", err)
 			}
@@ -243,7 +240,7 @@ func TestNewClient_PreservesCustomHTTPClient(t *testing.T) {
 	defer origin.Close()
 
 	customClient := &http.Client{}
-	client, _, err := NewClient(context.Background(), option.WithHTTPClient(customClient))
+	client, _, err := NewClient(t.Context(), option.WithHTTPClient(customClient))
 	if err != nil {
 		t.Fatalf("NewClient() = %v", err)
 	}

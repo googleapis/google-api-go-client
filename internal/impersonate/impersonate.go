@@ -9,6 +9,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -37,6 +38,9 @@ type Config struct {
 func TokenSource(ctx context.Context, ts oauth2.TokenSource, config *Config) (oauth2.TokenSource, error) {
 	if len(config.Scopes) == 0 {
 		return nil, fmt.Errorf("impersonate: scopes must be provided")
+	}
+	if ctx == nil {
+		return nil, errors.New("impersonate: nil context")
 	}
 	its := impersonatedTokenSource{
 		ctx:  ctx,
@@ -97,9 +101,6 @@ func disableRedirects(*http.Request, []*http.Request) error {
 
 func (i impersonatedTokenSource) httpClient() *http.Client {
 	ctx := i.ctx
-	if ctx == nil {
-		ctx = context.Background()
-	}
 	if hc, ok := ctx.Value(oauth2.HTTPClient).(*http.Client); !ok || hc == nil {
 		ctx = context.WithValue(ctx, oauth2.HTTPClient, &http.Client{
 			CheckRedirect: disableRedirects,

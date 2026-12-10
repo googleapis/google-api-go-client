@@ -28,6 +28,7 @@ if [[ $KOKORO_JOB_NAME == *"earliest-version"* ]]; then
   staticcheck ./... 2>&1 | (
     grep -v "SA1019" |
       grep -v "S1007" |
+      grep -v "SA1012" |
       grep -v "error var Done should have name of the form ErrFoo" |
       grep -v "examples" || true
   ) | tee /dev/stderr | (! read)

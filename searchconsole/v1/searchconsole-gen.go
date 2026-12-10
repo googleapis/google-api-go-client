@@ -1109,6 +1109,37 @@ func (s RunMobileFriendlyTestResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ScPlatformProperty: Information about a platform property.
+type ScPlatformProperty struct {
+	// Handle: The profile handle. May be unset.
+	Handle string `json:"handle,omitempty"`
+	// Platform: The content platform.
+	//
+	// Possible values:
+	//   "PLATFORM_UNSPECIFIED" - The platform is unknown.
+	//   "YOUTUBE" - YouTube.
+	//   "INSTAGRAM" - Instagram.
+	//   "TIKTOK" - TikTok.
+	//   "X" - X (formerly Twitter).
+	Platform string `json:"platform,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Handle") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Handle") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ScPlatformProperty) MarshalJSON() ([]byte, error) {
+	type NoMethod ScPlatformProperty
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 type SearchAnalyticsQueryRequest struct {
 	// AggregationType: [Optional; Default is \"auto\"] How data is aggregated. If
 	// aggregated by property, all data for the same property is aggregated; if
@@ -1171,6 +1202,15 @@ type SearchAnalyticsQueryRequest struct {
 	// RowLimit: [Optional; Default is 1000] The maximum number of rows to return.
 	// Must be a number from 1 to 25,000 (inclusive).
 	RowLimit int64 `json:"rowLimit,omitempty"`
+	// Scope: Optional. [Optional] The performance scope within the requested
+	// `type`: overall performance (default), or performance in generative AI
+	// features only.
+	//
+	// Possible values:
+	//   "SCOPE_UNSPECIFIED" - Default value, should not be used.
+	//   "OVERALL" - Overall performance, including generative AI.
+	//   "GENERATIVE_AI" - Performance in generative AI features only.
+	Scope string `json:"scope,omitempty"`
 	// SearchType: [Optional; Default is \"web\"] The search type to filter for.
 	//
 	// Possible values:
@@ -1395,6 +1435,9 @@ type WmxSite struct {
 	// perform some operations.
 	//   "SITE_UNVERIFIED_USER" - Unverified user has no access to site's data.
 	PermissionLevel string `json:"permissionLevel,omitempty"`
+	// PlatformProperty: Set for platform properties (site URLs starting with
+	// `sc-creator-profile:`).
+	PlatformProperty *ScPlatformProperty `json:"platformProperty,omitempty"`
 	// SiteUrl: The URL of the site.
 	SiteUrl string `json:"siteUrl,omitempty"`
 

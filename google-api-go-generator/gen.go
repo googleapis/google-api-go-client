@@ -19,6 +19,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -103,15 +104,15 @@ type API struct {
 
 	doc *disco.Document
 	// TODO(jba): remove m when we've fully converted to using disco.
-	m map[string]interface{}
+	m map[string]any
 
 	forceJSON     []byte // if non-nil, the JSON schema file. else fetched.
 	usedNames     namePool
 	schemas       map[string]*Schema // apiName -> schema
 	responseTypes map[string]bool
 
-	p  func(format string, args ...interface{}) // print raw
-	pn func(format string, args ...interface{}) // print with newline
+	p  func(format string, args ...any) // print raw
+	pn func(format string, args ...any) // print with newline
 }
 
 func (a *API) sortedSchemaNames() (names []string) {
@@ -456,7 +457,7 @@ func slurpURL(urlStr string) []byte {
 	return bs
 }
 
-func panicf(format string, args ...interface{}) {
+func panicf(format string, args ...any) {
 	panic(fmt.Sprintf(format, args...))
 }
 
@@ -602,12 +603,7 @@ func (a *API) mtlsAPIBaseURL() string {
 }
 
 func (a *API) needsDataWrapper() bool {
-	for _, feature := range a.doc.Features {
-		if feature == "dataWrapper" {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(a.doc.Features, "dataWrapper")
 }
 
 func (a *API) jsonBytes() ([]byte, error) {
@@ -783,13 +779,13 @@ func (a *API) GenerateCode() ([]byte, error) {
 
 	// Buffer the output in memory, for gofmt'ing later.
 	var buf bytes.Buffer
-	a.p = func(format string, args ...interface{}) {
+	a.p = func(format string, args ...any) {
 		_, err := fmt.Fprintf(&buf, format, args...)
 		if err != nil {
 			panic(err)
 		}
 	}
-	a.pn = func(format string, args ...interface{}) {
+	a.pn = func(format string, args ...any) {
 		a.p(format+"\n", args...)
 	}
 	wf := func(path string) error {
@@ -998,7 +994,7 @@ func (a *API) insertSplitFileComment() {
 // splitFileHeading writes the file preamble used when generating a split file
 // client like compute.
 func splitFileHeading(w io.Writer, pkg string) {
-	pn := func(format string, args ...interface{}) {
+	pn := func(format string, args ...any) {
 		_, err := fmt.Fprintf(w, format+"\n", args...)
 		if err != nil {
 			panic(err)
@@ -1232,12 +1228,7 @@ func (p *Property) forcePointerType() bool {
 	}
 
 	name := fieldName{api: p.s.api.ID, schema: p.s.GoName(), field: p.GoName()}
-	for _, pf := range pointerFields {
-		if pf == name {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(pointerFields, name)
 }
 
 // UnfortunateDefault reports whether p may be set to a zero value, but has a non-zero default.
@@ -1288,12 +1279,7 @@ func emptyPattern(pattern string) bool {
 
 // emptyEnum reports whether a property enum list contains the empty string.
 func emptyEnum(enum []string) bool {
-	for _, val := range enum {
-		if val == "" {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(enum, "")
 }
 
 func (a *API) typeAsGo(s *disco.Schema, elidePointers bool) string {
@@ -2979,7 +2965,7 @@ func depunct(ident string, needCap bool) string {
 
 }
 
-func addFieldValueComments(p func(format string, args ...interface{}), field Field, indent string, blankLine bool) {
+func addFieldValueComments(p func(format string, args ...any), field Field, indent string, blankLine bool) {
 	var lines []string
 
 	if enum, ok := field.Enum(); ok {

@@ -463,6 +463,68 @@ type Empty struct {
 	googleapi.ServerResponse `json:"-"`
 }
 
+// GoogleCloudApihubV1A2AAgentSkill: A distinct capability or function that an
+// agent can perform, as declared in an A2A Agent Card.
+type GoogleCloudApihubV1A2AAgentSkill struct {
+	// Description: Required. A detailed description of what the skill does.
+	Description string `json:"description,omitempty"`
+	// Examples: Optional. Example prompts or scenarios the skill can handle.
+	Examples []string `json:"examples,omitempty"`
+	// Id: Required. A unique identifier for the skill within the agent card.
+	Id string `json:"id,omitempty"`
+	// InputModes: Optional. Supported input media types for this skill.
+	InputModes []string `json:"inputModes,omitempty"`
+	// Name: Required. A human-readable name for the skill.
+	Name string `json:"name,omitempty"`
+	// OutputModes: Optional. Supported output media types for this skill.
+	OutputModes []string `json:"outputModes,omitempty"`
+	// SecurityRequirements: Optional. Security schemes required to invoke this
+	// skill.
+	SecurityRequirements []*GoogleCloudApihubV1A2ASecurityRequirement `json:"securityRequirements,omitempty"`
+	// Tags: Required. Keywords describing the skill's capabilities.
+	Tags []string `json:"tags,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Description") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Description") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApihubV1A2AAgentSkill) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApihubV1A2AAgentSkill
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudApihubV1A2ASecurityRequirement: A set of security schemes and
+// their required scopes that must be satisfied to invoke a skill.
+type GoogleCloudApihubV1A2ASecurityRequirement struct {
+	// Schemes: Optional. Map of security scheme name to the list of required
+	// scopes for that scheme.
+	Schemes map[string]GoogleCloudApihubV1StringList `json:"schemes,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Schemes") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Schemes") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApihubV1A2ASecurityRequirement) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApihubV1A2ASecurityRequirement
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // GoogleCloudApihubV1APIMetadata: The API metadata.
 type GoogleCloudApihubV1APIMetadata struct {
 	// Api: Required. The API resource to be pushed to Hub's collect layer. The ID
@@ -657,8 +719,8 @@ func (s GoogleCloudApihubV1AddonConfig) MarshalJSON() ([]byte, error) {
 // GoogleCloudApihubV1AgentRegistrySyncConfig: The configuration for Agent
 // Registry sync.
 type GoogleCloudApihubV1AgentRegistrySyncConfig struct {
-	// Disabled: Optional. If true, the MCP data sync to the Agent Registry will be
-	// disabled. The default value is false.
+	// Disabled: Optional. If true, agents and MCP servers in the API Hub instance
+	// do not sync to the Agent Registry. The default value is false.
 	Disabled bool `json:"disabled,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Disabled") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -1538,8 +1600,9 @@ func (s GoogleCloudApihubV1CollectApiDataRequest) MarshalJSON() ([]byte, error) 
 // GoogleCloudApihubV1Config: Available configurations to provision an ApiHub
 // Instance.
 type GoogleCloudApihubV1Config struct {
-	// AgentRegistrySyncConfig: Optional. The configuration for syncing MCP data in
-	// the API Hub instance to the Agent Registry.
+	// AgentRegistrySyncConfig: Optional. The configuration for syncing agents and
+	// MCP servers in the API Hub instance to the Agent Registry. The update mask
+	// path `config.agent_registry_sync_config` changes `disabled` only.
 	AgentRegistrySyncConfig *GoogleCloudApihubV1AgentRegistrySyncConfig `json:"agentRegistrySyncConfig,omitempty"`
 	// CmekKeyName: Optional. The Customer Managed Encryption Key (CMEK) used for
 	// data encryption. The CMEK name should follow the format of
@@ -2718,8 +2781,7 @@ type GoogleCloudApihubV1GatewayPluginConfig struct {
 	ApigeeXHybridConfig *GoogleCloudApihubV1ApigeeXHybridConfig `json:"apigeeXHybridConfig,omitempty"`
 	// PluginInstance: Required. The name of the gateway plugin instance for which
 	// the config is to be specified. Format:
-	// projects/{project}/locations/{location}/plugins/{plugin}/pluginInstances/{plu
-	// gin_instance}
+	// projects/{project}/locations/{location}/plugins/{plugin}/instances/{instance}
 	PluginInstance string `json:"pluginInstance,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ApigeeEdgeConfig") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -3940,6 +4002,44 @@ func (s GoogleCloudApihubV1MatchResult) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudApihubV1McpIcon: An icon an MCP server provides for a tool. API
+// Hub does not fetch `uri`.
+type GoogleCloudApihubV1McpIcon struct {
+	// MimeType: Optional. IANA media type of the icon, for example `image/png`.
+	// See https://www.iana.org/assignments/media-types/media-types.xhtml.
+	MimeType string `json:"mimeType,omitempty"`
+	// Sizes: Optional. Sizes the icon is available in, each `WIDTHxHEIGHT` in
+	// pixels (for example `48x48`) or `any` for scalable formats such as
+	// `image/svg+xml`.
+	Sizes []string `json:"sizes,omitempty"`
+	// Theme: Optional. Theme the icon is designed for.
+	//
+	// Possible values:
+	//   "THEME_UNSPECIFIED" - No theme specified; the icon suits any background.
+	//   "LIGHT" - For light backgrounds.
+	//   "DARK" - For dark backgrounds.
+	Theme string `json:"theme,omitempty"`
+	// Uri: Required. URI of the icon. Must use the `https` (with a host) or `data`
+	// scheme, at most 50,000 bytes.
+	Uri string `json:"uri,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "MimeType") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "MimeType") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApihubV1McpIcon) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApihubV1McpIcon
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // GoogleCloudApihubV1McpServerConfig: MCP-specific server configuration.
 type GoogleCloudApihubV1McpServerConfig struct {
 	// ApigeeXTargetDetails: Optional. The target Apigee X configuration.
@@ -3970,9 +4070,14 @@ type GoogleCloudApihubV1McpTool struct {
 	Annotations *GoogleCloudApihubV1ToolAnnotations `json:"annotations,omitempty"`
 	// Description: Optional. Description of what the tool does.
 	Description string `json:"description,omitempty"`
+	// Icons: Optional. Icons for the tool. Order is preserved.
+	Icons []*GoogleCloudApihubV1McpIcon `json:"icons,omitempty"`
 	// InputSchema: Optional. Input schema for the operation. This can be parsed
 	// only from MCP schema type.
 	InputSchema *GoogleCloudApihubV1OperationSchema `json:"inputSchema,omitempty"`
+	// Meta: Optional. Free-form `_meta` object from the MCP tool definition. An
+	// empty object is returned as absent.
+	Meta googleapi.RawMessage `json:"meta,omitempty"`
 	// Name: Required. The name of the tool, unique within its parent scope
 	// (version).
 	Name string `json:"name,omitempty"`
@@ -4002,6 +4107,11 @@ func (s GoogleCloudApihubV1McpTool) MarshalJSON() ([]byte, error) {
 // GoogleCloudApihubV1McpToolConfig: A tool exposed by the MCP server. Each
 // tool wraps exactly one API Hub operation under a caller-supplied identifier.
 type GoogleCloudApihubV1McpToolConfig struct {
+	// BasePath: Optional. The reverse-proxy base path to serve this tool from. For
+	// Apigee X, must be a base path of an Apigee deployment of the tool's spec in
+	// `target_project`, in the same environment group as the target environment.
+	// If unset, the first base path of the oldest such deployment is used.
+	BasePath string `json:"basePath,omitempty"`
 	// Description: Required. Description of what the tool does and how it is used.
 	// Description serves as key reference for the agent to know about the tool
 	// capabilities.
@@ -4015,13 +4125,13 @@ type GoogleCloudApihubV1McpToolConfig struct {
 	// Tool ID must be unique across all tools in the given MCP server
 	// configuration.
 	ToolId string `json:"toolId,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "Description") to
+	// ForceSendFields is a list of field names (e.g. "BasePath") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "Description") to include in API
+	// NullFields is a list of field names (e.g. "BasePath") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -4222,6 +4332,12 @@ func (s GoogleCloudApihubV1OperationConfig) MarshalJSON() ([]byte, error) {
 // GoogleCloudApihubV1OperationDetails: The operation details parsed from the
 // spec.
 type GoogleCloudApihubV1OperationDetails struct {
+	// A2aAgentSkill: The A2A Agent Skill Operation, representing a distinct
+	// capability or function declared in an A2A Agent Card. Skill Operations can
+	// only be created by uploading an A2A Agent Card spec
+	// (spec_type=a2a-agent-card); direct creation via CreateApiOperation is
+	// rejected.
+	A2aAgentSkill *GoogleCloudApihubV1A2AAgentSkill `json:"a2aAgentSkill,omitempty"`
 	// Deprecated -- Optional. For OpenAPI spec, this will be set if
 	// `operation.deprecated`is marked as `true` in the spec.
 	Deprecated bool `json:"deprecated,omitempty"`
@@ -4237,13 +4353,13 @@ type GoogleCloudApihubV1OperationDetails struct {
 	HttpOperation *GoogleCloudApihubV1HttpOperation `json:"httpOperation,omitempty"`
 	// McpTool: The MCP Tool Operation.
 	McpTool *GoogleCloudApihubV1McpTool `json:"mcpTool,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "Deprecated") to
+	// ForceSendFields is a list of field names (e.g. "A2aAgentSkill") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "Deprecated") to include in API
+	// NullFields is a list of field names (e.g. "A2aAgentSkill") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -5259,7 +5375,7 @@ func (s GoogleCloudApihubV1Spec) MarshalJSON() ([]byte, error) {
 // GoogleCloudApihubV1SpecContents: The spec contents.
 type GoogleCloudApihubV1SpecContents struct {
 	// Contents: Required. The contents of the spec. The contents should be base64
-	// encoded while calling the OnePlatform APIs like CreateSpec, UpdateSpec and
+	// encoded when calling methods such as CreateSpec, UpdateSpec and
 	// CollectApiData.
 	Contents string `json:"contents,omitempty"`
 	// MimeType: Required. The mime type of the content for example
@@ -5374,6 +5490,28 @@ type GoogleCloudApihubV1StringAttributeValues struct {
 
 func (s GoogleCloudApihubV1StringAttributeValues) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudApihubV1StringAttributeValues
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudApihubV1StringList: A list of strings.
+type GoogleCloudApihubV1StringList struct {
+	// Values: The string values.
+	Values []string `json:"values,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Values") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Values") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApihubV1StringList) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApihubV1StringList
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -6458,7 +6596,7 @@ func (c *ProjectsLocationsRetrieveApiViewsCall) Filter(filter string) *ProjectsL
 }
 
 // PageSize sets the optional parameter "pageSize": The maximum number of
-// results to return. Default to 100.
+// results to return. Default to 50.
 func (c *ProjectsLocationsRetrieveApiViewsCall) PageSize(pageSize int64) *ProjectsLocationsRetrieveApiViewsCall {
 	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
 	return c
@@ -7567,8 +7705,8 @@ func (r *ProjectsLocationsApiHubInstancesService) Patch(name string, googlecloud
 	return c
 }
 
-// UpdateMask sets the optional parameter "updateMask": The list of fields to
-// update.
+// UpdateMask sets the optional parameter "updateMask": Required. The list of
+// fields to update.
 func (c *ProjectsLocationsApiHubInstancesPatchCall) UpdateMask(updateMask string) *ProjectsLocationsApiHubInstancesPatchCall {
 	c.urlParams_.Set("updateMask", updateMask)
 	return c
@@ -9724,10 +9862,11 @@ type ProjectsLocationsApisVersionsOperationsPatchCall struct {
 // details.mcp_tool.annotations.destructive_hint *
 // details.mcp_tool.annotations.idempotent_hint *
 // details.mcp_tool.annotations.open_world_hint *
-// details.mcp_tool.annotations.additional_hints The update_mask should be used
-// to specify the fields being updated. An operation can be updated only if the
-// operation was created via CreateApiOperation API. If the operation was
-// created by parsing the spec, then it can be edited by updating the spec.
+// details.mcp_tool.annotations.additional_hints * details.mcp_tool.icons *
+// details.mcp_tool.meta The update_mask should be used to specify the fields
+// being updated. An operation can be updated only if the operation was created
+// via CreateApiOperation API. If the operation was created by parsing the
+// spec, then it can be edited by updating the spec.
 //
 //   - name: Identifier. The name of the operation. Format:
 //     `projects/{project}/locations/{location}/apis/{api}/versions/{version}/oper

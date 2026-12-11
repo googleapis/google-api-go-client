@@ -2562,6 +2562,30 @@ func (s ProductFix) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ProfileMatch: Verified match against the organization profile.
+type ProfileMatch struct {
+	// PostIndicator: Verbatim threat text that matched profile_entry.
+	PostIndicator string `json:"postIndicator,omitempty"`
+	// ProfileEntry: Matched organization profile entry.
+	ProfileEntry string `json:"profileEntry,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "PostIndicator") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "PostIndicator") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ProfileMatch) MarshalJSON() ([]byte, error) {
+	type NoMethod ProfileMatch
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // PublicExploit: Contains details about a public exploit.
 type PublicExploit struct {
 	// ExploitGrade: Optional. The grade of the exploit. Ex: "non-weaponized".
@@ -2650,6 +2674,8 @@ type RelevanceAnalysis struct {
 	// Evidence: Evidence supporting the verdict, including matched and unmatched
 	// items.
 	Evidence *Evidence `json:"evidence,omitempty"`
+	// ProfileMatch: Verified organization profile match.
+	ProfileMatch *ProfileMatch `json:"profileMatch,omitempty"`
 	// Reasoning: Human-readable explanation from the matcher, detailing why a
 	// particular result is considered relevant or not relevant.
 	Reasoning string `json:"reasoning,omitempty"`

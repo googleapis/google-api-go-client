@@ -247,6 +247,38 @@ type ProjectsLocationsServicesSchemasService struct {
 	s *APIService
 }
 
+// AlloyDbInstance: Settings for AlloyDB instance configuration.
+type AlloyDbInstance struct {
+	// Edition: Output only. [Output only] The AlloyDB instance edition.
+	//
+	// Possible values:
+	//   "EDITION_UNSPECIFIED" - Unspecified edition.
+	//   "EDITION_ENTERPRISE" - Enterprise edition.
+	//   "EDITION_ENTERPRISE_PLUS" - Enterprise Plus edition.
+	//   "EDITION_DEVELOPER" - Developer edition (includes AI Developer edition).
+	Edition string `json:"edition,omitempty"`
+	// Instance: Required. Name of the AlloyDB instance, in the format: ```
+	// projects/{project}/locations/{location}/clusters/{cluster}/instances/{instanc
+	// e} ```
+	Instance string `json:"instance,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Edition") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Edition") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AlloyDbInstance) MarshalJSON() ([]byte, error) {
+	type NoMethod AlloyDbInstance
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // CancelOperationRequest: The request message for Operations.CancelOperation.
 type CancelOperationRequest struct {
 }
@@ -1570,6 +1602,8 @@ func (s Part) MarshalJSON() ([]byte, error) {
 
 // PostgreSql: Settings for PostgreSQL data source.
 type PostgreSql struct {
+	// Alloydb: AlloyDB configurations.
+	Alloydb *AlloyDbInstance `json:"alloydb,omitempty"`
 	// CloudSql: Cloud SQL configurations.
 	CloudSql *CloudSqlInstance `json:"cloudSql,omitempty"`
 	// Database: Required. Name of the PostgreSQL database.
@@ -1625,13 +1659,13 @@ type PostgreSql struct {
 	// Unlinked: No Postgres data source is linked. If set, don't allow `database`
 	// and `schema_validation` to be configured.
 	Unlinked bool `json:"unlinked,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "CloudSql") to
-	// unconditionally include in API requests. By default, fields with empty or
-	// default values are omitted from API requests. See
+	// ForceSendFields is a list of field names (e.g. "Alloydb") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "CloudSql") to include in API
+	// NullFields is a list of field names (e.g. "Alloydb") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.

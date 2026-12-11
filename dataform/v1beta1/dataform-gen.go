@@ -1068,6 +1068,8 @@ type CompilationResultAction struct {
 	Notebook *Notebook `json:"notebook,omitempty"`
 	// Operations: The database operations executed by this action.
 	Operations *Operations `json:"operations,omitempty"`
+	// PropertyGraph: The property graph created by this action.
+	PropertyGraph *PropertyGraph `json:"propertyGraph,omitempty"`
 	// Relation: The database relation created/updated by this action.
 	Relation *Relation `json:"relation,omitempty"`
 	// Target: This action's identifier. Unique within the compilation result.
@@ -2051,6 +2053,154 @@ func (s GitRemoteSettings) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GraphEdgeTable: An edge table entry in the property graph schema.
+type GraphEdgeTable struct {
+	// DataSource: Backing table.
+	DataSource *Target `json:"dataSource,omitempty"`
+	// Destination: Destination endpoint.
+	Destination *GraphEndpoint `json:"destination,omitempty"`
+	// EdgeName: Edge table name.
+	EdgeName string `json:"edgeName,omitempty"`
+	// Keys: Key columns.
+	Keys []string `json:"keys,omitempty"`
+	// Labels: Attached labels.
+	Labels []*GraphLabel `json:"labels,omitempty"`
+	// Source: Source endpoint.
+	Source *GraphEndpoint `json:"source,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "DataSource") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "DataSource") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GraphEdgeTable) MarshalJSON() ([]byte, error) {
+	type NoMethod GraphEdgeTable
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GraphEndpoint: Join specification linking an edge table to a node table.
+type GraphEndpoint struct {
+	// EdgeColumns: Join columns on the edge table.
+	EdgeColumns []string `json:"edgeColumns,omitempty"`
+	// Node: Referenced node table name.
+	Node string `json:"node,omitempty"`
+	// NodeColumns: Join columns on the node table.
+	NodeColumns []string `json:"nodeColumns,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "EdgeColumns") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "EdgeColumns") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GraphEndpoint) MarshalJSON() ([]byte, error) {
+	type NoMethod GraphEndpoint
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GraphField: A field exposed by a label.
+type GraphField struct {
+	// Description: Human-readable description of the field.
+	Description string `json:"description,omitempty"`
+	// Expression: Optional SQL expression. If empty, maps to a source column.
+	Expression string `json:"expression,omitempty"`
+	// FieldName: Field name.
+	FieldName string `json:"fieldName,omitempty"`
+	// Synonyms: Alternative names for the field.
+	Synonyms []string `json:"synonyms,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Description") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Description") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GraphField) MarshalJSON() ([]byte, error) {
+	type NoMethod GraphField
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GraphLabel: A label attached to a node table or edge table.
+type GraphLabel struct {
+	// AllColumns: If true, expose all source columns as fields.
+	AllColumns bool `json:"allColumns,omitempty"`
+	// Description: Human-readable description of the label.
+	Description string `json:"description,omitempty"`
+	// ExcludedColumns: Columns to exclude when all_columns is true.
+	ExcludedColumns []string `json:"excludedColumns,omitempty"`
+	// Fields: Fields exposed by this label.
+	Fields []*GraphField `json:"fields,omitempty"`
+	// IsDefault: Whether this is the default label for its container.
+	IsDefault bool `json:"isDefault,omitempty"`
+	// LabelName: Label name.
+	LabelName string `json:"labelName,omitempty"`
+	// Synonyms: Alternative names for the label.
+	Synonyms []string `json:"synonyms,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AllColumns") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AllColumns") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GraphLabel) MarshalJSON() ([]byte, error) {
+	type NoMethod GraphLabel
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GraphNodeTable: A node table entry in the property graph schema.
+type GraphNodeTable struct {
+	// DataSource: Backing table.
+	DataSource *Target `json:"dataSource,omitempty"`
+	// Keys: Key columns.
+	Keys []string `json:"keys,omitempty"`
+	// Labels: Attached labels.
+	Labels []*GraphLabel `json:"labels,omitempty"`
+	// NodeName: Node table name.
+	NodeName string `json:"nodeName,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "DataSource") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "DataSource") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GraphNodeTable) MarshalJSON() ([]byte, error) {
+	type NoMethod GraphNodeTable
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // IamPolicyOverrideView: Contains metadata about the IAM policy override for a
 // given Dataform resource. If is_active is true, this the policy encoded in
 // iam_policy_name is the source of truth for this resource. Will be provided
@@ -2209,6 +2359,17 @@ type InvocationConfig struct {
 	// ConcurrentActionsLimit: Optional. Maximum number of actions that can be
 	// executed concurrently.
 	ConcurrentActionsLimit int64 `json:"concurrentActionsLimit,omitempty"`
+	// EffectiveLineageEmissionMode: Output only. Indicates whether OpenLineage
+	// events are emitted for actions in this workflow invocation. Reflects the
+	// resolved emission state (from `workflow_settings.yaml` and
+	// `lineage_emission_mode`).
+	//
+	// Possible values:
+	//   "LINEAGE_EMISSION_MODE_UNSPECIFIED" - Default. Yaml value from
+	// `workflow_settings.yaml` is used.
+	//   "ENABLED" - Emit OpenLineage events for this invocation.
+	//   "DISABLED" - Suppress OpenLineage events for this invocation.
+	EffectiveLineageEmissionMode string `json:"effectiveLineageEmissionMode,omitempty"`
 	// EndUserAuthConfig: Optional. Configuration for end user authentication. Do
 	// not set if `service_account` is used.
 	EndUserAuthConfig *EndUserAuthenticationConfig `json:"endUserAuthConfig,omitempty"`
@@ -2229,6 +2390,15 @@ type InvocationConfig struct {
 	IncludedTags []string `json:"includedTags,omitempty"`
 	// IncludedTargets: Optional. The set of action identifiers to include.
 	IncludedTargets []*Target `json:"includedTargets,omitempty"`
+	// LineageEmissionMode: Optional. Override for OpenLineage emission (set on an
+	// invocation or a WorkflowConfig).
+	//
+	// Possible values:
+	//   "LINEAGE_EMISSION_MODE_UNSPECIFIED" - Default. Yaml value from
+	// `workflow_settings.yaml` is used.
+	//   "ENABLED" - Emit OpenLineage events for this invocation.
+	//   "DISABLED" - Suppress OpenLineage events for this invocation.
+	LineageEmissionMode string `json:"lineageEmissionMode,omitempty"`
 	// QueryPriority: Optional. Specifies the priority for query execution in
 	// BigQuery. More information can be found at
 	// https://cloud.google.com/bigquery/docs/running-queries#queries.
@@ -3137,6 +3307,40 @@ type PrivateResourceMetadata struct {
 
 func (s PrivateResourceMetadata) MarshalJSON() ([]byte, error) {
 	type NoMethod PrivateResourceMetadata
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// PropertyGraph: Represents a BigQuery property graph action. Defines a graph
+// schema over one or more source tables (node tables) joined by relationship
+// tables (edge tables), rendered as a CREATE PROPERTY GRAPH DDL statement.
+type PropertyGraph struct {
+	// DependencyTargets: A list of actions that this action depends on.
+	DependencyTargets []*Target `json:"dependencyTargets,omitempty"`
+	// Description: Human-readable description of the property graph.
+	Description string `json:"description,omitempty"`
+	// Disabled: Whether this action is disabled (i.e. should not be run).
+	Disabled bool `json:"disabled,omitempty"`
+	// Edges: Edge tables in the property graph.
+	Edges []*GraphEdgeTable `json:"edges,omitempty"`
+	// GraphBody: Rendered CREATE PROPERTY GRAPH DDL body.
+	GraphBody string `json:"graphBody,omitempty"`
+	// Nodes: Node tables in the property graph.
+	Nodes []*GraphNodeTable `json:"nodes,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "DependencyTargets") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "DependencyTargets") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s PropertyGraph) MarshalJSON() ([]byte, error) {
+	type NoMethod PropertyGraph
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 

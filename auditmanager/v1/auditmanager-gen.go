@@ -631,7 +631,9 @@ func (s AuditReport) MarshalJSON() ([]byte, error) {
 
 // AuditSchedule: An audit schedule, in one of the following formats: *
 // `projects/{project}/locations/{location}/auditSchedules/{audit_schedule}` *
-// `folders/{folder}/locations/{location}/auditSchedules/{audit_schedule}`
+// `folders/{folder}/locations/{location}/auditSchedules/{audit_schedule}` *
+// `organizations/{organization}/locations/{location}/auditSchedules/{audit_sche
+// dule}`
 type AuditSchedule struct {
 	// ComplianceFramework: Required. Framework (set of controls) that the audit
 	// scope report is generated against. For example, `NIST_800_53`.
@@ -2321,11 +2323,14 @@ type FoldersLocationsAuditSchedulesCreateCall struct {
 	header_       http.Header
 }
 
-// Create: Creates a new audit schedule in a given project and location.
+// Create: Creates a new audit schedule in a given location for an
+// organization, folder, or project.
 //
-//   - parent: Project or folder that this audit schedule is for, in one of the
-//     following formats: * `projects/{project}/locations/{location}` *
-//     `folders/{folder}/locations/{location}`.
+//   - parent: Project, folder, or organization that this audit schedule is for,
+//     in one of the following formats: *
+//     `projects/{project}/locations/{location}` *
+//     `folders/{folder}/locations/{location}` *
+//     `organizations/{organization}/locations/{location}`.
 func (r *FoldersLocationsAuditSchedulesService) Create(parent string, auditschedule *AuditSchedule) *FoldersLocationsAuditSchedulesCreateCall {
 	c := &FoldersLocationsAuditSchedulesCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.parent = parent
@@ -2564,7 +2569,8 @@ type FoldersLocationsAuditSchedulesListCall struct {
 	header_      http.Header
 }
 
-// List: Lists audit schedules in a given project and location.
+// List: Lists audit schedules in a given location for an organization, folder,
+// or project.
 //
 //   - parent: Parent for the audit schedule, in one of the following formats: *
 //     `projects/{project}/locations/{location}` *
@@ -4074,11 +4080,14 @@ type OrganizationsLocationsAuditSchedulesCreateCall struct {
 	header_       http.Header
 }
 
-// Create: Creates a new audit schedule in a given project and location.
+// Create: Creates a new audit schedule in a given location for an
+// organization, folder, or project.
 //
-//   - parent: Project or folder that this audit schedule is for, in one of the
-//     following formats: * `projects/{project}/locations/{location}` *
-//     `folders/{folder}/locations/{location}`.
+//   - parent: Project, folder, or organization that this audit schedule is for,
+//     in one of the following formats: *
+//     `projects/{project}/locations/{location}` *
+//     `folders/{folder}/locations/{location}` *
+//     `organizations/{organization}/locations/{location}`.
 func (r *OrganizationsLocationsAuditSchedulesService) Create(parent string, auditschedule *AuditSchedule) *OrganizationsLocationsAuditSchedulesCreateCall {
 	c := &OrganizationsLocationsAuditSchedulesCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.parent = parent
@@ -4317,7 +4326,8 @@ type OrganizationsLocationsAuditSchedulesListCall struct {
 	header_      http.Header
 }
 
-// List: Lists audit schedules in a given project and location.
+// List: Lists audit schedules in a given location for an organization, folder,
+// or project.
 //
 //   - parent: Parent for the audit schedule, in one of the following formats: *
 //     `projects/{project}/locations/{location}` *
@@ -6596,11 +6606,14 @@ type ProjectsLocationsAuditSchedulesCreateCall struct {
 	header_       http.Header
 }
 
-// Create: Creates a new audit schedule in a given project and location.
+// Create: Creates a new audit schedule in a given location for an
+// organization, folder, or project.
 //
-//   - parent: Project or folder that this audit schedule is for, in one of the
-//     following formats: * `projects/{project}/locations/{location}` *
-//     `folders/{folder}/locations/{location}`.
+//   - parent: Project, folder, or organization that this audit schedule is for,
+//     in one of the following formats: *
+//     `projects/{project}/locations/{location}` *
+//     `folders/{folder}/locations/{location}` *
+//     `organizations/{organization}/locations/{location}`.
 func (r *ProjectsLocationsAuditSchedulesService) Create(parent string, auditschedule *AuditSchedule) *ProjectsLocationsAuditSchedulesCreateCall {
 	c := &ProjectsLocationsAuditSchedulesCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.parent = parent
@@ -6839,7 +6852,8 @@ type ProjectsLocationsAuditSchedulesListCall struct {
 	header_      http.Header
 }
 
-// List: Lists audit schedules in a given project and location.
+// List: Lists audit schedules in a given location for an organization, folder,
+// or project.
 //
 //   - parent: Parent for the audit schedule, in one of the following formats: *
 //     `projects/{project}/locations/{location}` *

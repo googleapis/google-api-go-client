@@ -141,7 +141,7 @@ func (c *Client) Items(ctx context.Context) *ItemIterator {
 	it.pageInfo, it.nextFunc = iterator.NewPageInfo(
 		it.fetch,
 		func() int { return len(it.items) },
-		func() interface{} { b := it.items; it.items = nil; return b })
+		func() any { b := it.items; it.items = nil; return b })
 	return it
 }
 
@@ -175,8 +175,8 @@ func TestNext(t *testing.T) {
 
 		msg, ok := itest.TestIterator(
 			seq(0, svc.end),
-			func() interface{} { return client.Items(ctx) },
-			func(it interface{}) (interface{}, error) { return it.(*ItemIterator).Next() })
+			func() any { return client.Items(ctx) },
+			func(it any) (any, error) { return it.(*ItemIterator).Next() })
 		if !ok {
 			t.Errorf("%+v: %s", svc, msg)
 		}

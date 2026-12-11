@@ -194,7 +194,7 @@ type config struct {
 	SubjectTokenType               string                          `json:"subject_token_type"`
 	TokenURL                       string                          `json:"token_url"`
 	ServiceAccountImpersonationURL string                          `json:"service_account_impersonation_url"`
-	ServiceAccountImpersonation    serviceAccountImpersonationInfo `json:"service_account_impersonation,omitempty"`
+	ServiceAccountImpersonation    serviceAccountImpersonationInfo `json:"service_account_impersonation"`
 	CredentialSource               credentialSource                `json:"credential_source"`
 }
 
@@ -205,7 +205,7 @@ type serviceAccountImpersonationInfo struct {
 type credentialSource struct {
 	File                        string           `json:"file,omitempty"`
 	URL                         string           `json:"url,omitempty"`
-	Executable                  executableConfig `json:"executable,omitempty"`
+	Executable                  executableConfig `json:"executable"`
 	EnvironmentID               string           `json:"environment_id,omitempty"`
 	RegionURL                   string           `json:"region_url,omitempty"`
 	RegionalCredVerificationURL string           `json:"regional_cred_verification_url,omitempty"`
@@ -291,7 +291,7 @@ func TestAWSBasedCredentials(t *testing.T) {
 		t.Fatalf("Failed to get Google ID token for AWS test: %v", err)
 	}
 
-	var res map[string]interface{}
+	var res map[string]any
 
 	if err = json.NewDecoder(resp.Body).Decode(&res); err != nil {
 		t.Fatalf("Could not successfully parse response from generateIDToken: %v", err)

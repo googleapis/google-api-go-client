@@ -130,7 +130,7 @@ func TestCanceledContextDoesNotPerformRequest(t *testing.T) {
 	client := http.Client{
 		Transport: &brokenRoundTripper{},
 	}
-	for i := 0; i < 1000; i++ {
+	for range 1000 {
 		req, _ := http.NewRequest("GET", "url", nil)
 		ctx, cancel := context.WithCancel(context.Background())
 		cancel()

@@ -200,7 +200,7 @@ func TestUploadRequestGetBody(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for i := 0; i < 3; i++ {
+		for i := range 3 {
 			rc, err := getBody()
 			if err != nil {
 				t.Fatal(err)
@@ -316,10 +316,7 @@ type nullReader struct {
 // Read doesn't touch buf, but it does reduce the amount of bytes remaining
 // by len(buf).
 func (r *nullReader) Read(buf []byte) (int, error) {
-	n := len(buf)
-	if r.remain < n {
-		n = r.remain
-	}
+	n := min(r.remain, len(buf))
 	r.remain -= n
 	var err error
 	if r.remain == 0 {

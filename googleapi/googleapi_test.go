@@ -271,11 +271,11 @@ var checkResponseTests = []CheckResponseTest{
 		&Error{
 			Code:    http.StatusBadRequest,
 			Message: "The request has errors",
-			Details: []interface{}{
-				map[string]interface{}{
+			Details: []any{
+				map[string]any{
 					"@type": "type.googleapis.com/google.rpc.BadRequest",
-					"fieldViolations": []interface{}{
-						map[string]interface{}{
+					"fieldViolations": []any{
+						map[string]any{
 							"field":       "metadata.name",
 							"description": "The revision name must be prefixed by the name of the enclosing Service or Configuration with a trailing -",
 						},
@@ -397,16 +397,16 @@ type VariantPoint struct {
 }
 
 type VariantTest struct {
-	in     map[string]interface{}
+	in     map[string]any
 	result bool
 	want   VariantPoint
 }
 
-var coords = []interface{}{1.0, 2.0}
+var coords = []any{1.0, 2.0}
 
 var variantTests = []VariantTest{
 	{
-		in: map[string]interface{}{
+		in: map[string]any{
 			"type":        "Point",
 			"coordinates": coords,
 		},
@@ -417,7 +417,7 @@ var variantTests = []VariantTest{
 		},
 	},
 	{
-		in: map[string]interface{}{
+		in: map[string]any{
 			"type":  "Point",
 			"bogus": coords,
 		},

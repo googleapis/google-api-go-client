@@ -370,7 +370,7 @@ type Method struct {
 	SupportsMediaDownload bool
 	APIVersion            string
 
-	JSONMap map[string]interface{} `json:"-"`
+	JSONMap map[string]any `json:"-"`
 }
 
 type MediaUpload struct {
@@ -431,7 +431,7 @@ type Parameter struct {
 }
 
 // sortedKeys returns the keys of m, which must be a map[string]T, in sorted order.
-func sortedKeys(m interface{}) []string {
+func sortedKeys(m any) []string {
 	vkeys := reflect.ValueOf(m).MapKeys()
 	var keys []string
 	for _, vk := range vkeys {

@@ -163,10 +163,7 @@ func (w *Writer) Write(p []byte) (int, error) {
 
 	n := 0
 	for n < len(p) {
-		bufSize := len(p) - n
-		if bufSize > MaxBufSize {
-			bufSize = MaxBufSize
-		}
+		bufSize := min(len(p)-n, MaxBufSize)
 		r := pb.WriteRequest{
 			WriteOffset: w.offset,
 			FinishWrite: false,

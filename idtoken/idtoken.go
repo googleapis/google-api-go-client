@@ -206,7 +206,11 @@ func newTokenSourceNewAuth(ctx context.Context, audience string, ds *internal.Di
 }
 
 func newTokenSource(ctx context.Context, audience string, ds *internal.DialSettings) (oauth2.TokenSource, error) {
-	creds, err := internal.Creds(ctx, ds)
+	credsDS := *ds
+	if len(credsDS.GetScopes()) == 0 && credsDS.GetAudience() == "" {
+		credsDS.DefaultAudience = audience
+	}
+	creds, err := internal.Creds(ctx, &credsDS)
 	if err != nil {
 		return nil, err
 	}
@@ -226,11 +230,47 @@ func tokenSourceFromBytes(ctx context.Context, data []byte, audience string, ds 
 	if err != nil {
 		return nil, err
 	}
+	var udMeta struct {
+		UniverseDomain string `json:"universe_domain"`
+	}
+	if err := json.Unmarshal(data, &udMeta); err != nil {
+		return nil, err
+	}
+	credUD := udMeta.UniverseDomain
+	if credUD == "" {
+		credUD = ds.GetDefaultUniverseDomain()
+	}
+	clientUD := ds.GetUniverseDomain()
+	if credUD != clientUD {
+		return nil, fmt.Errorf("idtoken: configured universe domain (%q) does not match credentials universe domain (%q)", clientUD, credUD)
+	}
+
 	switch credType {
 	case ServiceAccount:
 		cfg, err := google.JWTConfigFromJSON(data, ds.GetScopes()...)
 		if err != nil {
 			return nil, err
+		}
+		if !ds.IsUniverseDomainGDU() {
+			if len(ds.CustomClaims) > 0 {
+				return nil, errors.New("idtoken: custom claims are not supported for non-default universe domains")
+			}
+			config := impersonate.IDTokenConfig{
+				Audience:        audience,
+				TargetPrincipal: cfg.Email,
+				IncludeEmail:    true,
+			}
+			opts := []option.ClientOption{
+				option.WithCredentialsJSON(data),
+				option.WithUniverseDomain(clientUD),
+			}
+			if ds.Endpoint != "" {
+				opts = append(opts, option.WithEndpoint(ds.Endpoint))
+			}
+			if ds.HTTPClient != nil {
+				opts = append(opts, option.WithHTTPClient(ds.HTTPClient))
+			}
+			return impersonate.IDTokenSource(ctx, config, opts...)
 		}
 		customClaims := ds.CustomClaims
 		if customClaims == nil {
@@ -273,8 +313,13 @@ func tokenSourceFromBytes(ctx context.Context, data []byte, audience string, ds 
 			return nil, err
 		}
 
-		var opts []option.ClientOption
-		opts = append(opts, option.WithCredentialsJSON(baseData))
+		opts := []option.ClientOption{
+			option.WithCredentialsJSON(baseData),
+			option.WithUniverseDomain(clientUD),
+		}
+		if ds.Endpoint != "" {
+			opts = append(opts, option.WithEndpoint(ds.Endpoint))
+		}
 		if ds.HTTPClient != nil {
 			opts = append(opts, option.WithHTTPClient(ds.HTTPClient))
 		}

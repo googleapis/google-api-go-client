@@ -63,6 +63,9 @@ var dialContext = grpc.DialContext
 var dialContextNewAuth = grpctransport.Dial
 
 // Assign to var for unit test replacement
+var withPerRPCCredentials = grpc.WithPerRPCCredentials
+
+// Assign to var for unit test replacement
 var onGCE = metadata.OnGCE
 
 // Assign to var for unit test replacement
@@ -174,9 +177,17 @@ func dialPoolNewAuth(ctx context.Context, secure bool, poolSize int, ds *interna
 	// honor options if set
 	var creds *auth.Credentials
 	if ds.InternalCredentials != nil {
-		creds = oauth2adapt.AuthCredentialsFromOauth2Credentials(ds.InternalCredentials)
+		sanitized, err := internal.SanitizeOauth2Credentials(ctx, ds.InternalCredentials, ds)
+		if err != nil {
+			return nil, err
+		}
+		creds = oauth2adapt.AuthCredentialsFromOauth2Credentials(sanitized)
 	} else if ds.Credentials != nil {
-		creds = oauth2adapt.AuthCredentialsFromOauth2Credentials(ds.Credentials)
+		sanitized, err := internal.SanitizeOauth2Credentials(ctx, ds.Credentials, ds)
+		if err != nil {
+			return nil, err
+		}
+		creds = oauth2adapt.AuthCredentialsFromOauth2Credentials(sanitized)
 	} else if ds.AuthCredentials != nil {
 		creds = ds.AuthCredentials
 	} else if ds.TokenSource != nil {
@@ -196,6 +207,10 @@ func dialPoolNewAuth(ctx context.Context, secure bool, poolSize int, ds *interna
 	// assumed correct
 	if ds.SkipValidation || ds.InternalCredentials != nil {
 		skipValidation = true
+	}
+
+	if creds != nil && !skipValidation {
+		creds = internal.WrapAuthCredentialsWithUniverseValidation(creds, ds)
 	}
 
 	var aud string
@@ -224,6 +239,10 @@ func dialPoolNewAuth(ctx context.Context, secure bool, poolSize int, ds *interna
 		if err != nil {
 			return nil, err
 		}
+		credsFile, credsJSON, err = internal.ValidateJSONCredentialsForTransport(credsFile, credsJSON, ds, skipValidation)
+		if err != nil {
+			return nil, err
+		}
 	}
 	pool, err := dialContextNewAuth(ctx, secure, &grpctransport.Options{
 		DisableTelemetry:      ds.TelemetryDisabled,
@@ -236,11 +255,12 @@ func dialPoolNewAuth(ctx context.Context, secure bool, poolSize int, ds *interna
 		ClientCertProvider:    ds.ClientCertSource,
 		APIKey:                ds.APIKey,
 		DetectOpts: &credentials.DetectOptions{
-			Scopes:          ds.Scopes,
-			Audience:        aud,
-			CredentialsFile: credsFile,
-			CredentialsJSON: credsJSON,
-			Logger:          ds.Logger,
+			Scopes:           ds.Scopes,
+			Audience:         aud,
+			CredentialsFile:  credsFile,
+			CredentialsJSON:  credsJSON,
+			UseSelfSignedJWT: !ds.IsUniverseDomainGDU(),
+			Logger:           ds.Logger,
 		},
 		InternalOptions: &grpctransport.InternalOptions{
 			EnableNonDefaultSAForDirectPath: ds.AllowNonDefaultServiceAccount,
@@ -343,12 +363,12 @@ func dial(ctx context.Context, insecure bool, o *internal.DialSettings) (*grpc.C
 				return nil, err
 			}
 
-			ts := creds.TokenSource
+			ts := internal.WrapTokenSourceWithUniverseValidation(creds.TokenSource, creds, o)
 			// TODO(b/372244283): Remove after b/358175516 has been fixed
 			if o.EnableAsyncRefreshDryRun != nil {
 				ts = newDryRunAsync(ts, o.EnableAsyncRefreshDryRun)
 			}
-			grpcOpts = append(grpcOpts, grpc.WithPerRPCCredentials(grpcTokenSource{
+			grpcOpts = append(grpcOpts, withPerRPCCredentials(grpcTokenSource{
 				TokenSource:   oauth.TokenSource{TokenSource: ts},
 				quotaProject:  internal.GetQuotaProject(creds, o.QuotaProject),
 				requestReason: o.RequestReason,

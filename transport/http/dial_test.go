@@ -5,6 +5,8 @@
 package http
 
 import (
+	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -15,6 +17,7 @@ import (
 	"testing"
 
 	"golang.org/x/oauth2"
+	"golang.org/x/oauth2/google"
 	"google.golang.org/api/option"
 	"google.golang.org/api/option/internaloption"
 )
@@ -261,5 +264,260 @@ func TestNewClient_PreservesCustomHTTPClient(t *testing.T) {
 	}
 	if got := targetHits.Load(); got != 1 {
 		t.Errorf("target received %d requests, want 1", got)
+	}
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) {
+	return f(req)
+}
+
+func makeTransportTestSAJSON(t *testing.T, universeDomain string, includeTokenURI bool) []byte {
+	t.Helper()
+	b, err := os.ReadFile("../../internal/testdata/service-account.json")
+	if err != nil {
+		t.Fatalf("os.ReadFile: %v", err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(b, &m); err != nil {
+		t.Fatalf("json.Unmarshal: %v", err)
+	}
+	if universeDomain != "" {
+		m["universe_domain"] = universeDomain
+	} else {
+		delete(m, "universe_domain")
+	}
+	if !includeTokenURI {
+		delete(m, "token_uri")
+	}
+	out, err := json.Marshal(m)
+	if err != nil {
+		t.Fatalf("json.Marshal: %v", err)
+	}
+	return out
+}
+
+func TestNewClient_UniverseDomainNoOAuth2Leakage(t *testing.T) {
+	tpcSA := makeTransportTestSAJSON(t, "example.com", false)
+	gduSA := makeTransportTestSAJSON(t, "", false)
+	tpcAuthUser := []byte(`{"type":"authorized_user","client_id":"cid","client_secret":"csec","refresh_token":"rt","universe_domain":"example.com"}`)
+	gduAuthUser := []byte(`{"type":"authorized_user","client_id":"cid","client_secret":"csec","refresh_token":"rt"}`)
+
+	modes := []struct {
+		name           string
+		disableNewAuth string
+		extraOpts      []option.ClientOption
+	}{
+		{
+			name:           "legacy",
+			disableNewAuth: "true",
+		},
+		{
+			name:           "new_auth",
+			disableNewAuth: "false",
+			extraOpts:      []option.ClientOption{internaloption.EnableNewAuthLibrary()},
+		},
+	}
+
+	for _, mode := range modes {
+		t.Run(mode.name, func(t *testing.T) {
+			t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB", mode.disableNewAuth)
+
+			makeCtx := func(t *testing.T) context.Context {
+				t.Helper()
+				failClient := &http.Client{
+					Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+						t.Errorf("unexpected outbound token exchange request to %s", req.URL.String())
+						return nil, fmt.Errorf("unexpected outbound token exchange request to %s", req.URL.String())
+					}),
+				}
+				return context.WithValue(t.Context(), oauth2.HTTPClient, failClient)
+			}
+
+			t.Run("GDU client with TPC SA JSON rejects without outbound call", func(t *testing.T) {
+				var apiHits atomic.Int32
+				apiSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					apiHits.Add(1)
+					w.WriteHeader(http.StatusOK)
+				}))
+				defer apiSrv.Close()
+
+				opts := append([]option.ClientOption{
+					option.WithCredentialsJSON(tpcSA),
+					option.WithScopes("https://www.googleapis.com/auth/cloud-platform"),
+				}, mode.extraOpts...)
+				client, _, err := NewClient(makeCtx(t), opts...)
+				if err == nil {
+					_, err = client.Get(apiSrv.URL)
+				}
+				if err == nil || !strings.Contains(err.Error(), "universe domain") {
+					t.Fatalf("got err = %v, want universe domain mismatch error", err)
+				}
+				if got := apiHits.Load(); got != 0 {
+					t.Errorf("API server received %d requests, want 0", got)
+				}
+			})
+
+			t.Run("GDU client with oauth2/google TPC SA Credentials rejects without outbound call", func(t *testing.T) {
+				ctx := makeCtx(t)
+				rawCreds, err := google.CredentialsFromJSON(ctx, tpcSA, "https://www.googleapis.com/auth/cloud-platform")
+				if err != nil {
+					t.Fatalf("google.CredentialsFromJSON: %v", err)
+				}
+				var apiHits atomic.Int32
+				apiSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					apiHits.Add(1)
+					w.WriteHeader(http.StatusOK)
+				}))
+				defer apiSrv.Close()
+
+				opts := append([]option.ClientOption{
+					option.WithCredentials(rawCreds),
+				}, mode.extraOpts...)
+				client, _, err := NewClient(ctx, opts...)
+				if err == nil {
+					_, err = client.Get(apiSrv.URL)
+				}
+				if err == nil || !strings.Contains(err.Error(), "universe domain") {
+					t.Fatalf("got err = %v, want universe domain mismatch error", err)
+				}
+				if got := apiHits.Load(); got != 0 {
+					t.Errorf("API server received %d requests, want 0", got)
+				}
+			})
+
+			t.Run("TPC client with oauth2/google TPC SA Credentials uses self-signed JWT", func(t *testing.T) {
+				ctx := makeCtx(t)
+				rawCreds, err := google.CredentialsFromJSON(ctx, tpcSA, "https://www.googleapis.com/auth/cloud-platform")
+				if err != nil {
+					t.Fatalf("google.CredentialsFromJSON: %v", err)
+				}
+				var gotAuth string
+				apiSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					gotAuth = r.Header.Get("Authorization")
+					w.WriteHeader(http.StatusOK)
+				}))
+				defer apiSrv.Close()
+
+				opts := append([]option.ClientOption{
+					option.WithCredentials(rawCreds),
+					option.WithScopes("https://www.googleapis.com/auth/cloud-platform"),
+					option.WithUniverseDomain("example.com"),
+				}, mode.extraOpts...)
+				client, _, err := NewClient(ctx, opts...)
+				if err != nil {
+					t.Fatalf("NewClient() error = %v", err)
+				}
+				resp, err := client.Get(apiSrv.URL)
+				if err != nil {
+					t.Fatalf("client.Get() error = %v", err)
+				}
+				resp.Body.Close()
+				if !strings.HasPrefix(gotAuth, "Bearer ") || strings.Count(strings.TrimPrefix(gotAuth, "Bearer "), ".") != 2 {
+					t.Errorf("Authorization header = %q, want Bearer self-signed JWT", gotAuth)
+				}
+			})
+
+			t.Run("TPC client with GDU SA JSON rejects without token exchange", func(t *testing.T) {
+				var apiHits atomic.Int32
+				apiSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					apiHits.Add(1)
+					w.WriteHeader(http.StatusOK)
+				}))
+				defer apiSrv.Close()
+
+				opts := append([]option.ClientOption{
+					option.WithCredentialsJSON(gduSA),
+					option.WithScopes("https://www.googleapis.com/auth/cloud-platform"),
+					option.WithUniverseDomain("example.com"),
+				}, mode.extraOpts...)
+				client, _, err := NewClient(makeCtx(t), opts...)
+				if err == nil {
+					_, err = client.Get(apiSrv.URL)
+				}
+				if err == nil || !strings.Contains(err.Error(), "universe domain") {
+					t.Fatalf("got err = %v, want universe domain mismatch error", err)
+				}
+				if got := apiHits.Load(); got != 0 {
+					t.Errorf("API server received %d requests, want 0", got)
+				}
+			})
+
+			t.Run("non-GDU authorized_user JSON and oauth2/google Credentials rejected", func(t *testing.T) {
+				ctx := makeCtx(t)
+				rawAuthUser, err := google.CredentialsFromJSON(ctx, tpcAuthUser, "https://www.googleapis.com/auth/cloud-platform")
+				if err != nil {
+					t.Fatalf("google.CredentialsFromJSON: %v", err)
+				}
+				for _, tc := range []struct {
+					name string
+					opts []option.ClientOption
+				}{
+					{
+						name: "WithCredentialsJSON GDU client",
+						opts: []option.ClientOption{option.WithCredentialsJSON(tpcAuthUser)},
+					},
+					{
+						name: "WithCredentialsJSON TPC client",
+						opts: []option.ClientOption{option.WithCredentialsJSON(tpcAuthUser), option.WithUniverseDomain("example.com")},
+					},
+					{
+						name: "WithCredentials GDU client",
+						opts: []option.ClientOption{option.WithCredentials(rawAuthUser)},
+					},
+					{
+						name: "WithCredentials TPC client",
+						opts: []option.ClientOption{option.WithCredentials(rawAuthUser), option.WithUniverseDomain("example.com")},
+					},
+				} {
+					t.Run(tc.name, func(t *testing.T) {
+						opts := append(tc.opts, mode.extraOpts...)
+						if _, _, err := NewClient(ctx, opts...); err == nil || !strings.Contains(err.Error(), "authorized_user") {
+							t.Fatalf("NewClient() err = %v, want authorized_user error", err)
+						}
+					})
+				}
+			})
+
+			t.Run("TPC client with GDU authorized_user rejects without token exchange", func(t *testing.T) {
+				ctx := makeCtx(t)
+				rawAuthUser, err := google.CredentialsFromJSON(ctx, gduAuthUser, "https://www.googleapis.com/auth/cloud-platform")
+				if err != nil {
+					t.Fatalf("google.CredentialsFromJSON: %v", err)
+				}
+				var apiHits atomic.Int32
+				apiSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					apiHits.Add(1)
+					w.WriteHeader(http.StatusOK)
+				}))
+				defer apiSrv.Close()
+
+				for _, tc := range []struct {
+					name string
+					opt  option.ClientOption
+				}{
+					{name: "WithCredentialsJSON", opt: option.WithCredentialsJSON(gduAuthUser)},
+					{name: "WithCredentials", opt: option.WithCredentials(rawAuthUser)},
+				} {
+					t.Run(tc.name, func(t *testing.T) {
+						opts := append([]option.ClientOption{
+							tc.opt,
+							option.WithUniverseDomain("example.com"),
+						}, mode.extraOpts...)
+						client, _, err := NewClient(ctx, opts...)
+						if err == nil {
+							_, err = client.Get(apiSrv.URL)
+						}
+						if err == nil || !strings.Contains(err.Error(), "universe domain") {
+							t.Fatalf("got err = %v, want universe domain mismatch error", err)
+						}
+						if got := apiHits.Load(); got != 0 {
+							t.Errorf("API server received %d requests, want 0", got)
+						}
+					})
+				}
+			})
+		})
 	}
 }

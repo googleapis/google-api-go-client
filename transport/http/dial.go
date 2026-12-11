@@ -68,9 +68,17 @@ func newClientNewAuth(ctx context.Context, base http.RoundTripper, ds *internal.
 	// honor options if set
 	var creds *auth.Credentials
 	if ds.InternalCredentials != nil {
-		creds = oauth2adapt.AuthCredentialsFromOauth2Credentials(ds.InternalCredentials)
+		sanitized, err := internal.SanitizeOauth2Credentials(ctx, ds.InternalCredentials, ds)
+		if err != nil {
+			return nil, err
+		}
+		creds = oauth2adapt.AuthCredentialsFromOauth2Credentials(sanitized)
 	} else if ds.Credentials != nil {
-		creds = oauth2adapt.AuthCredentialsFromOauth2Credentials(ds.Credentials)
+		sanitized, err := internal.SanitizeOauth2Credentials(ctx, ds.Credentials, ds)
+		if err != nil {
+			return nil, err
+		}
+		creds = oauth2adapt.AuthCredentialsFromOauth2Credentials(sanitized)
 	} else if ds.AuthCredentials != nil {
 		creds = ds.AuthCredentials
 	} else if ds.TokenSource != nil {
@@ -90,6 +98,10 @@ func newClientNewAuth(ctx context.Context, base http.RoundTripper, ds *internal.
 	// assumed correct
 	if ds.SkipValidation || ds.InternalCredentials != nil {
 		skipValidation = true
+	}
+
+	if creds != nil && !skipValidation {
+		creds = internal.WrapAuthCredentialsWithUniverseValidation(creds, ds)
 	}
 
 	// Defaults for older clients that don't set this value yet
@@ -120,6 +132,10 @@ func newClientNewAuth(ctx context.Context, base http.RoundTripper, ds *internal.
 		if err != nil {
 			return nil, err
 		}
+		credsFile, credsJSON, err = internal.ValidateJSONCredentialsForTransport(credsFile, credsJSON, ds, skipValidation)
+		if err != nil {
+			return nil, err
+		}
 	}
 	client, err := httptransport.NewClient(&httptransport.Options{
 		DisableTelemetry:      ds.TelemetryDisabled,
@@ -131,11 +147,12 @@ func newClientNewAuth(ctx context.Context, base http.RoundTripper, ds *internal.
 		ClientCertProvider:    ds.ClientCertSource,
 		BaseRoundTripper:      base,
 		DetectOpts: &credentials.DetectOptions{
-			Scopes:          ds.Scopes,
-			Audience:        aud,
-			CredentialsFile: credsFile,
-			CredentialsJSON: credsJSON,
-			Logger:          ds.Logger,
+			Scopes:           ds.Scopes,
+			Audience:         aud,
+			CredentialsFile:  credsFile,
+			CredentialsJSON:  credsJSON,
+			UseSelfSignedJWT: !ds.IsUniverseDomainGDU(),
+			Logger:           ds.Logger,
 		},
 		InternalOptions: &httptransport.InternalOptions{
 			EnableJWTWithScope:      ds.EnableJwtWithScope,
@@ -205,6 +222,7 @@ func newTransport(ctx context.Context, base http.RoundTripper, settings *interna
 		if settings.ImpersonationConfig == nil && settings.TokenSource != nil {
 			ts = settings.TokenSource
 		}
+		ts = internal.WrapTokenSourceWithUniverseValidation(ts, creds, settings)
 		trans = &oauth2.Transport{
 			Base:   trans,
 			Source: ts,

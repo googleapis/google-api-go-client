@@ -1003,6 +1003,199 @@ func (s AzureVmsDetails) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// BatchCreateCloneJobsRequest: Request message for 'BatchCreateCloneJobs'
+// request.
+type BatchCreateCloneJobsRequest struct {
+	// RequestId: Optional. A request ID to identify the batch request. Specify a
+	// unique request ID so that if you must retry your request, the server will
+	// know to ignore the request if it has already been completed. It is also used
+	// to derive request IDs for the individual requests in the batch that do not
+	// set one. The request ID must be a valid UUID with the exception that the
+	// zero UUID `00000000-0000-0000-0000-000000000000` is not supported.
+	RequestId string `json:"requestId,omitempty"`
+	// Requests: Required. The request messages specifying the CloneJobs to create.
+	// A maximum of 50 requests can be sent in a batch.
+	Requests []*CreateCloneJobRequest `json:"requests,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "RequestId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "RequestId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s BatchCreateCloneJobsRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod BatchCreateCloneJobsRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// BatchCreateCutoverJobsRequest: Request message for 'BatchCreateCutoverJobs'
+// request.
+type BatchCreateCutoverJobsRequest struct {
+	// RequestId: Optional. A request ID to identify the batch request. Specify a
+	// unique request ID so that if you must retry your request, the server will
+	// know to ignore the request if it has already been completed. It is also used
+	// to derive request IDs for the individual requests in the batch that do not
+	// set one. The request ID must be a valid UUID with the exception that the
+	// zero UUID `00000000-0000-0000-0000-000000000000` is not supported.
+	RequestId string `json:"requestId,omitempty"`
+	// Requests: Required. The request messages specifying the CutoverJobs to
+	// create. A maximum of 50 requests can be sent in a batch.
+	Requests []*CreateCutoverJobRequest `json:"requests,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "RequestId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "RequestId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s BatchCreateCutoverJobsRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod BatchCreateCutoverJobsRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// BatchCreateMigratingVmsRequest: Request message for
+// 'BatchCreateMigratingVms' request.
+type BatchCreateMigratingVmsRequest struct {
+	// RequestId: Optional. A request ID to identify the batch request. Specify a
+	// unique request ID so that if you must retry your request, the server will
+	// know to ignore the request if it has already been completed. It is also used
+	// to derive request IDs for the individual requests in the batch that do not
+	// set one. The request ID must be a valid UUID with the exception that the
+	// zero UUID `00000000-0000-0000-0000-000000000000` is not supported.
+	RequestId string `json:"requestId,omitempty"`
+	// Requests: Required. The request messages specifying the MigratingVms to
+	// create. A maximum of 50 requests can be sent in a batch.
+	Requests []*CreateMigratingVmRequest `json:"requests,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "RequestId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "RequestId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s BatchCreateMigratingVmsRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod BatchCreateMigratingVmsRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// BatchFinalizeMigrationsRequest: Request message for
+// 'BatchFinalizeMigrations' request.
+type BatchFinalizeMigrationsRequest struct {
+	// RequestId: Optional. A request ID to identify the batch request. Specify a
+	// unique request ID so that if you must retry your request, the server will
+	// know to ignore the request if it has already been completed. The request ID
+	// must be a valid UUID with the exception that the zero UUID
+	// `00000000-0000-0000-0000-000000000000` is not supported.
+	RequestId string `json:"requestId,omitempty"`
+	// Requests: Required. The request messages specifying the MigratingVms to
+	// finalize migration for. A maximum of 50 requests can be sent in a batch.
+	Requests []*FinalizeMigrationRequest `json:"requests,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "RequestId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "RequestId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s BatchFinalizeMigrationsRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod BatchFinalizeMigrationsRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// BatchOperationMetadata: Represents the metadata of a long-running batch
+// operation.
+type BatchOperationMetadata struct {
+	// ApiVersion: Output only. API version used to start the operation.
+	ApiVersion string `json:"apiVersion,omitempty"`
+	// CreateTime: Output only. The time the operation was created.
+	CreateTime string `json:"createTime,omitempty"`
+	// EndTime: Output only. The time the operation finished running.
+	EndTime string `json:"endTime,omitempty"`
+	// FailedRequests: Output only. Partial errors for the requests in the batch,
+	// keyed by the zero-based index of the failed item in `requests`.
+	FailedRequests map[string]Status `json:"failedRequests,omitempty"`
+	// RequestedCancellation: Output only. Identifies whether the user has
+	// requested cancellation of the operation.
+	RequestedCancellation bool `json:"requestedCancellation,omitempty"`
+	// StatusMessage: Output only. Human-readable status of the operation, if any.
+	StatusMessage string `json:"statusMessage,omitempty"`
+	// Target: Output only. Server-defined resource path for the target of the
+	// operation.
+	Target string `json:"target,omitempty"`
+	// Verb: Output only. Name of the verb executed by the operation.
+	Verb string `json:"verb,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ApiVersion") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ApiVersion") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s BatchOperationMetadata) MarshalJSON() ([]byte, error) {
+	type NoMethod BatchOperationMetadata
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// BatchStartMigrationsRequest: Request message for 'BatchStartMigrations'
+// request.
+type BatchStartMigrationsRequest struct {
+	// RequestId: Optional. A request ID to identify the batch request. Specify a
+	// unique request ID so that if you must retry your request, the server will
+	// know to ignore the request if it has already been completed. The request ID
+	// must be a valid UUID with the exception that the zero UUID
+	// `00000000-0000-0000-0000-000000000000` is not supported.
+	RequestId string `json:"requestId,omitempty"`
+	// Requests: Required. The request messages specifying the MigratingVms to
+	// start migration for. A maximum of 50 requests can be sent in a batch.
+	Requests []*StartMigrationRequest `json:"requests,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "RequestId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "RequestId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s BatchStartMigrationsRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod BatchStartMigrationsRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // BootDiskDefaults: BootDiskDefaults hold information about the boot disk of a
 // VM.
 type BootDiskDefaults struct {
@@ -1616,6 +1809,120 @@ func (s ComputeScheduling) MarshalJSON() ([]byte, error) {
 // CopyingSourceDiskSnapshotStep: CopyingSourceDiskSnapshotStep contains
 // specific step details.
 type CopyingSourceDiskSnapshotStep struct {
+}
+
+// CreateCloneJobRequest: Request message for 'CreateCloneJob' request.
+type CreateCloneJobRequest struct {
+	// CloneJob: Required. The clone request body.
+	CloneJob *CloneJob `json:"cloneJob,omitempty"`
+	// CloneJobId: Required. The clone job identifier.
+	CloneJobId string `json:"cloneJobId,omitempty"`
+	// Parent: Required. The Clone's parent.
+	Parent string `json:"parent,omitempty"`
+	// RequestId: A request ID to identify requests. Specify a unique request ID so
+	// that if you must retry your request, the server will know to ignore the
+	// request if it has already been completed. The server will guarantee that for
+	// at least 60 minutes since the first request. For example, consider a
+	// situation where you make an initial request and the request times out. If
+	// you make the request again with the same request ID, the server can check if
+	// original operation with the same request ID was received, and if so, will
+	// ignore the second request. This prevents clients from accidentally creating
+	// duplicate commitments. The request ID must be a valid UUID with the
+	// exception that zero UUID is not supported
+	// (00000000-0000-0000-0000-000000000000).
+	RequestId string `json:"requestId,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CloneJob") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CloneJob") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CreateCloneJobRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod CreateCloneJobRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// CreateCutoverJobRequest: Request message for 'CreateCutoverJob' request.
+type CreateCutoverJobRequest struct {
+	// CutoverJob: Required. The cutover request body.
+	CutoverJob *CutoverJob `json:"cutoverJob,omitempty"`
+	// CutoverJobId: Required. The cutover job identifier.
+	CutoverJobId string `json:"cutoverJobId,omitempty"`
+	// Parent: Required. The Cutover's parent.
+	Parent string `json:"parent,omitempty"`
+	// RequestId: A request ID to identify requests. Specify a unique request ID so
+	// that if you must retry your request, the server will know to ignore the
+	// request if it has already been completed. The server will guarantee that for
+	// at least 60 minutes since the first request. For example, consider a
+	// situation where you make an initial request and the request times out. If
+	// you make the request again with the same request ID, the server can check if
+	// original operation with the same request ID was received, and if so, will
+	// ignore the second request. This prevents clients from accidentally creating
+	// duplicate commitments. The request ID must be a valid UUID with the
+	// exception that zero UUID is not supported
+	// (00000000-0000-0000-0000-000000000000).
+	RequestId string `json:"requestId,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CutoverJob") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CutoverJob") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CreateCutoverJobRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod CreateCutoverJobRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// CreateMigratingVmRequest: Request message for 'CreateMigratingVm' request.
+type CreateMigratingVmRequest struct {
+	// MigratingVm: Required. The create request body.
+	MigratingVm *MigratingVm `json:"migratingVm,omitempty"`
+	// MigratingVmId: Required. The migratingVm identifier.
+	MigratingVmId string `json:"migratingVmId,omitempty"`
+	// Parent: Required. The MigratingVm's parent.
+	Parent string `json:"parent,omitempty"`
+	// RequestId: A request ID to identify requests. Specify a unique request ID so
+	// that if you must retry your request, the server will know to ignore the
+	// request if it has already been completed. The server will guarantee that for
+	// at least 60 minutes since the first request. For example, consider a
+	// situation where you make an initial request and the request times out. If
+	// you make the request again with the same request ID, the server can check if
+	// original operation with the same request ID was received, and if so, will
+	// ignore the second request. This prevents clients from accidentally creating
+	// duplicate commitments. The request ID must be a valid UUID with the
+	// exception that zero UUID is not supported
+	// (00000000-0000-0000-0000-000000000000).
+	RequestId string `json:"requestId,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "MigratingVm") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "MigratingVm") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CreateMigratingVmRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod CreateMigratingVmRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
 // CreatingImageStep: CreatingImageStep contains specific step details.
@@ -2341,6 +2648,24 @@ func (s FetchStorageInventoryResponse) MarshalJSON() ([]byte, error) {
 
 // FinalizeMigrationRequest: Request message for 'FinalizeMigration' request.
 type FinalizeMigrationRequest struct {
+	// MigratingVm: Required. The name of the MigratingVm.
+	MigratingVm string `json:"migratingVm,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "MigratingVm") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "MigratingVm") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s FinalizeMigrationRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod FinalizeMigrationRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
 // Group: Describes message for 'Group' resource. The Group is a collections of
@@ -4060,6 +4385,24 @@ func (s SourceStorageResource) MarshalJSON() ([]byte, error) {
 
 // StartMigrationRequest: Request message for 'StartMigrationRequest' request.
 type StartMigrationRequest struct {
+	// MigratingVm: Required. The name of the MigratingVm.
+	MigratingVm string `json:"migratingVm,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "MigratingVm") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "MigratingVm") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s StartMigrationRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod StartMigrationRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
 // Status: The `Status` type defines a logical error model that is suitable for
@@ -9652,6 +9995,333 @@ func (c *ProjectsLocationsSourcesDiskMigrationJobsRunCall) Do(opts ...googleapi.
 	return ret, nil
 }
 
+type ProjectsLocationsSourcesMigratingVmsBatchCreateCall struct {
+	s                              *Service
+	parent                         string
+	batchcreatemigratingvmsrequest *BatchCreateMigratingVmsRequest
+	urlParams_                     gensupport.URLParams
+	ctx_                           context.Context
+	header_                        http.Header
+}
+
+// BatchCreate: Creates a batch of MigratingVms in a given Source, or across
+// Sources in a given project and location.
+//
+//   - parent: The parent resource shared by all MigratingVms being created.
+//     Format: `projects/{project}/locations/{location}/sources/{source}` The
+//     `source` segment may be the wildcard `-` to create MigratingVms across
+//     multiple sources in the same project and location. If no wildcard is used,
+//     the `parent` field in each child request can either be empty or match this
+//     field. If `-` is used, each child request must specify a concrete `parent`
+//     matching the project and location in this field.
+func (r *ProjectsLocationsSourcesMigratingVmsService) BatchCreate(parent string, batchcreatemigratingvmsrequest *BatchCreateMigratingVmsRequest) *ProjectsLocationsSourcesMigratingVmsBatchCreateCall {
+	c := &ProjectsLocationsSourcesMigratingVmsBatchCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.batchcreatemigratingvmsrequest = batchcreatemigratingvmsrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsSourcesMigratingVmsBatchCreateCall) Fields(s ...googleapi.Field) *ProjectsLocationsSourcesMigratingVmsBatchCreateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsSourcesMigratingVmsBatchCreateCall) Context(ctx context.Context) *ProjectsLocationsSourcesMigratingVmsBatchCreateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsSourcesMigratingVmsBatchCreateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsSourcesMigratingVmsBatchCreateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.batchcreatemigratingvmsrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1alpha1/{+parent}/migratingVms:batchCreate")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "vmmigration.projects.locations.sources.migratingVms.batchCreate", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "vmmigration.projects.locations.sources.migratingVms.batchCreate" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsSourcesMigratingVmsBatchCreateCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "vmmigration.projects.locations.sources.migratingVms.batchCreate", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsSourcesMigratingVmsBatchFinalizeMigrationsCall struct {
+	s                              *Service
+	parent                         string
+	batchfinalizemigrationsrequest *BatchFinalizeMigrationsRequest
+	urlParams_                     gensupport.URLParams
+	ctx_                           context.Context
+	header_                        http.Header
+}
+
+// BatchFinalizeMigrations: Finalizes migration for a batch of MigratingVms in
+// a given Source, or across Sources in a given project and location. Only
+// applicable after cutover is done.
+//
+//   - parent: The parent resource shared by all MigratingVms in the batch.
+//     Format: `projects/{project}/locations/{location}/sources/{source}` The
+//     `source` segment may be the wildcard `-` to act across multiple sources in
+//     the same project and location. Each child `migrating_vm` resource must
+//     belong to the specified project, location, and non-wildcard source.
+func (r *ProjectsLocationsSourcesMigratingVmsService) BatchFinalizeMigrations(parent string, batchfinalizemigrationsrequest *BatchFinalizeMigrationsRequest) *ProjectsLocationsSourcesMigratingVmsBatchFinalizeMigrationsCall {
+	c := &ProjectsLocationsSourcesMigratingVmsBatchFinalizeMigrationsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.batchfinalizemigrationsrequest = batchfinalizemigrationsrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsSourcesMigratingVmsBatchFinalizeMigrationsCall) Fields(s ...googleapi.Field) *ProjectsLocationsSourcesMigratingVmsBatchFinalizeMigrationsCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsSourcesMigratingVmsBatchFinalizeMigrationsCall) Context(ctx context.Context) *ProjectsLocationsSourcesMigratingVmsBatchFinalizeMigrationsCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsSourcesMigratingVmsBatchFinalizeMigrationsCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsSourcesMigratingVmsBatchFinalizeMigrationsCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.batchfinalizemigrationsrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1alpha1/{+parent}/migratingVms:batchFinalizeMigrations")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "vmmigration.projects.locations.sources.migratingVms.batchFinalizeMigrations", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "vmmigration.projects.locations.sources.migratingVms.batchFinalizeMigrations" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsSourcesMigratingVmsBatchFinalizeMigrationsCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "vmmigration.projects.locations.sources.migratingVms.batchFinalizeMigrations", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsSourcesMigratingVmsBatchStartMigrationsCall struct {
+	s                           *Service
+	parent                      string
+	batchstartmigrationsrequest *BatchStartMigrationsRequest
+	urlParams_                  gensupport.URLParams
+	ctx_                        context.Context
+	header_                     http.Header
+}
+
+// BatchStartMigrations: Starts migration for a batch of MigratingVms in a
+// given Source, or across Sources in a given project and location.
+//
+//   - parent: The parent resource shared by all MigratingVms in the batch.
+//     Format: `projects/{project}/locations/{location}/sources/{source}` The
+//     `source` segment may be the wildcard `-` to act across multiple sources in
+//     the same project and location. Each child `migrating_vm` resource must
+//     belong to the specified project, location, and non-wildcard source.
+func (r *ProjectsLocationsSourcesMigratingVmsService) BatchStartMigrations(parent string, batchstartmigrationsrequest *BatchStartMigrationsRequest) *ProjectsLocationsSourcesMigratingVmsBatchStartMigrationsCall {
+	c := &ProjectsLocationsSourcesMigratingVmsBatchStartMigrationsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.batchstartmigrationsrequest = batchstartmigrationsrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsSourcesMigratingVmsBatchStartMigrationsCall) Fields(s ...googleapi.Field) *ProjectsLocationsSourcesMigratingVmsBatchStartMigrationsCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsSourcesMigratingVmsBatchStartMigrationsCall) Context(ctx context.Context) *ProjectsLocationsSourcesMigratingVmsBatchStartMigrationsCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsSourcesMigratingVmsBatchStartMigrationsCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsSourcesMigratingVmsBatchStartMigrationsCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.batchstartmigrationsrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1alpha1/{+parent}/migratingVms:batchStartMigrations")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "vmmigration.projects.locations.sources.migratingVms.batchStartMigrations", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "vmmigration.projects.locations.sources.migratingVms.batchStartMigrations" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsSourcesMigratingVmsBatchStartMigrationsCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "vmmigration.projects.locations.sources.migratingVms.batchStartMigrations", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
 type ProjectsLocationsSourcesMigratingVmsCreateCall struct {
 	s           *Service
 	parent      string
@@ -10837,6 +11507,116 @@ func (c *ProjectsLocationsSourcesMigratingVmsStartMigrationCall) Do(opts ...goog
 	return ret, nil
 }
 
+type ProjectsLocationsSourcesMigratingVmsCloneJobsBatchCreateCall struct {
+	s                           *Service
+	parent                      string
+	batchcreateclonejobsrequest *BatchCreateCloneJobsRequest
+	urlParams_                  gensupport.URLParams
+	ctx_                        context.Context
+	header_                     http.Header
+}
+
+// BatchCreate: Initiates CloneJobs for a batch of MigratingVms.
+//
+//   - parent: The parent resource shared by all CloneJobs being created. Format:
+//     `projects/{project}/locations/{location}/sources/{source}/migratingVms/{mig
+//     rating_vm}` The `source` and `migrating_vm` segments may be the wildcard
+//     `-` to create CloneJobs across multiple sources or MigratingVms in the
+//     same project and location. If no wildcard is used, the `parent` field in
+//     each child request can either be empty or match this field. If `-` is
+//     used, each child request must specify a concrete `parent` matching all
+//     non-wildcard segments of this field.
+func (r *ProjectsLocationsSourcesMigratingVmsCloneJobsService) BatchCreate(parent string, batchcreateclonejobsrequest *BatchCreateCloneJobsRequest) *ProjectsLocationsSourcesMigratingVmsCloneJobsBatchCreateCall {
+	c := &ProjectsLocationsSourcesMigratingVmsCloneJobsBatchCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.batchcreateclonejobsrequest = batchcreateclonejobsrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsSourcesMigratingVmsCloneJobsBatchCreateCall) Fields(s ...googleapi.Field) *ProjectsLocationsSourcesMigratingVmsCloneJobsBatchCreateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsSourcesMigratingVmsCloneJobsBatchCreateCall) Context(ctx context.Context) *ProjectsLocationsSourcesMigratingVmsCloneJobsBatchCreateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsSourcesMigratingVmsCloneJobsBatchCreateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsSourcesMigratingVmsCloneJobsBatchCreateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.batchcreateclonejobsrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1alpha1/{+parent}/cloneJobs:batchCreate")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "vmmigration.projects.locations.sources.migratingVms.cloneJobs.batchCreate", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "vmmigration.projects.locations.sources.migratingVms.cloneJobs.batchCreate" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsSourcesMigratingVmsCloneJobsBatchCreateCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "vmmigration.projects.locations.sources.migratingVms.cloneJobs.batchCreate", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
 type ProjectsLocationsSourcesMigratingVmsCloneJobsCancelCall struct {
 	s                     *Service
 	name                  string
@@ -11336,6 +12116,117 @@ func (c *ProjectsLocationsSourcesMigratingVmsCloneJobsListCall) Pages(ctx contex
 		}
 		c.PageToken(x.NextPageToken)
 	}
+}
+
+type ProjectsLocationsSourcesMigratingVmsCutoverJobsBatchCreateCall struct {
+	s                             *Service
+	parent                        string
+	batchcreatecutoverjobsrequest *BatchCreateCutoverJobsRequest
+	urlParams_                    gensupport.URLParams
+	ctx_                          context.Context
+	header_                       http.Header
+}
+
+// BatchCreate: Initiates CutoverJobs for a batch of MigratingVms.
+//
+//   - parent: The parent resource shared by all CutoverJobs being created.
+//     Format:
+//     `projects/{project}/locations/{location}/sources/{source}/migratingVms/{mig
+//     rating_vm}` The `source` and `migrating_vm` segments may be the wildcard
+//     `-` to create CutoverJobs across multiple sources or MigratingVms in the
+//     same project and location. If no wildcard is used, the `parent` field in
+//     each child request can either be empty or match this field. If `-` is
+//     used, each child request must specify a concrete `parent` matching all
+//     non-wildcard segments of this field.
+func (r *ProjectsLocationsSourcesMigratingVmsCutoverJobsService) BatchCreate(parent string, batchcreatecutoverjobsrequest *BatchCreateCutoverJobsRequest) *ProjectsLocationsSourcesMigratingVmsCutoverJobsBatchCreateCall {
+	c := &ProjectsLocationsSourcesMigratingVmsCutoverJobsBatchCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.batchcreatecutoverjobsrequest = batchcreatecutoverjobsrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsSourcesMigratingVmsCutoverJobsBatchCreateCall) Fields(s ...googleapi.Field) *ProjectsLocationsSourcesMigratingVmsCutoverJobsBatchCreateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsSourcesMigratingVmsCutoverJobsBatchCreateCall) Context(ctx context.Context) *ProjectsLocationsSourcesMigratingVmsCutoverJobsBatchCreateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsSourcesMigratingVmsCutoverJobsBatchCreateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsSourcesMigratingVmsCutoverJobsBatchCreateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.batchcreatecutoverjobsrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1alpha1/{+parent}/cutoverJobs:batchCreate")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "vmmigration.projects.locations.sources.migratingVms.cutoverJobs.batchCreate", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "vmmigration.projects.locations.sources.migratingVms.cutoverJobs.batchCreate" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsSourcesMigratingVmsCutoverJobsBatchCreateCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "vmmigration.projects.locations.sources.migratingVms.cutoverJobs.batchCreate", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
 }
 
 type ProjectsLocationsSourcesMigratingVmsCutoverJobsCancelCall struct {

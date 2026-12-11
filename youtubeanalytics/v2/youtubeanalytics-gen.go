@@ -1513,10 +1513,14 @@ func (c *ReportsQueryCall) Currency(currency string) *ReportsQueryCall {
 
 // Dimensions sets the optional parameter "dimensions": A comma-separated list
 // of YouTube Analytics dimensions, such as `views` or `ageGroup,gender`. See
-// the Available Reports (/youtube/analytics/v2/available_reports) document for
-// a list of the reports that you can retrieve and the dimensions used for
-// those reports. Also see the Dimensions (/youtube/analytics/v2/dimsmets/dims)
-// document for definitions of those dimensions." pattern: [0-9a-zA-Z,]+
+// the channel reports
+// (https://developers.google.com/youtube/analytics/channel_reports) and
+// content owner reports
+// (https://developers.google.com/youtube/analytics/content_owner_reports)
+// documentation for a list of the reports that you can retrieve and the
+// dimensions used for those reports. Also see the Dimensions
+// (https://developers.google.com/youtube/analytics/dimensions) document for
+// definitions of those dimensions. pattern: [0-9a-zA-Z,]+
 func (c *ReportsQueryCall) Dimensions(dimensions string) *ReportsQueryCall {
 	c.urlParams_.Set("dimensions", dimensions)
 	return c
@@ -1531,14 +1535,18 @@ func (c *ReportsQueryCall) EndDate(endDate string) *ReportsQueryCall {
 }
 
 // Filters sets the optional parameter "filters": A list of filters that should
-// be applied when retrieving YouTube Analytics data. The Available Reports
-// (/youtube/analytics/v2/available_reports) document identifies the dimensions
-// that can be used to filter each report, and the Dimensions
-// (/youtube/analytics/v2/dimsmets/dims) document defines those dimensions. If
-// a request uses multiple filters, join them together with a semicolon (`;`),
-// and the returned result table will satisfy both filters. For example, a
-// filters parameter value of `video==dMH0bHeiRNg;country==IT` restricts the
-// result set to include data for the given video in Italy.",
+// be applied when retrieving YouTube Analytics data. The channel reports
+// (https://developers.google.com/youtube/analytics/channel_reports) and
+// content owner reports
+// (https://developers.google.com/youtube/analytics/content_owner_reports)
+// documentation identifies the dimensions that can be used to filter each
+// report, and the Dimensions
+// (https://developers.google.com/youtube/analytics/dimensions) document
+// defines those dimensions. If a request uses multiple filters, join them
+// together with a semicolon (`;`), and the returned result table will satisfy
+// both filters. For example, a filters parameter value of
+// `video==dMH0bHeiRNg;country==IT` restricts the result set to include data
+// for the given video in Italy.",
 func (c *ReportsQueryCall) Filters(filters string) *ReportsQueryCall {
 	c.urlParams_.Set("filters", filters)
 	return c
@@ -1575,10 +1583,14 @@ func (c *ReportsQueryCall) MaxResults(maxResults int64) *ReportsQueryCall {
 
 // Metrics sets the optional parameter "metrics": A comma-separated list of
 // YouTube Analytics metrics, such as `views` or `likes,dislikes`. See the
-// Available Reports (/youtube/analytics/v2/available_reports) document for a
-// list of the reports that you can retrieve and the metrics available in each
-// report, and see the Metrics (/youtube/analytics/v2/dimsmets/mets) document
-// for definitions of those metrics. required: true, pattern: [0-9a-zA-Z,]+
+// channel reports
+// (https://developers.google.com/youtube/analytics/channel_reports) and
+// content owner reports
+// (https://developers.google.com/youtube/analytics/content_owner_reports)
+// documentation for a list of the reports that you can retrieve and the
+// metrics available in each report, and see the Metrics
+// (https://developers.google.com/youtube/analytics/metrics) document for
+// definitions of those metrics. required: true, pattern: [0-9a-zA-Z,]+
 func (c *ReportsQueryCall) Metrics(metrics string) *ReportsQueryCall {
 	c.urlParams_.Set("metrics", metrics)
 	return c

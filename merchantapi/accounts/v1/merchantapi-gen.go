@@ -333,6 +333,7 @@ type AccountsOnlineReturnPoliciesService struct {
 func NewAccountsProgramsService(s *APIService) *AccountsProgramsService {
 	rs := &AccountsProgramsService{s: s}
 	rs.CheckoutSettings = NewAccountsProgramsCheckoutSettingsService(s)
+	rs.LoyaltyPrograms = NewAccountsProgramsLoyaltyProgramsService(s)
 	return rs
 }
 
@@ -340,6 +341,8 @@ type AccountsProgramsService struct {
 	s *APIService
 
 	CheckoutSettings *AccountsProgramsCheckoutSettingsService
+
+	LoyaltyPrograms *AccountsProgramsLoyaltyProgramsService
 }
 
 func NewAccountsProgramsCheckoutSettingsService(s *APIService) *AccountsProgramsCheckoutSettingsService {
@@ -348,6 +351,15 @@ func NewAccountsProgramsCheckoutSettingsService(s *APIService) *AccountsPrograms
 }
 
 type AccountsProgramsCheckoutSettingsService struct {
+	s *APIService
+}
+
+func NewAccountsProgramsLoyaltyProgramsService(s *APIService) *AccountsProgramsLoyaltyProgramsService {
+	rs := &AccountsProgramsLoyaltyProgramsService{s: s}
+	return rs
+}
+
+type AccountsProgramsLoyaltyProgramsService struct {
 	s *APIService
 }
 
@@ -636,6 +648,65 @@ func (s AccountIssue) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// AccountLoyaltyProgram: A loyalty program for a merchant. For more
+// information, see Manage loyalty programs
+// (https://developers.google.com/merchant/api/guides/loyalty/loyalty-programs).
+type AccountLoyaltyProgram struct {
+	// AdvancedSettings: Optional. The settings controlling the behavior of the
+	// `LoyaltyProgram`. This includes whether targeted and untargeted loyalty
+	// prices are displayed.
+	AdvancedSettings *AdvancedSettings `json:"advancedSettings,omitempty"`
+	// Name: Identifier. The resource name of the `LoyaltyProgram`. Format:
+	// `accounts/{account}/programs/{program}/loyaltyPrograms/{loyalty_program}`
+	// For example,
+	// `accounts/123456/programs/loyalty/loyaltyPrograms/my_loyalty_program`.
+	Name string `json:"name,omitempty"`
+	// ProgramDescriptions: Required. A list of free-form string descriptions for
+	// the `LoyaltyProgram`. A `program_description` should not exceed a length of
+	// 39 characters. Only the first program description will be displayed to
+	// users.
+	ProgramDescriptions []string `json:"programDescriptions,omitempty"`
+	// ProgramName: Required. The name of the `LoyaltyProgram` that will be
+	// displayed to users. The `program_name` can have a max length of 25
+	// characters.
+	ProgramName string `json:"programName,omitempty"`
+	// RegionCodes: Required. The countries where you want to showcase
+	// `LoyaltyProgram`. The countries are represented as CLDR region codes (e.g.,
+	// "US", "CH").
+	RegionCodes []string `json:"regionCodes,omitempty"`
+	// ReviewResult: Output only. Review result of the `LoyaltyProgram`. After
+	// submitting a new or updated `LoyaltyProgram`, the review process will begin
+	// and the review status will be UNDER_REVIEW. The `LoyaltyProgram` will be
+	// updated to APPROVED or REJECTED once the review is complete.
+	ReviewResult *ReviewResult `json:"reviewResult,omitempty"`
+	// SignupUrl: Required. Signup URL for the `LoyaltyProgram`. When the Signup
+	// URL from the tier level is missing, this program-level one will be used as a
+	// default. This must be a valid URL pattern to be acceptable.
+	SignupUrl string `json:"signupUrl,omitempty"`
+	// Tiers: Required. Tiers of the `LoyaltyProgram`. A loyalty program must have
+	// at least 1 tier and can have up to 7 tiers.
+	Tiers []*LoyaltyProgramTier `json:"tiers,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "AdvancedSettings") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AdvancedSettings") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AccountLoyaltyProgram) MarshalJSON() ([]byte, error) {
+	type NoMethod AccountLoyaltyProgram
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // AccountManagement: `AccountManagement` payload.
 type AccountManagement struct {
 }
@@ -907,6 +978,39 @@ type Address struct {
 
 func (s Address) MarshalJSON() ([]byte, error) {
 	type NoMethod Address
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// AdvancedSettings: Settings that control the behavior of the
+// `LoyaltyProgram`, such as where it is shown.
+type AdvancedSettings struct {
+	// HideDisplayFromMembers: Optional. Controls whether your `LoyaltyProgram`
+	// benefits are hidden from users who are matched to the member lists you have
+	// shared with Google. If this optional value is not provided, your loyalty
+	// benefits are displayed to these users. This setting, currently, only works
+	// for paid listings.
+	HideDisplayFromMembers bool `json:"hideDisplayFromMembers,omitempty"`
+	// HideDisplayFromNonMembers: Optional. Controls whether your `LoyaltyProgram`
+	// benefits are hidden from users who are not matched to any member lists you
+	// have shared with Google. If this optional value is not provided, your
+	// loyalty benefits will be displayed to these users. This setting, currently,
+	// only works for paid listings.
+	HideDisplayFromNonMembers bool `json:"hideDisplayFromNonMembers,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "HideDisplayFromMembers") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "HideDisplayFromMembers") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AdvancedSettings) MarshalJSON() ([]byte, error) {
+	type NoMethod AdvancedSettings
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -1258,6 +1362,29 @@ type BatchUpdateRegionsResponse struct {
 
 func (s BatchUpdateRegionsResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod BatchUpdateRegionsResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// BrandedCard: Requirement to have a branded credit card.
+type BrandedCard struct {
+	// CardName: Required. Specifies the name of the card (e.g. "Target RedCard")
+	// for display purposes.
+	CardName string `json:"cardName,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CardName") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CardName") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s BrandedCard) MarshalJSON() ([]byte, error) {
+	type NoMethod BrandedCard
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -1649,6 +1776,35 @@ func (s CreateAndConfigureAccountRequest) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// CreateLoyaltyProgramRequest: Request message for `CreateLoyaltyProgram`.
+type CreateLoyaltyProgramRequest struct {
+	// LoyaltyProgram: Required. The `LoyaltyProgram` to create.
+	LoyaltyProgram *AccountLoyaltyProgram `json:"loyaltyProgram,omitempty"`
+	// ProgramLabel: Required. A unique identifier for the `LoyaltyProgram`. This
+	// `program_label` will not be displayed to users. The `program_label` must not
+	// contain spaces. This identifier can have a max length of 25 characters. The
+	// `program_label` cannot be changed once set. This `program_label` will be
+	// used to generate `loyalty_program.name`, which will have the format:
+	// `accounts/{account}/programs/{program}/loyaltyPrograms/{program_label}`.
+	ProgramLabel string `json:"programLabel,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "LoyaltyProgram") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "LoyaltyProgram") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CreateLoyaltyProgramRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod CreateLoyaltyProgramRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // CreateRegionRequest: Request message for the `CreateRegion` method.
 type CreateRegionRequest struct {
 	// Parent: Required. The account to create a region for. Format:
@@ -2035,6 +2191,35 @@ type FindLfpProvidersResponse struct {
 
 func (s FindLfpProvidersResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod FindLfpProvidersResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// FixedRewardRule: Fixed reward rule for points redemption, where a certain
+// number of points can be redeemed for a fixed reward (e.g., $5.00 off with
+// 500 points).
+type FixedRewardRule struct {
+	// RequiredPoints: Optional. The number of points required to redeem the
+	// reward.
+	RequiredPoints int64 `json:"requiredPoints,omitempty,string"`
+	// Reward: Optional. The reward to be redeemed when the required points are
+	// met. Can be a fixed currency amount (e.g., $5.00 off) or a percentage
+	// discount (e.g., 15 for 15% off).
+	Reward *RedemptionReward `json:"reward,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "RequiredPoints") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "RequiredPoints") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s FixedRewardRule) MarshalJSON() ([]byte, error) {
+	type NoMethod FixedRewardRule
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -2896,6 +3081,34 @@ func (s ListGbpAccountsResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ListLoyaltyProgramsResponse: Response message for `ListLoyaltyPrograms`.
+type ListLoyaltyProgramsResponse struct {
+	// LoyaltyPrograms: The `LoyaltyProgram` list for the merchant.
+	LoyaltyPrograms []*AccountLoyaltyProgram `json:"loyaltyPrograms,omitempty"`
+	// NextPageToken: A token, which can be sent as `page_token` to retrieve the
+	// next page. If this field is omitted, there are no subsequent pages.
+	NextPageToken string `json:"nextPageToken,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "LoyaltyPrograms") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "LoyaltyPrograms") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ListLoyaltyProgramsResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod ListLoyaltyProgramsResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // ListOmnichannelSettingsResponse: Response message for the
 // ListOmnichannelSettings method.
 type ListOmnichannelSettingsResponse struct {
@@ -3120,6 +3333,46 @@ func (s LocationIdSet) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// LoyaltyPoints: Points required to reach or maintain a particular tier.
+type LoyaltyPoints struct {
+	// Frequency: Optional. The earning frequency of the points, for example per
+	// year, per month. The field does not need to be set if the points are total
+	// accumulated or lifetime points.
+	//
+	// Possible values:
+	//   "CALENDAR_PERIOD_UNSPECIFIED" - Undefined period, raises an error.
+	//   "DAY" - A day.
+	//   "WEEK" - A week. Weeks begin on Monday, following [ISO
+	// 8601](https://en.wikipedia.org/wiki/ISO_week_date).
+	//   "FORTNIGHT" - A fortnight. The first calendar fortnight of the year begins
+	// at the start of week 1 according to [ISO
+	// 8601](https://en.wikipedia.org/wiki/ISO_week_date).
+	//   "MONTH" - A month.
+	//   "QUARTER" - A quarter. Quarters start on dates 1-Jan, 1-Apr, 1-Jul, and
+	// 1-Oct of each year.
+	//   "HALF" - A half-year. Half-years start on dates 1-Jan and 1-Jul.
+	//   "YEAR" - A year.
+	Frequency string `json:"frequency,omitempty"`
+	// PointAmount: Required. Number of points required.
+	PointAmount int64 `json:"pointAmount,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "Frequency") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Frequency") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s LoyaltyPoints) MarshalJSON() ([]byte, error) {
+	type NoMethod LoyaltyPoints
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // LoyaltyProgram: Loyalty program
 // (https://support.google.com/merchants/answer/12922446) provided by a
 // business.
@@ -3149,6 +3402,88 @@ func (s LoyaltyProgram) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// LoyaltyProgramTier: A tier of a `LoyaltyProgram`.
+type LoyaltyProgramTier struct {
+	// Requirements: Required. Requirements to join/advance to the given membership
+	// tier.
+	Requirements *LoyaltyProgramTierRequirements `json:"requirements,omitempty"`
+	// SignupUrl: Optional. Signup URL for the tier. If this optional field is not
+	// provided, the program-level signup URL will be used as a default.
+	SignupUrl string `json:"signupUrl,omitempty"`
+	// TierBenefits: Required. A list of benefits for the `LoyaltyProgramTier`.
+	// Each benefit is either structured or a free-form string. All tier benefits
+	// will be displayed to users as a list. Structured benefits will be used to
+	// generate a description of the benefit. For example, a
+	// `points_earning_benefit` with a `points_earning_benefit_annotation` of 5
+	// points per $1 spent will be displayed to users as "5 points earned per $1
+	// spent". Only one `points_earning_benefit` and one `shipping_benefit` are
+	// allowed per tier, while up to 10 `points_redemption_benefit` are allowed per
+	// tier. Free-form strings will be displayed to users as-is. A maximum of 10
+	// free-form string benefits are allowed per tier. These constraints are
+	// enforced during API requests.
+	TierBenefits []*TierBenefit `json:"tierBenefits,omitempty"`
+	// TierLabel: Required. The label of the tier. The label may not contain any
+	// spaces and can have a max length of 25 characters.
+	TierLabel string `json:"tierLabel,omitempty"`
+	// TierName: Required. The name displayed to users for the tier. The
+	// `tier_name` can have a max length of 25 characters.
+	TierName string `json:"tierName,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Requirements") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Requirements") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s LoyaltyProgramTier) MarshalJSON() ([]byte, error) {
+	type NoMethod LoyaltyProgramTier
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// LoyaltyProgramTierRequirements: The requirements to join a particular tier
+// of a `LoyaltyProgram`.
+type LoyaltyProgramTierRequirements struct {
+	// BrandedCard: Requirement to have a branded card to join the tier and use it
+	// during checkout to receive benefits.
+	BrandedCard *BrandedCard `json:"brandedCard,omitempty"`
+	// FreeToJoin: Whether the tier is free to join or not.
+	FreeToJoin bool `json:"freeToJoin,omitempty"`
+	// LoyaltyPointAccumulation: Requirement to have a certain number of points to
+	// qualify as a member of the tier.
+	LoyaltyPointAccumulation *LoyaltyPoints `json:"loyaltyPointAccumulation,omitempty"`
+	// MembershipFee: Requirement to pay a membership fee in order to qualify as a
+	// member of the tier.
+	MembershipFee *MembershipCost `json:"membershipFee,omitempty"`
+	// OrderPlacement: Requirement to place a certain number of orders to qualify
+	// as a member of the tier.
+	OrderPlacement *PlacedOrders `json:"orderPlacement,omitempty"`
+	// PurchaseSpending: Requirement to spend with the merchant in order to qualify
+	// as a member of the tier.
+	PurchaseSpending *MembershipCost `json:"purchaseSpending,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "BrandedCard") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BrandedCard") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s LoyaltyProgramTierRequirements) MarshalJSON() ([]byte, error) {
+	type NoMethod LoyaltyProgramTierRequirements
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // LoyaltyProgramTiers: Subset of a business's loyalty program.
 type LoyaltyProgramTiers struct {
 	// TierLabel: The tier label [tier_label] sub-attribute differentiates offer
@@ -3171,6 +3506,46 @@ type LoyaltyProgramTiers struct {
 
 func (s LoyaltyProgramTiers) MarshalJSON() ([]byte, error) {
 	type NoMethod LoyaltyProgramTiers
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// MembershipCost: Membership cost required to join a particular tier.
+type MembershipCost struct {
+	// Amount: Required. The amount required to pay or spend for the given
+	// frequency to qualify as a member of the tier.
+	Amount *Money `json:"amount,omitempty"`
+	// Frequency: Optional. The frequency of the payment or spending requirement.
+	// Example: per year, per month. If unset, a one-time payment is assumed.
+	//
+	// Possible values:
+	//   "CALENDAR_PERIOD_UNSPECIFIED" - Undefined period, raises an error.
+	//   "DAY" - A day.
+	//   "WEEK" - A week. Weeks begin on Monday, following [ISO
+	// 8601](https://en.wikipedia.org/wiki/ISO_week_date).
+	//   "FORTNIGHT" - A fortnight. The first calendar fortnight of the year begins
+	// at the start of week 1 according to [ISO
+	// 8601](https://en.wikipedia.org/wiki/ISO_week_date).
+	//   "MONTH" - A month.
+	//   "QUARTER" - A quarter. Quarters start on dates 1-Jan, 1-Apr, 1-Jul, and
+	// 1-Oct of each year.
+	//   "HALF" - A half-year. Half-years start on dates 1-Jan and 1-Jul.
+	//   "YEAR" - A year.
+	Frequency string `json:"frequency,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Amount") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Amount") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s MembershipCost) MarshalJSON() ([]byte, error) {
+	type NoMethod MembershipCost
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -3198,6 +3573,37 @@ type MinimumOrderValueTable struct {
 
 func (s MinimumOrderValueTable) MarshalJSON() ([]byte, error) {
 	type NoMethod MinimumOrderValueTable
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// Money: Represents an amount of money with its currency type.
+type Money struct {
+	// CurrencyCode: The three-letter currency code defined in ISO 4217.
+	CurrencyCode string `json:"currencyCode,omitempty"`
+	// Nanos: Number of nano (10^-9) units of the amount. The value must be between
+	// -999,999,999 and +999,999,999 inclusive. If `units` is positive, `nanos`
+	// must be positive or zero. If `units` is zero, `nanos` can be positive, zero,
+	// or negative. If `units` is negative, `nanos` must be negative or zero. For
+	// example $-1.75 is represented as `units`=-1 and `nanos`=-750,000,000.
+	Nanos int64 `json:"nanos,omitempty"`
+	// Units: The whole units of the amount. For example if `currencyCode` is
+	// "USD", then 1 unit is one US dollar.
+	Units int64 `json:"units,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "CurrencyCode") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CurrencyCode") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Money) MarshalJSON() ([]byte, error) {
+	type NoMethod Money
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -3479,6 +3885,167 @@ type Pickup struct {
 
 func (s Pickup) MarshalJSON() ([]byte, error) {
 	type NoMethod Pickup
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// PlacedOrders: Requirement to place a certain number of orders.
+type PlacedOrders struct {
+	// Frequency: Optional. The cadence/frequency for placing these orders, if
+	// applicable. For example, orders placed per year. The field does not need to
+	// be set if the orders are lifetime orders.
+	//
+	// Possible values:
+	//   "CALENDAR_PERIOD_UNSPECIFIED" - Undefined period, raises an error.
+	//   "DAY" - A day.
+	//   "WEEK" - A week. Weeks begin on Monday, following [ISO
+	// 8601](https://en.wikipedia.org/wiki/ISO_week_date).
+	//   "FORTNIGHT" - A fortnight. The first calendar fortnight of the year begins
+	// at the start of week 1 according to [ISO
+	// 8601](https://en.wikipedia.org/wiki/ISO_week_date).
+	//   "MONTH" - A month.
+	//   "QUARTER" - A quarter. Quarters start on dates 1-Jan, 1-Apr, 1-Jul, and
+	// 1-Oct of each year.
+	//   "HALF" - A half-year. Half-years start on dates 1-Jan and 1-Jul.
+	//   "YEAR" - A year.
+	Frequency string `json:"frequency,omitempty"`
+	// OrderCount: Required. Number of orders required.
+	OrderCount int64 `json:"orderCount,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "Frequency") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Frequency") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s PlacedOrders) MarshalJSON() ([]byte, error) {
+	type NoMethod PlacedOrders
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// PointsEarningBenefit: Benefit that gives points to the user. If
+// `minimum_money_spent` is set, then the benefit will only be applied to
+// orders larger than the `minimum_money_spent`. The rate at which points are
+// earned is determined by the `points_earning_benefit_annotation`.
+type PointsEarningBenefit struct {
+	// DisableGlobalApplicability: Optional. By default, the
+	// `points_earning_benefit` will be applied to all products. When this field is
+	// true, the `points_earning_benefit` will only be applied to eligible
+	// products.
+	DisableGlobalApplicability bool `json:"disableGlobalApplicability,omitempty"`
+	// MinimumMoneySpent: Optional. The amount of money required to spend in order
+	// to earn points. For example, a value of $25.00 means point earnings are only
+	// applied to orders over $25.00.
+	MinimumMoneySpent *Money `json:"minimumMoneySpent,omitempty"`
+	// PointsEarningBenefitAnnotation: Required. Annotation for the point benefit.
+	PointsEarningBenefitAnnotation *PointsEarningBenefitAnnotation `json:"pointsEarningBenefitAnnotation,omitempty"`
+	// TaxRate: Optional. Optionally, define the tax rate for accurate points
+	// calculation.
+	TaxRate float64 `json:"taxRate,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "DisableGlobalApplicability")
+	// to unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "DisableGlobalApplicability") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s PointsEarningBenefit) MarshalJSON() ([]byte, error) {
+	type NoMethod PointsEarningBenefit
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *PointsEarningBenefit) UnmarshalJSON(data []byte) error {
+	type NoMethod PointsEarningBenefit
+	var s1 struct {
+		TaxRate gensupport.JSONFloat64 `json:"taxRate"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.TaxRate = float64(s1.TaxRate)
+	return nil
+}
+
+// PointsEarningBenefitAnnotation: Structured metadata for point benefit
+// annotation. For example, $points_earned points per $amount_spent spent.
+type PointsEarningBenefitAnnotation struct {
+	// AmountSpent: Required. The amount spent to earn $points_earned points.
+	AmountSpent *Money `json:"amountSpent,omitempty"`
+	// PointsEarned: Required. The points earned for each $amount_spent spent. If
+	// the calculated amount of points is not an integer, the points will be
+	// rounded down to the nearest integer.
+	PointsEarned float64 `json:"pointsEarned,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AmountSpent") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AmountSpent") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s PointsEarningBenefitAnnotation) MarshalJSON() ([]byte, error) {
+	type NoMethod PointsEarningBenefitAnnotation
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *PointsEarningBenefitAnnotation) UnmarshalJSON(data []byte) error {
+	type NoMethod PointsEarningBenefitAnnotation
+	var s1 struct {
+		PointsEarned gensupport.JSONFloat64 `json:"pointsEarned"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.PointsEarned = float64(s1.PointsEarned)
+	return nil
+}
+
+// PointsRedemptionBenefit: Redemption rules for points redemption.
+type PointsRedemptionBenefit struct {
+	// FixedRewardRule: Strategy where a fixed amount of points can redeem a fixed
+	// reward. For example, 500 points can redeem $5.00 off.
+	FixedRewardRule *FixedRewardRule `json:"fixedRewardRule,omitempty"`
+	// MaxDiscountValue: Optional. Maximum discount value (e.g., 30% off with 10K
+	// points, max $50 discount).
+	MaxDiscountValue *Money `json:"maxDiscountValue,omitempty"`
+	// MinimumOrderValue: Optional. Spending thresholds for the points redemption
+	// rule.
+	MinimumOrderValue *Money `json:"minimumOrderValue,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "FixedRewardRule") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "FixedRewardRule") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s PointsRedemptionBenefit) MarshalJSON() ([]byte, error) {
+	type NoMethod PointsRedemptionBenefit
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -4025,6 +4592,31 @@ func (s RateGroup) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// RedemptionReward: Reward that can be redeemed with points when the
+// conditions are met.
+type RedemptionReward struct {
+	// AmountOff: Fixed currency amount (e.g., $5.00 off)
+	AmountOff *Money `json:"amountOff,omitempty"`
+	// PercentOff: Percentage discount. For example, 15 for 15% off.
+	PercentOff int64 `json:"percentOff,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AmountOff") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AmountOff") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s RedemptionReward) MarshalJSON() ([]byte, error) {
+	type NoMethod RedemptionReward
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // Region: Represents a geographic region that you can use as a target with
 // both the `RegionalInventory` and `ShippingSettings` services. You can define
 // regions as collections of either postal codes, radius areas or, in some
@@ -4259,6 +4851,83 @@ func (s ReturnShippingFee) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ReviewResult: Indicates the review result of the `LoyaltyProgram`.
+type ReviewResult struct {
+	// RejectReason: Output only. Provides a `reject_reason` to indicate the reason
+	// the `LoyaltyProgram` was rejected.
+	//
+	// Possible values:
+	//   "REJECT_REASON_UNSPECIFIED" - Default value. This value is unused.
+	//   "BROKEN_PROGRAM_LEVEL_URL" - The URL that should show the `LoyaltyProgram`
+	// tiers is broken or incorrect.
+	//   "BROKEN_PROGRAM_URL" - The signup URL submitted is broken or incorrect.
+	//   "NUMBER_OF_PROGRAM_LEVEL_DOES_NOT_MATCH_WEBSITE" - The number of tiers
+	// submitted does not match what is on the website.
+	//   "PROGRAM_DESCRIPTION_DOES_NOT_MATCH_WEBSITE" - The description submitted
+	// does not match the description on the website.
+	//   "PROGRAM_DESCRIPTION_DOES_NOT_MEET_STANDARDS" - The program description
+	// does not meet Google's editorial standards.
+	//   "PROGRAM_LABEL_DOES_NOT_MEET_STANDARDS" - The program label does not meet
+	// Google's editorial standards.
+	//   "PROGRAM_LEVEL_BENEFIT_DOES_NOT_MATCH_WEBSITE" - The benefits submitted do
+	// not match what is on the website.
+	//   "PROGRAM_LEVEL_BENEFIT_DOES_NOT_MEET_STANDARDS" - The tier benefit does
+	// not meet Google's editorial standards.
+	//   "PROGRAM_LEVEL_LABEL_DOES_NOT_MEET_STANDARDS" - The tier label does not
+	// meet Google's editorial standards.
+	//   "PROGRAM_LEVEL_NAME_DOES_NOT_MATCH_WEBSITE" - The tier name submitted does
+	// not match the tier name on the website.
+	//   "PROGRAM_LEVEL_NAME_DOES_NOT_MEET_STANDARDS" - The tier name does not meet
+	// Google's editorial standards.
+	//   "PROGRAM_NAME_DOES_NOT_MATCH_WEBSITE" - The program name submitted does
+	// not match the name on the website.
+	//   "PROGRAM_NAME_DOES_NOT_MEET_STANDARDS" - The program name does not meet
+	// Google's editorial standards.
+	//   "MEMBER_PRICE_BENEFIT_MISMATCH" - The `LoyaltyProgram` was not accepted.
+	// The loyalty pricing submitted in the product data does not match what is
+	// shown on the website. Review and update the product data to ensure accurate
+	// prices are submitted. Once updated, contact the support team for re-review.
+	//   "MEMBER_SHIPPING_BENEFIT_MISMATCH" - The `LoyaltyProgram` was not
+	// accepted. The shipping policy for loyalty tiers does not match the info on
+	// the website. Review and update the shipping policy to ensure accurate cost
+	// and speed are submitted. Once updated, contact the support team for
+	// re-review.
+	//   "RESTRICTED_PARTICIPATION" - The `LoyaltyProgram` does not allow every
+	// individual to join.
+	//   "UNSUPPORTED_COUNTRY" - The `LoyaltyProgram` is not in the supported
+	// country.
+	//   "UNSTRUCTURED_PROGRAM" - The `LoyaltyProgram` is a newsletter or text
+	// signup and not a structured `LoyaltyProgram`.
+	//   "PROMOTIONAL_OFFER_NOT_PROGRAM" - It's a promotional offer rather than a
+	// `LoyaltyProgram`.
+	RejectReason string `json:"rejectReason,omitempty"`
+	// ReviewStatus: Output only. Indicates the review status of the
+	// `LoyaltyProgram`.
+	//
+	// Possible values:
+	//   "STATE_UNSPECIFIED" - Default value. This value is unused.
+	//   "UNDER_REVIEW" - Under review.
+	//   "APPROVED" - Approved.
+	//   "REJECTED" - Rejected.
+	ReviewStatus string `json:"reviewStatus,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "RejectReason") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "RejectReason") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ReviewResult) MarshalJSON() ([]byte, error) {
+	type NoMethod ReviewResult
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // Row: Include a list of cells.
 type Row struct {
 	// Cells: Required. The list of cells that constitute the row. Must have the
@@ -4344,6 +5013,9 @@ type Service struct {
 	// RateGroups: Optional. Shipping rate group definitions. Only the last one is
 	// allowed to have an empty `applicable_shipping_labels`, which means
 	// "everything else". The other `applicable_shipping_labels` must not overlap.
+	// At least one rate group is required for each service passed to
+	// `InsertShippingSettings`. Omitting `rate_groups` for a service fails with
+	// `INVALID_ARGUMENT`.
 	RateGroups []*RateGroup `json:"rateGroups,omitempty"`
 	// ServiceName: Required. Free-form name of the service. Must be unique within
 	// target account.
@@ -4406,6 +5078,29 @@ type SetAliasForRelationship struct {
 
 func (s SetAliasForRelationship) MarshalJSON() ([]byte, error) {
 	type NoMethod SetAliasForRelationship
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ShippingBenefit: Benefit provided to the user which relates to shipping.
+type ShippingBenefit struct {
+	// HasShippingBenefit: Required. Indicate whether or not that this tier has a
+	// shipping benefit.
+	HasShippingBenefit bool `json:"hasShippingBenefit,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "HasShippingBenefit") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "HasShippingBenefit") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ShippingBenefit) MarshalJSON() ([]byte, error) {
+	type NoMethod ShippingBenefit
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -4560,6 +5255,34 @@ func (s StoreConfig) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// StructuredBenefit: Benefit of a `LoyaltyProgram` tier in a structured form.
+type StructuredBenefit struct {
+	// CustomId: Optional. Merchant-provided identifier for the benefit rule.
+	CustomId int64 `json:"customId,omitempty,string"`
+	// PointsEarningBenefit: Points earning benefit.
+	PointsEarningBenefit *PointsEarningBenefit `json:"pointsEarningBenefit,omitempty"`
+	// PointsRedemptionBenefit: Points redemption benefit.
+	PointsRedemptionBenefit *PointsRedemptionBenefit `json:"pointsRedemptionBenefit,omitempty"`
+	// ShippingBenefit: Shipping benefit.
+	ShippingBenefit *ShippingBenefit `json:"shippingBenefit,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CustomId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CustomId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s StructuredBenefit) MarshalJSON() ([]byte, error) {
+	type NoMethod StructuredBenefit
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // Table: A table defining the rate group, when `single_value` is not
 // expressive enough.
 type Table struct {
@@ -4702,6 +5425,35 @@ type TermsOfServiceAgreementState struct {
 
 func (s TermsOfServiceAgreementState) MarshalJSON() ([]byte, error) {
 	type NoMethod TermsOfServiceAgreementState
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// TierBenefit: A benefit for a `LoyaltyProgramTier`. Each tier must have at
+// least 1 benefit.
+type TierBenefit struct {
+	// OtherBenefit: A benefit that is described using a free-form string.
+	// Free-form benefits have a maximum length of 39 characters. For example:
+	// "Free gift on your birthday".
+	OtherBenefit string `json:"otherBenefit,omitempty"`
+	// StructuredBenefit: A specific benefit which is described using metadata
+	// rather than a free-form string. For example, a shipping benefit or a points
+	// benefit.
+	StructuredBenefit *StructuredBenefit `json:"structuredBenefit,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "OtherBenefit") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "OtherBenefit") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s TierBenefit) MarshalJSON() ([]byte, error) {
+	type NoMethod TierBenefit
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -10689,6 +11441,591 @@ func (c *AccountsProgramsCheckoutSettingsUpdateCheckoutSettingsCall) Do(opts ...
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "merchantapi.accounts.programs.checkoutSettings.updateCheckoutSettings", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type AccountsProgramsLoyaltyProgramsCreateCall struct {
+	s                           *APIService
+	parent                      string
+	createloyaltyprogramrequest *CreateLoyaltyProgramRequest
+	urlParams_                  gensupport.URLParams
+	ctx_                        context.Context
+	header_                     http.Header
+}
+
+// Create: Creates a new `LoyaltyProgram`.
+//
+//   - parent: The account and program which owns the `LoyaltyProgram`. Format:
+//     `accounts/{account}/programs/{program}`.
+func (r *AccountsProgramsLoyaltyProgramsService) Create(parent string, createloyaltyprogramrequest *CreateLoyaltyProgramRequest) *AccountsProgramsLoyaltyProgramsCreateCall {
+	c := &AccountsProgramsLoyaltyProgramsCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.createloyaltyprogramrequest = createloyaltyprogramrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *AccountsProgramsLoyaltyProgramsCreateCall) Fields(s ...googleapi.Field) *AccountsProgramsLoyaltyProgramsCreateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *AccountsProgramsLoyaltyProgramsCreateCall) Context(ctx context.Context) *AccountsProgramsLoyaltyProgramsCreateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *AccountsProgramsLoyaltyProgramsCreateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *AccountsProgramsLoyaltyProgramsCreateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.createloyaltyprogramrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "accounts/v1/{+parent}/loyaltyPrograms")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "merchantapi.accounts.programs.loyaltyPrograms.create", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "merchantapi.accounts.programs.loyaltyPrograms.create" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *AccountLoyaltyProgram.ServerResponse.Header or (if a response was returned
+// at all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to
+// check whether the returned error was because http.StatusNotModified was
+// returned.
+func (c *AccountsProgramsLoyaltyProgramsCreateCall) Do(opts ...googleapi.CallOption) (*AccountLoyaltyProgram, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &AccountLoyaltyProgram{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "merchantapi.accounts.programs.loyaltyPrograms.create", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type AccountsProgramsLoyaltyProgramsDeleteCall struct {
+	s          *APIService
+	name       string
+	urlParams_ gensupport.URLParams
+	ctx_       context.Context
+	header_    http.Header
+}
+
+// Delete: Deletes the `LoyaltyProgram` matching the requested name.
+//
+//   - name: The name of the `LoyaltyProgram` to delete. Format:
+//     `accounts/{account}/programs/{program}/loyaltyPrograms/{loyalty_program}`.
+func (r *AccountsProgramsLoyaltyProgramsService) Delete(name string) *AccountsProgramsLoyaltyProgramsDeleteCall {
+	c := &AccountsProgramsLoyaltyProgramsDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *AccountsProgramsLoyaltyProgramsDeleteCall) Fields(s ...googleapi.Field) *AccountsProgramsLoyaltyProgramsDeleteCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *AccountsProgramsLoyaltyProgramsDeleteCall) Context(ctx context.Context) *AccountsProgramsLoyaltyProgramsDeleteCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *AccountsProgramsLoyaltyProgramsDeleteCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *AccountsProgramsLoyaltyProgramsDeleteCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "accounts/v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("DELETE", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "merchantapi.accounts.programs.loyaltyPrograms.delete", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "merchantapi.accounts.programs.loyaltyPrograms.delete" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Empty.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *AccountsProgramsLoyaltyProgramsDeleteCall) Do(opts ...googleapi.CallOption) (*Empty, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Empty{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "merchantapi.accounts.programs.loyaltyPrograms.delete", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type AccountsProgramsLoyaltyProgramsGetCall struct {
+	s            *APIService
+	name         string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// Get: Retrieves a `LoyaltyProgram` matching the requested name.
+//
+//   - name: The `LoyaltyProgram` to be retrieved. Format:
+//     `accounts/{account}/programs/{program}/loyaltyPrograms/{loyalty_program}`.
+func (r *AccountsProgramsLoyaltyProgramsService) Get(name string) *AccountsProgramsLoyaltyProgramsGetCall {
+	c := &AccountsProgramsLoyaltyProgramsGetCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *AccountsProgramsLoyaltyProgramsGetCall) Fields(s ...googleapi.Field) *AccountsProgramsLoyaltyProgramsGetCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *AccountsProgramsLoyaltyProgramsGetCall) IfNoneMatch(entityTag string) *AccountsProgramsLoyaltyProgramsGetCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *AccountsProgramsLoyaltyProgramsGetCall) Context(ctx context.Context) *AccountsProgramsLoyaltyProgramsGetCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *AccountsProgramsLoyaltyProgramsGetCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *AccountsProgramsLoyaltyProgramsGetCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "accounts/v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "merchantapi.accounts.programs.loyaltyPrograms.get", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "merchantapi.accounts.programs.loyaltyPrograms.get" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *AccountLoyaltyProgram.ServerResponse.Header or (if a response was returned
+// at all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to
+// check whether the returned error was because http.StatusNotModified was
+// returned.
+func (c *AccountsProgramsLoyaltyProgramsGetCall) Do(opts ...googleapi.CallOption) (*AccountLoyaltyProgram, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &AccountLoyaltyProgram{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "merchantapi.accounts.programs.loyaltyPrograms.get", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type AccountsProgramsLoyaltyProgramsListCall struct {
+	s            *APIService
+	parent       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// List: Retrieves a list of `LoyaltyProgram` for the account.
+//
+//   - parent: The account and program which owns the list of `LoyaltyProgram`.
+//     Format: `accounts/{account}/programs/{program}`.
+func (r *AccountsProgramsLoyaltyProgramsService) List(parent string) *AccountsProgramsLoyaltyProgramsListCall {
+	c := &AccountsProgramsLoyaltyProgramsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	return c
+}
+
+// PageSize sets the optional parameter "pageSize": The maximum number of
+// `LoyaltyProgram` per page to return. The service may return fewer than this
+// value. If unspecified, a list of 50 `LoyaltyProgram` will be returned. The
+// maximum value is 1000; values above 1000 will be coerced to 1000.
+func (c *AccountsProgramsLoyaltyProgramsListCall) PageSize(pageSize int64) *AccountsProgramsLoyaltyProgramsListCall {
+	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
+	return c
+}
+
+// PageToken sets the optional parameter "pageToken": A page token, received
+// from a previous `ListLoyaltyPrograms` call. Provide this to retrieve the
+// subsequent page. When paginating, all other parameters provided to
+// `ListLoyaltyPrograms` must match the call that provided the page token.
+func (c *AccountsProgramsLoyaltyProgramsListCall) PageToken(pageToken string) *AccountsProgramsLoyaltyProgramsListCall {
+	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *AccountsProgramsLoyaltyProgramsListCall) Fields(s ...googleapi.Field) *AccountsProgramsLoyaltyProgramsListCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *AccountsProgramsLoyaltyProgramsListCall) IfNoneMatch(entityTag string) *AccountsProgramsLoyaltyProgramsListCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *AccountsProgramsLoyaltyProgramsListCall) Context(ctx context.Context) *AccountsProgramsLoyaltyProgramsListCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *AccountsProgramsLoyaltyProgramsListCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *AccountsProgramsLoyaltyProgramsListCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "accounts/v1/{+parent}/loyaltyPrograms")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "merchantapi.accounts.programs.loyaltyPrograms.list", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "merchantapi.accounts.programs.loyaltyPrograms.list" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *ListLoyaltyProgramsResponse.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *AccountsProgramsLoyaltyProgramsListCall) Do(opts ...googleapi.CallOption) (*ListLoyaltyProgramsResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &ListLoyaltyProgramsResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "merchantapi.accounts.programs.loyaltyPrograms.list", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+// Pages invokes f for each page of results.
+// A non-nil error returned from f will halt the iteration.
+// The provided context supersedes any context provided to the Context method.
+func (c *AccountsProgramsLoyaltyProgramsListCall) Pages(ctx context.Context, f func(*ListLoyaltyProgramsResponse) error) error {
+	c.ctx_ = ctx
+	defer c.PageToken(c.urlParams_.Get("pageToken"))
+	for {
+		x, err := c.Do()
+		if err != nil {
+			return err
+		}
+		if err := f(x); err != nil {
+			return err
+		}
+		if x.NextPageToken == "" {
+			return nil
+		}
+		c.PageToken(x.NextPageToken)
+	}
+}
+
+type AccountsProgramsLoyaltyProgramsPatchCall struct {
+	s                     *APIService
+	name                  string
+	accountloyaltyprogram *AccountLoyaltyProgram
+	urlParams_            gensupport.URLParams
+	ctx_                  context.Context
+	header_               http.Header
+}
+
+// Patch: Updates the `LoyaltyProgram` matching the requested name.
+//
+//   - name: Identifier. The resource name of the `LoyaltyProgram`. Format:
+//     `accounts/{account}/programs/{program}/loyaltyPrograms/{loyalty_program}`
+//     For example,
+//     `accounts/123456/programs/loyalty/loyaltyPrograms/my_loyalty_program`.
+func (r *AccountsProgramsLoyaltyProgramsService) Patch(name string, accountloyaltyprogram *AccountLoyaltyProgram) *AccountsProgramsLoyaltyProgramsPatchCall {
+	c := &AccountsProgramsLoyaltyProgramsPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.accountloyaltyprogram = accountloyaltyprogram
+	return c
+}
+
+// UpdateMask sets the optional parameter "updateMask": The comma-separated
+// field mask indicating the fields to update. If unset, a full replacement
+// will be performed. Otherwise, a partial update will be performed. For
+// example, an `update_mask` of "program_name,signup_url" would only update
+// the `program_name` and `signup_url` fields of the `LoyaltyProgram`. Both
+// snake_case and camelCase are supported. For repeated fields that need to be
+// updated, the entire repeated field will be replaced. It is recommended to do
+// a GET request on the `LoyaltyProgram` first to get the current values of the
+// repeated fields.
+func (c *AccountsProgramsLoyaltyProgramsPatchCall) UpdateMask(updateMask string) *AccountsProgramsLoyaltyProgramsPatchCall {
+	c.urlParams_.Set("updateMask", updateMask)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *AccountsProgramsLoyaltyProgramsPatchCall) Fields(s ...googleapi.Field) *AccountsProgramsLoyaltyProgramsPatchCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *AccountsProgramsLoyaltyProgramsPatchCall) Context(ctx context.Context) *AccountsProgramsLoyaltyProgramsPatchCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *AccountsProgramsLoyaltyProgramsPatchCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *AccountsProgramsLoyaltyProgramsPatchCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.accountloyaltyprogram)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "accounts/v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("PATCH", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "merchantapi.accounts.programs.loyaltyPrograms.patch", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "merchantapi.accounts.programs.loyaltyPrograms.patch" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *AccountLoyaltyProgram.ServerResponse.Header or (if a response was returned
+// at all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to
+// check whether the returned error was because http.StatusNotModified was
+// returned.
+func (c *AccountsProgramsLoyaltyProgramsPatchCall) Do(opts ...googleapi.CallOption) (*AccountLoyaltyProgram, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &AccountLoyaltyProgram{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "merchantapi.accounts.programs.loyaltyPrograms.patch", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 

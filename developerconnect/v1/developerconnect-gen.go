@@ -2395,7 +2395,7 @@ func (s OAuthCredential) MarshalJSON() ([]byte, error) {
 // Request.
 type OpenGitRepositoryLinkPullRequestRequest struct {
 	// PullRequest: Required. The Pull Request details to open. Input fields used:
-	// title, body, head_ref, base_ref.
+	// title, body, head_ref, base_ref, source_branch_deletion_policy.
 	PullRequest *PullRequest `json:"pullRequest,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "PullRequest") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -2748,6 +2748,21 @@ type PullRequest struct {
 	//   "COMPUTING" - The mergeability state is currently being computed
 	// asynchronously by the upstream SCM provider.
 	Mergeability string `json:"mergeability,omitempty"`
+	// SourceBranchDeletionPolicy: Optional. Policy for deleting the source branch
+	// when the Pull Request is merged. Currently supported only for GitLab and
+	// GitLab Enterprise; ignored when opening a Pull Request on other providers,
+	// and left `SOURCE_BRANCH_DELETION_POLICY_UNSPECIFIED` in responses when not
+	// populated by the provider. If `SOURCE_BRANCH_DELETION_POLICY_UNSPECIFIED`
+	// when opening a Pull Request, the upstream repository's default setting is
+	// used.
+	//
+	// Possible values:
+	//   "SOURCE_BRANCH_DELETION_POLICY_UNSPECIFIED" - Default value. Uses the
+	// upstream repository's default setting.
+	//   "DELETE_ON_MERGE" - Delete the source branch when the pull request is
+	// merged.
+	//   "KEEP_ON_MERGE" - Keep the source branch when the pull request is merged.
+	SourceBranchDeletionPolicy string `json:"sourceBranchDeletionPolicy,omitempty"`
 	// State: Output only. The current state of the PR.
 	//
 	// Possible values:

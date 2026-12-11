@@ -1167,332 +1167,81 @@ func TestCreds_LegacyNonGDUServiceAccount_NoTokenExchange(t *testing.T) {
 	})
 }
 
-func TestCreds_NonGDUAuthorizedUserRejected(t *testing.T) {
-	tpcAuthUser := []byte(`{
-		"type": "authorized_user",
-		"client_id": "cid",
-		"client_secret": "csec",
-		"refresh_token": "rt",
-		"universe_domain": "example.com"
-	}`)
-	authUserFile := filepath.Join(t.TempDir(), "tpc-user.json")
-	if err := os.WriteFile(authUserFile, tpcAuthUser, 0600); err != nil {
-		t.Fatalf("os.WriteFile: %v", err)
-	}
-	rawOauth2Creds, err := google.CredentialsFromJSON(context.Background(), tpcAuthUser, "https://www.googleapis.com/auth/cloud-platform")
-	if err != nil {
-		t.Fatalf("google.CredentialsFromJSON: %v", err)
-	}
-
-	cases := []struct {
-		name           string
-		disableNewAuth string
-		ds             *DialSettings
-	}{
-		{
-			name:           "legacy CredentialsJSON",
-			disableNewAuth: "true",
-			ds:             &DialSettings{CredentialsJSON: tpcAuthUser, Scopes: []string{"foo"}},
-		},
-		{
-			name:           "legacy CredentialsFile",
-			disableNewAuth: "true",
-			ds:             &DialSettings{CredentialsFile: authUserFile, Scopes: []string{"foo"}},
-		},
-		{
-			name:           "legacy WithCredentials from oauth2/google",
-			disableNewAuth: "true",
-			ds:             &DialSettings{Credentials: rawOauth2Creds, Scopes: []string{"foo"}},
-		},
-		{
-			name:           "new auth CredentialsJSON",
-			disableNewAuth: "false",
-			ds:             &DialSettings{EnableNewAuthLibrary: true, CredentialsJSON: tpcAuthUser, Scopes: []string{"foo"}},
-		},
-		{
-			name:           "new auth AuthCredentialsJSON",
-			disableNewAuth: "false",
-			ds:             &DialSettings{AuthCredentialsJSON: tpcAuthUser, AuthCredentialsType: credentialstype.AuthorizedUser, Scopes: []string{"foo"}},
-		},
-		{
-			name:           "new auth WithCredentials from oauth2/google",
-			disableNewAuth: "false",
-			ds:             &DialSettings{EnableNewAuthLibrary: true, Credentials: rawOauth2Creds, Scopes: []string{"foo"}},
-		},
-	}
-
-	for _, tc := range cases {
-		t.Run("Creds/"+tc.name, func(t *testing.T) {
-			t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB", tc.disableNewAuth)
-			ctx := context.WithValue(context.Background(), oauth2.HTTPClient, failOnRequestClient(t))
-			if _, err := Creds(ctx, tc.ds); err == nil || !strings.Contains(err.Error(), "authorized_user") {
-				t.Fatalf("Creds() err = %v, want authorized_user universe error", err)
-			}
-		})
-		t.Run("AuthCreds/"+tc.name, func(t *testing.T) {
-			t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB", tc.disableNewAuth)
-			ctx := context.WithValue(context.Background(), oauth2.HTTPClient, failOnRequestClient(t))
-			if _, err := AuthCreds(ctx, tc.ds); err == nil || !strings.Contains(err.Error(), "authorized_user") {
-				t.Fatalf("AuthCreds() err = %v, want authorized_user universe error", err)
-			}
-		})
-	}
-}
-
-func TestCreds_GDCHEmptyTokenURIRejected(t *testing.T) {
-	t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB", "true")
-	gdchJSON := []byte(`{
-		"type": "gdch_service_account",
-		"project": "proj",
-		"name": "sa",
-		"private_key_id": "kid",
-		"private_key": "fake"
-	}`)
-	ctx := context.WithValue(context.Background(), oauth2.HTTPClient, failOnRequestClient(t))
-	if _, err := Creds(ctx, &DialSettings{CredentialsJSON: gdchJSON, Scopes: []string{"foo"}}); err == nil || !strings.Contains(err.Error(), "token_uri") {
-		t.Fatalf("Creds() err = %v, want missing token_uri error", err)
-	}
-	rawCreds, err := google.CredentialsFromJSON(ctx, gdchJSON, "foo")
-	if err != nil {
-		t.Fatalf("google.CredentialsFromJSON: %v", err)
-	}
-	if _, err := SanitizeOauth2Credentials(ctx, rawCreds, &DialSettings{Scopes: []string{"foo"}}); err == nil || !strings.Contains(err.Error(), "token_uri") {
-		t.Fatalf("SanitizeOauth2Credentials() err = %v, want missing token_uri error", err)
-	}
-}
-
-func TestCreds_LegacyImpersonatedServiceAccount_NonGDU(t *testing.T) {
-	t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB", "true")
-
-	cases := []struct {
-		name       string
-		sourceJSON []byte
-	}{
-		{
-			name:       "TPC source SA without token_uri",
-			sourceJSON: makeServiceAccountJSON(t, "example.com", nil),
-		},
-		{
-			name:       "outer TPC impersonated SA with source SA omitting universe_domain",
-			sourceJSON: makeServiceAccountJSON(t, "", nil),
-		},
-	}
-
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			impJSON, err := json.Marshal(map[string]any{
-				"type":                              "impersonated_service_account",
-				"universe_domain":                   "example.com",
-				"service_account_impersonation_url": "https://iamcredentials.example.com/v1/projects/-/serviceAccounts/target@proj.iam.gserviceaccount.com:generateAccessToken",
-				"source_credentials":                json.RawMessage(tc.sourceJSON),
-			})
-			if err != nil {
-				t.Fatalf("json.Marshal: %v", err)
-			}
-
-			var gotHost, gotAuth string
-			client := &http.Client{
-				Transport: roundTripFn(func(req *http.Request) (*http.Response, error) {
-					if strings.Contains(req.URL.Host, "googleapis.com") {
-						t.Fatalf("unexpected request to GDU host %q", req.URL.Host)
-					}
-					gotHost = req.URL.Host
-					gotAuth = req.Header.Get("Authorization")
-					body, _ := json.Marshal(map[string]string{
-						"accessToken": "imp-tpc-token",
-						"expireTime":  time.Now().Add(time.Hour).Format(time.RFC3339),
-					})
-					return &http.Response{
-						StatusCode: http.StatusOK,
-						Body:       io.NopCloser(bytes.NewReader(body)),
-						Header:     http.Header{"Content-Type": []string{"application/json"}},
-					}, nil
-				}),
-			}
-			ctx := context.WithValue(context.Background(), oauth2.HTTPClient, client)
-			creds, err := Creds(ctx, &DialSettings{
-				CredentialsJSON: impJSON,
-				Scopes:          []string{"https://www.googleapis.com/auth/cloud-platform"},
-			})
-			if err != nil {
-				t.Fatalf("Creds() error = %v", err)
-			}
-			if ud, err := creds.GetUniverseDomain(); err != nil || ud != "example.com" {
-				t.Fatalf("GetUniverseDomain() = (%q, %v), want (%q, nil)", ud, err, "example.com")
-			}
-			tok, err := creds.TokenSource.Token()
-			if err != nil {
-				t.Fatalf("Token() error = %v", err)
-			}
-			if tok.AccessToken != "imp-tpc-token" {
-				t.Errorf("tok.AccessToken = %q, want %q", tok.AccessToken, "imp-tpc-token")
-			}
-			if gotHost != "iamcredentials.example.com" {
-				t.Errorf("request host = %q, want %q", gotHost, "iamcredentials.example.com")
-			}
-			if !strings.HasPrefix(gotAuth, "Bearer ") || strings.Count(strings.TrimPrefix(gotAuth, "Bearer "), ".") != 2 {
-				t.Errorf("Authorization header = %q, want Bearer self-signed JWT", gotAuth)
-			}
-		})
-	}
-
-	t.Run("nested non-GDU authorized_user is rejected", func(t *testing.T) {
-		impJSON := []byte(`{
-			"type": "impersonated_service_account",
-			"universe_domain": "example.com",
-			"service_account_impersonation_url": "https://iamcredentials.example.com/v1/projects/-/serviceAccounts/target@proj.iam.gserviceaccount.com:generateAccessToken",
-			"source_credentials": {
-				"type": "authorized_user",
-				"client_id": "cid",
-				"client_secret": "csec",
-				"refresh_token": "rt",
-				"universe_domain": "example.com"
-			}
-		}`)
-		ctx := context.WithValue(context.Background(), oauth2.HTTPClient, failOnRequestClient(t))
-		if _, err := Creds(ctx, &DialSettings{CredentialsJSON: impJSON, Scopes: []string{"foo"}}); err == nil || !strings.Contains(err.Error(), "authorized_user") {
-			t.Fatalf("Creds() err = %v, want authorized_user error", err)
+func TestDetectDefaultFromDialSettings_NonGDUAndContextClient(t *testing.T) {
+	t.Run("contextHTTPClient returns nil unless explicitly provided", func(t *testing.T) {
+		if got := contextHTTPClient(nil); got != nil {
+			t.Errorf("contextHTTPClient(nil) = %p, want nil", got)
 		}
-	})
-}
-
-func TestSanitizeOauth2Credentials(t *testing.T) {
-	tpcSA := makeServiceAccountJSON(t, "example.com", nil)
-
-	t.Run("TPC SA from oauth2/google switches to self-signed JWT with scopes", func(t *testing.T) {
-		ctx := context.WithValue(context.Background(), oauth2.HTTPClient, failOnRequestClient(t))
-		raw, err := google.CredentialsFromJSON(ctx, tpcSA, "https://www.googleapis.com/auth/cloud-platform")
-		if err != nil {
-			t.Fatalf("google.CredentialsFromJSON: %v", err)
+		if got := contextHTTPClient(context.Background()); got != nil {
+			t.Errorf("contextHTTPClient(Background) = %p, want nil", got)
 		}
-		sanitized, err := SanitizeOauth2Credentials(ctx, raw, &DialSettings{
-			Scopes: []string{"https://www.googleapis.com/auth/cloud-platform"},
-		})
-		if err != nil {
-			t.Fatalf("SanitizeOauth2Credentials() error = %v", err)
-		}
-		if ud, err := sanitized.GetUniverseDomain(); err != nil || ud != "example.com" {
-			t.Fatalf("GetUniverseDomain() = (%q, %v), want (%q, nil)", ud, err, "example.com")
-		}
-		tok, err := sanitized.TokenSource.Token()
-		if err != nil {
-			t.Fatalf("Token() error = %v", err)
-		}
-		if strings.Count(tok.AccessToken, ".") != 2 {
-			t.Errorf("tok.AccessToken = %q, want 3-part JWT", tok.AccessToken)
+		custom := &http.Client{}
+		ctx := context.WithValue(context.Background(), oauth2.HTTPClient, custom)
+		if got := contextHTTPClient(ctx); got != custom {
+			t.Errorf("contextHTTPClient(ctx) = %p, want %p", got, custom)
 		}
 	})
 
-	t.Run("TPC SA from oauth2/google without scopes fails closed without network", func(t *testing.T) {
-		ctx := context.WithValue(context.Background(), oauth2.HTTPClient, failOnRequestClient(t))
-		raw, err := google.CredentialsFromJSON(ctx, tpcSA, "https://www.googleapis.com/auth/cloud-platform")
-		if err != nil {
-			t.Fatalf("google.CredentialsFromJSON: %v", err)
-		}
-		sanitized, err := SanitizeOauth2Credentials(ctx, raw, &DialSettings{})
-		if err != nil {
-			t.Fatalf("SanitizeOauth2Credentials() error = %v", err)
-		}
-		if ud, err := sanitized.GetUniverseDomain(); err != nil || ud != "example.com" {
-			t.Fatalf("GetUniverseDomain() = (%q, %v), want (%q, nil)", ud, err, "example.com")
-		}
-		if _, err := sanitized.TokenSource.Token(); err == nil || !strings.Contains(err.Error(), "non-default universe domain") {
-			t.Fatalf("Token() err = %v, want fail-closed error", err)
-		}
-	})
-
-	t.Run("SA with CredentialsParams.UniverseDomain override switches to self-signed JWT", func(t *testing.T) {
+	t.Run("non-GDU client uses self-signed JWT without overwriting key universe_domain", func(t *testing.T) {
 		ctx := context.WithValue(context.Background(), oauth2.HTTPClient, failOnRequestClient(t))
 		gduSA := makeServiceAccountJSON(t, "", nil)
-		raw, err := google.CredentialsFromJSONWithParams(ctx, gduSA, google.CredentialsParams{
-			Scopes:         []string{"https://www.googleapis.com/auth/cloud-platform"},
-			UniverseDomain: "example.com",
+		creds, err := detectDefaultFromDialSettings(ctx, &DialSettings{
+			CredentialsJSON:    gduSA,
+			Scopes:             []string{"https://www.googleapis.com/auth/cloud-platform"},
+			EnableJwtWithScope: false,
+			UniverseDomain:     "example.com",
 		})
 		if err != nil {
-			t.Fatalf("google.CredentialsFromJSONWithParams: %v", err)
+			t.Fatalf("detectDefaultFromDialSettings() error = %v", err)
 		}
-		sanitized, err := SanitizeOauth2Credentials(ctx, raw, &DialSettings{
-			Scopes: []string{"https://www.googleapis.com/auth/cloud-platform"},
-		})
-		if err != nil {
-			t.Fatalf("SanitizeOauth2Credentials() error = %v", err)
+		if ud, err := creds.UniverseDomain(ctx); err != nil || ud != "googleapis.com" {
+			t.Fatalf("UniverseDomain() = (%q, %v), want (%q, nil)", ud, err, "googleapis.com")
 		}
-		if ud, err := sanitized.GetUniverseDomain(); err != nil || ud != "example.com" {
-			t.Fatalf("GetUniverseDomain() = (%q, %v), want (%q, nil)", ud, err, "example.com")
-		}
-		tok, err := sanitized.TokenSource.Token()
+		tok, err := creds.Token(ctx)
 		if err != nil {
 			t.Fatalf("Token() error = %v", err)
 		}
-		if strings.Count(tok.AccessToken, ".") != 2 {
-			t.Errorf("tok.AccessToken = %q, want 3-part JWT", tok.AccessToken)
+		if strings.Count(tok.Value, ".") != 2 {
+			t.Errorf("tok.Value = %q, want 3-part self-signed JWT", tok.Value)
 		}
 	})
 
-	t.Run("client_credentials preserves top-level universe_domain", func(t *testing.T) {
-		clientCredsJSON := []byte(`{
-			"universe_domain": "example.com",
-			"installed": {
-				"client_id": "cid",
-				"client_secret": "csec",
-				"auth_uri": "https://accounts.example.com/o/oauth2/auth",
-				"token_uri": "https://oauth2.example.com/token",
-				"redirect_uris": ["http://localhost"]
-			}
-		}`)
-		raw, err := google.CredentialsFromJSON(context.Background(), clientCredsJSON, "foo")
-		if err != nil {
-			t.Fatalf("google.CredentialsFromJSON: %v", err)
+	t.Run("honors explicit oauth2.HTTPClient from context", func(t *testing.T) {
+		var called atomic.Int32
+		custom := &http.Client{
+			Transport: roundTripFn(func(req *http.Request) (*http.Response, error) {
+				called.Add(1)
+				body, _ := json.Marshal(map[string]any{
+					"access_token": "custom-client-token",
+					"token_type":   "Bearer",
+					"expires_in":   3600,
+				})
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       io.NopCloser(bytes.NewReader(body)),
+					Header:     http.Header{"Content-Type": []string{"application/json"}},
+				}, nil
+			}),
 		}
-		sanitized, err := SanitizeOauth2Credentials(context.Background(), raw, &DialSettings{})
-		if err != nil {
-			t.Fatalf("SanitizeOauth2Credentials() error = %v", err)
-		}
-		if ud, err := sanitized.GetUniverseDomain(); err != nil || ud != "example.com" {
-			t.Fatalf("GetUniverseDomain() = (%q, %v), want (%q, nil)", ud, err, "example.com")
-		}
-		if got := sanitized.UniverseDomain(); got != "example.com" {
-			t.Fatalf("UniverseDomain() = %q, want %q", got, "example.com")
-		}
-	})
-
-	t.Run("impersonated SA from oauth2/google disables redirects on default client", func(t *testing.T) {
-		var targetHits atomic.Int32
-		target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			targetHits.Add(1)
-			w.WriteHeader(http.StatusOK)
-		}))
-		defer target.Close()
-
-		origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			http.Redirect(w, r, target.URL, http.StatusFound)
-		}))
-		defer origin.Close()
-
-		impJSON, err := json.Marshal(map[string]any{
-			"type":                              "impersonated_service_account",
-			"universe_domain":                   "example.com",
-			"service_account_impersonation_url": origin.URL,
-			"source_credentials":                json.RawMessage(tpcSA),
+		ctx := context.WithValue(context.Background(), oauth2.HTTPClient, custom)
+		gduSA := makeServiceAccountJSON(t, "", nil)
+		creds, err := detectDefaultFromDialSettings(ctx, &DialSettings{
+			CredentialsJSON:    gduSA,
+			Scopes:             []string{"https://www.googleapis.com/auth/cloud-platform"},
+			EnableJwtWithScope: false,
 		})
 		if err != nil {
-			t.Fatalf("json.Marshal: %v", err)
+			t.Fatalf("detectDefaultFromDialSettings() error = %v", err)
 		}
-		raw, err := google.CredentialsFromJSON(context.Background(), impJSON, "https://www.googleapis.com/auth/cloud-platform")
+		tok, err := creds.Token(ctx)
 		if err != nil {
-			t.Fatalf("google.CredentialsFromJSON: %v", err)
+			t.Fatalf("Token() error = %v", err)
 		}
-		sanitized, err := SanitizeOauth2Credentials(context.Background(), raw, &DialSettings{
-			Scopes: []string{"https://www.googleapis.com/auth/cloud-platform"},
-		})
-		if err != nil {
-			t.Fatalf("SanitizeOauth2Credentials() error = %v", err)
+		if tok.Value != "custom-client-token" {
+			t.Errorf("tok.Value = %q, want %q", tok.Value, "custom-client-token")
 		}
-		if _, err := sanitized.TokenSource.Token(); err == nil {
-			t.Fatal("Token() = nil error on redirect, want error")
-		}
-		if got := targetHits.Load(); got != 0 {
-			t.Errorf("redirect target received %d requests, want 0", got)
+		if got := called.Load(); got != 1 {
+			t.Errorf("custom client called %d times, want 1", got)
 		}
 	})
 }

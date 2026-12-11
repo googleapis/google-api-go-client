@@ -69,17 +69,9 @@ func newClientNewAuth(ctx context.Context, base http.RoundTripper, ds *internal.
 	// honor options if set
 	var creds *auth.Credentials
 	if ds.InternalCredentials != nil {
-		sanitized, err := internal.SanitizeOauth2Credentials(ctx, ds.InternalCredentials, ds)
-		if err != nil {
-			return nil, err
-		}
-		creds = oauth2adapt.AuthCredentialsFromOauth2Credentials(sanitized)
+		creds = oauth2adapt.AuthCredentialsFromOauth2Credentials(ds.InternalCredentials)
 	} else if ds.Credentials != nil {
-		sanitized, err := internal.SanitizeOauth2Credentials(ctx, ds.Credentials, ds)
-		if err != nil {
-			return nil, err
-		}
-		creds = oauth2adapt.AuthCredentialsFromOauth2Credentials(sanitized)
+		creds = oauth2adapt.AuthCredentialsFromOauth2Credentials(ds.Credentials)
 	} else if ds.AuthCredentials != nil {
 		creds = ds.AuthCredentials
 	} else if ds.TokenSource != nil {
@@ -99,10 +91,6 @@ func newClientNewAuth(ctx context.Context, base http.RoundTripper, ds *internal.
 	// assumed correct
 	if ds.SkipValidation || ds.InternalCredentials != nil {
 		skipValidation = true
-	}
-
-	if creds != nil && !skipValidation {
-		creds = internal.WrapAuthCredentialsWithUniverseValidation(creds, ds)
 	}
 
 	// Defaults for older clients that don't set this value yet
@@ -130,10 +118,6 @@ func newClientNewAuth(ctx context.Context, base http.RoundTripper, ds *internal.
 	if creds == nil && !ds.NoAuth && ds.APIKey == "" {
 		var err error
 		credsFile, credsJSON, err = ds.GetAuthCredentialsWithTypeCheck()
-		if err != nil {
-			return nil, err
-		}
-		credsFile, credsJSON, err = internal.ValidateJSONCredentialsForTransport(credsFile, credsJSON, ds, skipValidation)
 		if err != nil {
 			return nil, err
 		}
@@ -223,7 +207,6 @@ func newTransport(ctx context.Context, base http.RoundTripper, settings *interna
 		if settings.ImpersonationConfig == nil && settings.TokenSource != nil {
 			ts = settings.TokenSource
 		}
-		ts = internal.WrapTokenSourceWithUniverseValidation(ts, creds, settings)
 		trans = &oauth2.Transport{
 			Base:   trans,
 			Source: ts,

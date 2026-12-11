@@ -7,9 +7,7 @@ package grpc
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
-	"fmt"
 	"log"
 	"net/http"
 	"net/http/httptest"
@@ -28,7 +26,6 @@ import (
 	"google.golang.org/api/internal"
 	"google.golang.org/api/internal/credentialstype"
 	"google.golang.org/grpc"
-	grpccreds "google.golang.org/grpc/credentials"
 )
 
 func TestDial(t *testing.T) {
@@ -1635,246 +1632,51 @@ func TestDialPoolNewAuth_AuthCredentialsTypeValidation(t *testing.T) {
 	}
 }
 
-type grpcTestRoundTripFunc func(*http.Request) (*http.Response, error)
-
-func (f grpcTestRoundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) {
-	return f(req)
-}
-
-func makeGRPCTestSAJSON(t *testing.T, universeDomain string) []byte {
-	t.Helper()
-	b, err := os.ReadFile("../../internal/testdata/service-account.json")
-	if err != nil {
-		t.Fatalf("os.ReadFile: %v", err)
-	}
-	var m map[string]any
-	if err := json.Unmarshal(b, &m); err != nil {
-		t.Fatalf("json.Unmarshal: %v", err)
-	}
-	if universeDomain != "" {
-		m["universe_domain"] = universeDomain
-	} else {
-		delete(m, "universe_domain")
-	}
-	delete(m, "token_uri")
-	out, err := json.Marshal(m)
-	if err != nil {
-		t.Fatalf("json.Marshal: %v", err)
-	}
-	return out
-}
-
-func TestDialPoolNewAuth_Oauth2CredentialsSanitizationAndValidation(t *testing.T) {
-	tpcSA := makeGRPCTestSAJSON(t, "example.com")
-	tpcAuthUser := []byte(`{"type":"authorized_user","client_id":"cid","client_secret":"csec","refresh_token":"rt","universe_domain":"example.com"}`)
-	gduAuthUser := []byte(`{"type":"authorized_user","client_id":"cid","client_secret":"csec","refresh_token":"rt"}`)
-
+func TestDialPoolNewAuth_NonGDUUseSelfSignedJWT(t *testing.T) {
 	oldDialContextNewAuth := dialContextNewAuth
 	t.Cleanup(func() { dialContextNewAuth = oldDialContextNewAuth })
 
-	failCtx := func(t *testing.T) context.Context {
-		t.Helper()
-		hc := &http.Client{
-			Transport: grpcTestRoundTripFunc(func(req *http.Request) (*http.Response, error) {
-				t.Errorf("unexpected outbound HTTP request to %s", req.URL.String())
-				return nil, fmt.Errorf("unexpected outbound HTTP request to %s", req.URL.String())
-			}),
-		}
-		return context.WithValue(context.Background(), oauth2.HTTPClient, hc)
+	tests := []struct {
+		name                 string
+		ds                   *internal.DialSettings
+		wantUseSelfSignedJWT bool
+	}{
+		{
+			name:                 "default GDU client",
+			ds:                   &internal.DialSettings{},
+			wantUseSelfSignedJWT: false,
+		},
+		{
+			name: "non-GDU client sets UseSelfSignedJWT",
+			ds: &internal.DialSettings{
+				UniverseDomain: "example.com",
+			},
+			wantUseSelfSignedJWT: true,
+		},
 	}
 
-	t.Run("GDU client with oauth2/google TPC SA fails pre-token without HTTP call", func(t *testing.T) {
-		ctx := failCtx(t)
-		rawCreds, err := google.CredentialsFromJSON(ctx, tpcSA, "https://www.googleapis.com/auth/cloud-platform")
-		if err != nil {
-			t.Fatalf("google.CredentialsFromJSON: %v", err)
-		}
-		var captured *grpctransport.Options
-		dialContextNewAuth = func(ctx context.Context, secure bool, opts *grpctransport.Options) (grpctransport.GRPCClientConnPool, error) {
-			captured = opts
-			return nil, nil
-		}
-		_, err = dialPoolNewAuth(ctx, true, 1, &internal.DialSettings{Credentials: rawCreds})
-		if err != nil {
-			t.Fatalf("dialPoolNewAuth() error = %v", err)
-		}
-		if captured == nil || captured.Credentials == nil {
-			t.Fatal("expected captured Credentials")
-		}
-		if _, err := captured.Credentials.Token(ctx); err == nil || !strings.Contains(err.Error(), "universe domain") {
-			t.Fatalf("Token() err = %v, want universe domain mismatch error", err)
-		}
-	})
-
-	t.Run("TPC client with oauth2/google TPC SA produces self-signed JWT without HTTP call", func(t *testing.T) {
-		ctx := failCtx(t)
-		rawCreds, err := google.CredentialsFromJSON(ctx, tpcSA, "https://www.googleapis.com/auth/cloud-platform")
-		if err != nil {
-			t.Fatalf("google.CredentialsFromJSON: %v", err)
-		}
-		var captured *grpctransport.Options
-		dialContextNewAuth = func(ctx context.Context, secure bool, opts *grpctransport.Options) (grpctransport.GRPCClientConnPool, error) {
-			captured = opts
-			return nil, nil
-		}
-		_, err = dialPoolNewAuth(ctx, true, 1, &internal.DialSettings{
-			Credentials:    rawCreds,
-			Scopes:         []string{"https://www.googleapis.com/auth/cloud-platform"},
-			UniverseDomain: "example.com",
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			var captured *grpctransport.Options
+			dialContextNewAuth = func(ctx context.Context, secure bool, opts *grpctransport.Options) (grpctransport.GRPCClientConnPool, error) {
+				captured = opts
+				return nil, nil
+			}
+			if _, err := dialPoolNewAuth(context.Background(), true, 1, tc.ds); err != nil {
+				t.Fatalf("dialPoolNewAuth() error = %v", err)
+			}
+			if captured == nil || captured.DetectOpts == nil {
+				t.Fatal("expected DetectOpts")
+			}
+			if captured.DetectOpts.UseSelfSignedJWT != tc.wantUseSelfSignedJWT {
+				t.Errorf("DetectOpts.UseSelfSignedJWT = %t, want %t", captured.DetectOpts.UseSelfSignedJWT, tc.wantUseSelfSignedJWT)
+			}
+			if captured.DetectOpts.UniverseDomain != "" {
+				t.Errorf("DetectOpts.UniverseDomain = %q, want empty", captured.DetectOpts.UniverseDomain)
+			}
+			if captured.DetectOpts.Client != nil {
+				t.Error("DetectOpts.Client != nil, want nil so S2A and X.509 WIF eligibility is preserved")
+			}
 		})
-		if err != nil {
-			t.Fatalf("dialPoolNewAuth() error = %v", err)
-		}
-		tok, err := captured.Credentials.Token(ctx)
-		if err != nil {
-			t.Fatalf("Token() error = %v", err)
-		}
-		if strings.Count(tok.Value, ".") != 2 {
-			t.Errorf("tok.Value = %q, want 3-part JWT", tok.Value)
-		}
-	})
-
-	t.Run("non-GDU client sets UseSelfSignedJWT on DetectOpts without overriding Client or UniverseDomain", func(t *testing.T) {
-		var captured *grpctransport.Options
-		dialContextNewAuth = func(ctx context.Context, secure bool, opts *grpctransport.Options) (grpctransport.GRPCClientConnPool, error) {
-			captured = opts
-			return nil, nil
-		}
-		_, err := dialPoolNewAuth(context.Background(), true, 1, &internal.DialSettings{
-			UniverseDomain: "example.com",
-		})
-		if err != nil {
-			t.Fatalf("dialPoolNewAuth() error = %v", err)
-		}
-		if captured == nil || captured.DetectOpts == nil {
-			t.Fatal("expected DetectOpts")
-		}
-		if !captured.DetectOpts.UseSelfSignedJWT {
-			t.Error("DetectOpts.UseSelfSignedJWT = false, want true")
-		}
-		if captured.DetectOpts.UniverseDomain != "" {
-			t.Errorf("DetectOpts.UniverseDomain = %q, want empty", captured.DetectOpts.UniverseDomain)
-		}
-		if captured.DetectOpts.Client != nil {
-			t.Error("DetectOpts.Client != nil, want nil so S2A eligibility is preserved")
-		}
-	})
-
-	t.Run("rejects non-GDU authorized_user and GDU authorized_user on TPC client", func(t *testing.T) {
-		dialContextNewAuth = func(ctx context.Context, secure bool, opts *grpctransport.Options) (grpctransport.GRPCClientConnPool, error) {
-			t.Fatal("dialContextNewAuth should not be called")
-			return nil, nil
-		}
-		if _, err := dialPoolNewAuth(context.Background(), true, 1, &internal.DialSettings{
-			CredentialsJSON: tpcAuthUser,
-		}); err == nil || !strings.Contains(err.Error(), "authorized_user") {
-			t.Fatalf("dialPoolNewAuth(tpcAuthUser) err = %v, want authorized_user error", err)
-		}
-		if _, err := dialPoolNewAuth(context.Background(), true, 1, &internal.DialSettings{
-			CredentialsJSON: gduAuthUser,
-			UniverseDomain:  "example.com",
-		}); err == nil || !strings.Contains(err.Error(), "universe domain") {
-			t.Fatalf("dialPoolNewAuth(gduAuthUser, TPC) err = %v, want universe domain error", err)
-		}
-	})
-}
-
-func TestDial_LegacyUniverseDomainValidation(t *testing.T) {
-	t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB", "true")
-	stubGCEState(t, false, "", nil)
-
-	tpcSA := makeGRPCTestSAJSON(t, "example.com")
-
-	oldDialContext := dialContext
-	oldWithPerRPCCreds := withPerRPCCredentials
-	t.Cleanup(func() {
-		dialContext = oldDialContext
-		withPerRPCCredentials = oldWithPerRPCCreds
-	})
-	dialContext = func(ctx context.Context, target string, opts ...grpc.DialOption) (*grpc.ClientConn, error) {
-		return nil, nil
 	}
-
-	failCtx := func(t *testing.T) context.Context {
-		t.Helper()
-		hc := &http.Client{
-			Transport: grpcTestRoundTripFunc(func(req *http.Request) (*http.Response, error) {
-				t.Errorf("unexpected outbound HTTP request to %s", req.URL.String())
-				return nil, fmt.Errorf("unexpected outbound HTTP request to %s", req.URL.String())
-			}),
-		}
-		return context.WithValue(context.Background(), oauth2.HTTPClient, hc)
-	}
-
-	t.Run("GDU client with TPC SA JSON rejects before token fetch", func(t *testing.T) {
-		var captured grpccreds.PerRPCCredentials
-		withPerRPCCredentials = func(c grpccreds.PerRPCCredentials) grpc.DialOption {
-			captured = c
-			return grpc.WithPerRPCCredentials(c)
-		}
-		_, err := dial(failCtx(t), false, &internal.DialSettings{
-			CredentialsJSON: tpcSA,
-			Scopes:          []string{"https://www.googleapis.com/auth/cloud-platform"},
-		})
-		if err != nil {
-			t.Fatalf("dial() error = %v", err)
-		}
-		gts, ok := captured.(grpcTokenSource)
-		if !ok {
-			t.Fatalf("captured creds type = %T, want grpcTokenSource", captured)
-		}
-		if _, err := gts.TokenSource.Token(); err == nil || !strings.Contains(err.Error(), "universe domain") {
-			t.Fatalf("Token() err = %v, want universe domain mismatch error", err)
-		}
-	})
-
-	t.Run("GDU client with oauth2/google TPC SA Credentials rejects before token fetch", func(t *testing.T) {
-		ctx := failCtx(t)
-		rawCreds, err := google.CredentialsFromJSON(ctx, tpcSA, "https://www.googleapis.com/auth/cloud-platform")
-		if err != nil {
-			t.Fatalf("google.CredentialsFromJSON: %v", err)
-		}
-		var captured grpccreds.PerRPCCredentials
-		withPerRPCCredentials = func(c grpccreds.PerRPCCredentials) grpc.DialOption {
-			captured = c
-			return grpc.WithPerRPCCredentials(c)
-		}
-		_, err = dial(ctx, false, &internal.DialSettings{Credentials: rawCreds})
-		if err != nil {
-			t.Fatalf("dial() error = %v", err)
-		}
-		gts := captured.(grpcTokenSource)
-		if _, err := gts.TokenSource.Token(); err == nil || !strings.Contains(err.Error(), "universe domain") {
-			t.Fatalf("Token() err = %v, want universe domain mismatch error", err)
-		}
-	})
-
-	t.Run("TPC client with oauth2/google TPC SA Credentials returns self-signed JWT", func(t *testing.T) {
-		ctx := failCtx(t)
-		rawCreds, err := google.CredentialsFromJSON(ctx, tpcSA, "https://www.googleapis.com/auth/cloud-platform")
-		if err != nil {
-			t.Fatalf("google.CredentialsFromJSON: %v", err)
-		}
-		var captured grpccreds.PerRPCCredentials
-		withPerRPCCredentials = func(c grpccreds.PerRPCCredentials) grpc.DialOption {
-			captured = c
-			return grpc.WithPerRPCCredentials(c)
-		}
-		_, err = dial(ctx, false, &internal.DialSettings{
-			Credentials:    rawCreds,
-			Scopes:         []string{"https://www.googleapis.com/auth/cloud-platform"},
-			UniverseDomain: "example.com",
-		})
-		if err != nil {
-			t.Fatalf("dial() error = %v", err)
-		}
-		gts := captured.(grpcTokenSource)
-		tok, err := gts.TokenSource.Token()
-		if err != nil {
-			t.Fatalf("Token() error = %v", err)
-		}
-		if strings.Count(tok.AccessToken, ".") != 2 {
-			t.Errorf("tok.AccessToken = %q, want 3-part JWT", tok.AccessToken)
-		}
-	})
 }

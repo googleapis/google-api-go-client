@@ -140,6 +140,7 @@ func NewService(ctx context.Context, opts ...option.ClientOption) (*Service, err
 	s.Locations = NewLocationsService(s)
 	s.Operations = NewOperationsService(s)
 	s.Projects = NewProjectsService(s)
+	s.Prometheus = NewPrometheusService(s)
 	if endpoint != "" {
 		s.BasePath = endpoint
 	}
@@ -169,6 +170,8 @@ type Service struct {
 	Operations *OperationsService
 
 	Projects *ProjectsService
+
+	Prometheus *PrometheusService
 }
 
 func (s *Service) userAgent() string {
@@ -322,6 +325,39 @@ func NewProjectsLocationPrometheusApiV1MetadataService(s *Service) *ProjectsLoca
 }
 
 type ProjectsLocationPrometheusApiV1MetadataService struct {
+	s *Service
+}
+
+func NewPrometheusService(s *Service) *PrometheusService {
+	rs := &PrometheusService{s: s}
+	rs.Api = NewPrometheusApiService(s)
+	return rs
+}
+
+type PrometheusService struct {
+	s *Service
+
+	Api *PrometheusApiService
+}
+
+func NewPrometheusApiService(s *Service) *PrometheusApiService {
+	rs := &PrometheusApiService{s: s}
+	rs.V2 = NewPrometheusApiV2Service(s)
+	return rs
+}
+
+type PrometheusApiService struct {
+	s *Service
+
+	V2 *PrometheusApiV2Service
+}
+
+func NewPrometheusApiV2Service(s *Service) *PrometheusApiV2Service {
+	rs := &PrometheusApiV2Service{s: s}
+	return rs
+}
+
+type PrometheusApiV2Service struct {
 	s *Service
 }
 
@@ -686,6 +722,35 @@ type Breakdown struct {
 
 func (s Breakdown) MarshalJSON() ([]byte, error) {
 	type NoMethod Breakdown
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// BucketSpan: A BucketSpan defines a number of consecutive buckets with their
+// offset. Logically, it would be more straightforward to include the bucket
+// counts in the Span. However, the protobuf representation is more compact in
+// the way the data is structured here (with all the buckets in a single array
+// separate from the Spans).
+type BucketSpan struct {
+	// Length: Length of consecutive buckets.
+	Length int64 `json:"length,omitempty"`
+	// Offset: Gap to previous span, or starting point for 1st span (which can be
+	// negative).
+	Offset int64 `json:"offset,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Length") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Length") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s BucketSpan) MarshalJSON() ([]byte, error) {
+	type NoMethod BucketSpan
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -1326,6 +1391,56 @@ func (s EventAnnotation) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// Exemplar: Exemplar is an additional information attached to some series'
+// samples. It is typically used to attach an example trace or request ID
+// associated with the metric changes.
+type Exemplar struct {
+	// LabelsRefs: labels_refs is an optional list of label name-value pair
+	// references, encoded as indices to the Request.symbols array. This list's len
+	// is always a multiple of 2, and the underlying labels should be sorted
+	// lexicographically. If the exemplar references a trace it should use the
+	// trace_id label name, as a best practice.
+	LabelsRefs []int64 `json:"labelsRefs,omitempty"`
+	// Timestamp: timestamp represents the timestamp of the exemplar in ms.For Go,
+	// see github.com/prometheus/prometheus/model/timestamp/timestamp.go for
+	// conversion from/to time.Time to Prometheus timestamp.
+	Timestamp int64 `json:"timestamp,omitempty,string"`
+	// Value: value represents an exact example value. This can be useful when the
+	// exemplar is attached to a histogram, which only gives an estimated value
+	// through buckets.
+	Value float64 `json:"value,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "LabelsRefs") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "LabelsRefs") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Exemplar) MarshalJSON() ([]byte, error) {
+	type NoMethod Exemplar
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *Exemplar) UnmarshalJSON(data []byte) error {
+	type NoMethod Exemplar
+	var s1 struct {
+		Value gensupport.JSONFloat64 `json:"value"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.Value = float64(s1.Value)
+	return nil
+}
+
 // Field: A single field of a message type.New usages of this message as an
 // alternative to FieldDescriptorProto are strongly discouraged. This message
 // does not reliability preserve all information necessary to model the schema
@@ -1493,6 +1608,150 @@ type GridLayout struct {
 func (s GridLayout) MarshalJSON() ([]byte, error) {
 	type NoMethod GridLayout
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// Histogram: A native histogram message, supporting * sparse exponential
+// bucketing, custom bucketing. * float or integer histograms.See the full
+// spec: https://prometheus.io/docs/specs/native_histograms/
+type Histogram struct {
+	CountFloat float64 `json:"countFloat,omitempty"`
+	CountInt   uint64  `json:"countInt,omitempty,string"`
+	// CustomValues: custom_values is an additional field used by non-exponential
+	// bucketing layouts.For custom buckets (-53 schema value) custom_values
+	// specify monotonically increasing upper inclusive boundaries for the bucket
+	// counts with arbitrary widths for this histogram. In other words,
+	// custom_values represents custom, explicit bucketing that could have been
+	// converted from the classic histograms.Those bounds are then referenced by
+	// spans in positive_spans with corresponding positive counts of deltas (refer
+	// to positive_spans for more details). This way we can have encode sparse
+	// histograms with custom bucketing (many buckets are often not used).Note that
+	// for custom bounds, even negative observations are placed in the positive
+	// counts to simplify the implementation and avoid ambiguity of where to place
+	// an underflow bucket, e.g. (-2, 1]. Therefore negative buckets and the zero
+	// bucket are unused, if the schema indicates custom bucketing.For each upper
+	// boundary the previous boundary represent the lower exclusive boundary for
+	// that bucket. The first element is the upper inclusive boundary for the first
+	// bucket, which implicitly has a lower inclusive bound of -Inf. This is
+	// similar to "le" label semantics on classic histograms. You may add a bucket
+	// with an upper bound of 0 to make sure that you really have no negative
+	// observations, but in practice, native histogram rendering will show both
+	// with or without first upper boundary 0 and no negative counts as the same
+	// case.The last element is not only the upper inclusive bound of the last
+	// regular bucket, but implicitly the lower exclusive bound of the +Inf bucket.
+	CustomValues []float64 `json:"customValues,omitempty"`
+	// NegativeCounts: Absolute count of each bucket.
+	NegativeCounts []float64 `json:"negativeCounts,omitempty"`
+	// NegativeDeltas: Use either "negative_deltas" or "negative_counts", the
+	// former for regular histograms with integer counts, the latter for float
+	// histograms. Count delta of each bucket compared to previous one (or to zero
+	// for 1st bucket).
+	NegativeDeltas googleapi.Int64s `json:"negativeDeltas,omitempty"`
+	// NegativeSpans: Negative Buckets.
+	NegativeSpans []*BucketSpan `json:"negativeSpans,omitempty"`
+	// PositiveCounts: Absolute count of each bucket.
+	PositiveCounts []float64 `json:"positiveCounts,omitempty"`
+	// PositiveDeltas: Use either "positive_deltas" or "positive_counts", the
+	// former for regular histograms with integer counts, the latter for float
+	// histograms. Count delta of each bucket compared to previous one (or to zero
+	// for 1st bucket).
+	PositiveDeltas googleapi.Int64s `json:"positiveDeltas,omitempty"`
+	// PositiveSpans: Positive Buckets.In case of custom buckets (-53 schema value)
+	// the positive buckets are interpreted as follows: * The span offset+length
+	// points to an the index of the custom_values array or +Inf if pointing to the
+	// len of the array. * The counts and deltas have the same meaning as for
+	// exponential histograms.
+	PositiveSpans []*BucketSpan `json:"positiveSpans,omitempty"`
+	// Possible values:
+	//   "RESET_HINT_UNSPECIFIED" - Need to test for a counter reset explicitly.
+	//   "RESET_HINT_YES" - This is the 1st histogram after a counter reset.
+	//   "RESET_HINT_NO" - There was no counter reset between this and the previous
+	// Histogram.
+	//   "RESET_HINT_GAUGE" - This is a gauge histogram where counter resets don't
+	// happen.
+	ResetHint string `json:"resetHint,omitempty"`
+	// Schema: The schema defines the bucket schema. Currently, valid numbers are
+	// -53 and numbers in range of -4 <= n <= 8. More valid numbers might be added
+	// in future for new bucketing layouts.The schema equal to -53 means custom
+	// buckets. See custom_values field description for more details.Values between
+	// -4 and 8 represent base-2 bucket schema, where 1 is a bucket boundary in
+	// each case, and then each power of two is divided into 2^n (n is schema
+	// value) logarithmic buckets. Or in other words, each bucket boundary is the
+	// previous boundary times 2^(2^-n).
+	Schema int64 `json:"schema,omitempty"`
+	// StartTimestamp: start_timestamp represents an optional start timestamp for
+	// the histogram sample, in ms format. The start timestamp represents the time
+	// when the histogram started counting, which can increase the accuracy of
+	// certain processing and query semantics (e.g. rates).Note: * That some
+	// receivers might require start timestamps for certain metric types; rejecting
+	// such samples within the Request as a result. * start timestamp is the same
+	// as "created timestamp" name Prometheus used in the past.For Go, see
+	// github.com/prometheus/prometheus/model/timestamp/timestamp.go for conversion
+	// from/to time.Time to Prometheus timestamp.Note that the "optional" keyword
+	// is omitted due to efficiency and consistency. Zero value means value not
+	// set. If you need to use exactly zero value for the timestamp, use 1
+	// millisecond before or after.
+	StartTimestamp int64 `json:"startTimestamp,omitempty,string"`
+	// Sum: Sum of observations in the histogram.
+	Sum float64 `json:"sum,omitempty"`
+	// Timestamp: timestamp represents timestamp of the sample in ms.For Go, see
+	// github.com/prometheus/prometheus/model/timestamp/timestamp.go for conversion
+	// from/to time.Time to Prometheus timestamp.
+	Timestamp      int64   `json:"timestamp,omitempty,string"`
+	ZeroCountFloat float64 `json:"zeroCountFloat,omitempty"`
+	ZeroCountInt   uint64  `json:"zeroCountInt,omitempty,string"`
+	// ZeroThreshold: Breadth of the zero bucket.
+	ZeroThreshold float64 `json:"zeroThreshold,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CountFloat") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CountFloat") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Histogram) MarshalJSON() ([]byte, error) {
+	type NoMethod Histogram
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *Histogram) UnmarshalJSON(data []byte) error {
+	type NoMethod Histogram
+	var s1 struct {
+		CountFloat     gensupport.JSONFloat64   `json:"countFloat"`
+		CustomValues   []gensupport.JSONFloat64 `json:"customValues"`
+		NegativeCounts []gensupport.JSONFloat64 `json:"negativeCounts"`
+		PositiveCounts []gensupport.JSONFloat64 `json:"positiveCounts"`
+		Sum            gensupport.JSONFloat64   `json:"sum"`
+		ZeroCountFloat gensupport.JSONFloat64   `json:"zeroCountFloat"`
+		ZeroThreshold  gensupport.JSONFloat64   `json:"zeroThreshold"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.CountFloat = float64(s1.CountFloat)
+	s.CustomValues = make([]float64, len(s1.CustomValues))
+	for i := range s1.CustomValues {
+		s.CustomValues[i] = float64(s1.CustomValues[i])
+	}
+	s.NegativeCounts = make([]float64, len(s1.NegativeCounts))
+	for i := range s1.NegativeCounts {
+		s.NegativeCounts[i] = float64(s1.NegativeCounts[i])
+	}
+	s.PositiveCounts = make([]float64, len(s1.PositiveCounts))
+	for i := range s1.PositiveCounts {
+		s.PositiveCounts[i] = float64(s1.PositiveCounts[i])
+	}
+	s.Sum = float64(s1.Sum)
+	s.ZeroCountFloat = float64(s1.ZeroCountFloat)
+	s.ZeroThreshold = float64(s1.ZeroThreshold)
+	return nil
 }
 
 // HttpBody: Message that represents an arbitrary HTTP body. It should only be
@@ -1714,6 +1973,45 @@ type Measure struct {
 
 func (s Measure) MarshalJSON() ([]byte, error) {
 	type NoMethod Measure
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// Metadata: Metadata represents the metadata associated with the given series'
+// samples.
+type Metadata struct {
+	// HelpRef: help_ref is a reference to the Request.symbols array representing
+	// help text for the metric. Help is optional, reference should point to an
+	// empty string in such a case.
+	HelpRef int64 `json:"helpRef,omitempty"`
+	// Possible values:
+	//   "METRIC_TYPE_UNSPECIFIED"
+	//   "METRIC_TYPE_COUNTER"
+	//   "METRIC_TYPE_GAUGE"
+	//   "METRIC_TYPE_HISTOGRAM"
+	//   "METRIC_TYPE_GAUGEHISTOGRAM"
+	//   "METRIC_TYPE_SUMMARY"
+	//   "METRIC_TYPE_INFO"
+	//   "METRIC_TYPE_STATESET"
+	Type string `json:"type,omitempty"`
+	// UnitRef: unit_ref is a reference to the Request.symbols array representing a
+	// unit for the metric. Unit is optional, reference should point to an empty
+	// string in such a case.
+	UnitRef int64 `json:"unitRef,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "HelpRef") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "HelpRef") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Metadata) MarshalJSON() ([]byte, error) {
+	type NoMethod Metadata
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -2354,6 +2652,36 @@ func (s RatioPart) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+type Request struct {
+	// Symbols: symbols contains a de-duplicated array of string elements used for
+	// various items in a Request message, like labels and metadata items. For the
+	// sender's convenience around empty values for optional fields like unit_ref,
+	// symbols array MUST start with empty string.To decode each of the symbolized
+	// strings, referenced, by "ref(s)" suffix, you need to lookup the actual
+	// string by index from symbols array. The order of strings is up to the
+	// sender. The receiver should not assume any particular encoding.
+	Symbols []string `json:"symbols,omitempty"`
+	// Timeseries: timeseries represents an array of distinct series with 0 or more
+	// samples.
+	Timeseries []*TimeSeries `json:"timeseries,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Symbols") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Symbols") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Request) MarshalJSON() ([]byte, error) {
+	type NoMethod Request
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // Row: Defines the layout properties and content for a row.
 type Row struct {
 	// Weight: The relative weight of this row. The row weight is used to adjust
@@ -2402,6 +2730,61 @@ type RowLayout struct {
 func (s RowLayout) MarshalJSON() ([]byte, error) {
 	type NoMethod RowLayout
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// Sample: Sample represents series sample.
+type Sample struct {
+	// StartTimestamp: start_timestamp represents an optional start timestamp for
+	// the sample, in ms format. This information is typically used for counter,
+	// histogram (cumulative) or delta type metrics.For cumulative metrics, the
+	// start timestamp represents the time when the counter started counting
+	// (sometimes referred to as start timestamp), which can increase the accuracy
+	// of certain processing and query semantics (e.g. rates).Note: * That some
+	// receivers might require start timestamps for certain metric types; rejecting
+	// such samples within the Request as a result. * start timestamp is the same
+	// as "created timestamp" name Prometheus used in the past.For Go, see
+	// github.com/prometheus/prometheus/model/timestamp/timestamp.go for conversion
+	// from/to time.Time to Prometheus timestamp.Note that the "optional" keyword
+	// is omitted due to efficiency and consistency. Zero value means value not
+	// set. If you need to use exactly zero value for the timestamp, use 1
+	// millisecond before or after.
+	StartTimestamp int64 `json:"startTimestamp,omitempty,string"`
+	// Timestamp: timestamp represents timestamp of the sample in ms.For Go, see
+	// github.com/prometheus/prometheus/model/timestamp/timestamp.go for conversion
+	// from/to time.Time to Prometheus timestamp.
+	Timestamp int64 `json:"timestamp,omitempty,string"`
+	// Value: value of the sample.
+	Value float64 `json:"value,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "StartTimestamp") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "StartTimestamp") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Sample) MarshalJSON() ([]byte, error) {
+	type NoMethod Sample
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *Sample) UnmarshalJSON(data []byte) error {
+	type NoMethod Sample
+	var s1 struct {
+		Value gensupport.JSONFloat64 `json:"value"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.Value = float64(s1.Value)
+	return nil
 }
 
 // Scorecard: A widget showing the latest value of a metric, and how this value
@@ -3120,6 +3503,46 @@ type TimeRange struct {
 
 func (s TimeRange) MarshalJSON() ([]byte, error) {
 	type NoMethod TimeRange
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// TimeSeries: TimeSeries represents a single series.
+type TimeSeries struct {
+	// Exemplars: exemplars represents an optional set of exemplars attached to
+	// this series' samples.
+	Exemplars  []*Exemplar  `json:"exemplars,omitempty"`
+	Histograms []*Histogram `json:"histograms,omitempty"`
+	// LabelsRefs: labels_refs is a list of label name-value pair references,
+	// encoded as indices to the Request.symbols array. This list's length is
+	// always a multiple of two, and the underlying labels should be sorted
+	// lexicographically.Note that there might be multiple TimeSeries objects in
+	// the same Requests with the same labels e.g. for different exemplars,
+	// metadata or start timestamp.
+	LabelsRefs []int64 `json:"labelsRefs,omitempty"`
+	// Metadata: metadata represents the metadata associated with the given series'
+	// samples.
+	Metadata *Metadata `json:"metadata,omitempty"`
+	// Samples: Timeseries messages can either specify samples or (native)
+	// histogram samples (histogram field), but not both. For a typical sender
+	// (real-time metric streaming), in healthy cases, there will be only one
+	// sample or histogram.Samples and histograms are sorted by timestamp (older
+	// first).
+	Samples []*Sample `json:"samples,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Exemplars") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Exemplars") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s TimeSeries) MarshalJSON() ([]byte, error) {
+	type NoMethod TimeSeries
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -5514,5 +5937,104 @@ func (c *ProjectsLocationPrometheusApiV1MetadataListCall) Do(opts ...googleapi.C
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "monitoring.projects.location.prometheus.api.v1.metadata.list", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type PrometheusApiV2WriteCall struct {
+	s          *Service
+	request    *Request
+	urlParams_ gensupport.URLParams
+	ctx_       context.Context
+	header_    http.Header
+}
+
+// Write: Writes Prometheus time series to Cloud Monitoring using the
+// Prometheus Remote Write protocol.This method is compatible with Prometheus's
+// remote write 2.0 spec:
+// https://prometheus.io/docs/specs/prw/remote_write_spec_2_0
+func (r *PrometheusApiV2Service) Write(request *Request) *PrometheusApiV2WriteCall {
+	c := &PrometheusApiV2WriteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.request = request
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *PrometheusApiV2WriteCall) Fields(s ...googleapi.Field) *PrometheusApiV2WriteCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *PrometheusApiV2WriteCall) Context(ctx context.Context) *PrometheusApiV2WriteCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *PrometheusApiV2WriteCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *PrometheusApiV2WriteCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.request)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/prometheus/api/v2/write")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "monitoring.prometheus.api.v2.write", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "monitoring.prometheus.api.v2.write" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *HttpBody.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *PrometheusApiV2WriteCall) Do(opts ...googleapi.CallOption) (*HttpBody, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &HttpBody{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "monitoring.prometheus.api.v2.write", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }

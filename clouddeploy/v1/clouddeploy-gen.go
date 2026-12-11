@@ -789,7 +789,7 @@ type Automation struct {
 	// of 64 labels. Both keys and values are additionally constrained to be <= 63
 	// characters.
 	Labels map[string]string `json:"labels,omitempty"`
-	// Name: Output only. Name of the `Automation`. Format is
+	// Name: Identifier. Name of the `Automation`. Format is
 	// `projects/{project}/locations/{location}/deliveryPipelines/{delivery_pipeline
 	// }/automations/{automation}`.
 	Name string `json:"name,omitempty"`
@@ -10129,7 +10129,7 @@ type ProjectsLocationsDeliveryPipelinesAutomationsPatchCall struct {
 
 // Patch: Updates the parameters of a single Automation resource.
 //
-//   - name: Output only. Name of the `Automation`. Format is
+//   - name: Identifier. Name of the `Automation`. Format is
 //     `projects/{project}/locations/{location}/deliveryPipelines/{delivery_pipeli
 //     ne}/automations/{automation}`.
 func (r *ProjectsLocationsDeliveryPipelinesAutomationsService) Patch(name string, automation *Automation) *ProjectsLocationsDeliveryPipelinesAutomationsPatchCall {

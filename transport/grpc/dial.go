@@ -487,8 +487,7 @@ func fetchMetadataUniverseDomain(ctx context.Context) (string, error) {
 	defer cancel()
 	ud, err := metadata.GetWithContext(ctx, "universe/universe-domain")
 	if err != nil {
-		var notDefined metadata.NotDefinedError
-		if errors.As(err, &notDefined) {
+		if _, ok := errors.AsType[metadata.NotDefinedError](err); ok {
 			return defaultUniverseDomain, nil
 		}
 		return "", err
@@ -505,8 +504,8 @@ func parseDirectPathHost(endpoint string) (string, bool) {
 		return "", false
 	}
 	target := endpoint
-	if strings.HasPrefix(target, "dns:///") {
-		target = strings.TrimPrefix(target, "dns:///")
+	if after, ok := strings.CutPrefix(target, "dns:///"); ok {
+		target = after
 	} else if strings.Contains(target, "://") {
 		return "", false
 	}

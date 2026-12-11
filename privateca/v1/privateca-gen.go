@@ -1762,6 +1762,16 @@ type KeyVersionSpec struct {
 	// `projects/*/locations/*/keyRings/*/cryptoKeys/*/cryptoKeyVersions/*`. This
 	// option enables full flexibility in the key's capabilities and properties.
 	CloudKmsKeyVersion string `json:"cloudKmsKeyVersion,omitempty"`
+	// ProtectionLevel: Output only. The protection level of the CA's KMS key.
+	//
+	// Possible values:
+	//   "PROTECTION_LEVEL_UNSPECIFIED" - Not specified.
+	//   "SOFTWARE" - Crypto operations are performed in software.
+	//   "HSM" - Crypto operations are performed in a Hardware Security Module.
+	//   "EXTERNAL" - Crypto operations are performed by an external key manager.
+	//   "EXTERNAL_VPC" - Crypto operations are performed in an EKM-over-VPC
+	// backend.
+	ProtectionLevel string `json:"protectionLevel,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Algorithm") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See

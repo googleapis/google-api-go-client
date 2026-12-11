@@ -45,7 +45,7 @@ import (
 //
 // On success, TestIterator returns ("", true). On failure, it returns a
 // suitable error message and false.
-func TestIterator(want interface{}, create func() interface{}, next func(interface{}) (interface{}, error)) (string, bool) {
+func TestIterator(want any, create func() any, next func(any) (any, error)) (string, bool) {
 	vWant := reflect.ValueOf(want)
 	if vWant.Kind() != reflect.Slice {
 		return "'want' must be a slice", false
@@ -62,7 +62,7 @@ func TestIterator(want interface{}, create func() interface{}, next func(interfa
 }
 
 // Check that the iterator returns vWant, the desired sequence.
-func testNext(vWant reflect.Value, it interface{}, next func(interface{}) (interface{}, error)) (string, bool) {
+func testNext(vWant reflect.Value, it any, next func(any) (any, error)) (string, bool) {
 	for i := 0; i < vWant.Len(); i++ {
 		got, err := next(it)
 		if err != nil {
@@ -76,7 +76,7 @@ func testNext(vWant reflect.Value, it interface{}, next func(interface{}) (inter
 	// We now should see (<zero value of item type>, done), no matter how many
 	// additional calls we make.
 	zero := reflect.Zero(vWant.Type().Elem()).Interface()
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		got, err := next(it)
 		if err != iterator.Done {
 			return fmt.Sprintf("at end: got error %v, want iterator.Done", err), false
@@ -90,7 +90,7 @@ func testNext(vWant reflect.Value, it interface{}, next func(interface{}) (inter
 }
 
 // Test the iterator's behavior when used with iterator.Pager.
-func testPaging(vWant reflect.Value, create func() interface{}, next func(interface{}) (interface{}, error)) (string, bool) {
+func testPaging(vWant reflect.Value, create func() any, next func(any) (any, error)) (string, bool) {
 	// Test page sizes that are smaller, equal to, and greater than the length
 	// of the expected sequence.
 	for _, pageSize := range []int{1, 2, vWant.Len(), vWant.Len() + 10} {
@@ -103,7 +103,7 @@ func testPaging(vWant reflect.Value, create func() interface{}, next func(interf
 		pager := iterator.NewPager(it, pageSize, "")
 		msg, ok := testPager(fmt.Sprintf("ignore page token, pageSize %d", pageSize),
 			vWant.Type(), wantPages,
-			func(_ string, pagep interface{}) (string, error) {
+			func(_ string, pagep any) (string, error) {
 				return pager.NextPage(pagep)
 			})
 		if !ok {
@@ -114,7 +114,7 @@ func testPaging(vWant reflect.Value, create func() interface{}, next func(interf
 		it = create().(iterator.Pageable)
 		msg, ok = testPager(fmt.Sprintf("use page token, pageSize %d", pageSize),
 			vWant.Type(), wantPages,
-			func(pageToken string, pagep interface{}) (string, error) {
+			func(pageToken string, pagep any) (string, error) {
 				return iterator.NewPager(it, pageSize, pageToken).NextPage(pagep)
 			})
 		if !ok {
@@ -125,8 +125,8 @@ func testPaging(vWant reflect.Value, create func() interface{}, next func(interf
 }
 
 // Create the pages we expect to see.
-func wantedPages(vWant reflect.Value, pageSize int) []interface{} {
-	var pages []interface{}
+func wantedPages(vWant reflect.Value, pageSize int) []any {
+	var pages []any
 	for i, j := 0, pageSize; i < vWant.Len(); i, j = j, j+pageSize {
 		if j > vWant.Len() {
 			j = vWant.Len()
@@ -136,8 +136,8 @@ func wantedPages(vWant reflect.Value, pageSize int) []interface{} {
 	return pages
 }
 
-func testPager(prefix string, sliceType reflect.Type, wantPages []interface{},
-	nextPage func(pageToken string, pagep interface{}) (string, error)) (string, bool) {
+func testPager(prefix string, sliceType reflect.Type, wantPages []any,
+	nextPage func(pageToken string, pagep any) (string, error)) (string, bool) {
 	tok := ""
 	var err error
 	for i := 0; i < len(wantPages)+1; i++ {

@@ -2696,9 +2696,9 @@ type GoogleApiServiceusageV2alphaConsumerPolicy struct {
 	// CreateTime: Output only. The time the policy was created. For singleton
 	// policies, this is the first touch of the policy.
 	CreateTime string `json:"createTime,omitempty"`
-	// EnableRules: Enable rules define usable services, groups, and categories.
-	// There can currently be at most one `EnableRule`. This restriction will be
-	// lifted in later releases.
+	// EnableRules: Enable rules define usable services, groups, categories, and
+	// catalogs. There can currently be at most one `EnableRule`. This restriction
+	// will be lifted in later releases.
 	EnableRules []*GoogleApiServiceusageV2alphaEnableRule `json:"enableRules,omitempty"`
 	// Etag: Output only. An opaque tag indicating the current version of the
 	// policy, used for concurrency control.
@@ -2729,18 +2729,21 @@ func (s GoogleApiServiceusageV2alphaConsumerPolicy) MarshalJSON() ([]byte, error
 }
 
 // GoogleApiServiceusageV2alphaEnableRule: The consumer policy rule that
-// defines enabled services, groups, and categories.
+// defines enabled services, groups, categories, and catalogs.
 type GoogleApiServiceusageV2alphaEnableRule struct {
+	// Catalogs: The names of the catalogs that are enabled. Example:
+	// `catalogs/default-cloud-services`.
+	Catalogs []string `json:"catalogs,omitempty"`
 	// Services: The names of the services that are enabled. Example:
 	// `services/storage.googleapis.com`.
 	Services []string `json:"services,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "Services") to
+	// ForceSendFields is a list of field names (e.g. "Catalogs") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "Services") to include in API
+	// NullFields is a list of field names (e.g. "Catalogs") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.

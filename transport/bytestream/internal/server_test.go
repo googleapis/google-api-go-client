@@ -40,7 +40,7 @@ func TestServerWrite(t *testing.T) {
 	testCases := []struct {
 		name              string
 		writeHandler      WriteHandler
-		input             []interface{}
+		input             []any
 		writeCount        int
 		allowEmptyCommits bool
 		allowOverwrite    bool
@@ -50,7 +50,7 @@ func TestServerWrite(t *testing.T) {
 		{
 			name:         "empty resource name",
 			writeHandler: &TestWriteHandler{},
-			input: []interface{}{
+			input: []any{
 				&pb.WriteRequest{
 					FinishWrite: true,
 					Data:        []byte(testData),
@@ -62,7 +62,7 @@ func TestServerWrite(t *testing.T) {
 		}, {
 			name:         "Recv returns io.EOF",
 			writeHandler: &TestWriteHandler{},
-			input: []interface{}{
+			input: []any{
 				io.EOF,
 			},
 			writeCount:   1,
@@ -71,7 +71,7 @@ func TestServerWrite(t *testing.T) {
 		}, {
 			name:         "Recv returns error, 0 WriteRequests",
 			writeHandler: &TestWriteHandler{},
-			input: []interface{}{
+			input: []any{
 				errors.New("Recv returns error, 0 WriteRequests"),
 			},
 			writeCount:   1,
@@ -80,7 +80,7 @@ func TestServerWrite(t *testing.T) {
 		}, {
 			name:         "simple test",
 			writeHandler: &TestWriteHandler{},
-			input: []interface{}{
+			input: []any{
 				&pb.WriteRequest{
 					ResourceName: testName,
 					WriteOffset:  0,
@@ -94,7 +94,7 @@ func TestServerWrite(t *testing.T) {
 		}, {
 			name:         "Recv returns error, 1 WriteRequests",
 			writeHandler: &TestWriteHandler{},
-			input: []interface{}{
+			input: []any{
 				&pb.WriteRequest{
 					ResourceName: testName,
 					WriteOffset:  0,
@@ -109,7 +109,7 @@ func TestServerWrite(t *testing.T) {
 		}, {
 			name:         "attempt to overwrite the same name",
 			writeHandler: &TestWriteHandler{},
-			input: []interface{}{
+			input: []any{
 				&pb.WriteRequest{
 					ResourceName: testName,
 					WriteOffset:  0,
@@ -130,7 +130,7 @@ func TestServerWrite(t *testing.T) {
 		}, {
 			name:         "overwrite with the same name + AllowOverwrite",
 			writeHandler: &TestWriteHandler{},
-			input: []interface{}{
+			input: []any{
 				&pb.WriteRequest{
 					ResourceName: testName,
 					WriteOffset:  0,
@@ -152,7 +152,7 @@ func TestServerWrite(t *testing.T) {
 		}, {
 			name:         "two WriteRequests - 1st is empty",
 			writeHandler: &TestWriteHandler{},
-			input: []interface{}{
+			input: []any{
 				&pb.WriteRequest{
 					ResourceName: testName,
 					WriteOffset:  0,
@@ -173,7 +173,7 @@ func TestServerWrite(t *testing.T) {
 		}, {
 			name:         "two WriteRequests - 2nd is empty",
 			writeHandler: &TestWriteHandler{},
-			input: []interface{}{
+			input: []any{
 				&pb.WriteRequest{
 					ResourceName: testName,
 					WriteOffset:  0,
@@ -193,7 +193,7 @@ func TestServerWrite(t *testing.T) {
 		}, {
 			name:         "two WriteRequests - all empty",
 			writeHandler: &TestWriteHandler{},
-			input: []interface{}{
+			input: []any{
 				&pb.WriteRequest{
 					ResourceName: testName,
 					WriteOffset:  0,
@@ -214,7 +214,7 @@ func TestServerWrite(t *testing.T) {
 		}, {
 			name:         "two WriteRequests - varying offset",
 			writeHandler: &TestWriteHandler{},
-			input: []interface{}{
+			input: []any{
 				&pb.WriteRequest{
 					ResourceName: testName,
 					WriteOffset:  100,
@@ -234,7 +234,7 @@ func TestServerWrite(t *testing.T) {
 		}, {
 			name:         "two WriteRequests - disjoint offset",
 			writeHandler: &TestWriteHandler{},
-			input: []interface{}{
+			input: []any{
 				&pb.WriteRequest{
 					ResourceName: testName,
 					WriteOffset:  100,
@@ -254,7 +254,7 @@ func TestServerWrite(t *testing.T) {
 		}, {
 			name:         "fails with UngettableWriteHandler",
 			writeHandler: &UngettableWriteHandler{},
-			input: []interface{}{
+			input: []any{
 				&pb.WriteRequest{
 					ResourceName: testName,
 					WriteOffset:  0,
@@ -267,7 +267,7 @@ func TestServerWrite(t *testing.T) {
 		}, {
 			name:         "fails with UnwritableWriteHandler",
 			writeHandler: &UnwritableWriteHandler{},
-			input: []interface{}{
+			input: []any{
 				&pb.WriteRequest{
 					ResourceName: testName,
 					WriteOffset:  0,
@@ -280,7 +280,7 @@ func TestServerWrite(t *testing.T) {
 		}, {
 			name:         "fails with UnclosableWriteHandler",
 			writeHandler: &UnclosableWriteHandler{},
-			input: []interface{}{
+			input: []any{
 				&pb.WriteRequest{
 					ResourceName: testName,
 					WriteOffset:  0,
@@ -294,7 +294,7 @@ func TestServerWrite(t *testing.T) {
 		}, {
 			name:         "fails with nil WriteHandler",
 			writeHandler: nil,
-			input: []interface{}{
+			input: []any{
 				&pb.WriteRequest{
 					ResourceName: testName,
 					WriteOffset:  0,
@@ -679,7 +679,7 @@ func (fake *fakeWriteServerImpl) Recv() (*pb.WriteRequest, error) {
 	return fake.receiver()
 }
 
-func (fake *fakeWriteServerImpl) SendMsg(m interface{}) error {
+func (fake *fakeWriteServerImpl) SendMsg(m any) error {
 	return fake.sender(m.(*pb.WriteResponse))
 }
 

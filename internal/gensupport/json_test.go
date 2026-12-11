@@ -32,13 +32,13 @@ type schema struct {
 	PStr  *string  `json:"pstr,omitempty"`
 
 	// Other types
-	Int64s          googleapi.Int64s         `json:"i64s,omitempty"`
-	S               []int                    `json:"s,omitempty"`
-	M               map[string]string        `json:"m,omitempty"`
-	Any             interface{}              `json:"any,omitempty"`
-	Child           *child                   `json:"child,omitempty"`
-	MapToAnyArray   map[string][]interface{} `json:"maptoanyarray,omitempty"`
-	MapToCustomType map[string]CustomType    `json:"maptocustomtype,omitempty"`
+	Int64s          googleapi.Int64s      `json:"i64s,omitempty"`
+	S               []int                 `json:"s,omitempty"`
+	M               map[string]string     `json:"m,omitempty"`
+	Any             any                   `json:"any,omitempty"`
+	Child           *child                `json:"child,omitempty"`
+	MapToAnyArray   map[string][]any      `json:"maptoanyarray,omitempty"`
+	MapToCustomType map[string]CustomType `json:"maptocustomtype,omitempty"`
 
 	ForceSendFields []string `json:"-"`
 	NullFields      []string `json:"-"`
@@ -78,11 +78,11 @@ func TestBasics(t *testing.T) {
 				I:     1,
 				Istr:  2,
 				Str:   "a",
-				PB:    googleapi.Bool(true),
-				PF:    googleapi.Float64(1.2),
-				PI:    googleapi.Int64(int64(1)),
-				PIStr: googleapi.Int64(int64(2)),
-				PStr:  googleapi.String("a"),
+				PB:    new(true),
+				PF:    new(1.2),
+				PI:    new(int64(1)),
+				PIStr: new(int64(2)),
+				PStr:  new("a"),
 			},
 			want: `{"b":true,"f":1.2,"i":1,"istr":"2","str":"a","pb":true,"pf":1.2,"pi":1,"pistr":"2","pstr":"a"}`,
 		},
@@ -93,11 +93,11 @@ func TestBasics(t *testing.T) {
 				I:     0,
 				Istr:  0,
 				Str:   "",
-				PB:    googleapi.Bool(false),
-				PF:    googleapi.Float64(0.0),
-				PI:    googleapi.Int64(int64(0)),
-				PIStr: googleapi.Int64(int64(0)),
-				PStr:  googleapi.String(""),
+				PB:    new(false),
+				PF:    new(0.0),
+				PI:    new(int64(0)),
+				PIStr: new(int64(0)),
+				PStr:  new(""),
 			},
 			want: `{"pb":false,"pf":0.0,"pi":0,"pistr":"0","pstr":""}`,
 		},
@@ -108,11 +108,11 @@ func TestBasics(t *testing.T) {
 				I:               0,
 				Istr:            0,
 				Str:             "",
-				PB:              googleapi.Bool(false),
-				PF:              googleapi.Float64(0.0),
-				PI:              googleapi.Int64(int64(0)),
-				PIStr:           googleapi.Int64(int64(0)),
-				PStr:            googleapi.String(""),
+				PB:              new(false),
+				PF:              new(0.0),
+				PI:              new(int64(0)),
+				PIStr:           new(int64(0)),
+				PStr:            new(""),
 				ForceSendFields: []string{"B", "F", "I", "Istr", "Str", "PB", "PF", "PI", "PIStr", "PStr"},
 			},
 			want: `{"b":false,"f":0.0,"i":0,"istr":"0","str":"","pb":false,"pf":0.0,"pi":0,"pistr":"0","pstr":""}`,
@@ -124,11 +124,11 @@ func TestBasics(t *testing.T) {
 				I:          0,
 				Istr:       0,
 				Str:        "",
-				PB:         googleapi.Bool(false),
-				PF:         googleapi.Float64(0.0),
-				PI:         googleapi.Int64(int64(0)),
-				PIStr:      googleapi.Int64(int64(0)),
-				PStr:       googleapi.String(""),
+				PB:         new(false),
+				PF:         new(0.0),
+				PI:         new(int64(0)),
+				PIStr:      new(int64(0)),
+				PStr:       new(""),
 				NullFields: []string{"B", "F", "I", "Istr", "Str"},
 			},
 			want: `{"b":null,"f":null,"i":null,"istr":null,"str":null,"pb":false,"pf":0.0,"pi":0,"pistr":"0","pstr":""}`,
@@ -280,12 +280,12 @@ func TestMapToAnyArray(t *testing.T) {
 			want: `{}`,
 		},
 		{
-			s:    schema{MapToAnyArray: make(map[string][]interface{})},
+			s:    schema{MapToAnyArray: make(map[string][]any)},
 			want: `{}`,
 		},
 		{
 			s: schema{
-				MapToAnyArray: map[string][]interface{}{
+				MapToAnyArray: map[string][]any{
 					"a": {2, "b"},
 				},
 			},
@@ -293,7 +293,7 @@ func TestMapToAnyArray(t *testing.T) {
 		},
 		{
 			s: schema{
-				MapToAnyArray: map[string][]interface{}{
+				MapToAnyArray: map[string][]any{
 					"a": nil,
 				},
 			},
@@ -301,7 +301,7 @@ func TestMapToAnyArray(t *testing.T) {
 		},
 		{
 			s: schema{
-				MapToAnyArray: map[string][]interface{}{
+				MapToAnyArray: map[string][]any{
 					"a": {nil},
 				},
 			},
@@ -321,14 +321,14 @@ func TestMapToAnyArray(t *testing.T) {
 		},
 		{
 			s: schema{
-				MapToAnyArray:   make(map[string][]interface{}),
+				MapToAnyArray:   make(map[string][]any),
 				ForceSendFields: []string{"MapToAnyArray"},
 			},
 			want: `{"maptoanyarray":{}}`,
 		},
 		{
 			s: schema{
-				MapToAnyArray: map[string][]interface{}{
+				MapToAnyArray: map[string][]any{
 					"a": {2, "b"},
 				},
 				ForceSendFields: []string{"MapToAnyArray"},
@@ -471,8 +471,8 @@ func doCheckMarshalJSON(t *testing.T, s schema, forceSendFields, nullFields []st
 	}
 
 	// The expected and obtained JSON can differ in field ordering, so unmarshal before comparing.
-	var got interface{}
-	var want interface{}
+	var got any
+	var want any
 	err = json.Unmarshal(encoded, &got)
 	if err != nil {
 		t.Fatalf("decoding json:\n got err: %v", err)

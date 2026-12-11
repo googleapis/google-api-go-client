@@ -11,6 +11,7 @@ import (
 	"context"
 	"crypto/tls"
 	"errors"
+	"maps"
 	"net"
 	"net/http"
 	"time"
@@ -242,9 +243,7 @@ func (t *parameterTransport) RoundTrip(req *http.Request) (*http.Response, error
 	}
 	newReq := *req
 	newReq.Header = make(http.Header)
-	for k, vv := range req.Header {
-		newReq.Header[k] = vv
-	}
+	maps.Copy(newReq.Header, req.Header)
 	if t.userAgent != "" {
 		// TODO(cbro): append to existing User-Agent header?
 		newReq.Header.Set("User-Agent", t.userAgent)

@@ -374,6 +374,7 @@ func NewSpacesService(s *Service) *SpacesService {
 	rs.MessagePins = NewSpacesMessagePinsService(s)
 	rs.Messages = NewSpacesMessagesService(s)
 	rs.SpaceEvents = NewSpacesSpaceEventsService(s)
+	rs.StreamMessages = NewSpacesStreamMessagesService(s)
 	rs.Threads = NewSpacesThreadsService(s)
 	return rs
 }
@@ -388,6 +389,8 @@ type SpacesService struct {
 	Messages *SpacesMessagesService
 
 	SpaceEvents *SpacesSpaceEventsService
+
+	StreamMessages *SpacesStreamMessagesService
 
 	Threads *SpacesThreadsService
 }
@@ -449,6 +452,15 @@ func NewSpacesSpaceEventsService(s *Service) *SpacesSpaceEventsService {
 }
 
 type SpacesSpaceEventsService struct {
+	s *Service
+}
+
+func NewSpacesStreamMessagesService(s *Service) *SpacesStreamMessagesService {
+	rs := &SpacesStreamMessagesService{s: s}
+	return rs
+}
+
+type SpacesStreamMessagesService struct {
 	s *Service
 }
 
@@ -955,6 +967,36 @@ func (s AppCommandMetadata) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// AppendStreamMessageContentRequest: Request message for appending content to
+// a stream message.
+type AppendStreamMessageContentRequest struct {
+	// ChunkToken: Required. Token for appending the next chunk of content,
+	// obtained from the `next_chunk_token` field of the previous stream response.
+	ChunkToken string `json:"chunkToken,omitempty"`
+	// ProgressText: Optional. Updated plain-text progress status for the stream
+	// message. Maximum length is 250 characters. If omitted or empty, the existing
+	// `progress_text` is preserved.
+	ProgressText string `json:"progressText,omitempty"`
+	// StreamContentChunks: Required. A list of chunks to append to the message.
+	StreamContentChunks []*StreamContentChunk `json:"streamContentChunks,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ChunkToken") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ChunkToken") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AppendStreamMessageContentRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod AppendStreamMessageContentRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // AttachedGif: A GIF image that's specified by a URL.
 type AttachedGif struct {
 	// Uri: Output only. The URL that hosts the GIF image.
@@ -1190,6 +1232,30 @@ type CalendarEventLinkData struct {
 
 func (s CalendarEventLinkData) MarshalJSON() ([]byte, error) {
 	type NoMethod CalendarEventLinkData
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// CancelStream: Command for cancelling an active stream message.
+type CancelStream struct {
+	// StreamMessage: Required. The resource name of the stream message on which
+	// the cancel command was performed. Format:
+	// `spaces/{space}/streamMessages/{stream_message}`
+	StreamMessage string `json:"streamMessage,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "StreamMessage") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "StreamMessage") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CancelStream) MarshalJSON() ([]byte, error) {
+	type NoMethod CancelStream
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -1573,6 +1639,58 @@ func (s *Color) UnmarshalJSON(data []byte) error {
 	s.Green = float64(s1.Green)
 	s.Red = float64(s1.Red)
 	return nil
+}
+
+// CommitStreamMessageRequest: Request message for committing a stream message.
+type CommitStreamMessageRequest struct {
+	// ChunkToken: Required. Token for committing the stream message, obtained from
+	// the `next_chunk_token` field of the previous stream response.
+	ChunkToken string `json:"chunkToken,omitempty"`
+	// StreamContentChunks: Optional. Any final chunks to append before finalizing
+	// the message.
+	StreamContentChunks []*StreamContentChunk `json:"streamContentChunks,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ChunkToken") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ChunkToken") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CommitStreamMessageRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod CommitStreamMessageRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// CommitStreamMessageResponse: Response message for committing a stream
+// message.
+type CommitStreamMessageResponse struct {
+	// Message: The finalized message.
+	Message *Message `json:"message,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "Message") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Message") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CommitStreamMessageResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod CommitStreamMessageResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
 // CommonEventObject: The common event object is the portion of the overall
@@ -2044,6 +2162,9 @@ type DeprecatedEvent struct {
 	Message *Message `json:"message,omitempty"`
 	// Space: The space in which the user interacted with the Chat app.
 	Space *Space `json:"space,omitempty"`
+	// SystemCommandMetadata: Metadata about a system command triggered by a user,
+	// such as cancelling an active stream message.
+	SystemCommandMetadata *SystemCommandMetadata `json:"systemCommandMetadata,omitempty"`
 	// Thread: The thread in which the user interacted with the Chat app. This
 	// could be in a new thread created by a newly sent message. This field is
 	// populated if the interaction event is associated with a specific message or
@@ -2109,6 +2230,8 @@ type DeprecatedEvent struct {
 	//   "APP_COMMAND" - A user uses a Chat app
 	// [command](https://developers.google.com/workspace/chat/commands#types),
 	// including slash commands and quick commands.
+	//   "SYSTEM_COMMAND" - A user invokes a system command, such as cancelling an
+	// active stream message.
 	Type string `json:"type,omitempty"`
 	// User: The user that interacted with the Chat app.
 	User *User `json:"user,omitempty"`
@@ -2269,6 +2392,9 @@ type Elements struct {
 	// as footer links. These are not referenced inline. For inline references, use
 	// `citations`.
 	CitedSources []*CitedSource `json:"citedSources,omitempty"`
+	// Steps: Optional. A component that displays the steps taken by a Chat app to
+	// generate the message.
+	Steps *Steps `json:"steps,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Citations") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -2336,8 +2462,8 @@ func (s Emoji) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// EmojiReactionSummary: The number of people who reacted to a message with a
-// specific emoji.
+// EmojiReactionSummary: The number of users and Chat apps that reacted to a
+// message with a specific emoji.
 type EmojiReactionSummary struct {
 	// Emoji: Output only. Emoji associated with the reactions.
 	Emoji *Emoji `json:"emoji,omitempty"`
@@ -6658,7 +6784,10 @@ type Reaction struct {
 	// Name: Identifier. The resource name of the reaction. Format:
 	// `spaces/{space}/messages/{message}/reactions/{reaction}`
 	Name string `json:"name,omitempty"`
-	// User: Output only. The user who created the reaction.
+	// User: Output only. The user who created the reaction. When a Chat app
+	// creates a reaction with app authentication
+	// (https://developers.google.com/workspace/chat/authenticate-authorize-chat-app),
+	// the user `type` is `BOT`.
 	User *User `json:"user,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -7895,6 +8024,167 @@ func (s Status) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// Step: An individual step entry performed by a Chat app while generating a
+// message.
+type Step struct {
+	// Description: Optional. Plain-text description of the step.
+	Description string `json:"description,omitempty"`
+	// Title: Required. Plain-text title of the step.
+	Title string `json:"title,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Description") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Description") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Step) MarshalJSON() ([]byte, error) {
+	type NoMethod Step
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// Steps: The set of items associated with a Chat message that identify how the
+// message was generated. A Chat app can use steps to display reasoning, tool
+// calls, or progress associated with generating a message.
+type Steps struct {
+	// Steps: Required. The list of steps. A message can contain up to 1,000 steps.
+	// The combined length of the `title` and `description` of all steps can't
+	// exceed 16,000 characters. If the steps exceed this limit, Chat keeps only
+	// the most recent steps that fit within the limit and drops the older steps.
+	Steps []*Step `json:"steps,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Steps") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Steps") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Steps) MarshalJSON() ([]byte, error) {
+	type NoMethod Steps
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// StreamContentChunk: A chunk of content within a stream message.
+type StreamContentChunk struct {
+	// AccessoryWidget: Optional. An interactive widget that appears at the bottom
+	// of a message. Only supported when committing a stream message. For details,
+	// see Add interactive widgets at the bottom of a message
+	// (https://developers.google.com/workspace/chat/create-messages#add-accessory-widgets).
+	AccessoryWidget *AccessoryWidget `json:"accessoryWidget,omitempty"`
+	// Card: Optional. A card
+	// (https://developers.google.com/workspace/chat/api/reference/rest/v1/cards).
+	// Only supported when committing a stream message. To learn how to create a
+	// message that contains cards, see Send a message
+	// (https://developers.google.com/workspace/chat/create-messages). Card builder
+	// (https://addons.gsuite.google.com/uikit/builder)
+	Card *CardWithId `json:"card,omitempty"`
+	// Citation: Optional. An inline citation referenced within the message text
+	// (via `` tags) that renders as an interactive hover card. Only supported when
+	// the stream message's `markup_syntax` is set to `MARKUP_SYNTAX_MARKDOWN`. If
+	// a citation with a duplicate `id` is provided, it overwrites the existing
+	// citation with the same `id`.
+	Citation *Citation `json:"citation,omitempty"`
+	// CitedSource: Optional. A source to be displayed under the message as a
+	// footer link. Only supported when committing a stream message.
+	CitedSource *CitedSource `json:"citedSource,omitempty"`
+	// Step: Optional. A step that the Chat app performed while generating the
+	// response, such as a reasoning step or tool call.
+	Step *Step `json:"step,omitempty"`
+	// Text: Optional. Text content of the stream message. Concatenated across
+	// append requests and replaced when `stream_content_chunks` is included in an
+	// update request. Supports Markdown formatting when `markup_syntax` is set to
+	// `MARKUP_SYNTAX_MARKDOWN`.
+	Text string `json:"text,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AccessoryWidget") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AccessoryWidget") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s StreamContentChunk) MarshalJSON() ([]byte, error) {
+	type NoMethod StreamContentChunk
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// StreamMessage: A streaming message in a Google Chat space. Stream messages
+// let Chat apps display incremental progress updates, steps, citations, and
+// text chunks before committing a finalized message.
+type StreamMessage struct {
+	// MarkupSyntax: Optional. Specifies how the server interprets the stream
+	// content chunks.
+	//
+	// Possible values:
+	//   "MARKUP_SYNTAX_UNSPECIFIED" - Represents the unspecified value.
+	//   "MARKUP_SYNTAX_CHAT" - Uses Google Chat's markup syntax. See
+	// https://developers.google.com/workspace/chat/format-messages#format-texts
+	// for more information.
+	//   "MARKUP_SYNTAX_MARKDOWN" - Uses Markdown syntax. This syntax is based on
+	// the [CommonMark](https://commonmark.org/help/) specification, with
+	// additional extensions. See
+	// https://developers.google.com/workspace/chat/format-messages#format-texts
+	// for more information.
+	MarkupSyntax string `json:"markupSyntax,omitempty"`
+	// Name: Identifier. Resource name of the stream message. Format:
+	// `spaces/{space}/streamMessages/{stream_message}`
+	Name string `json:"name,omitempty"`
+	// NextChunkToken: Optional. Token returned by the server for sequencing
+	// subsequent stream requests. Pass this token as `chunk_token` when appending
+	// or committing content, or populate `next_chunk_token` when updating the
+	// stream message.
+	NextChunkToken string `json:"nextChunkToken,omitempty"`
+	// ProgressText: Required. Plain-text progress status displayed for the active
+	// stream message. Maximum length is 250 characters. Must be non-empty when
+	// creating a stream message or when included in `update_mask` during an
+	// update.
+	ProgressText string `json:"progressText,omitempty"`
+	// ReferencedMessage: Resource name of the message that the stream message is
+	// referencing, such as the user message that invoked the Chat app. Must belong
+	// to the same space and be accessible to the Chat app. The space must have
+	// threading enabled. Format: `spaces/{space}/messages/{message}`
+	ReferencedMessage string `json:"referencedMessage,omitempty"`
+	// StreamContentChunks: Optional. Input only. A list of chunks that define the
+	// content of the stream message.
+	StreamContentChunks []*StreamContentChunk `json:"streamContentChunks,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "MarkupSyntax") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "MarkupSyntax") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s StreamMessage) MarshalJSON() ([]byte, error) {
+	type NoMethod StreamMessage
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // StringInputs: Input parameter for regular widgets. For single-valued
 // widgets, it is a single value list. For multi-valued widgets, such as
 // checkbox, all the values are presented.
@@ -7916,6 +8206,29 @@ type StringInputs struct {
 
 func (s StringInputs) MarshalJSON() ([]byte, error) {
 	type NoMethod StringInputs
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// SystemCommandMetadata: Metadata about a system command that is triggered by
+// the user.
+type SystemCommandMetadata struct {
+	// CancelStream: Command for cancelling an active stream message.
+	CancelStream *CancelStream `json:"cancelStream,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CancelStream") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CancelStream") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s SystemCommandMetadata) MarshalJSON() ([]byte, error) {
+	type NoMethod SystemCommandMetadata
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -13465,15 +13778,27 @@ type SpacesMessagesReactionsCreateCall struct {
 
 // Create: Creates a reaction and adds it to a message. For an example, see Add
 // a reaction to a message
-// (https://developers.google.com/workspace/chat/create-reactions). Requires
-// user authentication
+// (https://developers.google.com/workspace/chat/create-reactions). Supports
+// the following types of authentication
+// (https://developers.google.com/workspace/chat/authenticate-authorize): - App
+// authentication
+// (https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+// in Developer Preview (https://developers.google.com/workspace/preview) with
+// the authorization scope: - `https://www.googleapis.com/auth/chat.bot`. With
+// this authorization scope, the Chat app can react to messages that it has
+// access to, such as direct messages with the Chat app, messages that @mention
+// the Chat app, and messages sent by the Chat app. To react to any public
+// message in a space that the Chat app is a member of, also include the
+// `https://www.googleapis.com/auth/chat.app.messages.readonly` authorization
+// scope, which requires administrator approval
+// (https://support.google.com/a?p=chat-app-auth). - User authentication
 // (https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
-// with one of the following authorization scopes
-// (https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
-// - `https://www.googleapis.com/auth/chat.messages.reactions.create` -
+// with one of the following authorization scopes: -
+// `https://www.googleapis.com/auth/chat.messages.reactions.create` -
 // `https://www.googleapis.com/auth/chat.messages.reactions` -
 // `https://www.googleapis.com/auth/chat.messages` -
-// `https://www.googleapis.com/auth/chat.import` (import mode spaces only)
+// `https://www.googleapis.com/auth/chat.import` (import mode spaces only) When
+// using app authentication, reactions support only Unicode emoji.
 //
 //   - parent: The message where the reaction is created. Format:
 //     `spaces/{space}/messages/{message}`.
@@ -13578,13 +13903,27 @@ type SpacesMessagesReactionsDeleteCall struct {
 
 // Delete: Deletes a reaction to a message. For an example, see Delete a
 // reaction (https://developers.google.com/workspace/chat/delete-reactions).
-// Requires user authentication
+// Supports the following types of authentication
+// (https://developers.google.com/workspace/chat/authenticate-authorize): - App
+// authentication
+// (https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+// in Developer Preview (https://developers.google.com/workspace/preview) with
+// the authorization scope: - `https://www.googleapis.com/auth/chat.bot`. With
+// this authorization scope, the Chat app can delete reactions from messages
+// that it has access to, such as direct messages with the Chat app, messages
+// that @mention the Chat app, and messages sent by the Chat app. To delete a
+// reaction from any public message in a space that the Chat app is a member
+// of, also include the
+// `https://www.googleapis.com/auth/chat.app.messages.readonly` authorization
+// scope, which requires administrator approval
+// (https://support.google.com/a?p=chat-app-auth). - User authentication
 // (https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
-// with one of the following authorization scopes
-// (https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
-// - `https://www.googleapis.com/auth/chat.messages.reactions` -
+// with one of the following authorization scopes: -
+// `https://www.googleapis.com/auth/chat.messages.reactions` -
 // `https://www.googleapis.com/auth/chat.messages` -
-// `https://www.googleapis.com/auth/chat.import` (import mode spaces only)
+// `https://www.googleapis.com/auth/chat.import` (import mode spaces only) When
+// using app authentication, requests can only delete reactions created by the
+// calling Chat app.
 //
 //   - name: Name of the reaction to delete. Format:
 //     `spaces/{space}/messages/{message}/reactions/{reaction}`.
@@ -13685,16 +14024,28 @@ type SpacesMessagesReactionsListCall struct {
 
 // List: Lists reactions to a message. For an example, see List reactions for a
 // message (https://developers.google.com/workspace/chat/list-reactions).
-// Requires user authentication
+// Supports the following types of authentication
+// (https://developers.google.com/workspace/chat/authenticate-authorize): - App
+// authentication
+// (https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+// in Developer Preview (https://developers.google.com/workspace/preview) with
+// one of the following authorization scopes: -
+// `https://www.googleapis.com/auth/chat.bot`. With this authorization scope,
+// this method lists reactions to messages that the Chat app has access to,
+// such as direct messages with the Chat app, messages that @mention the Chat
+// app, and messages sent by the Chat app. -
+// `https://www.googleapis.com/auth/chat.app.messages.readonly` with
+// administrator approval (https://support.google.com/a?p=chat-app-auth). With
+// this authorization scope, this method lists reactions to any public message
+// in a space that the Chat app is a member of. - User authentication
 // (https://developers.google.com/workspace/chat/authenticate-authorize-chat-user)
-// with one of the following authorization scopes
-// (https://developers.google.com/workspace/chat/authenticate-authorize#chat-api-scopes):
-// - `https://www.googleapis.com/auth/chat.messages.reactions.readonly` -
+// with one of the following authorization scopes: -
+// `https://www.googleapis.com/auth/chat.messages.reactions.readonly` -
 // `https://www.googleapis.com/auth/chat.messages.reactions` -
 // `https://www.googleapis.com/auth/chat.messages.readonly` -
 // `https://www.googleapis.com/auth/chat.messages`
 //
-//   - parent: The message users reacted to. Format:
+//   - parent: The message to list reactions for. Format:
 //     `spaces/{space}/messages/{message}`.
 func (r *SpacesMessagesReactionsService) List(parent string) *SpacesMessagesReactionsListCall {
 	c := &SpacesMessagesReactionsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
@@ -14220,6 +14571,544 @@ func (c *SpacesSpaceEventsListCall) Pages(ctx context.Context, f func(*ListSpace
 		}
 		c.PageToken(x.NextPageToken)
 	}
+}
+
+type SpacesStreamMessagesAppendStreamMessageContentCall struct {
+	s                                 *Service
+	name                              string
+	appendstreammessagecontentrequest *AppendStreamMessageContentRequest
+	urlParams_                        gensupport.URLParams
+	ctx_                              context.Context
+	header_                           http.Header
+}
+
+// AppendStreamMessageContent: Appends content chunks to an existing stream
+// message in a Google Chat space. Requires app authentication
+// (https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+// with the authorization scope: - `https://www.googleapis.com/auth/chat.bot`
+//
+//   - name: The resource name of the stream message to append content to.
+//     Format: `spaces/{space}/streamMessages/{stream_message}`.
+func (r *SpacesStreamMessagesService) AppendStreamMessageContent(name string, appendstreammessagecontentrequest *AppendStreamMessageContentRequest) *SpacesStreamMessagesAppendStreamMessageContentCall {
+	c := &SpacesStreamMessagesAppendStreamMessageContentCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.appendstreammessagecontentrequest = appendstreammessagecontentrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *SpacesStreamMessagesAppendStreamMessageContentCall) Fields(s ...googleapi.Field) *SpacesStreamMessagesAppendStreamMessageContentCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *SpacesStreamMessagesAppendStreamMessageContentCall) Context(ctx context.Context) *SpacesStreamMessagesAppendStreamMessageContentCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *SpacesStreamMessagesAppendStreamMessageContentCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *SpacesStreamMessagesAppendStreamMessageContentCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.appendstreammessagecontentrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}:appendStreamMessageContent")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "chat.spaces.streamMessages.appendStreamMessageContent", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "chat.spaces.streamMessages.appendStreamMessageContent" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *StreamMessage.ServerResponse.Header or (if a response was returned at all)
+// in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *SpacesStreamMessagesAppendStreamMessageContentCall) Do(opts ...googleapi.CallOption) (*StreamMessage, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &StreamMessage{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "chat.spaces.streamMessages.appendStreamMessageContent", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type SpacesStreamMessagesCommitCall struct {
+	s                          *Service
+	name                       string
+	commitstreammessagerequest *CommitStreamMessageRequest
+	urlParams_                 gensupport.URLParams
+	ctx_                       context.Context
+	header_                    http.Header
+}
+
+// Commit: Commits an active stream message into a finalized message in a
+// Google Chat space. Requires app authentication
+// (https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+// with the authorization scope: - `https://www.googleapis.com/auth/chat.bot`
+//
+//   - name: The resource name of the stream message to commit. Format:
+//     `spaces/{space}/streamMessages/{stream_message}`.
+func (r *SpacesStreamMessagesService) Commit(name string, commitstreammessagerequest *CommitStreamMessageRequest) *SpacesStreamMessagesCommitCall {
+	c := &SpacesStreamMessagesCommitCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.commitstreammessagerequest = commitstreammessagerequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *SpacesStreamMessagesCommitCall) Fields(s ...googleapi.Field) *SpacesStreamMessagesCommitCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *SpacesStreamMessagesCommitCall) Context(ctx context.Context) *SpacesStreamMessagesCommitCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *SpacesStreamMessagesCommitCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *SpacesStreamMessagesCommitCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.commitstreammessagerequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}:commit")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "chat.spaces.streamMessages.commit", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "chat.spaces.streamMessages.commit" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *CommitStreamMessageResponse.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *SpacesStreamMessagesCommitCall) Do(opts ...googleapi.CallOption) (*CommitStreamMessageResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &CommitStreamMessageResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "chat.spaces.streamMessages.commit", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type SpacesStreamMessagesCreateCall struct {
+	s             *Service
+	parent        string
+	streammessage *StreamMessage
+	urlParams_    gensupport.URLParams
+	ctx_          context.Context
+	header_       http.Header
+}
+
+// Create: Initiates a new stream message in a Google Chat space. Requires app
+// authentication
+// (https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+// with the authorization scope: - `https://www.googleapis.com/auth/chat.bot`
+//
+//   - parent: The resource name of the space where the stream message will be
+//     created. Format: `spaces/{space}`.
+func (r *SpacesStreamMessagesService) Create(parent string, streammessage *StreamMessage) *SpacesStreamMessagesCreateCall {
+	c := &SpacesStreamMessagesCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.streammessage = streammessage
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *SpacesStreamMessagesCreateCall) Fields(s ...googleapi.Field) *SpacesStreamMessagesCreateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *SpacesStreamMessagesCreateCall) Context(ctx context.Context) *SpacesStreamMessagesCreateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *SpacesStreamMessagesCreateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *SpacesStreamMessagesCreateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.streammessage)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+parent}/streamMessages")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "chat.spaces.streamMessages.create", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "chat.spaces.streamMessages.create" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *StreamMessage.ServerResponse.Header or (if a response was returned at all)
+// in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *SpacesStreamMessagesCreateCall) Do(opts ...googleapi.CallOption) (*StreamMessage, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &StreamMessage{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "chat.spaces.streamMessages.create", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type SpacesStreamMessagesDeleteCall struct {
+	s          *Service
+	name       string
+	urlParams_ gensupport.URLParams
+	ctx_       context.Context
+	header_    http.Header
+}
+
+// Delete: Deletes an active stream message in a Google Chat space. Requires
+// app authentication
+// (https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+// with the authorization scope: - `https://www.googleapis.com/auth/chat.bot`
+//
+//   - name: The resource name of the stream message to delete. Format:
+//     `spaces/{space}/streamMessages/{stream_message}`.
+func (r *SpacesStreamMessagesService) Delete(name string) *SpacesStreamMessagesDeleteCall {
+	c := &SpacesStreamMessagesDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *SpacesStreamMessagesDeleteCall) Fields(s ...googleapi.Field) *SpacesStreamMessagesDeleteCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *SpacesStreamMessagesDeleteCall) Context(ctx context.Context) *SpacesStreamMessagesDeleteCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *SpacesStreamMessagesDeleteCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *SpacesStreamMessagesDeleteCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("DELETE", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "chat.spaces.streamMessages.delete", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "chat.spaces.streamMessages.delete" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Empty.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *SpacesStreamMessagesDeleteCall) Do(opts ...googleapi.CallOption) (*Empty, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Empty{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "chat.spaces.streamMessages.delete", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type SpacesStreamMessagesPatchCall struct {
+	s             *Service
+	name          string
+	streammessage *StreamMessage
+	urlParams_    gensupport.URLParams
+	ctx_          context.Context
+	header_       http.Header
+}
+
+// Patch: Updates fields in an active stream message in a Google Chat space.
+// Requires app authentication
+// (https://developers.google.com/workspace/chat/authenticate-authorize-chat-app)
+// with the authorization scope: - `https://www.googleapis.com/auth/chat.bot`
+//
+//   - name: Identifier. Resource name of the stream message. Format:
+//     `spaces/{space}/streamMessages/{stream_message}`.
+func (r *SpacesStreamMessagesService) Patch(name string, streammessage *StreamMessage) *SpacesStreamMessagesPatchCall {
+	c := &SpacesStreamMessagesPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.streammessage = streammessage
+	return c
+}
+
+// UpdateMask sets the optional parameter "updateMask": Required. The field
+// paths to update. Separate multiple values with commas. Currently supported
+// field paths: - `progress_text` - `stream_content_chunks`
+func (c *SpacesStreamMessagesPatchCall) UpdateMask(updateMask string) *SpacesStreamMessagesPatchCall {
+	c.urlParams_.Set("updateMask", updateMask)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *SpacesStreamMessagesPatchCall) Fields(s ...googleapi.Field) *SpacesStreamMessagesPatchCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *SpacesStreamMessagesPatchCall) Context(ctx context.Context) *SpacesStreamMessagesPatchCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *SpacesStreamMessagesPatchCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *SpacesStreamMessagesPatchCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.streammessage)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("PATCH", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "chat.spaces.streamMessages.patch", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "chat.spaces.streamMessages.patch" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *StreamMessage.ServerResponse.Header or (if a response was returned at all)
+// in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *SpacesStreamMessagesPatchCall) Do(opts ...googleapi.CallOption) (*StreamMessage, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &StreamMessage{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "chat.spaces.streamMessages.patch", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
 }
 
 type SpacesThreadsGetCall struct {

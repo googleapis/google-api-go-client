@@ -34,6 +34,11 @@
 //
 // # Other authentication options
 //
+// By default, all available scopes (see "Constants") are used to authenticate.
+// To restrict scopes, use [google.golang.org/api/option.WithScopes]:
+//
+//	devicerunService, err := devicerun.NewService(ctx, option.WithScopes(devicerun.DeveloperDevicePlatformReadonlyScope))
+//
 // To use an API key for authentication (note: some APIs do not support API
 // keys), use [google.golang.org/api/option.WithAPIKey]:
 //
@@ -101,12 +106,27 @@ const (
 	// See, edit, configure, and delete your Google Cloud data and see the email
 	// address for your Google Account.
 	CloudPlatformScope = "https://www.googleapis.com/auth/cloud-platform"
+
+	// View your data across Google Cloud services and see the email address of
+	// your Google Account
+	CloudPlatformReadOnlyScope = "https://www.googleapis.com/auth/cloud-platform.read-only"
+
+	// See, edit, configure, and delete your Google Cloud Developer Device Platform
+	// data and see the email address for your Google Account
+	DeveloperDevicePlatformScope = "https://www.googleapis.com/auth/developer-device-platform"
+
+	// See your Google Cloud Developer Device Platform data and the email address
+	// of your Google Account
+	DeveloperDevicePlatformReadonlyScope = "https://www.googleapis.com/auth/developer-device-platform.readonly"
 )
 
 // NewService creates a new Service.
 func NewService(ctx context.Context, opts ...option.ClientOption) (*Service, error) {
 	scopesOption := internaloption.WithDefaultScopes(
 		"https://www.googleapis.com/auth/cloud-platform",
+		"https://www.googleapis.com/auth/cloud-platform.read-only",
+		"https://www.googleapis.com/auth/developer-device-platform",
+		"https://www.googleapis.com/auth/developer-device-platform.readonly",
 	)
 	// NOTE: prepend, so we don't override user-specified scopes.
 	opts = append([]option.ClientOption{scopesOption}, opts...)

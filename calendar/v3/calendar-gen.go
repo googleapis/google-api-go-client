@@ -5002,7 +5002,8 @@ func (c *EventsDeleteCall) SendNotifications(sendNotifications bool) *EventsDele
 }
 
 // SendUpdates sets the optional parameter "sendUpdates": Guests who should
-// receive notifications about the deletion of the event.
+// receive notifications about the deletion of the event. The default is
+// externalOnly.
 //
 // Possible values:
 //
@@ -5419,9 +5420,9 @@ func (c *EventsInsertCall) SendNotifications(sendNotifications bool) *EventsInse
 	return c
 }
 
-// SendUpdates sets the optional parameter "sendUpdates": Whether to send
-// notifications about the creation of the new event. Note that some emails
-// might still be sent. The default is false.
+// SendUpdates sets the optional parameter "sendUpdates": Guests who should
+// receive notifications about the creation of the new event. The default is
+// externalOnly.
 //
 // Possible values:
 //
@@ -6122,7 +6123,8 @@ func (c *EventsMoveCall) SendNotifications(sendNotifications bool) *EventsMoveCa
 }
 
 // SendUpdates sets the optional parameter "sendUpdates": Guests who should
-// receive notifications about the change of the event's organizer.
+// receive notifications about the change of the event's organizer. The default
+// is externalOnly.
 //
 // Possible values:
 //
@@ -6296,7 +6298,7 @@ func (c *EventsPatchCall) SendNotifications(sendNotifications bool) *EventsPatch
 
 // SendUpdates sets the optional parameter "sendUpdates": Guests who should
 // receive notifications about the event update (for example, title changes,
-// etc.).
+// etc.). The default is externalOnly.
 //
 // Possible values:
 //
@@ -6439,7 +6441,8 @@ func (c *EventsQuickAddCall) SendNotifications(sendNotifications bool) *EventsQu
 }
 
 // SendUpdates sets the optional parameter "sendUpdates": Guests who should
-// receive notifications about the creation of the new event.
+// receive notifications about the creation of the new event. The default is
+// externalOnly.
 //
 // Possible values:
 //
@@ -6612,7 +6615,7 @@ func (c *EventsUpdateCall) SendNotifications(sendNotifications bool) *EventsUpda
 
 // SendUpdates sets the optional parameter "sendUpdates": Guests who should
 // receive notifications about the event update (for example, title changes,
-// etc.).
+// etc.). The default is externalOnly.
 //
 // Possible values:
 //

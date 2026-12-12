@@ -940,6 +940,161 @@ type GooglePrivacyDlpV2AllOtherResources struct {
 type GooglePrivacyDlpV2AllText struct {
 }
 
+// GooglePrivacyDlpV2AlloyDBDatabaseResourceReference: Identifies a single
+// database resource within AlloyDB.
+type GooglePrivacyDlpV2AlloyDBDatabaseResourceReference struct {
+	// Cluster: Required. The cluster where this resource is located.
+	Cluster string `json:"cluster,omitempty"`
+	// ClusterLocation: Required. The location of the cluster, for example,
+	// "us-central1".
+	ClusterLocation string `json:"clusterLocation,omitempty"`
+	// Database: Required. Name of a database within the cluster.
+	Database string `json:"database,omitempty"`
+	// DatabaseResource: Required. Name of a database resource, for example, a
+	// table within the database, in the format `.`.
+	DatabaseResource string `json:"databaseResource,omitempty"`
+	// ProjectId: Required. If within a project-level config, then this must match
+	// the config's project ID.
+	ProjectId string `json:"projectId,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Cluster") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Cluster") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GooglePrivacyDlpV2AlloyDBDatabaseResourceReference) MarshalJSON() ([]byte, error) {
+	type NoMethod GooglePrivacyDlpV2AlloyDBDatabaseResourceReference
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GooglePrivacyDlpV2AlloyDBDiscoveryTarget: Target used to match against for
+// discovery with AlloyDB tables.
+type GooglePrivacyDlpV2AlloyDBDiscoveryTarget struct {
+	// Conditions: In addition to matching the filter, these conditions must be
+	// true before a profile is generated.
+	Conditions *GooglePrivacyDlpV2DiscoveryAlloyDBConditions `json:"conditions,omitempty"`
+	// Disabled: Disable profiling for database resources that match this filter.
+	Disabled *GooglePrivacyDlpV2Disabled `json:"disabled,omitempty"`
+	// Filter: Required. The tables the discovery cadence applies to. The first
+	// target with a matching filter will be the one to apply to a table.
+	Filter *GooglePrivacyDlpV2DiscoveryAlloyDBFilter `json:"filter,omitempty"`
+	// GenerationCadence: How often and when to update profiles. New tables that
+	// match both the filter and conditions are scanned as quickly as possible
+	// depending on system capacity.
+	GenerationCadence *GooglePrivacyDlpV2DiscoveryAlloyDBGenerationCadence `json:"generationCadence,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Conditions") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Conditions") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GooglePrivacyDlpV2AlloyDBDiscoveryTarget) MarshalJSON() ([]byte, error) {
+	type NoMethod GooglePrivacyDlpV2AlloyDBDiscoveryTarget
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GooglePrivacyDlpV2AlloyDBIamCredential: Use IAM authentication to connect.
+// This requires the AlloyDB IAM feature to be enabled on the instance, which
+// is not the default for AlloyDB. See
+// https://docs.cloud.google.com/alloydb/docs/database-users/about and
+// https://docs.cloud.google.com/alloydb/docs/manage-iam-authn.
+type GooglePrivacyDlpV2AlloyDBIamCredential struct {
+}
+
+// GooglePrivacyDlpV2AlloyDBProperties: AlloyDB connection properties.
+type GooglePrivacyDlpV2AlloyDBProperties struct {
+	// AlloydbIam: Built-in IAM authentication (must be configured in AlloyDB).
+	AlloydbIam *GooglePrivacyDlpV2AlloyDBIamCredential `json:"alloydbIam,omitempty"`
+	// ClusterName: Optional. Immutable. The AlloyDB cluster for which the
+	// connection is defined. Only one connection per cluster is allowed. This can
+	// only be set at creation time, and cannot be updated. The primary instance of
+	// the cluster will be connected to unless a preferred instance is specified.
+	// It is an error to use a cluster_name from a different project or region than
+	// the one that holds the connection. For example, a Connection resource for
+	// AlloyDB cluster_name
+	// `projects/project-id/locations/us-central1/clusters/cluster-id` must be
+	// created under the parent `projects/project-id/locations/us-central1`
+	ClusterName string `json:"clusterName,omitempty"`
+	// PreferredInstance: Optional. The preferred instance to connect to. If not
+	// specified, the primary instance of the cluster is used. For an instance
+	// "projects/project-id/locations/us-central1/clusters/cluster-id/instances/inst
+	// ance-id", this field is "instance-id".
+	PreferredInstance string `json:"preferredInstance,omitempty"`
+	// UsernamePassword: A username and password stored in Secret Manager.
+	UsernamePassword *GooglePrivacyDlpV2SecretManagerCredential `json:"usernamePassword,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AlloydbIam") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AlloydbIam") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GooglePrivacyDlpV2AlloyDBProperties) MarshalJSON() ([]byte, error) {
+	type NoMethod GooglePrivacyDlpV2AlloyDBProperties
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GooglePrivacyDlpV2AlloyDBSchemaModifiedCadence: How frequently to modify the
+// profile when the table's schema is modified.
+type GooglePrivacyDlpV2AlloyDBSchemaModifiedCadence struct {
+	// Frequency: Frequency to regenerate data profiles when the schema is
+	// modified. Defaults to monthly.
+	//
+	// Possible values:
+	//   "UPDATE_FREQUENCY_UNSPECIFIED" - Unspecified.
+	//   "UPDATE_FREQUENCY_NEVER" - After the data profile is created, it will
+	// never be updated.
+	//   "UPDATE_FREQUENCY_DAILY" - The data profile can be updated up to once
+	// every 24 hours.
+	//   "UPDATE_FREQUENCY_MONTHLY" - The data profile can be updated up to once
+	// every 30 days. Default.
+	Frequency string `json:"frequency,omitempty"`
+	// Types: The types of schema modifications to consider. Defaults to
+	// NEW_COLUMNS.
+	//
+	// Possible values:
+	//   "SQL_SCHEMA_MODIFICATION_UNSPECIFIED" - Unused.
+	//   "NEW_COLUMNS" - New columns have appeared.
+	//   "REMOVED_COLUMNS" - Columns have been removed from the table.
+	Types []string `json:"types,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Frequency") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Frequency") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GooglePrivacyDlpV2AlloyDBSchemaModifiedCadence) MarshalJSON() ([]byte, error) {
+	type NoMethod GooglePrivacyDlpV2AlloyDBSchemaModifiedCadence
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // GooglePrivacyDlpV2AmazonS3Bucket: Amazon S3 bucket.
 type GooglePrivacyDlpV2AmazonS3Bucket struct {
 	// AwsAccount: The AWS account.
@@ -2457,6 +2612,8 @@ func (s GooglePrivacyDlpV2Conditions) MarshalJSON() ([]byte, error) {
 // GooglePrivacyDlpV2Connection: A data connection to allow the DLP API to
 // profile data in locations that require additional configuration.
 type GooglePrivacyDlpV2Connection struct {
+	// Alloydb: Connect to an AlloyDB cluster.
+	Alloydb *GooglePrivacyDlpV2AlloyDBProperties `json:"alloydb,omitempty"`
 	// CloudSql: Connect to a Cloud SQL instance.
 	CloudSql *GooglePrivacyDlpV2CloudSqlProperties `json:"cloudSql,omitempty"`
 	// Errors: Output only. Set if status == ERROR, to provide additional details.
@@ -2482,13 +2639,13 @@ type GooglePrivacyDlpV2Connection struct {
 
 	// ServerResponse contains the HTTP response code and headers from the server.
 	googleapi.ServerResponse `json:"-"`
-	// ForceSendFields is a list of field names (e.g. "CloudSql") to
-	// unconditionally include in API requests. By default, fields with empty or
-	// default values are omitted from API requests. See
+	// ForceSendFields is a list of field names (e.g. "Alloydb") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "CloudSql") to include in API
+	// NullFields is a list of field names (e.g. "Alloydb") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -3713,7 +3870,7 @@ func (s GooglePrivacyDlpV2DataRiskLevel) MarshalJSON() ([]byte, error) {
 type GooglePrivacyDlpV2DataSourceType struct {
 	// DataSource: A string that identifies the type of resource being profiled.
 	// Current values: * google/bigquery/table * google/project * google/sql/table
-	// * google/gcs/bucket
+	// * google/alloydb/table * google/gcs/bucket
 	DataSource string `json:"dataSource,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "DataSource") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -3795,6 +3952,9 @@ func (s GooglePrivacyDlpV2DatabaseResourceReference) MarshalJSON() ([]byte, erro
 // expressions use RE2 syntax (https://github.com/google/re2/wiki/Syntax); a
 // guide can be found under the google/re2 repository on GitHub.
 type GooglePrivacyDlpV2DatabaseResourceRegex struct {
+	// ClusterRegex: Regular expression to test the cluster name against. If empty,
+	// all clusters match.
+	ClusterRegex string `json:"clusterRegex,omitempty"`
 	// DatabaseRegex: Regex to test the database name against. If empty, all
 	// databases match.
 	DatabaseRegex string `json:"databaseRegex,omitempty"`
@@ -3809,13 +3969,13 @@ type GooglePrivacyDlpV2DatabaseResourceRegex struct {
 	// ProjectIdRegex: For organizations, if unset, will match all projects. Has no
 	// effect for configurations created within a project.
 	ProjectIdRegex string `json:"projectIdRegex,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "DatabaseRegex") to
+	// ForceSendFields is a list of field names (e.g. "ClusterRegex") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "DatabaseRegex") to include in API
+	// NullFields is a list of field names (e.g. "ClusterRegex") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -4532,6 +4692,115 @@ func (s GooglePrivacyDlpV2Dictionary) MarshalJSON() ([]byte, error) {
 type GooglePrivacyDlpV2Disabled struct {
 }
 
+// GooglePrivacyDlpV2DiscoveryAlloyDBConditions: Requirements that must be true
+// before a table is profiled for the first time.
+type GooglePrivacyDlpV2DiscoveryAlloyDBConditions struct {
+	// Types: Data profiles will only be generated for the database resource types
+	// specified in this field. If not specified, defaults to
+	// [DATABASE_RESOURCE_TYPE_ALL_SUPPORTED_TYPES].
+	//
+	// Possible values:
+	//   "DATABASE_RESOURCE_TYPE_UNSPECIFIED" - Unused.
+	//   "DATABASE_RESOURCE_TYPE_ALL_SUPPORTED_TYPES" - Includes database resource
+	// types that become supported at a later time.
+	//   "DATABASE_RESOURCE_TYPE_TABLE" - Tables.
+	Types []string `json:"types,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Types") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Types") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GooglePrivacyDlpV2DiscoveryAlloyDBConditions) MarshalJSON() ([]byte, error) {
+	type NoMethod GooglePrivacyDlpV2DiscoveryAlloyDBConditions
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GooglePrivacyDlpV2DiscoveryAlloyDBFilter: Determines what tables will have
+// profiles generated within an organization or project. Includes the ability
+// to filter by regular expression patterns on project ID, cluster, database,
+// and database resource name.
+type GooglePrivacyDlpV2DiscoveryAlloyDBFilter struct {
+	// Collection: A specific set of database resources for this filter to apply
+	// to.
+	Collection *GooglePrivacyDlpV2DatabaseResourceCollection `json:"collection,omitempty"`
+	// DatabaseResourceReference: The database resource to scan. Targets including
+	// this can only include one target (the target with this database resource
+	// reference).
+	DatabaseResourceReference *GooglePrivacyDlpV2AlloyDBDatabaseResourceReference `json:"databaseResourceReference,omitempty"`
+	// Others: Catch-all. This should always be the last target in the list because
+	// anything above it will apply first. Should only appear once in a
+	// configuration. If none is specified, a default one will be added
+	// automatically.
+	Others *GooglePrivacyDlpV2AllOtherDatabaseResources `json:"others,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Collection") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Collection") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GooglePrivacyDlpV2DiscoveryAlloyDBFilter) MarshalJSON() ([]byte, error) {
+	type NoMethod GooglePrivacyDlpV2DiscoveryAlloyDBFilter
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GooglePrivacyDlpV2DiscoveryAlloyDBGenerationCadence: How often existing
+// tables should have their profiles refreshed. New tables are scanned as
+// quickly as possible depending on system capacity.
+type GooglePrivacyDlpV2DiscoveryAlloyDBGenerationCadence struct {
+	// InspectTemplateModifiedCadence: Governs when to update data profiles when
+	// the inspection rules defined by the `InspectTemplate` change. If not set,
+	// changing the template will not cause a data profile to update.
+	InspectTemplateModifiedCadence *GooglePrivacyDlpV2DiscoveryInspectTemplateModifiedCadence `json:"inspectTemplateModifiedCadence,omitempty"`
+	// RefreshFrequency: Data changes (non-schema changes) in AlloyDB tables can't
+	// trigger reprofiling. If you set this field, profiles are refreshed at this
+	// frequency regardless of whether the underlying tables have changed. Defaults
+	// to never.
+	//
+	// Possible values:
+	//   "UPDATE_FREQUENCY_UNSPECIFIED" - Unspecified.
+	//   "UPDATE_FREQUENCY_NEVER" - After the data profile is created, it will
+	// never be updated.
+	//   "UPDATE_FREQUENCY_DAILY" - The data profile can be updated up to once
+	// every 24 hours.
+	//   "UPDATE_FREQUENCY_MONTHLY" - The data profile can be updated up to once
+	// every 30 days. Default.
+	RefreshFrequency string `json:"refreshFrequency,omitempty"`
+	// SchemaModifiedCadence: When to reprofile if the schema has changed.
+	SchemaModifiedCadence *GooglePrivacyDlpV2AlloyDBSchemaModifiedCadence `json:"schemaModifiedCadence,omitempty"`
+	// ForceSendFields is a list of field names (e.g.
+	// "InspectTemplateModifiedCadence") to unconditionally include in API
+	// requests. By default, fields with empty or default values are omitted from
+	// API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "InspectTemplateModifiedCadence")
+	// to include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GooglePrivacyDlpV2DiscoveryAlloyDBGenerationCadence) MarshalJSON() ([]byte, error) {
+	type NoMethod GooglePrivacyDlpV2DiscoveryAlloyDBGenerationCadence
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // GooglePrivacyDlpV2DiscoveryBigQueryConditions: Requirements that must be
 // true before a table is scanned in discovery for the first time. There is an
 // AND relationship between the top-level attributes. Additionally, minimum
@@ -4906,9 +5175,9 @@ type GooglePrivacyDlpV2DiscoveryConfig struct {
 	OrgConfig *GooglePrivacyDlpV2OrgConfig `json:"orgConfig,omitempty"`
 	// OtherCloudStartingLocation: Must be set only when scanning other clouds.
 	OtherCloudStartingLocation *GooglePrivacyDlpV2OtherCloudDiscoveryStartingLocation `json:"otherCloudStartingLocation,omitempty"`
-	// ProcessingLocation: Optional. Processing location configuration. Vertex AI
-	// dataset scanning will set processing_location.image_fallback_type to
-	// MultiRegionProcessing by default.
+	// ProcessingLocation: Optional. Processing location configuration. Scanning
+	// managed datasets in Gemini will set processing_location.image_fallback_type
+	// to MultiRegionProcessing by default.
 	ProcessingLocation *GooglePrivacyDlpV2ProcessingLocation `json:"processingLocation,omitempty"`
 	// Status: Required. A status for this configuration.
 	//
@@ -5264,6 +5533,9 @@ func (s GooglePrivacyDlpV2DiscoveryTableModifiedCadence) MarshalJSON() ([]byte, 
 // GooglePrivacyDlpV2DiscoveryTarget: Target used to match against for
 // Discovery.
 type GooglePrivacyDlpV2DiscoveryTarget struct {
+	// AlloydbTarget: AlloyDB target for Discovery. The first target to match a
+	// table will be the one applied.
+	AlloydbTarget *GooglePrivacyDlpV2AlloyDBDiscoveryTarget `json:"alloydbTarget,omitempty"`
 	// BigQueryTarget: BigQuery target for Discovery. The first target to match a
 	// table will be the one applied.
 	BigQueryTarget *GooglePrivacyDlpV2BigQueryDiscoveryTarget `json:"bigQueryTarget,omitempty"`
@@ -5280,25 +5552,26 @@ type GooglePrivacyDlpV2DiscoveryTarget struct {
 	// stored in cloud resource metadata and reports them as vulnerabilities to
 	// Security Command Center. Only one target of this type is allowed.
 	SecretsTarget *GooglePrivacyDlpV2SecretsDiscoveryTarget `json:"secretsTarget,omitempty"`
-	// VertexDatasetTarget: Vertex AI dataset target for Discovery. The first
-	// target to match a dataset will be the one applied. Note that discovery for
-	// Vertex AI can incur Cloud Storage Class B operation charges for
-	// storage.objects.get operations and retrieval fees. For more information, see
-	// Cloud Storage pricing
-	// (https://cloud.google.com/storage/pricing#price-tables). Note that discovery
-	// for Vertex AI dataset will not be able to scan images unless
+	// VertexDatasetTarget: Discovery target for managed datasets in Gemini
+	// (https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/datasets/overview)
+	// (also called _managed datasets_). The first target to match a dataset is the
+	// one applied. Discovery for managed datasets can incur Cloud Storage Class B
+	// operation charges for storage.objects.get operations and retrieval fees. For
+	// more information, see Cloud Storage pricing
+	// (https://cloud.google.com/storage/pricing#price-tables). Discovery for
+	// managed datasets can't scan images unless
 	// DiscoveryConfig.processing_location.image_fallback_location has
 	// multi_region_processing or global_processing configured.
 	VertexDatasetTarget *GooglePrivacyDlpV2VertexDatasetDiscoveryTarget `json:"vertexDatasetTarget,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "BigQueryTarget") to
+	// ForceSendFields is a list of field names (e.g. "AlloydbTarget") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "BigQueryTarget") to include in
-	// API requests with the JSON null value. By default, fields with empty values
-	// are omitted from API requests. See
+	// NullFields is a list of field names (e.g. "AlloydbTarget") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
 	NullFields []string `json:"-"`
 }
@@ -5311,11 +5584,11 @@ func (s GooglePrivacyDlpV2DiscoveryTarget) MarshalJSON() ([]byte, error) {
 // GooglePrivacyDlpV2DiscoveryVertexDatasetConditions: Requirements that must
 // be true before a dataset is profiled for the first time.
 type GooglePrivacyDlpV2DiscoveryVertexDatasetConditions struct {
-	// CreatedAfter: Vertex AI dataset must have been created after this date. Used
-	// to avoid backfilling.
+	// CreatedAfter: The managed dataset must have been created after this date.
+	// Used to avoid backfilling.
 	CreatedAfter string `json:"createdAfter,omitempty"`
-	// MinAge: Minimum age a Vertex AI dataset must have. If set, the value must be
-	// 1 hour or greater.
+	// MinAge: Minimum age a managed dataset must have. If set, the value must be 1
+	// hour or greater.
 	MinAge string `json:"minAge,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "CreatedAfter") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -5340,8 +5613,7 @@ func (s GooglePrivacyDlpV2DiscoveryVertexDatasetConditions) MarshalJSON() ([]byt
 // ability to filter by regular expression patterns on project ID or dataset
 // regex.
 type GooglePrivacyDlpV2DiscoveryVertexDatasetFilter struct {
-	// Collection: A specific set of Vertex AI datasets for this filter to apply
-	// to.
+	// Collection: A specific set of managed datasets for this filter to apply to.
 	Collection *GooglePrivacyDlpV2VertexDatasetCollection `json:"collection,omitempty"`
 	// Others: Catch-all. This should always be the last target in the list because
 	// anything above it will apply first. Should only appear once in a
@@ -5558,7 +5830,7 @@ type GooglePrivacyDlpV2Domain struct {
 	// ) is enabled on the database.
 	//   "SOURCE_CODE" - Source code is present.
 	//   "SERVICE" - If the service determines the category type. For example,
-	// Vertex AI assets would always have a `Category` of `AI`.
+	// Gemini platform assets would always have a `Category` of `AI`.
 	Signals []string `json:"signals,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Category") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -6199,7 +6471,7 @@ type GooglePrivacyDlpV2FileStoreDataProfile struct {
 	// https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints
 	FileStoreLocation string `json:"fileStoreLocation,omitempty"`
 	// FileStorePath: The file store path. * Cloud Storage: `gs://{bucket}` *
-	// Amazon S3: `s3://{bucket}` * Vertex AI dataset:
+	// Amazon S3: `s3://{bucket}` * Managed dataset in Gemini:
 	// `projects/{project_number}/locations/{location}/datasets/{dataset_id}`
 	FileStorePath string `json:"fileStorePath,omitempty"`
 	// FullResource: The resource name of the resource profiled.
@@ -10505,8 +10777,8 @@ func (s GooglePrivacyDlpV2ReidentifyContentResponse) MarshalJSON() ([]byte, erro
 }
 
 // GooglePrivacyDlpV2RelatedResource: A related resource. Examples: * The
-// source BigQuery table for a Vertex AI dataset. * The source Cloud Storage
-// bucket for a Vertex AI dataset.
+// source BigQuery table for a managed dataset. * The source Cloud Storage
+// bucket for a managed dataset.
 type GooglePrivacyDlpV2RelatedResource struct {
 	// FullResource: The full resource name of the related resource.
 	FullResource string `json:"fullResource,omitempty"`
@@ -11394,6 +11666,12 @@ func (s GooglePrivacyDlpV2Table) MarshalJSON() ([]byte, error) {
 
 // GooglePrivacyDlpV2TableDataProfile: The profile for a scanned table.
 type GooglePrivacyDlpV2TableDataProfile struct {
+	// Cluster: The name of the cluster containing the table, if the resource
+	// profiled is contained within a cluster. For example, if an AlloyDB table was
+	// profiled, the value of this field is the name of the AlloyDB cluster
+	// (https://docs.cloud.google.com/alloydb/docs/overview#clusters) that contains
+	// the table.
+	Cluster string `json:"cluster,omitempty"`
 	// ConfigSnapshot: The snapshot of the configurations used to generate the
 	// profile.
 	ConfigSnapshot *GooglePrivacyDlpV2DataProfileConfigSnapshot `json:"configSnapshot,omitempty"`
@@ -11403,6 +11681,12 @@ type GooglePrivacyDlpV2TableDataProfile struct {
 	DataRiskLevel *GooglePrivacyDlpV2DataRiskLevel `json:"dataRiskLevel,omitempty"`
 	// DataSourceType: The resource type that was profiled.
 	DataSourceType *GooglePrivacyDlpV2DataSourceType `json:"dataSourceType,omitempty"`
+	// DataStorageLocations: For resources that have multiple storage locations,
+	// these are those regions. This will always include the processing location.
+	DataStorageLocations []string `json:"dataStorageLocations,omitempty"`
+	// DatabaseId: The name of the database containing the table, if the resource
+	// profiled is contained within a database.
+	DatabaseId string `json:"databaseId,omitempty"`
 	// DatasetId: If the resource is BigQuery, the dataset ID.
 	DatasetId string `json:"datasetId,omitempty"`
 	// DatasetLocation: If supported, the location where the dataset's data is
@@ -11469,6 +11753,9 @@ type GooglePrivacyDlpV2TableDataProfile struct {
 	SampleFindingsTable *GooglePrivacyDlpV2BigQueryTable `json:"sampleFindingsTable,omitempty"`
 	// ScannedColumnCount: The number of columns profiled in the table.
 	ScannedColumnCount int64 `json:"scannedColumnCount,omitempty,string"`
+	// SchemaId: The name of the schema containing the table, if the resource
+	// profiled is contained within a schema, as, for example, with Cloud SQL.
+	SchemaId string `json:"schemaId,omitempty"`
 	// SensitivityScore: The sensitivity score of this table.
 	SensitivityScore *GooglePrivacyDlpV2SensitivityScore `json:"sensitivityScore,omitempty"`
 	// State: State of a profile. This will always be set to DONE when the table
@@ -11487,21 +11774,22 @@ type GooglePrivacyDlpV2TableDataProfile struct {
 	// TableSizeBytes: The size of the table when the profile was generated.
 	TableSizeBytes int64 `json:"tableSizeBytes,omitempty,string"`
 	// Tags: The tags attached to the table, including any tags attached during
-	// profiling. Because tags are attached to Cloud SQL instances rather than
-	// Cloud SQL tables, this field is empty for Cloud SQL table profiles.
+	// profiling. Because tags are attached to Cloud SQL instances and AlloyDB
+	// clusters rather than individual tables, this field is empty for Cloud SQL
+	// and AlloyDB table profiles.
 	Tags []*GooglePrivacyDlpV2Tag `json:"tags,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
 	googleapi.ServerResponse `json:"-"`
-	// ForceSendFields is a list of field names (e.g. "ConfigSnapshot") to
-	// unconditionally include in API requests. By default, fields with empty or
-	// default values are omitted from API requests. See
+	// ForceSendFields is a list of field names (e.g. "Cluster") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "ConfigSnapshot") to include in
-	// API requests with the JSON null value. By default, fields with empty values
-	// are omitted from API requests. See
+	// NullFields is a list of field names (e.g. "Cluster") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
 	NullFields []string `json:"-"`
 }
@@ -12678,7 +12966,7 @@ func (s GooglePrivacyDlpV2VertexDatasetCollection) MarshalJSON() ([]byte, error)
 }
 
 // GooglePrivacyDlpV2VertexDatasetDiscoveryTarget: Target used to match against
-// for discovery with Vertex AI datasets.
+// for discovery for managed datasets in Gemini.
 type GooglePrivacyDlpV2VertexDatasetDiscoveryTarget struct {
 	// Conditions: In addition to matching the filter, these conditions must be
 	// true before a profile is generated.
@@ -12759,12 +13047,12 @@ func (s GooglePrivacyDlpV2VertexDatasetRegexes) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// GooglePrivacyDlpV2VertexDatasetResourceReference: Identifies a single Vertex
-// AI resource. Only datasets are supported.
+// GooglePrivacyDlpV2VertexDatasetResourceReference: Identifies a single Gemini
+// platform resource. Only datasets are supported.
 type GooglePrivacyDlpV2VertexDatasetResourceReference struct {
-	// DatasetResourceName: Required. The name of the Vertex AI resource. If set
-	// within a project-level configuration, the specified resource must be within
-	// the project. Examples: *
+	// DatasetResourceName: Required. The name of the Gemini platform resource. If
+	// set within a project-level configuration, the specified resource must be
+	// within the project. Examples: *
 	// `projects/{project}/locations/{location}/datasets/{dataset}`
 	DatasetResourceName string `json:"datasetResourceName,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "DatasetResourceName") to

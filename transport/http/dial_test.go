@@ -291,7 +291,6 @@ func makeTransportTestSAJSON(t *testing.T, universeDomain string, includeTokenUR
 }
 
 func TestNewClient_NonGDUSelfSignedJWT(t *testing.T) {
-	t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB", "false")
 
 	tpcSA := makeTransportTestSAJSON(t, "example.com", false)
 	gduSA := makeTransportTestSAJSON(t, "", false)

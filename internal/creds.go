@@ -259,9 +259,6 @@ func credentialsFromJSON(ctx context.Context, data []byte, ds *DialSettings, che
 		return nil, err
 	}
 	params.TokenURL = tokenURL
-	if ctx == nil {
-		ctx = context.Background()
-	}
 	ctx = context.WithValue(ctx, oauth2.HTTPClient, oauth2Client)
 
 	// By default, a standard OAuth 2.0 token source is created

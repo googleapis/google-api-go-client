@@ -236,11 +236,12 @@ func dialPoolNewAuth(ctx context.Context, secure bool, poolSize int, ds *interna
 		ClientCertProvider:    ds.ClientCertSource,
 		APIKey:                ds.APIKey,
 		DetectOpts: &credentials.DetectOptions{
-			Scopes:          ds.Scopes,
-			Audience:        aud,
-			CredentialsFile: credsFile,
-			CredentialsJSON: credsJSON,
-			Logger:          ds.Logger,
+			Scopes:           ds.Scopes,
+			Audience:         aud,
+			CredentialsFile:  credsFile,
+			CredentialsJSON:  credsJSON,
+			UseSelfSignedJWT: !ds.IsUniverseDomainGDU(),
+			Logger:           ds.Logger,
 		},
 		InternalOptions: &grpctransport.InternalOptions{
 			EnableNonDefaultSAForDirectPath: ds.AllowNonDefaultServiceAccount,

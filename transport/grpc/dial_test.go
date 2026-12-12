@@ -1631,3 +1631,52 @@ func TestDialPoolNewAuth_AuthCredentialsTypeValidation(t *testing.T) {
 		})
 	}
 }
+
+func TestDialPoolNewAuth_NonGDUUseSelfSignedJWT(t *testing.T) {
+	oldDialContextNewAuth := dialContextNewAuth
+	t.Cleanup(func() { dialContextNewAuth = oldDialContextNewAuth })
+
+	tests := []struct {
+		name                 string
+		ds                   *internal.DialSettings
+		wantUseSelfSignedJWT bool
+	}{
+		{
+			name:                 "default GDU client",
+			ds:                   &internal.DialSettings{},
+			wantUseSelfSignedJWT: false,
+		},
+		{
+			name: "non-GDU client sets UseSelfSignedJWT",
+			ds: &internal.DialSettings{
+				UniverseDomain: "example.com",
+			},
+			wantUseSelfSignedJWT: true,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			var captured *grpctransport.Options
+			dialContextNewAuth = func(ctx context.Context, secure bool, opts *grpctransport.Options) (grpctransport.GRPCClientConnPool, error) {
+				captured = opts
+				return nil, nil
+			}
+			if _, err := dialPoolNewAuth(context.Background(), true, 1, tc.ds); err != nil {
+				t.Fatalf("dialPoolNewAuth() error = %v", err)
+			}
+			if captured == nil || captured.DetectOpts == nil {
+				t.Fatal("expected DetectOpts")
+			}
+			if captured.DetectOpts.UseSelfSignedJWT != tc.wantUseSelfSignedJWT {
+				t.Errorf("DetectOpts.UseSelfSignedJWT = %t, want %t", captured.DetectOpts.UseSelfSignedJWT, tc.wantUseSelfSignedJWT)
+			}
+			if captured.DetectOpts.UniverseDomain != "" {
+				t.Errorf("DetectOpts.UniverseDomain = %q, want empty", captured.DetectOpts.UniverseDomain)
+			}
+			if captured.DetectOpts.Client != nil {
+				t.Error("DetectOpts.Client != nil, want nil so S2A and X.509 WIF eligibility is preserved")
+			}
+		})
+	}
+}

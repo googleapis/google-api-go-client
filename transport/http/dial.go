@@ -132,11 +132,12 @@ func newClientNewAuth(ctx context.Context, base http.RoundTripper, ds *internal.
 		ClientCertProvider:    ds.ClientCertSource,
 		BaseRoundTripper:      base,
 		DetectOpts: &credentials.DetectOptions{
-			Scopes:          ds.Scopes,
-			Audience:        aud,
-			CredentialsFile: credsFile,
-			CredentialsJSON: credsJSON,
-			Logger:          ds.Logger,
+			Scopes:           ds.Scopes,
+			Audience:         aud,
+			CredentialsFile:  credsFile,
+			CredentialsJSON:  credsJSON,
+			UseSelfSignedJWT: !ds.IsUniverseDomainGDU(),
+			Logger:           ds.Logger,
 		},
 		InternalOptions: &httptransport.InternalOptions{
 			EnableJWTWithScope:      ds.EnableJwtWithScope,

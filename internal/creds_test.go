@@ -9,6 +9,7 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -978,6 +979,257 @@ func TestGetOAuth2Configuration_DisablesRedirects(t *testing.T) {
 		}
 		if got := targetHits.Load(); got != 0 {
 			t.Errorf("target received %d requests, want 0", got)
+		}
+	})
+}
+
+func makeServiceAccountJSON(t *testing.T, universeDomain string, tokenURI *string) []byte {
+	t.Helper()
+	var m map[string]any
+	if err := json.Unmarshal([]byte(validServiceAccountJSON), &m); err != nil {
+		t.Fatalf("json.Unmarshal: %v", err)
+	}
+	if universeDomain != "" {
+		m["universe_domain"] = universeDomain
+	} else {
+		delete(m, "universe_domain")
+	}
+	if tokenURI == nil {
+		delete(m, "token_uri")
+	} else {
+		m["token_uri"] = *tokenURI
+	}
+	b, err := json.Marshal(m)
+	if err != nil {
+		t.Fatalf("json.Marshal: %v", err)
+	}
+	return b
+}
+
+func failOnRequestClient(t *testing.T) *http.Client {
+	t.Helper()
+	return &http.Client{
+		Transport: roundTripFn(func(req *http.Request) (*http.Response, error) {
+			t.Errorf("unexpected outbound HTTP request to %s", req.URL.String())
+			return nil, fmt.Errorf("unexpected outbound HTTP request to %s", req.URL.String())
+		}),
+	}
+}
+
+func TestIsSelfSignedJWTFlow_CredentialUniverseDomain(t *testing.T) {
+	gduTokenURI := "https://oauth2.googleapis.com/token"
+	tpcSANoTokenURI := makeServiceAccountJSON(t, "example.com", nil)
+	tpcSAGDUTokenURI := makeServiceAccountJSON(t, "example.com", &gduTokenURI)
+	gduSAExplicit := makeServiceAccountJSON(t, "googleapis.com", &gduTokenURI)
+	gduSAImplicit := makeServiceAccountJSON(t, "", &gduTokenURI)
+	tpcAuthUser := []byte(`{"type":"authorized_user","client_id":"cid","client_secret":"csec","refresh_token":"rt","universe_domain":"example.com"}`)
+
+	tests := []struct {
+		name string
+		data []byte
+		ds   *DialSettings
+		want bool
+	}{
+		{
+			name: "TPC SA without token_uri on GDU client",
+			data: tpcSANoTokenURI,
+			ds: &DialSettings{
+				Scopes:             []string{"https://www.googleapis.com/auth/cloud-platform"},
+				EnableJwtWithScope: false,
+			},
+			want: true,
+		},
+		{
+			name: "TPC SA with GDU token_uri on GDU client",
+			data: tpcSAGDUTokenURI,
+			ds: &DialSettings{
+				Scopes:             []string{"https://www.googleapis.com/auth/cloud-platform"},
+				EnableJwtWithScope: false,
+			},
+			want: true,
+		},
+		{
+			name: "TPC SA on GDU client with impersonation config",
+			data: tpcSANoTokenURI,
+			ds: &DialSettings{
+				Scopes:              []string{"https://www.googleapis.com/auth/cloud-platform"},
+				ImpersonationConfig: &impersonate.Config{Target: "target@proj.iam.gserviceaccount.com"},
+			},
+			want: true,
+		},
+		{
+			name: "TPC SA on TPC client",
+			data: tpcSANoTokenURI,
+			ds: &DialSettings{
+				Scopes:         []string{"https://www.googleapis.com/auth/cloud-platform"},
+				UniverseDomain: "example.com",
+			},
+			want: true,
+		},
+		{
+			name: "GDU explicit SA on GDU client",
+			data: gduSAExplicit,
+			ds: &DialSettings{
+				Scopes:             []string{"https://www.googleapis.com/auth/cloud-platform"},
+				EnableJwtWithScope: false,
+			},
+			want: false,
+		},
+		{
+			name: "GDU implicit SA on TPC client stays fail-closed",
+			data: gduSAImplicit,
+			ds: &DialSettings{
+				Scopes:             []string{"https://www.googleapis.com/auth/cloud-platform"},
+				EnableJwtWithScope: false,
+				UniverseDomain:     "example.com",
+			},
+			want: true,
+		},
+		{
+			name: "TPC authorized_user is not self-signed JWT",
+			data: tpcAuthUser,
+			ds: &DialSettings{
+				Scopes:         []string{"https://www.googleapis.com/auth/cloud-platform"},
+				UniverseDomain: "example.com",
+			},
+			want: false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := isSelfSignedJWTFlow(tc.data, tc.ds)
+			if err != nil {
+				t.Fatalf("isSelfSignedJWTFlow() error = %v", err)
+			}
+			if got != tc.want {
+				t.Errorf("isSelfSignedJWTFlow() = %t, want %t", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestCreds_LegacyNonGDUServiceAccount_NoTokenExchange(t *testing.T) {
+	t.Setenv("GOOGLE_API_GO_EXPERIMENTAL_DISABLE_NEW_AUTH_LIB", "true")
+	gduTokenURI := "https://oauth2.googleapis.com/token"
+
+	cases := []struct {
+		name string
+		json []byte
+	}{
+		{name: "empty token_uri", json: makeServiceAccountJSON(t, "example.com", nil)},
+		{name: "GDU token_uri", json: makeServiceAccountJSON(t, "example.com", &gduTokenURI)},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := context.WithValue(context.Background(), oauth2.HTTPClient, failOnRequestClient(t))
+			ds := &DialSettings{
+				CredentialsJSON:    tc.json,
+				Scopes:             []string{"https://www.googleapis.com/auth/cloud-platform"},
+				EnableJwtWithScope: false,
+			}
+			creds, err := Creds(ctx, ds)
+			if err != nil {
+				t.Fatalf("Creds() error = %v", err)
+			}
+			ud, err := creds.GetUniverseDomain()
+			if err != nil {
+				t.Fatalf("GetUniverseDomain() error = %v", err)
+			}
+			if ud != "example.com" {
+				t.Errorf("GetUniverseDomain() = %q, want %q", ud, "example.com")
+			}
+			if got := creds.UniverseDomain(); got != "example.com" {
+				t.Errorf("UniverseDomain() = %q, want %q", got, "example.com")
+			}
+			tok, err := creds.TokenSource.Token()
+			if err != nil {
+				t.Fatalf("Token() error = %v", err)
+			}
+			if strings.Count(tok.AccessToken, ".") != 2 {
+				t.Errorf("Token().AccessToken = %q, want 3-part self-signed JWT", tok.AccessToken)
+			}
+		})
+	}
+	t
+}
+
+func TestDetectDefaultFromDialSettings_NonGDUAndContextClient(t *testing.T) {
+	t.Run("contextHTTPClient returns nil unless explicitly provided", func(t *testing.T) {
+		if got := contextHTTPClient(nil); got != nil {
+			t.Errorf("contextHTTPClient(nil) = %p, want nil", got)
+		}
+		if got := contextHTTPClient(context.Background()); got != nil {
+			t.Errorf("contextHTTPClient(Background) = %p, want nil", got)
+		}
+		custom := &http.Client{}
+		ctx := context.WithValue(context.Background(), oauth2.HTTPClient, custom)
+		if got := contextHTTPClient(ctx); got != custom {
+			t.Errorf("contextHTTPClient(ctx) = %p, want %p", got, custom)
+		}
+	})
+
+	t.Run("non-GDU client uses self-signed JWT without overwriting key universe_domain", func(t *testing.T) {
+		ctx := context.WithValue(context.Background(), oauth2.HTTPClient, failOnRequestClient(t))
+		gduSA := makeServiceAccountJSON(t, "", nil)
+		creds, err := detectDefaultFromDialSettings(ctx, &DialSettings{
+			CredentialsJSON:    gduSA,
+			Scopes:             []string{"https://www.googleapis.com/auth/cloud-platform"},
+			EnableJwtWithScope: false,
+			UniverseDomain:     "example.com",
+		})
+		if err != nil {
+			t.Fatalf("detectDefaultFromDialSettings() error = %v", err)
+		}
+		if ud, err := creds.UniverseDomain(ctx); err != nil || ud != "googleapis.com" {
+			t.Fatalf("UniverseDomain() = (%q, %v), want (%q, nil)", ud, err, "googleapis.com")
+		}
+		tok, err := creds.Token(ctx)
+		if err != nil {
+			t.Fatalf("Token() error = %v", err)
+		}
+		if strings.Count(tok.Value, ".") != 2 {
+			t.Errorf("tok.Value = %q, want 3-part self-signed JWT", tok.Value)
+		}
+	})
+
+	t.Run("honors explicit oauth2.HTTPClient from context", func(t *testing.T) {
+		var called atomic.Int32
+		custom := &http.Client{
+			Transport: roundTripFn(func(req *http.Request) (*http.Response, error) {
+				called.Add(1)
+				body, _ := json.Marshal(map[string]any{
+					"access_token": "custom-client-token",
+					"token_type":   "Bearer",
+					"expires_in":   3600,
+				})
+				return &http.Response{
+					StatusCode: http.StatusOK,
+					Body:       io.NopCloser(bytes.NewReader(body)),
+					Header:     http.Header{"Content-Type": []string{"application/json"}},
+				}, nil
+			}),
+		}
+		ctx := context.WithValue(context.Background(), oauth2.HTTPClient, custom)
+		gduSA := makeServiceAccountJSON(t, "", nil)
+		creds, err := detectDefaultFromDialSettings(ctx, &DialSettings{
+			CredentialsJSON:    gduSA,
+			Scopes:             []string{"https://www.googleapis.com/auth/cloud-platform"},
+			EnableJwtWithScope: false,
+		})
+		if err != nil {
+			t.Fatalf("detectDefaultFromDialSettings() error = %v", err)
+		}
+		tok, err := creds.Token(ctx)
+		if err != nil {
+			t.Fatalf("Token() error = %v", err)
+		}
+		if tok.Value != "custom-client-token" {
+			t.Errorf("tok.Value = %q, want %q", tok.Value, "custom-client-token")
+		}
+		if got := called.Load(); got != 1 {
+			t.Errorf("custom client called %d times, want 1", got)
 		}
 	})
 }

@@ -5,6 +5,7 @@
 package http
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -261,5 +262,81 @@ func TestNewClient_PreservesCustomHTTPClient(t *testing.T) {
 	}
 	if got := targetHits.Load(); got != 1 {
 		t.Errorf("target received %d requests, want 1", got)
+	}
+}
+
+func makeTransportTestSAJSON(t *testing.T, universeDomain string, includeTokenURI bool) []byte {
+	t.Helper()
+	b, err := os.ReadFile("../../internal/testdata/service-account.json")
+	if err != nil {
+		t.Fatalf("os.ReadFile: %v", err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(b, &m); err != nil {
+		t.Fatalf("json.Unmarshal: %v", err)
+	}
+	if universeDomain != "" {
+		m["universe_domain"] = universeDomain
+	} else {
+		delete(m, "universe_domain")
+	}
+	if !includeTokenURI {
+		delete(m, "token_uri")
+	}
+	out, err := json.Marshal(m)
+	if err != nil {
+		t.Fatalf("json.Marshal: %v", err)
+	}
+	return out
+}
+
+func TestNewClient_NonGDUSelfSignedJWT(t *testing.T) {
+	tpcSA := makeTransportTestSAJSON(t, "example.com", false)
+	gduSA := makeTransportTestSAJSON(t, "", false)
+
+	cases := []struct {
+		name string
+		opts []option.ClientOption
+	}{
+		{
+			name: "TPC client with GDU SA JSON rejects without token exchange",
+			opts: []option.ClientOption{
+				option.WithCredentialsJSON(gduSA),
+				option.WithScopes("https://www.googleapis.com/auth/cloud-platform"),
+				option.WithUniverseDomain("example.com"),
+				internaloption.EnableNewAuthLibrary(),
+			},
+		},
+		{
+			name: "GDU client with TPC SA JSON rejects without token exchange",
+			opts: []option.ClientOption{
+				option.WithCredentialsJSON(tpcSA),
+				option.WithScopes("https://www.googleapis.com/auth/cloud-platform"),
+				internaloption.EnableNewAuthLibrary(),
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var apiHits atomic.Int32
+			apiSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				apiHits.Add(1)
+				w.WriteHeader(http.StatusOK)
+			}))
+			defer apiSrv.Close()
+
+			client, _, err := NewClient(t.Context(), tc.opts...)
+			if err != nil {
+				t.Fatalf("NewClient() error = %v", err)
+			}
+			_, err = client.Get(apiSrv.URL)
+			if err == nil || !strings.Contains(err.Error(), "universe domain") {
+				t.Fatalf("client.Get() err = %v, want universe domain mismatch error", err)
+			}
+			if got := apiHits.Load(); got != 0 {
+				t.Errorf("API server received %d requests, want 0", got)
+			}
+		})
 	}
 }

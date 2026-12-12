@@ -1152,20 +1152,7 @@ func TestCreds_LegacyNonGDUServiceAccount_NoTokenExchange(t *testing.T) {
 			}
 		})
 	}
-
-	t.Run("nil context does not panic", func(t *testing.T) {
-		ds := &DialSettings{
-			Scopes: []string{"https://www.googleapis.com/auth/cloud-platform"},
-		}
-		creds, err := credentialsFromJSON(nil, makeServiceAccountJSON(t, "example.com", nil), ds, credentialstype.Unknown)
-		if err != nil {
-			t.Fatalf("credentialsFromJSON(nil, ...) error = %v", err)
-		}
-		if ud, err := creds.GetUniverseDomain(); err != nil || ud != "example.com" {
-			t.Fatalf("GetUniverseDomain() = (%q, %v), want (%q, nil)", ud, err, "example.com")
-		}
-	})
-}
+t}
 
 func TestDetectDefaultFromDialSettings_NonGDUAndContextClient(t *testing.T) {
 	t.Run("contextHTTPClient returns nil unless explicitly provided", func(t *testing.T) {

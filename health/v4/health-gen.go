@@ -6601,6 +6601,7 @@ type Symptoms struct {
 	//   "LIMBS_SWELLING" - Swelling of the arms or legs.
 	//   "FACE_SWELLING" - Swelling of the face.
 	//   "NASAL_CONGESTION" - Nasal congestion.
+	//   "PAINFUL_SEX" - Pain during sex.
 	Symptoms []string `json:"symptoms,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "SampleTime") to
 	// unconditionally include in API requests. By default, fields with empty or

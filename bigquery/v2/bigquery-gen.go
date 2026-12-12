@@ -1115,6 +1115,9 @@ type BigLakeConfiguration struct {
 	//   "TABLE_FORMAT_UNSPECIFIED" - Default Value.
 	//   "ICEBERG" - Apache Iceberg format.
 	TableFormat string `json:"tableFormat,omitempty"`
+	// TableFormatVersion: Optional. The format version of the table. ICEBERG
+	// supported format versions: "2" (Default), "3".
+	TableFormatVersion string `json:"tableFormatVersion,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ConnectionId") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -2282,9 +2285,10 @@ type Dataset struct {
 	// dataset type is EXTERNAL.
 	ExternalDatasetReference *ExternalDatasetReference `json:"externalDatasetReference,omitempty"`
 	// FailoverReservationId: Optional. The failover reservation associated with
-	// the dataset in the regionless format. Example: .. To learn about about
-	// failover reservations see:
-	// https://docs.cloud.google.com/bigquery/docs/managed-disaster-recovery#overview
+	// the dataset, in regionless format. For example,
+	// `{admin_project}.{failover_reservation}`. To learn about failover
+	// reservations, see Managed disaster recovery overview
+	// (https://cloud.google.com/bigquery/docs/managed-disaster-recovery#overview).
 	FailoverReservationId string `json:"failoverReservationId,omitempty"`
 	// FriendlyName: Optional. A descriptive name for the dataset.
 	FriendlyName string `json:"friendlyName,omitempty"`
@@ -2990,6 +2994,55 @@ type EncryptionConfiguration struct {
 
 func (s EncryptionConfiguration) MarshalJSON() ([]byte, error) {
 	type NoMethod EncryptionConfiguration
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// EndpointGenAiStats: GenAi stats for a single model endpoint and traffic
+// type.
+type EndpointGenAiStats struct {
+	// CacheTokensDetails: List of modalities that were cached in the request
+	// input. There will be one ModalityTokenCount per modality and hence
+	// cache_tokens_details will be at most size N where N is the number of
+	// supported modalities.
+	CacheTokensDetails []*ModalityTokenCount `json:"cacheTokensDetails,omitempty"`
+	// CandidatesTokensDetails: List of modalities that were returned in the
+	// response. There will be one ModalityTokenCount per modality and hence
+	// candidates_tokens_details will be at most size N where N is the number of
+	// supported modalities.
+	CandidatesTokensDetails []*ModalityTokenCount `json:"candidatesTokensDetails,omitempty"`
+	// Endpoint: Name of model endpoint that returns token information. e.g.
+	// gemini-2.0-flash, text-embedding-004, etc
+	Endpoint string `json:"endpoint,omitempty"`
+	// PromptTokensDetails: List of modalities that were processed in the request
+	// input. There will be one ModalityTokenCount per modality and hence
+	// prompt_tokens_details will be at most size N where N is the number of
+	// supported modalities.
+	PromptTokensDetails []*ModalityTokenCount `json:"promptTokensDetails,omitempty"`
+	// ThoughtsTokenCount: Total number of tokens present in thoughts output.
+	ThoughtsTokenCount int64 `json:"thoughtsTokenCount,omitempty,string"`
+	// TrafficType: Traffic type. This shows whether a request consumes
+	// Pay-As-You-Go or Provisioned Throughput quota.
+	//
+	// Possible values:
+	//   "TRAFFIC_TYPE_UNSPECIFIED" - Unspecified request traffic type.
+	//   "ON_DEMAND" - Type for Pay-As-You-Go traffic.
+	//   "PROVISIONED_THROUGHPUT" - Type for Provisioned Throughput traffic.
+	TrafficType string `json:"trafficType,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CacheTokensDetails") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CacheTokensDetails") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EndpointGenAiStats) MarshalJSON() ([]byte, error) {
+	type NoMethod EndpointGenAiStats
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -4010,19 +4063,23 @@ func (s GenAiFunctionStats) MarshalJSON() ([]byte, error) {
 
 // GenAiStats: GenAi stats for the query job.
 type GenAiStats struct {
+	// EndpointStats: List of GenAiStats for the query job. Each item in the list
+	// represents the token consumption for each model endpoint and traffic type
+	// that the query was inferencing against. We only reports up to 50 items.
+	EndpointStats []*EndpointGenAiStats `json:"endpointStats,omitempty"`
 	// ErrorStats: Job level error stats across all GenAi functions
 	ErrorStats *GenAiErrorStats `json:"errorStats,omitempty"`
 	// FunctionStats: Function level stats for GenAI Functions. For more
 	// information, see Generative AI overview
 	// (https://docs.cloud.google.com/bigquery/docs/generative-ai-overview).
 	FunctionStats []*GenAiFunctionStats `json:"functionStats,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "ErrorStats") to
+	// ForceSendFields is a list of field names (e.g. "EndpointStats") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "ErrorStats") to include in API
+	// NullFields is a list of field names (e.g. "EndpointStats") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -5707,6 +5764,11 @@ type JobConfigurationTableCopy struct {
 	//   "CLONE" - The source and destination table have the same table type, but
 	// only bill for unique data.
 	OperationType string `json:"operationType,omitempty"`
+	// RecoverFromFailsafeStorage: Optional. Optional. Indicates whether to recover
+	// a table from fail-safe storage when copying from a source table with a
+	// time-travel decorator (`table@`). Only supported for single-region `COPY`
+	// operations (`operation_type` is `COPY` or `OPERATION_TYPE_UNSPECIFIED`).
+	RecoverFromFailsafeStorage bool `json:"recoverFromFailsafeStorage,omitempty"`
 	// SourceTable: [Pick one] Source table to copy.
 	SourceTable *TableReference `json:"sourceTable,omitempty"`
 	// SourceTables: [Pick one] Source tables to copy.
@@ -7096,6 +7158,38 @@ type MlStatistics struct {
 
 func (s MlStatistics) MarshalJSON() ([]byte, error) {
 	type NoMethod MlStatistics
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ModalityTokenCount: Modality token count for a single modality.
+type ModalityTokenCount struct {
+	// Modality: The modality associated with this token count.
+	//
+	// Possible values:
+	//   "MODALITY_UNSPECIFIED" - Unspecified modality.
+	//   "TEXT" - Plain text.
+	//   "IMAGE" - Image.
+	//   "VIDEO" - Video.
+	//   "AUDIO" - Audio.
+	//   "DOCUMENT" - Document, e.g. PDF.
+	Modality string `json:"modality,omitempty"`
+	// TokenCount: Number of tokens.
+	TokenCount int64 `json:"tokenCount,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "Modality") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Modality") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ModalityTokenCount) MarshalJSON() ([]byte, error) {
+	type NoMethod ModalityTokenCount
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -8843,58 +8937,56 @@ func (s RemoteModelInfo) MarshalJSON() ([]byte, error) {
 }
 
 // Replica: The replica metadata of the dataset. If the dataset has two or more
-// replicas, it's considered a cross region replicated (CRR) dataset.
+// replicas, it's considered a cross-region replicated (CRR) dataset.
 type Replica struct {
 	// BackfillCompletionTime: Output only. The time when the backfill was
-	// completed and replica is ready to use.
+	// completed and the replica is ready to use.
 	BackfillCompletionTime string `json:"backfillCompletionTime,omitempty"`
 	// CreationTime: Output only. The timestamp when the replica was created. For
-	// any dataset's first replica, this should be set to the dataset's
-	// creation_time.
+	// any dataset's first replica, this matches the dataset's `creation_time`.
 	CreationTime string `json:"creationTime,omitempty"`
-	// FailoverReservationUri: Output only. Failover reservation ID for the
-	// replica's region if this replica is used for DR. Fully-qualified format,
-	// e.g. "projects/some-project/locations/US/reservations/some-reservation" The
-	// location portion of the format is upper case if "US" or "EU", otherwise a
-	// lower case cloud region like "asia-northeast1".
+	// FailoverReservationUri: Output only. The failover reservation resource name
+	// for the replica's region if this replica is used for disaster recovery (DR).
+	// Fully-qualified format, for example:
+	// "projects/{project}/locations/{location}/reservations/{reservation}". The
+	// location portion of the format is uppercase if "US" or "EU", otherwise a
+	// lowercase cloud region like "asia-northeast1".
 	FailoverReservationUri string `json:"failoverReservationUri,omitempty"`
 	// Id: Required. The user-visible string identifier for this dataset replica.
-	// This is generally named after the region.
+	// For example, `us-east4-replica`.
 	Id string `json:"id,omitempty"`
-	// Location: Required. The logical bigquery region where this replica is
-	// located. This is upper case if "US" or "EU", otherwise a lower case cloud
-	// region like "asia-northeast1".
+	// Location: Required. The logical BigQuery region where this replica is
+	// located. This is uppercase if "US" or "EU", otherwise a lowercase cloud
+	// region like "asia-northeast1". For more information, see Dataset locations
+	// (https://cloud.google.com/bigquery/docs/locations).
 	Location string `json:"location,omitempty"`
 	// PrimaryAssignmentCompletionTime: Output only. After a new primary assignment
 	// is made, this is the time that the dataset's data has been fully replicated
-	// to the replica, and after which the system will use current reads in the new
+	// to the replica, and after which the system uses current reads in the new
 	// primary replica.
 	PrimaryAssignmentCompletionTime string `json:"primaryAssignmentCompletionTime,omitempty"`
 	// PrimaryAssignmentTime: Output only. The time at which the replica was
-	// assigned primary. Only one replica will have this field populated at any
-	// point.
+	// assigned primary. Only one replica has this field populated at any point.
 	PrimaryAssignmentTime string `json:"primaryAssignmentTime,omitempty"`
-	// ReplicaOptions: Optional. Contains modify options on the replica such as set
-	// a kms key on the replica.
+	// ReplicaOptions: Optional. Contains modification options for the replica,
+	// such as setting a Cloud KMS key.
 	ReplicaOptions *ReplicaOptions `json:"replicaOptions,omitempty"`
-	// ReplicaState: Output only. Gives an explicit indicator of the replica
-	// primary state.
+	// ReplicaState: Output only. The current replication state of the replica.
 	//
 	// Possible values:
 	//   "REPLICA_STATE_UNSPECIFIED" - Should never be set.
-	//   "PRIMARY" - Denotes that the replica is the primary. All routing by
-	// default goes to the primary and only the primary is writable.
-	//   "SECONDARY" - Denotes that the replica is the secondary and is only
-	// readable.
-	//   "ASSIGNED_PRIMARY" - This value for the replica where the new primary is
-	// going to be. At most one replica can have this value, and its only present
-	// when the dataset has a primary switch in progress.
-	//   "PREVIOUSLY_ASSIGNED_PRIMARY" - This value for the replica where the last
-	// primary was, but is no longer assigned the primary. All routing still goes
-	// to this replica, but it is no longer writable. Only set on the old primary
+	//   "PRIMARY" - The replica is the primary. All routing by default goes to the
+	// primary, and only the primary is writable.
+	//   "SECONDARY" - The replica is the secondary and is read-only.
+	//   "ASSIGNED_PRIMARY" - The replica where the new primary is going to be. At
+	// most one replica can have this value, and it's only present when the dataset
+	// has a primary switch in progress.
+	//   "PREVIOUSLY_ASSIGNED_PRIMARY" - The replica that was previously the
+	// primary, but is no longer assigned as the primary. All routing still goes to
+	// this replica, but it is no longer writable. Only set on the old primary
 	// during a primary switch. At most one replica at any moment can have this
 	// value.
-	//   "BACKFILLING" - The replica is not queriable yet since it's still
+	//   "BACKFILLING" - The replica is not queryable yet since it's still
 	// backfilling.
 	ReplicaState string `json:"replicaState,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "BackfillCompletionTime") to
@@ -8920,7 +9012,8 @@ func (s Replica) MarshalJSON() ([]byte, error) {
 // When a resource is replicated, the destination region's replica contains
 // values that should be overwritten in the destination region.
 type ReplicaOptions struct {
-	// DefaultKmsKeyName: Optional. Default KMS encryption key name.
+	// DefaultKmsKeyName: Optional. The default Cloud KMS encryption key resource
+	// name for the replica.
 	DefaultKmsKeyName string `json:"defaultKmsKeyName,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "DefaultKmsKeyName") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -12463,7 +12556,10 @@ func (c *DatasetsGetCall) AccessPolicyVersion(accessPolicyVersion int64) *Datase
 //
 // Possible values:
 //
-//	"DATASET_VIEW_UNSPECIFIED" - The default value. Default to the FULL view.
+//	"DATASET_VIEW_UNSPECIFIED" - The default value. Defaults to the BASIC
+//
+// view.
+//
 //	"METADATA" - View metadata information for the dataset, such as
 //
 // friendlyName, description, labels, etc.
@@ -12472,12 +12568,15 @@ func (c *DatasetsGetCall) AccessPolicyVersion(accessPolicyVersion int64) *Datase
 //
 // for one or more entities.
 //
-//	"FULL" - View both dataset metadata and ACL information.
+//	"FULL" - Includes everything from BASIC_REPLICA_METADATA_VIEW plus full
+//
+// replica information.
+//
 //	"BASIC" - View both dataset metadata and ACL information.
 //	"BASIC_REPLICA_METADATA_VIEW" - Includes everything from the BASIC view
 //
-// plus replication information. However, it will not include sync_status or
-// other fields requiring cross-region requests.
+// plus basic replication metadata, excluding fields that require cross-region
+// requests.
 func (c *DatasetsGetCall) DatasetView(datasetView string) *DatasetsGetCall {
 	c.urlParams_.Set("datasetView", datasetView)
 	return c

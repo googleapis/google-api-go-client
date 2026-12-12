@@ -5092,19 +5092,21 @@ type GoogleCloudDiscoveryengineV1Engine struct {
 	// `no-code-agent-builder` * `prompt-gallery` * `model-selector` *
 	// `notebook-lm` * `people-search` * `people-search-org-chart` *
 	// `bi-directional-audio` * `speech-to-text` * `feedback` * `session-sharing` *
-	// `personalization-memory` * `personalization-suggested-highlights` *
-	// `mobile-app-access` * `disable-agent-sharing` * `disable-image-generation` *
+	// `personalization-memory` * `personalization-memory-inferred` *
+	// `personalization-memory-user-defined` *
+	// `personalization-suggested-highlights` * `mobile-app-access` *
+	// `disable-agent-sharing` * `disable-image-generation` *
 	// `disable-video-generation` * `music-generation` * `speech-generation` *
 	// `disable-onedrive-upload` * `disable-talk-to-content` *
 	// `disable-google-drive-upload` * `disable-welcome-emails` * `disable-canvas`
 	// * `canvas-workspace` * `canvas-app-builder` * `skills` * `skill-sharing` *
 	// `skill-sharing-without-admin-approval` * `skill-security-scan` *
-	// `disable-projects` * `sobi` * `enable-end-user-sharing-with-groups` *
-	// `single-agent-orchestration` * `multi-agent-orchestration` *
-	// `cross-product-intelligence` * `workflow-agents` * `in-app-notifications` *
-	// `code-extraction` * `remote-vm` * `license-tier-badge` *
-	// `canvas-app-sharing` * `agent-marketplace` * `agent-scheduling` *
-	// `preview-agents` * `plugins`
+	// `skill-upload` * `disable-projects` * `sobi` *
+	// `enable-end-user-sharing-with-groups` * `single-agent-orchestration` *
+	// `multi-agent-orchestration` * `cross-product-intelligence` *
+	// `workflow-agents` * `in-app-notifications` * `code-extraction` * `remote-vm`
+	// * `license-tier-badge` * `canvas-app-sharing` * `agent-marketplace` *
+	// `agent-scheduling` * `preview-agents` * `plugins` * `mcp-apps`
 	Features map[string]string `json:"features,omitempty"`
 	// GlobalFeatureToggleState: Optional. Controls the global feature toggle state
 	// for the engine.
@@ -8923,6 +8925,11 @@ type GoogleCloudDiscoveryengineV1alphaAlphaEvolveProgram struct {
 	// gine}/sessions/{session}/alphaEvolveExperiments/{alpha_evolve_experiment}/alp
 	// haEvolvePrograms/{alpha_evolve_program}`
 	ParentPrograms []string `json:"parentPrograms,omitempty"`
+	// SequenceNumber: Output only. Position of the program in its experiment's
+	// creation order, starting at 1 and unique within the experiment. Zero for
+	// programs created before the service assigned sequence numbers, and unset on
+	// `AcquirePrograms` responses.
+	SequenceNumber int64 `json:"sequenceNumber,omitempty,string"`
 	// State: Output only. State of the program.
 	//
 	// Possible values:
@@ -13391,19 +13398,21 @@ type GoogleCloudDiscoveryengineV1alphaEngine struct {
 	// `no-code-agent-builder` * `prompt-gallery` * `model-selector` *
 	// `notebook-lm` * `people-search` * `people-search-org-chart` *
 	// `bi-directional-audio` * `speech-to-text` * `feedback` * `session-sharing` *
-	// `personalization-memory` * `personalization-suggested-highlights` *
-	// `mobile-app-access` * `disable-agent-sharing` * `disable-image-generation` *
+	// `personalization-memory` * `personalization-memory-inferred` *
+	// `personalization-memory-user-defined` *
+	// `personalization-suggested-highlights` * `mobile-app-access` *
+	// `disable-agent-sharing` * `disable-image-generation` *
 	// `disable-video-generation` * `music-generation` * `speech-generation` *
 	// `disable-onedrive-upload` * `disable-talk-to-content` *
 	// `disable-google-drive-upload` * `disable-welcome-emails` * `disable-canvas`
 	// * `canvas-workspace` * `canvas-app-builder` * `skills` * `skill-sharing` *
 	// `skill-sharing-without-admin-approval` * `skill-security-scan` *
-	// `disable-projects` * `sobi` * `enable-end-user-sharing-with-groups` *
-	// `single-agent-orchestration` * `multi-agent-orchestration` *
-	// `cross-product-intelligence` * `workflow-agents` * `in-app-notifications` *
-	// `code-extraction` * `remote-vm` * `license-tier-badge` *
-	// `canvas-app-sharing` * `agent-marketplace` * `agent-scheduling` *
-	// `preview-agents` * `plugins`
+	// `skill-upload` * `disable-projects` * `sobi` *
+	// `enable-end-user-sharing-with-groups` * `single-agent-orchestration` *
+	// `multi-agent-orchestration` * `cross-product-intelligence` *
+	// `workflow-agents` * `in-app-notifications` * `code-extraction` * `remote-vm`
+	// * `license-tier-badge` * `canvas-app-sharing` * `agent-marketplace` *
+	// `agent-scheduling` * `preview-agents` * `plugins` * `mcp-apps`
 	Features map[string]string `json:"features,omitempty"`
 	// GlobalFeatureToggleState: Optional. Controls the global feature toggle state
 	// for the engine.
@@ -26385,19 +26394,21 @@ type GoogleCloudDiscoveryengineV1betaEngine struct {
 	// `no-code-agent-builder` * `prompt-gallery` * `model-selector` *
 	// `notebook-lm` * `people-search` * `people-search-org-chart` *
 	// `bi-directional-audio` * `speech-to-text` * `feedback` * `session-sharing` *
-	// `personalization-memory` * `personalization-suggested-highlights` *
-	// `mobile-app-access` * `disable-agent-sharing` * `disable-image-generation` *
+	// `personalization-memory` * `personalization-memory-inferred` *
+	// `personalization-memory-user-defined` *
+	// `personalization-suggested-highlights` * `mobile-app-access` *
+	// `disable-agent-sharing` * `disable-image-generation` *
 	// `disable-video-generation` * `music-generation` * `speech-generation` *
 	// `disable-onedrive-upload` * `disable-talk-to-content` *
 	// `disable-google-drive-upload` * `disable-welcome-emails` * `disable-canvas`
 	// * `canvas-workspace` * `canvas-app-builder` * `skills` * `skill-sharing` *
 	// `skill-sharing-without-admin-approval` * `skill-security-scan` *
-	// `disable-projects` * `sobi` * `enable-end-user-sharing-with-groups` *
-	// `single-agent-orchestration` * `multi-agent-orchestration` *
-	// `cross-product-intelligence` * `workflow-agents` * `in-app-notifications` *
-	// `code-extraction` * `remote-vm` * `license-tier-badge` *
-	// `canvas-app-sharing` * `agent-marketplace` * `agent-scheduling` *
-	// `preview-agents` * `plugins`
+	// `skill-upload` * `disable-projects` * `sobi` *
+	// `enable-end-user-sharing-with-groups` * `single-agent-orchestration` *
+	// `multi-agent-orchestration` * `cross-product-intelligence` *
+	// `workflow-agents` * `in-app-notifications` * `code-extraction` * `remote-vm`
+	// * `license-tier-badge` * `canvas-app-sharing` * `agent-marketplace` *
+	// `agent-scheduling` * `preview-agents` * `plugins` * `mcp-apps`
 	Features map[string]string `json:"features,omitempty"`
 	// GlobalFeatureToggleState: Optional. Controls the global feature toggle state
 	// for the engine.
@@ -69873,7 +69884,14 @@ func (r *ProjectsLocationsUserStoresUserLicensesService) List(parent string) *Pr
 // users who attempted login but no license assigned. *
 // `license_assignment_state != NO_LICENSE_ATTEMPTED_LOGIN` to filter out users
 // who attempted login but no license assigned. * `user_principal =
-// user1@example.com` to list user license for `user1@example.com`.
+// user1@example.com` to list user license for `user1@example.com`. *
+// `containsCaseInsensitive(user_principal, "ann")` to list user licenses whose
+// `user_principal` contains `ann`, ignoring case. The text must be a
+// double-quoted string of 1 to 256 bytes in UTF-8. In it, a backslash escapes
+// a double quote or a backslash, and no other character. The function is
+// supported only for `user_principal`. Combine terms with a comma; every term
+// must match. For example: `license_assignment_state = ASSIGNED,
+// containsCaseInsensitive(user_principal, "ann")`.
 func (c *ProjectsLocationsUserStoresUserLicensesListCall) Filter(filter string) *ProjectsLocationsUserStoresUserLicensesListCall {
 	c.urlParams_.Set("filter", filter)
 	return c

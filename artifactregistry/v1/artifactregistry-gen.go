@@ -3205,6 +3205,11 @@ type Repository struct {
 	// MavenConfig: Maven repository config contains repository level configuration
 	// for the repositories of maven type.
 	MavenConfig *MavenRepositoryConfig `json:"mavenConfig,omitempty"`
+	// MaxSizeBytes: Optional. The maximum allowed size of the repository in bytes.
+	// If set to a positive value, pushes and uploads to the repository will be
+	// rejected once the repository size reaches or exceeds this limit. If `0`, no
+	// size limit is enforced. Only supported for `STANDARD_REPOSITORY`.
+	MaxSizeBytes int64 `json:"maxSizeBytes,omitempty,string"`
 	// Mode: Optional. The mode of the repository.
 	//
 	// Possible values:

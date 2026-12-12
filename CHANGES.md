@@ -1,5 +1,18 @@
 # Changes
 
+## [0.319.0](https://github.com/googleapis/google-api-go-client/compare/v0.318.0...v0.319.0) (2026-12-12)
+
+
+### Features
+
+* **all:** Auto-regenerate discovery clients ([#3863](https://github.com/googleapis/google-api-go-client/issues/3863)) ([614715e](https://github.com/googleapis/google-api-go-client/commit/614715efb2a94d26f55c6ead9040e2d52bf79a2a))
+* **all:** Auto-regenerate discovery clients ([#3866](https://github.com/googleapis/google-api-go-client/issues/3866)) ([748cdd4](https://github.com/googleapis/google-api-go-client/commit/748cdd4b0169b95765c1ac410071c1434a9a2b26))
+
+
+### Bug Fixes
+
+* Disable HTTP redirects by default ([#3860](https://github.com/googleapis/google-api-go-client/issues/3860)) ([7ef679a](https://github.com/googleapis/google-api-go-client/commit/7ef679a5e54a8e73d853278f66a2ac92684b1a61))
+
 ## [0.318.0](https://github.com/googleapis/google-api-go-client/compare/v0.317.0...v0.318.0) (2026-12-10)
 
 

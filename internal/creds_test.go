@@ -1152,7 +1152,8 @@ func TestCreds_LegacyNonGDUServiceAccount_NoTokenExchange(t *testing.T) {
 			}
 		})
 	}
-t}
+	t
+}
 
 func TestDetectDefaultFromDialSettings_NonGDUAndContextClient(t *testing.T) {
 	t.Run("contextHTTPClient returns nil unless explicitly provided", func(t *testing.T) {

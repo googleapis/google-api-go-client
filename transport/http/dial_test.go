@@ -291,7 +291,6 @@ func makeTransportTestSAJSON(t *testing.T, universeDomain string, includeTokenUR
 }
 
 func TestNewClient_NonGDUSelfSignedJWT(t *testing.T) {
-
 	tpcSA := makeTransportTestSAJSON(t, "example.com", false)
 	gduSA := makeTransportTestSAJSON(t, "", false)
 

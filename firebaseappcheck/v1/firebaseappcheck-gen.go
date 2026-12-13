@@ -326,6 +326,9 @@ type GoogleFirebaseAppcheckV1AppAttestConfig struct {
 	// App Attest artifacts will be valid. If unset, a default value of 1 hour is
 	// assumed. Must be between 30 minutes and 7 days, inclusive.
 	TokenTtl string `json:"tokenTtl,omitempty"`
+	// UpdateTime: Output only. Timestamp when this App Attest configuration object
+	// was most recently updated.
+	UpdateTime string `json:"updateTime,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
 	googleapi.ServerResponse `json:"-"`

@@ -34,6 +34,11 @@
 //
 // # Other authentication options
 //
+// By default, all available scopes (see "Constants") are used to authenticate.
+// To restrict scopes, use [google.golang.org/api/option.WithScopes]:
+//
+//	devicerunService, err := devicerun.NewService(ctx, option.WithScopes(devicerun.DeveloperDevicePlatformReadonlyScope))
+//
 // To use an API key for authentication (note: some APIs do not support API
 // keys), use [google.golang.org/api/option.WithAPIKey]:
 //
@@ -101,12 +106,27 @@ const (
 	// See, edit, configure, and delete your Google Cloud data and see the email
 	// address for your Google Account.
 	CloudPlatformScope = "https://www.googleapis.com/auth/cloud-platform"
+
+	// View your data across Google Cloud services and see the email address of
+	// your Google Account
+	CloudPlatformReadOnlyScope = "https://www.googleapis.com/auth/cloud-platform.read-only"
+
+	// See, edit, configure, and delete your Google Cloud Developer Device Platform
+	// data and see the email address for your Google Account
+	DeveloperDevicePlatformScope = "https://www.googleapis.com/auth/developer-device-platform"
+
+	// See your Google Cloud Developer Device Platform data and the email address
+	// of your Google Account
+	DeveloperDevicePlatformReadonlyScope = "https://www.googleapis.com/auth/developer-device-platform.readonly"
 )
 
 // NewService creates a new Service.
 func NewService(ctx context.Context, opts ...option.ClientOption) (*Service, error) {
 	scopesOption := internaloption.WithDefaultScopes(
 		"https://www.googleapis.com/auth/cloud-platform",
+		"https://www.googleapis.com/auth/cloud-platform.read-only",
+		"https://www.googleapis.com/auth/developer-device-platform",
+		"https://www.googleapis.com/auth/developer-device-platform.readonly",
 	)
 	// NOTE: prepend, so we don't override user-specified scopes.
 	opts = append([]option.ClientOption{scopesOption}, opts...)
@@ -528,6 +548,55 @@ func (s AndroidOrientationDeviceAction) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// AndroidPerformanceMonitorDeviceAction: Collects performance metrics of an
+// Android application from the device. Collected on physical Android devices
+// only. While the run is in progress, the CPU usage and total memory usage of
+// the monitored application are sampled at a regular interval of a few
+// seconds. The samples are written to the `perfmonitor` directory of the
+// execution output directory, as one gzipped JSON Lines file per series:
+// /perfmonitor/cpu_total.jsonl.gz /perfmonitor/memory_total.jsonl.gz Both
+// files are written by default. More series may be added in the future, so
+// consumers must ignore files they do not know. Each file is newline-delimited
+// JSON: every line is one independent, self-describing sample, which loads as
+// is into tools such as BigQuery or pandas. A line looks like:
+// {"type":"MEMORY","subType":"MEMORY_TOTAL","unit":"KIBIBYTE",
+// "sampleTime":"2026-09-10T10:00:01.250Z","value":45210.0} - `type`: the
+// supertype of the metric, one of `CPU`, `MEMORY`. - `subType`: the series,
+// one of `CPU_TOTAL`, `MEMORY_TOTAL`. - `unit`: the unit of `value`, `PERCENT`
+// for CPU and `KIBIBYTE` for memory. - `sampleTime`: the time of the
+// observation, an RFC 3339 UTC timestamp. - `value`: the observed value, a
+// number. Fields may be added to a record in the future, so consumers must
+// ignore fields they do not know. A file may contain no lines at all, for
+// example when the application exited before the first sample was taken. An
+// empty file means that no sample was collected, not that the run failed. Each
+// record conforms to the JSON Schema at
+// https://www.gstatic.com/devicerun/schemas/perf_metric_sample_v1.json.
+type AndroidPerformanceMonitorDeviceAction struct {
+	// TargetPackage: Optional. The name of the Android package to monitor, for
+	// example "com.example.app". Optional. If it is not specified, the package of
+	// the application installed as the `target_app` of the
+	// `android_install_packages` device action of the same device is monitored.
+	// The request is rejected if neither this field nor that `target_app` is
+	// specified.
+	TargetPackage string `json:"targetPackage,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "TargetPackage") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "TargetPackage") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AndroidPerformanceMonitorDeviceAction) MarshalJSON() ([]byte, error) {
+	type NoMethod AndroidPerformanceMonitorDeviceAction
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // AndroidPullFilesDeviceAction: Pulls directories and files from the device at
 // the end of the run. Files will be copied to the '/artifacts' directory, with
 // the absolute path structure preserved. Note that: 1. A clean device is
@@ -681,6 +750,35 @@ type BatchGetSessionsResponse struct {
 
 func (s BatchGetSessionsResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod BatchGetSessionsResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// BillingReport: The billing information of a session/job/execution,
+// calculated in the same way as the device time reported to Cloud Billing.
+type BillingReport struct {
+	// PhysicalDeviceDuration: Output only. The billable physical device time,
+	// accumulated across all physical devices. Each device is billed for at least
+	// the minimum billable time per execution.
+	PhysicalDeviceDuration string `json:"physicalDeviceDuration,omitempty"`
+	// VirtualDeviceDuration: Output only. The billable virtual device time,
+	// accumulated across all virtual devices. Each device is billed for at least
+	// the minimum billable time per execution.
+	VirtualDeviceDuration string `json:"virtualDeviceDuration,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "PhysicalDeviceDuration") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "PhysicalDeviceDuration") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s BillingReport) MarshalJSON() ([]byte, error) {
+	type NoMethod BillingReport
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -1291,6 +1389,9 @@ type DeviceAction struct {
 	AndroidMockLocation *AndroidMockLocationDeviceAction `json:"androidMockLocation,omitempty"`
 	// AndroidOrientation: Sets the orientation of the device.
 	AndroidOrientation *AndroidOrientationDeviceAction `json:"androidOrientation,omitempty"`
+	// AndroidPerformanceMonitor: Collects performance metrics of an Android
+	// application from the device.
+	AndroidPerformanceMonitor *AndroidPerformanceMonitorDeviceAction `json:"androidPerformanceMonitor,omitempty"`
 	// AndroidPullFiles: Pulls directories and files from the device at the end of
 	// the run.
 	AndroidPullFiles *AndroidPullFilesDeviceAction `json:"androidPullFiles,omitempty"`
@@ -1397,6 +1498,11 @@ type Empty struct {
 // ExecutionReport: The runtime information and result report of a single
 // on-device execution attempt.
 type ExecutionReport struct {
+	// BillingReport: Output only. The billing report of the execution. Set once
+	// the session is done, unless the billing information is unavailable. The
+	// billable device time is zero if the execution failed due to an
+	// infrastructure error.
+	BillingReport *BillingReport `json:"billingReport,omitempty"`
 	// DisplayName: Output only. The display name of the execution, e.g.
 	// `execution-000` or `execution-001-rerun-000`, which is unique within the
 	// job. It is based on the shard index and the retry attempt of the execution,
@@ -1417,13 +1523,13 @@ type ExecutionReport struct {
 	Status *Status `json:"status,omitempty"`
 	// Warnings: Output only. Non-fatal warnings collected during the execution.
 	Warnings []*Warning `json:"warnings,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "DisplayName") to
+	// ForceSendFields is a list of field names (e.g. "BillingReport") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "DisplayName") to include in API
+	// NullFields is a list of field names (e.g. "BillingReport") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -1438,7 +1544,8 @@ func (s ExecutionReport) MarshalJSON() ([]byte, error) {
 // GcsPath: A path to a file or directory in Google Cloud Storage.
 type GcsPath struct {
 	// Path: Required. The Google Cloud Storage path of the file or directory.
-	// Format: `gs:///`.
+	// Format: `gs:///`. The path must not contain `.` or `..` segments, e.g.
+	// `gs://my-bucket/a/../b.apk` is rejected.
 	Path string `json:"path,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Path") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -1936,6 +2043,10 @@ func (s JobConfig) MarshalJSON() ([]byte, error) {
 
 // JobReport: The runtime information and result report of a job.
 type JobReport struct {
+	// BillingReport: Output only. The billing report of the job, which aggregates
+	// the billing reports of all executions of the job. Set once the session is
+	// done, unless the billing information is unavailable.
+	BillingReport *BillingReport `json:"billingReport,omitempty"`
 	// DisplayName: Output only. The display name of the job, which is unique
 	// within the session. It is the display_name set by users in the JobConfig, or
 	// `job-{index}` (e.g. `job-000`) based on the position of the job in the
@@ -1960,13 +2071,13 @@ type JobReport struct {
 	Status *Status `json:"status,omitempty"`
 	// Warnings: Output only. Non-fatal warnings collected during the job.
 	Warnings []*Warning `json:"warnings,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "DisplayName") to
+	// ForceSendFields is a list of field names (e.g. "BillingReport") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "DisplayName") to include in API
+	// NullFields is a list of field names (e.g. "BillingReport") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -2478,6 +2589,10 @@ func (s SessionConfigSessionOutputFileDirectoryConfig) MarshalJSON() ([]byte, er
 
 // SessionReport: The runtime information and result report of a session.
 type SessionReport struct {
+	// BillingReport: Output only. The billing report of the session, which
+	// aggregates the billing reports of all jobs in the session. Set once the
+	// session is done, unless the billing information is unavailable.
+	BillingReport *BillingReport `json:"billingReport,omitempty"`
 	// EndTime: Output only. The end time of the session.
 	EndTime string `json:"endTime,omitempty"`
 	// Id: Output only. The unique identifier of the session.
@@ -2490,13 +2605,13 @@ type SessionReport struct {
 	StartTime string `json:"startTime,omitempty"`
 	// Status: Output only. The status of the session.
 	Status *Status `json:"status,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "EndTime") to unconditionally
-	// include in API requests. By default, fields with empty or default values are
-	// omitted from API requests. See
+	// ForceSendFields is a list of field names (e.g. "BillingReport") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "EndTime") to include in API
+	// NullFields is a list of field names (e.g. "BillingReport") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.

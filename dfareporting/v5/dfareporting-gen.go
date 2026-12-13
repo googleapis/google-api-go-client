@@ -1221,7 +1221,7 @@ type AccountPermissionGroupsListResponse struct {
 	// AccountPermissionGroups: Account permission group collection.
 	AccountPermissionGroups []*AccountPermissionGroup `json:"accountPermissionGroups,omitempty"`
 	// Kind: Identifies what kind of resource this is. Value: the fixed string
-	// "dfareporting#accountPermissionGroupGroupsListResponse".
+	// "dfareporting#accountPermissionGroupsListResponse".
 	Kind string `json:"kind,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -9379,7 +9379,8 @@ type Placement struct {
 	// `11`, Roku OneView DSP * `12`, TabMo Hawk * `13`, The Trade Desk * `14`,
 	// Xandr Invest DSP * `15`, Yahoo DSP * `16`, Zeta Global * `17`, Scaleout *
 	// `18`, Bidtellect * `19`, Unicorn * `20`, Teads * `21`, Quantcast * `22`,
-	// Cognitiv * `23`, AdTheorent * `24`, DeepIntent * `25`, Pulsepoint
+	// Cognitiv * `23`, AdTheorent * `24`, DeepIntent * `25`, Pulsepoint * `26`,
+	// PubMatic * `27`, TikTok
 	AdServingPlatformId int64 `json:"adServingPlatformId,omitempty,string"`
 	// AdditionalSizes: Additional sizes associated with this placement. When
 	// inserting or updating a placement, only the size ID field is used.
@@ -11324,7 +11325,8 @@ type Site struct {
 	// OneView DSP * `12`, TabMo Hawk * `13`, The Trade Desk * `14`, Xandr Invest
 	// DSP * `15`, Yahoo DSP * `16`, Zeta Global * `17`, Scaleout * `18`,
 	// Bidtellect * `19`, Unicorn * `20`, Teads * `21`, Quantcast * `22`, Cognitiv
-	// * `23`, AdTheorent * `24`, DeepIntent * `25`, Pulsepoint
+	// * `23`, AdTheorent * `24`, DeepIntent * `25`, Pulsepoint * `26`, PubMatic *
+	// `27`, TikTok
 	AdServingPlatformId int64 `json:"adServingPlatformId,omitempty,string"`
 	// Approved: Whether this site is approved.
 	Approved bool `json:"approved,omitempty"`

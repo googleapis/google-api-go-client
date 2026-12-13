@@ -2623,8 +2623,8 @@ type ExecutionConfig struct {
 	// to terminate. This field cannot be set on a batch workload. Minimum value is
 	// 10 minutes; maximum value is 14 days (see JSON representation of Duration
 	// (https://developers.google.com/protocol-buffers/docs/proto3#json)). Defaults
-	// to 1 hour if not set. If both ttl and idle_ttl are specified for an
-	// interactive session, the conditions are treated as OR conditions: the
+	// to 1 hour if not set. For an interactive session, both ttl and idle_ttl
+	// (including their default values when omitted) apply as OR conditions: the
 	// workload will be terminated when it has been idle for idle_ttl or when ttl
 	// has been exceeded, whichever occurs first.
 	IdleTtl string `json:"idleTtl,omitempty"`
@@ -2654,18 +2654,21 @@ type ExecutionConfig struct {
 	// SubnetworkUri: Optional. Subnetwork URI to connect workload to.
 	SubnetworkUri string `json:"subnetworkUri,omitempty"`
 	// Ttl: Optional. The duration after which the workload will be terminated,
-	// specified as the JSON representation for Duration
+	// measured from workload creation (including provisioning and any queue wait
+	// time), specified as the JSON representation for Duration
 	// (https://protobuf.dev/programming-guides/proto3/#json). When the workload
 	// exceeds this duration, it will be unconditionally terminated without waiting
-	// for ongoing work to finish. If ttl is not specified for a batch workload,
-	// the workload will be allowed to run until it exits naturally (or run forever
-	// without exiting). If ttl is not specified for an interactive session, it
-	// defaults to 24 hours. If ttl is not specified for a batch that uses 2.1+
-	// runtime version, it defaults to 4 hours. Minimum value is 10 minutes;
-	// maximum value is 14 days. If both ttl and idle_ttl are specified (for an
-	// interactive session), the conditions are treated as OR conditions: the
-	// workload will be terminated when it has been idle for idle_ttl or when ttl
-	// has been exceeded, whichever occurs first.
+	// for ongoing work to finish. If ttl is not specified for an interactive
+	// session, it defaults to 1 hour for 4.0+ runtime versions, or 24 hours for
+	// earlier runtime versions. If ttl is not specified for a batch workload, it
+	// defaults to 1 hour for 4.0+ runtime versions, or 4 hours for earlier runtime
+	// versions (except Spark 1.0, 1.1, and 2.0 runtime versions, where the
+	// workload is allowed to run until it exits naturally, or run forever without
+	// exiting). Minimum value is 10 minutes; maximum value is 14 days. For an
+	// interactive session, both ttl and idle_ttl (including their default values
+	// when omitted) apply as OR conditions: the workload will be terminated when
+	// it has been idle for idle_ttl or when ttl has been exceeded, whichever
+	// occurs first.
 	Ttl string `json:"ttl,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AuthenticationConfig") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -4653,6 +4656,50 @@ type KubernetesClusterConfig struct {
 
 func (s KubernetesClusterConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod KubernetesClusterConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// KubernetesJobOperationMetadata: Metadata describing the KubernetesJob
+// operation.
+type KubernetesJobOperationMetadata struct {
+	// CreateTime: Output only. The time when the operation was created.
+	CreateTime string `json:"createTime,omitempty"`
+	// Description: Output only. Short description of the operation.
+	Description string `json:"description,omitempty"`
+	// DoneTime: Output only. The time when the operation finished.
+	DoneTime string `json:"doneTime,omitempty"`
+	// KubernetesJob: Output only. Name of the kubernetes job for the operation.
+	KubernetesJob string `json:"kubernetesJob,omitempty"`
+	// KubernetesJobUuid: Output only. KubernetesJob UUID for the operation.
+	KubernetesJobUuid string `json:"kubernetesJobUuid,omitempty"`
+	// Labels: Output only. Labels associated with the operation.
+	Labels map[string]string `json:"labels,omitempty"`
+	// OperationType: Output only. The operation type.
+	//
+	// Possible values:
+	//   "KUBERNETES_JOB_OPERATION_TYPE_UNSPECIFIED" - KubernetesJob operation type
+	// is unknown.
+	//   "CREATE" - Create KubernetesJob operation type.
+	//   "UPDATE" - Update KubernetesJob operation type.
+	//   "DELETE" - Delete KubernetesJob operation type.
+	OperationType string `json:"operationType,omitempty"`
+	// Warnings: Output only. Warnings encountered during operation execution.
+	Warnings []string `json:"warnings,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CreateTime") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CreateTime") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s KubernetesJobOperationMetadata) MarshalJSON() ([]byte, error) {
+	type NoMethod KubernetesJobOperationMetadata
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 

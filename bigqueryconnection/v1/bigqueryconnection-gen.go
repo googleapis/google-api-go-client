@@ -317,8 +317,7 @@ type AwsProperties struct {
 	// routing traffic to AWS over a private network connection through Cross-Cloud
 	// Interconnect, in the format
 	// `projects/{project_id}/locations/{location}/namespaces/{namespace_id}/service
-	// s/{service_id}`. If both this field and `s3_service_directory_service` are
-	// set, this field takes precedence.
+	// s/{service_id}`.
 	ServiceDirectoryService string `json:"serviceDirectoryService,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AccessRole") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -662,6 +661,8 @@ type Connection struct {
 	KmsKeyName string `json:"kmsKeyName,omitempty"`
 	// LastModifiedTime: Output only. The last update timestamp of the connection.
 	LastModifiedTime int64 `json:"lastModifiedTime,omitempty,string"`
+	// Mcp: Optional. Model Context Protocol (MCP) properties.
+	Mcp *McpProperties `json:"mcp,omitempty"`
 	// Name: Output only. The resource name of the connection in the form of:
 	// `projects/{project_id}/locations/{location_id}/connections/{connection_id}`
 	Name string `json:"name,omitempty"`
@@ -1198,6 +1199,44 @@ func (s ListConnectionsResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// McpProperties: Contains connection properties specific to Model Context
+// Protocol (MCP) servers.
+type McpProperties struct {
+	// AllowedTools: Optional. Specifies which tools on the remote MCP server can
+	// be called. If omitted or set to `ALLOWED_TOOLS_UNSPECIFIED`, defaults to
+	// `READ_ONLY_TOOLS`.
+	//
+	// Possible values:
+	//   "ALLOWED_TOOLS_UNSPECIFIED" - No tool restriction specified. Defaults to
+	// `READ_ONLY_TOOLS`.
+	//   "READ_ONLY_TOOLS" - Only read-only tools are allowed to be executed.
+	//   "ALL_TOOLS" - All tools (both read and write) are allowed to be executed.
+	AllowedTools string `json:"allowedTools,omitempty"`
+	// OauthConfig: Optional. OAuth 2.0 configuration for authenticating to the
+	// remote MCP server.
+	OauthConfig *OAuthConfig `json:"oauthConfig,omitempty"`
+	// ServerUrl: Optional. The base URL of the remote MCP server, including the
+	// `https://` scheme, host, and optional path (for example,
+	// `https://example.googleapis.com/mcp`).
+	ServerUrl string `json:"serverUrl,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AllowedTools") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AllowedTools") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s McpProperties) MarshalJSON() ([]byte, error) {
+	type NoMethod McpProperties
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // MetastoreServiceConfig: Configuration of the Dataproc Metastore Service.
 type MetastoreServiceConfig struct {
 	// MetastoreService: Optional. Resource name of an existing Dataproc Metastore
@@ -1219,6 +1258,111 @@ type MetastoreServiceConfig struct {
 
 func (s MetastoreServiceConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod MetastoreServiceConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// OAuthConfig: Configures authentication to a remote service using OAuth 2.0.
+type OAuthConfig struct {
+	// AuthorizationUrl: Optional. The OAuth 2.0 authorization endpoint URL of the
+	// external identity provider (for example,
+	// `https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize` or
+	// `https://github.com/login/oauth/authorize?allow_signup=true`), where users
+	// are directed to grant consent. This URL can include query parameters
+	// required or supported by the identity provider (for example,
+	// `?prompt=consent`, `?access_type=offline`, or `?allow_signup=true`).
+	// Required when connecting to a third-party service with `grant_type` set to
+	// `AUTHORIZATION_CODE`. Omit for Google (`*.googleapis.com`) services or when
+	// `grant_type` is `CLIENT_CREDENTIALS`. Unlike `consent_url` (which is an
+	// output-only, per-user link containing dynamic session parameters), this
+	// field is the static endpoint URL configured by the connection administrator.
+	AuthorizationUrl string `json:"authorizationUrl,omitempty"`
+	// ClientId: Optional. The OAuth 2.0 client ID issued by the external identity
+	// provider when registering the OAuth application. Required when connecting to
+	// a third-party service (for both `AUTHORIZATION_CODE` and
+	// `CLIENT_CREDENTIALS` grant types). Omit for Google (`*.googleapis.com`)
+	// services.
+	ClientId string `json:"clientId,omitempty"`
+	// ClientSecret: Optional. Input only. The plaintext OAuth 2.0 client secret
+	// corresponding to `client_id`. This value is write-only: it is securely
+	// stored for token exchanges and is never returned in read responses (see
+	// `client_secret_set` to check whether a secret has been configured). Required
+	// for third-party services unless `client_secret_version` is specified
+	// instead. Mutually exclusive with `client_secret_version`.
+	ClientSecret string `json:"clientSecret,omitempty"`
+	// ClientSecretSet: Output only. Indicates whether a `client_secret` has been
+	// configured on this connection (since `client_secret` itself is input-only
+	// and omitted from read responses).
+	ClientSecretSet bool `json:"clientSecretSet,omitempty"`
+	// ClientSecretVersion: Optional. The Secret Manager resource name of a secret
+	// version containing the OAuth 2.0 client secret corresponding to `client_id`.
+	// Format: `projects/{project}/secrets/{secret}/versions/{version}` Use this
+	// field instead of `client_secret` to manage and rotate the client secret in
+	// your own Secret Manager project. Mutually exclusive with `client_secret`.
+	ClientSecretVersion string `json:"clientSecretVersion,omitempty"`
+	// ConsentUrl: Output only. The per-user OAuth 2.0 consent URL that the caller
+	// must visit in a browser to grant consent for this connection. This field is
+	// dynamically computed for the calling principal on
+	// `ConnectionService.GetConnection` and is not persisted on the connection. It
+	// is populated only when the connection's `grant_type` requires per-user
+	// consent.
+	ConsentUrl string `json:"consentUrl,omitempty"`
+	// GrantType: Optional. The OAuth 2.0 grant type that determines how
+	// credentials are obtained and whose identity is presented to the remote
+	// service. If omitted or set to `GRANT_TYPE_UNSPECIFIED`, defaults to
+	// `AUTHORIZATION_CODE`.
+	//
+	// Possible values:
+	//   "GRANT_TYPE_UNSPECIFIED" - Indicates that no grant type is specified
+	// (`GRANT_TYPE_UNSPECIFIED`). Defaults to `AUTHORIZATION_CODE`.
+	//   "AUTHORIZATION_CODE" - Standard OAuth 2.0 Authorization Code grant flow
+	// (per-user 3-legged OAuth). Each user who uses the connection must complete a
+	// one-time OAuth consent flow (see `OAuthConfig.consent_url`), and requests to
+	// the remote service are authenticated using that individual user's OAuth
+	// credentials.
+	//   "CLIENT_CREDENTIALS" - OAuth 2.0 Client Credentials grant flow
+	// (machine-to-machine, 2-legged OAuth). BigQuery authenticates to the remote
+	// service as the configured OAuth client application (`client_id`) rather than
+	// on behalf of individual users. No per-user consent is required; all users of
+	// the connection share the same application identity.
+	GrantType string `json:"grantType,omitempty"`
+	// RedirectUrl: Output only. The OAuth 2.0 redirect URI (callback URL)
+	// generated by BigQuery for this connection. Populated when connecting to a
+	// third-party service with `grant_type` set to `AUTHORIZATION_CODE`. The
+	// connection administrator must register this URL as an allowed redirect URI
+	// in their third-party OAuth application settings so that the identity
+	// provider can redirect users back to Google Cloud after they grant consent
+	// via `consent_url`.
+	RedirectUrl string `json:"redirectUrl,omitempty"`
+	// Scopes: Optional. The OAuth 2.0 scopes to request from the authorization
+	// server when obtaining credentials (for example,
+	// `https://www.googleapis.com/auth/drive.readonly`). When per-user consent is
+	// required, the user is prompted to grant the union of these scopes on the
+	// authorization server's consent screen.
+	Scopes []string `json:"scopes,omitempty"`
+	// TokenUrl: Optional. The OAuth 2.0 token endpoint URL of the external
+	// identity provider (for example,
+	// `https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token`), used to
+	// exchange authorization codes or client credentials for access tokens.
+	// Required when connecting to a third-party service (for both
+	// `AUTHORIZATION_CODE` and `CLIENT_CREDENTIALS` grant types). Omit for Google
+	// (`*.googleapis.com`) services, which use Google's built-in OAuth endpoints
+	// automatically.
+	TokenUrl string `json:"tokenUrl,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AuthorizationUrl") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AuthorizationUrl") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s OAuthConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod OAuthConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 

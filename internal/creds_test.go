@@ -1152,7 +1152,6 @@ func TestCreds_LegacyNonGDUServiceAccount_NoTokenExchange(t *testing.T) {
 			}
 		})
 	}
-	t
 }
 
 func TestDetectDefaultFromDialSettings_NonGDUAndContextClient(t *testing.T) {

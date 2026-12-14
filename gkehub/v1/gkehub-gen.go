@@ -1146,7 +1146,12 @@ type CommonFleetDefaultMemberConfigSpec struct {
 	Identityservice *IdentityServiceMembershipSpec `json:"identityservice,omitempty"`
 	// Mesh: Anthos Service Mesh-specific spec
 	Mesh *ServiceMeshMembershipSpec `json:"mesh,omitempty"`
-	// Policycontroller: Policy Controller spec.
+	// Policycontroller: Deprecated: Use Kubernetes ValidatingAdmissionPolicies,
+	// Pod Security Admission, or self-managed OPA Gatekeeper instead. Policy
+	// Controller reaches end of support on December 31, 2027. For migration steps,
+	// see
+	// https://cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller.
+	// Policy Controller spec.
 	Policycontroller *PolicyControllerMembershipSpec `json:"policycontroller,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Configmanagement") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -4347,7 +4352,12 @@ type MembershipFeatureSpec struct {
 	// Membership config (updated to USER implicitly) or setting to FLEET
 	// explicitly.
 	Origin *Origin `json:"origin,omitempty"`
-	// Policycontroller: Policy Controller spec.
+	// Policycontroller: Deprecated: Use Kubernetes ValidatingAdmissionPolicies,
+	// Pod Security Admission, or self-managed OPA Gatekeeper instead. Policy
+	// Controller reaches end of support on December 31, 2027. For migration steps,
+	// see
+	// https://cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller.
+	// Policy Controller spec.
 	Policycontroller *PolicyControllerMembershipSpec `json:"policycontroller,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Configmanagement") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -4380,7 +4390,12 @@ type MembershipFeatureState struct {
 	Fleetobservability *FleetObservabilityMembershipState `json:"fleetobservability,omitempty"`
 	// Identityservice: Identity Service-specific state.
 	Identityservice *IdentityServiceMembershipState `json:"identityservice,omitempty"`
-	// Policycontroller: Policycontroller-specific state.
+	// Policycontroller: Deprecated: Use Kubernetes ValidatingAdmissionPolicies,
+	// Pod Security Admission, or self-managed OPA Gatekeeper instead. Policy
+	// Controller reaches end of support on December 31, 2027. For migration steps,
+	// see
+	// https://cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller.
+	// Policycontroller-specific state.
 	Policycontroller *PolicyControllerMembershipState `json:"policycontroller,omitempty"`
 	// Servicemesh: Service Mesh-specific state.
 	Servicemesh *ServiceMeshMembershipState `json:"servicemesh,omitempty"`
@@ -5049,8 +5064,13 @@ func (s PolicyControllerHubConfig) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// PolicyControllerMembershipSpec: **Policy Controller**: Configuration for a
-// single cluster. Intended to parallel the PolicyController CR.
+// PolicyControllerMembershipSpec: Deprecated: Use Kubernetes
+// ValidatingAdmissionPolicies, Pod Security Admission, or self-managed OPA
+// Gatekeeper instead. Policy Controller reaches end of support on December 31,
+// 2027. For migration steps, see
+// https://cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller.
+// **Policy Controller**: Configuration for a single cluster. Intended to
+// parallel the PolicyController CR.
 type PolicyControllerMembershipSpec struct {
 	// PolicyControllerHubConfig: Policy Controller configuration for the cluster.
 	PolicyControllerHubConfig *PolicyControllerHubConfig `json:"policyControllerHubConfig,omitempty"`
@@ -5074,8 +5094,12 @@ func (s PolicyControllerMembershipSpec) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// PolicyControllerMembershipState: **Policy Controller**: State for a single
-// cluster.
+// PolicyControllerMembershipState: Deprecated: Use Kubernetes
+// ValidatingAdmissionPolicies, Pod Security Admission, or self-managed OPA
+// Gatekeeper instead. Policy Controller reaches end of support on December 31,
+// 2027. For migration steps, see
+// https://cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller.
+// **Policy Controller**: State for a single cluster.
 type PolicyControllerMembershipState struct {
 	// ComponentStates: Currently these include (also serving as map keys): 1.
 	// "admission" 2. "audit" 3. "mutation"
@@ -5870,8 +5894,7 @@ func (s RolloutMembershipState) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// RolloutSequence: RolloutSequence defines the desired order of upgrades. Next
-// ID: 22
+// RolloutSequence: RolloutSequence defines the desired order of upgrades.
 type RolloutSequence struct {
 	// AutoUpgradeConfig: Optional. Configuration for automatic upgrades. If this
 	// message is `unset`, the system applies default behavior.
@@ -6316,6 +6339,8 @@ type ServiceMeshCondition struct {
 	// fleet-level scalability limits.
 	//   "MODERNIZATION_INCOMPATIBLE_FLEET_QUOTA" - Fleet exceeds service mesh
 	// fleet-level quota limits.
+	//   "MODERNIZATION_ACCESS_APPROVAL_ENABLED" - Access Approval is enabled on
+	// the fleet, preventing Google-driven modernization.
 	Code string `json:"code,omitempty"`
 	// Details: A short summary about the issue.
 	Details string `json:"details,omitempty"`
@@ -6557,6 +6582,8 @@ type ServiceMeshFeatureCondition struct {
 	// fleet-level scalability limits.
 	//   "MODERNIZATION_INCOMPATIBLE_FLEET_QUOTA" - Fleet exceeds service mesh
 	// fleet-level quota limits.
+	//   "MODERNIZATION_ACCESS_APPROVAL_ENABLED" - Access Approval is enabled on
+	// the fleet, preventing Google-driven modernization.
 	Code string `json:"code,omitempty"`
 	// Details: A short summary about the issue.
 	Details string `json:"details,omitempty"`

@@ -1625,7 +1625,12 @@ type FeatureSpec struct {
 	// default. This field can be updated by users by either overriding a Feature
 	// config (updated to USER implicitly) or setting to FLEET explicitly.
 	Origin *Origin `json:"origin,omitempty"`
-	// Policycontroller: Policycontroller-specific FeatureSpec.
+	// Policycontroller: Deprecated: Use Kubernetes ValidatingAdmissionPolicies,
+	// Pod Security Admission, or self-managed OPA Gatekeeper instead. Policy
+	// Controller reaches end of support on December 31, 2027. For migration steps,
+	// see
+	// https://cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller.
+	// Policycontroller-specific FeatureSpec.
 	Policycontroller *PolicyControllerSpec `json:"policycontroller,omitempty"`
 	// Rbacrolebindingactuation: Rbacrolebindingactuation-specific FeatureSpec.
 	Rbacrolebindingactuation *RBACRoleBindingActuationSpec `json:"rbacrolebindingactuation,omitempty"`
@@ -1664,7 +1669,12 @@ type FeatureState struct {
 	Identityservice *IdentityServiceState `json:"identityservice,omitempty"`
 	// Metering: Metering state
 	Metering *MeteringState `json:"metering,omitempty"`
-	// Policycontroller: Policy Controller state
+	// Policycontroller: Deprecated: Use Kubernetes ValidatingAdmissionPolicies,
+	// Pod Security Admission, or self-managed OPA Gatekeeper instead. Policy
+	// Controller reaches end of support on December 31, 2027. For migration steps,
+	// see
+	// https://cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller.
+	// Policy Controller state
 	Policycontroller *PolicyControllerState `json:"policycontroller,omitempty"`
 	// Rbacrolebindingactuation: RBAC Role Binding Actuation state
 	Rbacrolebindingactuation *RBACRoleBindingActuationState `json:"rbacrolebindingactuation,omitempty"`
@@ -2932,8 +2942,13 @@ func (s PolicyControllerResourceRequirements) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// PolicyControllerSpec: **Policy Controller**: Configuration for a single
-// cluster. Intended to parallel the PolicyController CR.
+// PolicyControllerSpec: Deprecated: Use Kubernetes
+// ValidatingAdmissionPolicies, Pod Security Admission, or self-managed OPA
+// Gatekeeper instead. Policy Controller reaches end of support on December 31,
+// 2027. For migration steps, see
+// https://cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller.
+// **Policy Controller**: Configuration for a single cluster. Intended to
+// parallel the PolicyController CR.
 type PolicyControllerSpec struct {
 	// PolicyControllerHubConfig: Policy Controller configuration for the cluster.
 	PolicyControllerHubConfig *PolicyControllerHubConfig `json:"policyControllerHubConfig,omitempty"`
@@ -2957,7 +2972,12 @@ func (s PolicyControllerSpec) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// PolicyControllerState: **Policy Controller**: State for a single cluster.
+// PolicyControllerState: Deprecated: Use Kubernetes
+// ValidatingAdmissionPolicies, Pod Security Admission, or self-managed OPA
+// Gatekeeper instead. Policy Controller reaches end of support on December 31,
+// 2027. For migration steps, see
+// https://cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller.
+// **Policy Controller**: State for a single cluster.
 type PolicyControllerState struct {
 	// ComponentStates: Currently these include (also serving as map keys): 1.
 	// "admission" 2. "audit" 3. "mutation"
@@ -3339,6 +3359,8 @@ type ServiceMeshCondition struct {
 	// fleet-level scalability limits.
 	//   "MODERNIZATION_INCOMPATIBLE_FLEET_QUOTA" - Fleet exceeds service mesh
 	// fleet-level quota limits.
+	//   "MODERNIZATION_ACCESS_APPROVAL_ENABLED" - Access Approval is enabled on
+	// the fleet, preventing Google-driven modernization.
 	Code string `json:"code,omitempty"`
 	// Details: A short summary about the issue.
 	Details string `json:"details,omitempty"`

@@ -1615,7 +1615,10 @@ type Cluster struct {
 	// requests, this field should only be used in lieu of a "node_pool" object,
 	// since this configuration (along with the "node_config") will be used to
 	// create a "NodePool" object with an auto-generated name. Do not use this and
-	// a node_pool at the same time. This field is deprecated, use
+	// a node_pool at the same time. If this field is unset or 0 and no "node_pool"
+	// is specified, the cluster is created without any node pool on GKE versions
+	// that support it. On earlier versions, the request is rejected with an
+	// INVALID_ARGUMENT error. This field is deprecated, use
 	// node_pool.initial_node_count instead.
 	InitialNodeCount int64 `json:"initialNodeCount,omitempty"`
 	// InstanceGroupUrls: Output only. Deprecated. Use
@@ -1703,10 +1706,12 @@ type Cluster struct {
 	// this field should only be used in lieu of a "node_pool" object, since this
 	// configuration (along with the "initial_node_count") will be used to create a
 	// "NodePool" object with an auto-generated name. Do not use this and a
-	// node_pool at the same time. For responses, this field will be populated with
-	// the node configuration of the first node pool. (For configuration of each
-	// node pool, see `node_pool.config`) If unspecified, the defaults are used.
-	// This field is deprecated, use node_pool.config instead.
+	// node_pool at the same time. If no node pool is created (see
+	// "initial_node_count"), this field is ignored. For responses, this field will
+	// be populated with the node configuration of the first node pool, and is
+	// unset if the cluster has no node pools. (For configuration of each node
+	// pool, see `node_pool.config`) If unspecified, the defaults are used. This
+	// field is deprecated, use node_pool.config instead.
 	NodeConfig *NodeConfig `json:"nodeConfig,omitempty"`
 	// NodeCreationConfig: Optional. Configuration for Node Creation Mode.
 	NodeCreationConfig *NodeCreationConfig `json:"nodeCreationConfig,omitempty"`
@@ -1723,7 +1728,9 @@ type Cluster struct {
 	// settings are overridden if specified on the specific NodePool object.
 	NodePoolDefaults *NodePoolDefaults `json:"nodePoolDefaults,omitempty"`
 	// NodePools: The node pools associated with this cluster. This field should
-	// not be set if "node_config" or "initial_node_count" are specified.
+	// not be set if "node_config" or "initial_node_count" are specified. This list
+	// can be empty, for example for a cluster created without a node pool (see
+	// "initial_node_count").
 	NodePools []*NodePool `json:"nodePools,omitempty"`
 	// NotificationConfig: Notification configuration of the cluster.
 	NotificationConfig *NotificationConfig `json:"notificationConfig,omitempty"`
@@ -1881,6 +1888,8 @@ type ClusterAutoscaling struct {
 	// ResourceLimits: Contains global constraints regarding minimum and maximum
 	// amount of resources in the cluster.
 	ResourceLimits []*ResourceLimit `json:"resourceLimits,omitempty"`
+	// ScaleToZeroConfig: Optional. Configuration for scale-to-zero.
+	ScaleToZeroConfig *ScaleToZeroConfig `json:"scaleToZeroConfig,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AutopilotGeneralProfile") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -2065,6 +2074,9 @@ type ClusterUpdate struct {
 	DesiredGatewayApiConfig *GatewayAPIConfig `json:"desiredGatewayApiConfig,omitempty"`
 	// DesiredGcfsConfig: The desired GCFS config for the cluster
 	DesiredGcfsConfig *GcfsConfig `json:"desiredGcfsConfig,omitempty"`
+	// DesiredGranularNatConfig: Optional. The desired Granular NAT configuration
+	// for the cluster.
+	DesiredGranularNatConfig *GranularNATConfig `json:"desiredGranularNatConfig,omitempty"`
 	// DesiredIdentityServiceConfig: The desired Identity Service component
 	// configuration.
 	DesiredIdentityServiceConfig *IdentityServiceConfig `json:"desiredIdentityServiceConfig,omitempty"`
@@ -2149,6 +2161,18 @@ type ClusterUpdate struct {
 	DesiredMonitoringService string `json:"desiredMonitoringService,omitempty"`
 	// DesiredNetworkPerformanceConfig: The desired network performance config.
 	DesiredNetworkPerformanceConfig *ClusterNetworkPerformanceConfig `json:"desiredNetworkPerformanceConfig,omitempty"`
+	// DesiredNetworkSuite: Optional. The desired network suite tier for the
+	// cluster.
+	//
+	// Possible values:
+	//   "NETWORK_SUITE_UNSPECIFIED" - Default value.
+	//   "NETWORK_SUITE_ESSENTIALS" - Free tier offering basic networking
+	// capabilities.
+	//   "NETWORK_SUITE_STANDARD" - Paid tier offering advanced networking
+	// capabilities.
+	//   "NETWORK_SUITE_ENTERPRISE" - Premium tier offering enterprise networking
+	// capabilities.
+	DesiredNetworkSuite string `json:"desiredNetworkSuite,omitempty"`
 	// DesiredNetworkTierConfig: The desired network tier configuration for the
 	// cluster.
 	DesiredNetworkTierConfig *NetworkTierConfig `json:"desiredNetworkTierConfig,omitempty"`
@@ -3118,15 +3142,17 @@ func (s DedicatedLocalSsdProfile) MarshalJSON() ([]byte, error) {
 // DefaultComputeClassConfig: DefaultComputeClassConfig defines default compute
 // class configuration.
 type DefaultComputeClassConfig struct {
+	// ComputeClass: Optional. Name of the default compute class.
+	ComputeClass string `json:"computeClass,omitempty"`
 	// Enabled: Enables default compute class.
 	Enabled bool `json:"enabled,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "Enabled") to unconditionally
-	// include in API requests. By default, fields with empty or default values are
-	// omitted from API requests. See
+	// ForceSendFields is a list of field names (e.g. "ComputeClass") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "Enabled") to include in API
+	// NullFields is a list of field names (e.g. "ComputeClass") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -4158,6 +4184,29 @@ type GkeBackupAgentConfig struct {
 
 func (s GkeBackupAgentConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod GkeBackupAgentConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GranularNATConfig: GranularNATConfig contains the configuration of Granular
+// NAT for the cluster.
+type GranularNATConfig struct {
+	// Enabled: Optional. Enables Granular NAT for this cluster if true.
+	Enabled bool `json:"enabled,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Enabled") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Enabled") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GranularNATConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod GranularNATConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -5814,6 +5863,8 @@ type NetworkConfig struct {
 	// GatewayApiConfig: GatewayAPIConfig contains the desired config of Gateway
 	// API on this cluster.
 	GatewayApiConfig *GatewayAPIConfig `json:"gatewayApiConfig,omitempty"`
+	// GranularNatConfig: Optional. Configuration of Granular NAT for this cluster.
+	GranularNatConfig *GranularNATConfig `json:"granularNatConfig,omitempty"`
 	// InTransitEncryptionConfig: Specify the details of in-transit encryption. Now
 	// named inter-node transparent encryption.
 	//
@@ -5831,6 +5882,17 @@ type NetworkConfig struct {
 	Network string `json:"network,omitempty"`
 	// NetworkPerformanceConfig: Network bandwidth tier configuration.
 	NetworkPerformanceConfig *ClusterNetworkPerformanceConfig `json:"networkPerformanceConfig,omitempty"`
+	// NetworkSuite: Optional. The network suite tier for this cluster.
+	//
+	// Possible values:
+	//   "NETWORK_SUITE_UNSPECIFIED" - Default value.
+	//   "NETWORK_SUITE_ESSENTIALS" - Free tier offering basic networking
+	// capabilities.
+	//   "NETWORK_SUITE_STANDARD" - Paid tier offering advanced networking
+	// capabilities.
+	//   "NETWORK_SUITE_ENTERPRISE" - Premium tier offering enterprise networking
+	// capabilities.
+	NetworkSuite string `json:"networkSuite,omitempty"`
 	// PrivateIpv6GoogleAccess: The desired state of IPv6 connectivity to Google
 	// Services. By default, no private IPv6 access to or from Google Services (all
 	// access will be via IPv4)
@@ -8581,6 +8643,37 @@ func (s SandboxConfig) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ScaleToZeroConfig: ScaleToZeroConfig contains configuration for cluster
+// scale-to-zero.
+type ScaleToZeroConfig struct {
+	// Delay: Optional. Delay before cluster is scaled down to 0 nodes by Cluster
+	// Autoscaler. Must be between `0` seconds and `3` hours, inclusive. Default
+	// value is `3` hours. On Standard clusters, `delay` can only be set when
+	// `enabled` is `true`.
+	Delay string `json:"delay,omitempty"`
+	// Enabled: Optional. Specifies whether Cluster Autoscaler should scale down
+	// the cluster to 0 nodes when there are no non-system workloads running.
+	// Defaults to `false` on Standard clusters. On Autopilot clusters,
+	// scale-to-zero is always enabled and `enabled` can't be set to `false`.
+	Enabled bool `json:"enabled,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Delay") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Delay") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ScaleToZeroConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod ScaleToZeroConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // ScheduleUpgradeConfig: Configuration for scheduled upgrades on the cluster.
 type ScheduleUpgradeConfig struct {
 	// Enabled: Optional. Whether or not scheduled upgrades are enabled.
@@ -10708,6 +10801,8 @@ type WindowsNodeConfig struct {
 	// Servercore Base Image.
 	//   "OS_VERSION_LTSC2022" - LTSC2022 specifies to use LTSC2022 as the Windows
 	// Servercore Base Image.
+	//   "OS_VERSION_LTSC2025" - LTSC2025 specifies to use LTSC2025 as the Windows
+	// Servercore Base Image.
 	OsVersion string `json:"osVersion,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "OsVersion") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -10735,9 +10830,21 @@ type WizSensorConfig struct {
 	// "projects/{project_id}/locations/{location_id}/secrets/{secret_name}/versions
 	// /{version}"
 	ApiKeySecretUri string `json:"apiKeySecretUri,omitempty"`
+	// EffectiveImageTag: Output only. The image tag GKE runs for the Wiz Sensor:
+	// "v1" when `image_tag` is unset, otherwise `image_tag`, unless a pinned
+	// version is below GKE's minimum supported sensor version, in which case it is
+	// that minimum.
+	EffectiveImageTag string `json:"effectiveImageTag,omitempty"`
 	// Enabled: Optional. Whether the Wiz Sensor add-on is enabled for this
 	// cluster.
 	Enabled bool `json:"enabled,omitempty"`
+	// ImageTag: Optional. The Wiz Sensor image tag to run. Use "v1" or "v1-prev"
+	// to follow Wiz's auto-update tags, or a sensor version such as "1.0.12603" to
+	// pin the sensor to that release. If unset, the sensor runs the "v1" tag; GKE
+	// doesn't fill in this field. If a pinned version is below GKE's minimum
+	// supported sensor version, GKE runs the minimum instead and reports it in
+	// `effective_image_tag`.
+	ImageTag string `json:"imageTag,omitempty"`
 	// ProxySecretUri: Optional. The GCP Secret Manager URI for the Wiz proxy
 	// configuration. Format:
 	// "projects/{project_id}/secrets/{secret_name}/versions/{version}" or Format:
@@ -10750,6 +10857,11 @@ type WizSensorConfig struct {
 	// "projects/{project_id}/locations/{location_id}/secrets/{secret_name}/versions
 	// /{version}"
 	RegistrySecretUri string `json:"registrySecretUri,omitempty"`
+	// SystemCriticalPriorityEnabled: Optional. When true, the Wiz Sensor DaemonSet
+	// runs with the system-node-critical priority class, so it can preempt
+	// lower-priority pods to get scheduled and is among the last pods evicted
+	// under node pressure. Defaults to false.
+	SystemCriticalPriorityEnabled bool `json:"systemCriticalPriorityEnabled,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ApiKeySecretUri") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See

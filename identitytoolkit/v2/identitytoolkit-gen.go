@@ -1639,13 +1639,15 @@ func (s GoogleCloudIdentitytoolkitAdminV2QuotaConfig) MarshalJSON() ([]byte, err
 type GoogleCloudIdentitytoolkitAdminV2RecaptchaConfig struct {
 	// EmailPasswordEnforcementState: The reCAPTCHA config for email/password
 	// provider, containing the enforcement status. The email/password provider
-	// contains all email related user flows protected by reCAPTCHA.
+	// contains all email related user flows protected by reCAPTCHA. Supports
+	// `OFF`, `AUDIT`, and `ENFORCE`.
 	//
 	// Possible values:
 	//   "RECAPTCHA_PROVIDER_ENFORCEMENT_STATE_UNSPECIFIED" - Enforcement state has
 	// not been set.
 	//   "OFF" - Unenforced.
 	//   "AUDIT" - reCAPTCHA assessment is created, result is not used to enforce.
+	// Supported for email/password provider only.
 	//   "ENFORCE" - reCAPTCHA assessment is created, result is used to enforce.
 	EmailPasswordEnforcementState string `json:"emailPasswordEnforcementState,omitempty"`
 	// ManagedRules: The managed rules for authentication action based on reCAPTCHA
@@ -1653,32 +1655,32 @@ type GoogleCloudIdentitytoolkitAdminV2RecaptchaConfig struct {
 	ManagedRules []*GoogleCloudIdentitytoolkitAdminV2RecaptchaManagedRule `json:"managedRules,omitempty"`
 	// PhoneEnforcementState: The reCAPTCHA config for phone provider, containing
 	// the enforcement status. The phone provider contains all SMS related user
-	// flows protected by reCAPTCHA.
+	// flows protected by reCAPTCHA. Supports `OFF` and `ENFORCE`.
 	//
 	// Possible values:
 	//   "RECAPTCHA_PROVIDER_ENFORCEMENT_STATE_UNSPECIFIED" - Enforcement state has
 	// not been set.
 	//   "OFF" - Unenforced.
 	//   "AUDIT" - reCAPTCHA assessment is created, result is not used to enforce.
+	// Supported for email/password provider only.
 	//   "ENFORCE" - reCAPTCHA assessment is created, result is used to enforce.
 	PhoneEnforcementState string `json:"phoneEnforcementState,omitempty"`
 	// RecaptchaKeys: The reCAPTCHA keys.
 	RecaptchaKeys []*GoogleCloudIdentitytoolkitAdminV2RecaptchaKey `json:"recaptchaKeys,omitempty"`
 	// TollFraudManagedRules: The managed rules for the authentication action based
 	// on reCAPTCHA toll fraud risk scores. Toll fraud managed rules will only take
-	// effect when the phone_enforcement_state is AUDIT or ENFORCE and
+	// effect when the phone_enforcement_state is ENFORCE and
 	// use_sms_toll_fraud_protection is true.
 	TollFraudManagedRules []*GoogleCloudIdentitytoolkitAdminV2RecaptchaTollFraudManagedRule `json:"tollFraudManagedRules,omitempty"`
 	// UseAccountDefender: Whether to use the account defender for reCAPTCHA
 	// assessment. Defaults to `false`.
 	UseAccountDefender bool `json:"useAccountDefender,omitempty"`
 	// UseSmsBotScore: Whether to use the rCE bot score for reCAPTCHA phone
-	// provider. Can only be true when the phone_enforcement_state is AUDIT or
-	// ENFORCE.
+	// provider. Can only be true when the phone_enforcement_state is ENFORCE.
 	UseSmsBotScore bool `json:"useSmsBotScore,omitempty"`
 	// UseSmsTollFraudProtection: Whether to use the rCE sms toll fraud protection
 	// risk score for reCAPTCHA phone provider. Can only be true when the
-	// phone_enforcement_state is AUDIT or ENFORCE.
+	// phone_enforcement_state is ENFORCE.
 	UseSmsTollFraudProtection bool `json:"useSmsTollFraudProtection,omitempty"`
 	// ForceSendFields is a list of field names (e.g.
 	// "EmailPasswordEnforcementState") to unconditionally include in API requests.

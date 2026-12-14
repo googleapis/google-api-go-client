@@ -2371,6 +2371,11 @@ type VolumePool struct {
 	//   "READY" - Volume pool is available for use.
 	//   "DELETING" - Volume pool is being deleted.
 	//   "INVALID" - Volume pool is in an invalid state.
+	//   "CREATING" - Volume pool is being created and is not ready for use yet.
+	//   "LOW_AVAILABILITY" - Volume pool has low available capacity, so creating a
+	// volume may fail with `RESOURCE_EXHAUSTED`.
+	//   "BAD_CONFIG" - Volume pool is misconfigured and can't create the instances
+	// that back it.
 	State string `json:"state,omitempty"`
 	// Uid: Output only. System-assigned unique identifier for the volume pool.
 	Uid string `json:"uid,omitempty"`

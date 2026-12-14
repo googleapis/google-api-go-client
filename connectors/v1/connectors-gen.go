@@ -1115,7 +1115,7 @@ type Connection struct {
 	LockConfig *LockConfig `json:"lockConfig,omitempty"`
 	// LogConfig: Optional. Log configuration for the connection.
 	LogConfig *ConnectorsLogConfig `json:"logConfig,omitempty"`
-	// Name: Output only. Resource name of the Connection. Format:
+	// Name: Identifier. Resource name of the Connection. Format:
 	// projects/{project}/locations/{location}/connections/{connection}
 	Name string `json:"name,omitempty"`
 	// NodeConfig: Optional. Node configuration for the connection.
@@ -2655,7 +2655,7 @@ type EndpointAttachment struct {
 	// to cloud documentation on labels for more details.
 	// https://cloud.google.com/compute/docs/labeling-resources
 	Labels map[string]string `json:"labels,omitempty"`
-	// Name: Output only. Resource name of the Endpoint Attachment. Format:
+	// Name: Identifier. Resource name of the Endpoint Attachment. Format:
 	// projects/{project}/locations/{location}/endpointAttachments/{endpoint_attachm
 	// ent}
 	Name string `json:"name,omitempty"`
@@ -4807,7 +4807,7 @@ type ManagedZone struct {
 	// to cloud documentation on labels for more details.
 	// https://cloud.google.com/compute/docs/labeling-resources
 	Labels map[string]string `json:"labels,omitempty"`
-	// Name: Output only. Resource name of the Managed Zone. Format:
+	// Name: Identifier. Resource name of the Managed Zone. Format:
 	// projects/{project}/locations/global/managedZones/{managed_zone}
 	Name string `json:"name,omitempty"`
 	// TargetProject: Required. The name of the Target Project
@@ -5739,7 +5739,7 @@ type RegionalSettings struct {
 	Client string `json:"client,omitempty"`
 	// EncryptionConfig: Optional. Regional encryption config to hold CMEK details.
 	EncryptionConfig *EncryptionConfig `json:"encryptionConfig,omitempty"`
-	// Name: Output only. Resource name of the Connection. Format:
+	// Name: Identifier. Resource name of the Connection. Format:
 	// projects/{project}/locations/{location}/regionalSettings
 	Name string `json:"name,omitempty"`
 	// NetworkConfig: Optional. Regional network config.
@@ -7645,7 +7645,7 @@ type ProjectsLocationsUpdateRegionalSettingsCall struct {
 
 // UpdateRegionalSettings: Update the settings of a region.
 //
-//   - name: Output only. Resource name of the Connection. Format:
+//   - name: Identifier. Resource name of the Connection. Format:
 //     projects/{project}/locations/{location}/regionalSettings.
 func (r *ProjectsLocationsService) UpdateRegionalSettings(name string, regionalsettings *RegionalSettings) *ProjectsLocationsUpdateRegionalSettingsCall {
 	c := &ProjectsLocationsUpdateRegionalSettingsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
@@ -8931,7 +8931,7 @@ type ProjectsLocationsConnectionsPatchCall struct {
 
 // Patch: Updates the parameters of a single Connection.
 //
-//   - name: Output only. Resource name of the Connection. Format:
+//   - name: Identifier. Resource name of the Connection. Format:
 //     projects/{project}/locations/{location}/connections/{connection}.
 func (r *ProjectsLocationsConnectionsService) Patch(name string, connection *Connection) *ProjectsLocationsConnectionsPatchCall {
 	c := &ProjectsLocationsConnectionsPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
@@ -12948,7 +12948,7 @@ type ProjectsLocationsEndpointAttachmentsPatchCall struct {
 
 // Patch: Updates the parameters of a single EndpointAttachment.
 //
-//   - name: Output only. Resource name of the Endpoint Attachment. Format:
+//   - name: Identifier. Resource name of the Endpoint Attachment. Format:
 //     projects/{project}/locations/{location}/endpointAttachments/{endpoint_attac
 //     hment}.
 func (r *ProjectsLocationsEndpointAttachmentsService) Patch(name string, endpointattachment *EndpointAttachment) *ProjectsLocationsEndpointAttachmentsPatchCall {
@@ -13611,7 +13611,7 @@ type ProjectsLocationsGlobalCustomConnectorsListCall struct {
 	header_      http.Header
 }
 
-// List: List CustomConnectorVersions in a given project
+// List: List CustomConnectors in a given project
 //
 //   - parent: Parent resource of the custom connectors, of the form:
 //     `projects/*/locations/*` Only global location is supported for
@@ -14734,7 +14734,7 @@ type ProjectsLocationsGlobalManagedZonesPatchCall struct {
 
 // Patch: Updates the parameters of a single ManagedZone.
 //
-//   - name: Output only. Resource name of the Managed Zone. Format:
+//   - name: Identifier. Resource name of the Managed Zone. Format:
 //     projects/{project}/locations/global/managedZones/{managed_zone}.
 func (r *ProjectsLocationsGlobalManagedZonesService) Patch(name string, managedzone *ManagedZone) *ProjectsLocationsGlobalManagedZonesPatchCall {
 	c := &ProjectsLocationsGlobalManagedZonesPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}

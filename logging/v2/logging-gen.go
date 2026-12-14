@@ -2886,8 +2886,7 @@ type LogBucket struct {
 	//   "FAILED" - The resource is in an INTERNAL error state.
 	LifecycleState string `json:"lifecycleState,omitempty"`
 	// Locked: Optional. Whether the bucket is locked.The retention period on a
-	// locked bucket cannot be changed. Locked buckets may only be deleted if they
-	// are empty.
+	// locked bucket cannot be changed. Locked buckets cannot be deleted.
 	Locked bool `json:"locked,omitempty"`
 	// Name: Output only. The resource name of the bucket.For
 	// example:projects/my-project/locations/global/buckets/my-bucketFor a list of

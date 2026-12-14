@@ -1694,8 +1694,8 @@ type ProvisioningConfig struct {
 	// Location: Optional. Location name of this ProvisioningConfig. It is optional
 	// only for Intake UI transition period.
 	Location string `json:"location,omitempty"`
-	// Name: Output only. The system-generated name of the provisioning config.
-	// This follows the UUID format.
+	// Name: Identifier. The system-generated name of the provisioning config. This
+	// follows the UUID format.
 	Name string `json:"name,omitempty"`
 	// Networks: Networks to be created.
 	Networks []*NetworkConfig `json:"networks,omitempty"`
@@ -6196,7 +6196,7 @@ type ProjectsLocationsProvisioningConfigsPatchCall struct {
 
 // Patch: Update existing ProvisioningConfig.
 //
-//   - name: Output only. The system-generated name of the provisioning config.
+//   - name: Identifier. The system-generated name of the provisioning config.
 //     This follows the UUID format.
 func (r *ProjectsLocationsProvisioningConfigsService) Patch(name string, provisioningconfig *ProvisioningConfig) *ProjectsLocationsProvisioningConfigsPatchCall {
 	c := &ProjectsLocationsProvisioningConfigsPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}

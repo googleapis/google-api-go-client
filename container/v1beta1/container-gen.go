@@ -210,6 +210,7 @@ type ProjectsAggregatedUsableSubnetworksService struct {
 
 func NewProjectsLocationsService(s *Service) *ProjectsLocationsService {
 	rs := &ProjectsLocationsService{s: s}
+	rs.AcceleratorNetworkProfiles = NewProjectsLocationsAcceleratorNetworkProfilesService(s)
 	rs.Clusters = NewProjectsLocationsClustersService(s)
 	rs.Operations = NewProjectsLocationsOperationsService(s)
 	return rs
@@ -218,9 +219,20 @@ func NewProjectsLocationsService(s *Service) *ProjectsLocationsService {
 type ProjectsLocationsService struct {
 	s *Service
 
+	AcceleratorNetworkProfiles *ProjectsLocationsAcceleratorNetworkProfilesService
+
 	Clusters *ProjectsLocationsClustersService
 
 	Operations *ProjectsLocationsOperationsService
+}
+
+func NewProjectsLocationsAcceleratorNetworkProfilesService(s *Service) *ProjectsLocationsAcceleratorNetworkProfilesService {
+	rs := &ProjectsLocationsAcceleratorNetworkProfilesService{s: s}
+	return rs
+}
+
+type ProjectsLocationsAcceleratorNetworkProfilesService struct {
+	s *Service
 }
 
 func NewProjectsLocationsClustersService(s *Service) *ProjectsLocationsClustersService {
@@ -310,6 +322,46 @@ type ProjectsZonesOperationsService struct {
 	s *Service
 }
 
+// AcceleratorAutoConfig: Settings for automatic network configuration based on
+// machine type.
+type AcceleratorAutoConfig struct {
+	// AutoCreateLocalMrdmaNetwork: Optional. If true, automatically creates
+	// non-shareable VPCs for MRDMA. Not supported for bare-metal RDMA machine
+	// types, which require a pre-created MRDMA VPC in mrdma_network. For other
+	// MRDMA machine types, either provide mrdma_network or set
+	// auto_create_local_mrdma_network to true.
+	AutoCreateLocalMrdmaNetwork bool `json:"autoCreateLocalMrdmaNetwork,omitempty"`
+	// HostNicSameVpc: Optional. Whether to place all Host NICs in the default
+	// network of the cluster.
+	HostNicSameVpc bool `json:"hostNicSameVpc,omitempty"`
+	// MachineType: Optional. The target machine type (e.g., "a3-highgpu-8g").
+	MachineType string `json:"machineType,omitempty"`
+	// MrdmaNetwork: Optional. Existing Compute Engine VPC to be used by all MRDMA
+	// NICs. Bare-metal RDMA machine types require a pre-created MRDMA VPC
+	// configured with a roce-metal network profile. For other MRDMA machine types,
+	// either provide mrdma_network or set auto_create_local_mrdma_network to true.
+	MrdmaNetwork string `json:"mrdmaNetwork,omitempty"`
+	// MrdmaNetworkProfile: Optional. Compute Engine Network Profile for MRDMA
+	// accelerator NICs.
+	MrdmaNetworkProfile string `json:"mrdmaNetworkProfile,omitempty"`
+	// ForceSendFields is a list of field names (e.g.
+	// "AutoCreateLocalMrdmaNetwork") to unconditionally include in API requests.
+	// By default, fields with empty or default values are omitted from API
+	// requests. See https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields
+	// for more details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AutoCreateLocalMrdmaNetwork") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AcceleratorAutoConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod AcceleratorAutoConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // AcceleratorConfig: AcceleratorConfig represents a Hardware Accelerator
 // request.
 type AcceleratorConfig struct {
@@ -346,6 +398,85 @@ type AcceleratorConfig struct {
 
 func (s AcceleratorConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod AcceleratorConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// AcceleratorNetworkProfile: Represents a network configuration profile for
+// accelerator-optimized VMs, enabling features like multi-NIC, RDMA, etc. This
+// resource is currently associated with a single GKE cluster.
+type AcceleratorNetworkProfile struct {
+	// Annotations: Optional. Annotations for client tools to store arbitrary
+	// metadata.
+	Annotations map[string]string `json:"annotations,omitempty"`
+	// AutoConfig: Optional. Configuration for automatically generated network
+	// settings based on the machine type.
+	AutoConfig *AcceleratorAutoConfig `json:"autoConfig,omitempty"`
+	// Cluster: Optional. Immutable. The name of the GKE cluster this profile is
+	// associated with.
+	Cluster string `json:"cluster,omitempty"`
+	// CreateTime: Output only. [Output Only] Timestamp when this resource was
+	// created.
+	CreateTime string `json:"createTime,omitempty"`
+	// Description: Optional. A human-readable description of the profile. Maximum
+	// length is 256 characters.
+	Description string `json:"description,omitempty"`
+	// ErrorMessage: Output only. [Output Only] A human-readable message indicating
+	// details about the current state. This field is only used to save the reason
+	// why the resource is in a failed state.
+	ErrorMessage string `json:"errorMessage,omitempty"`
+	// Id: Output only. A server-assigned unique identifier for this resource.
+	Id string `json:"id,omitempty"`
+	// Labels: Optional. Labels for organizing and filtering resources.
+	Labels map[string]string `json:"labels,omitempty"`
+	// LifecycleState: Output only. [Output Only] The current lifecycle state of
+	// this profile.
+	//
+	// Possible values:
+	//   "STATE_UNSPECIFIED" - Default value indicating state is not set.
+	//   "CREATING" - The profile is being created.
+	//   "ACTIVE" - The profile is active.
+	//   "DELETING" - The profile is being deleted.
+	//   "FAILED" - The profile creation or deletion failed.
+	LifecycleState string `json:"lifecycleState,omitempty"`
+	// MaxNodeCount: Optional. The maximum number of nodes that may use this
+	// profile. Guides the sizing of underlying network resources like subnets. If
+	// not specified, defaults to 65,536.
+	MaxNodeCount int64 `json:"maxNodeCount,omitempty"`
+	// Name: Identifier. The resource name of the AcceleratorNetworkProfile. The
+	// identifier component (the final part of the name) must be unique within the
+	// specified location. Format:
+	// projects/{project}/locations/{location}/acceleratorNetworkProfiles/{accelerat
+	// or_network_profile}
+	Name string `json:"name,omitempty"`
+	// NicConfigs: Optional. The list of network configurations that matches the
+	// NIC of the node VM.
+	NicConfigs []*NicConfig `json:"nicConfigs,omitempty"`
+	// RdmaLocations: Optional. Immutable. Compute zones in which the profile's
+	// RDMA network fabric resources are provisioned. Required when creating a
+	// profile for an RDMA machine type in a regional `location`; rejected for
+	// machine types that do not support RDMA.
+	RdmaLocations []string `json:"rdmaLocations,omitempty"`
+	// UpdateTime: Output only. [Output Only] Timestamp when this resource was last
+	// updated.
+	UpdateTime string `json:"updateTime,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "Annotations") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Annotations") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AcceleratorNetworkProfile) MarshalJSON() ([]byte, error) {
+	type NoMethod AcceleratorNetworkProfile
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -1712,7 +1843,10 @@ type Cluster struct {
 	// requests, this field should only be used in lieu of a "node_pool" object,
 	// since this configuration (along with the "node_config") will be used to
 	// create a "NodePool" object with an auto-generated name. Do not use this and
-	// a node_pool at the same time. This field is deprecated, use
+	// a node_pool at the same time. If this field is unset or 0 and no "node_pool"
+	// is specified, the cluster is created without any node pool on GKE versions
+	// that support it. On earlier versions, the request is rejected with an
+	// INVALID_ARGUMENT error. This field is deprecated, use
 	// node_pool.initial_node_count instead.
 	InitialNodeCount int64 `json:"initialNodeCount,omitempty"`
 	// InstanceGroupUrls: Output only. Deprecated. Use
@@ -1807,10 +1941,12 @@ type Cluster struct {
 	// this field should only be used in lieu of a "node_pool" object, since this
 	// configuration (along with the "initial_node_count") will be used to create a
 	// "NodePool" object with an auto-generated name. Do not use this and a
-	// node_pool at the same time. For responses, this field will be populated with
-	// the node configuration of the first node pool. (For configuration of each
-	// node pool, see `node_pool.config`) If unspecified, the defaults are used.
-	// This field is deprecated, use node_pool.config instead.
+	// node_pool at the same time. If no node pool is created (see
+	// "initial_node_count"), this field is ignored. For responses, this field will
+	// be populated with the node configuration of the first node pool, and is
+	// unset if the cluster has no node pools. (For configuration of each node
+	// pool, see `node_pool.config`) If unspecified, the defaults are used. This
+	// field is deprecated, use node_pool.config instead.
 	NodeConfig *NodeConfig `json:"nodeConfig,omitempty"`
 	// NodeCreationConfig: Optional. Configuration for Node Creation Mode.
 	NodeCreationConfig *NodeCreationConfig `json:"nodeCreationConfig,omitempty"`
@@ -1830,7 +1966,9 @@ type Cluster struct {
 	// of the cluster. This field is used for auto upgrade.
 	NodePoolUpgradeConcurrencyConfig *NodePoolUpgradeConcurrencyConfig `json:"nodePoolUpgradeConcurrencyConfig,omitempty"`
 	// NodePools: The node pools associated with this cluster. This field should
-	// not be set if "node_config" or "initial_node_count" are specified.
+	// not be set if "node_config" or "initial_node_count" are specified. This list
+	// can be empty, for example for a cluster created without a node pool (see
+	// "initial_node_count").
 	NodePools []*NodePool `json:"nodePools,omitempty"`
 	// NotificationConfig: Notification configuration of the cluster.
 	NotificationConfig *NotificationConfig `json:"notificationConfig,omitempty"`
@@ -2010,9 +2148,15 @@ type ClusterAutoscaling struct {
 	// EnableNodeAutoprovisioning: Enables automatic node pool creation and
 	// deletion.
 	EnableNodeAutoprovisioning bool `json:"enableNodeAutoprovisioning,omitempty"`
+	// ManagedAutoscalingDisabled: Optional. Disable GKE managed autoscaling in the
+	// cluster. This setting disables the CA component in the cluster. It is used
+	// to enable self-hosting of GKE CA by customer.
+	ManagedAutoscalingDisabled bool `json:"managedAutoscalingDisabled,omitempty"`
 	// ResourceLimits: Contains global constraints regarding minimum and maximum
 	// amount of resources in the cluster.
 	ResourceLimits []*ResourceLimit `json:"resourceLimits,omitempty"`
+	// ScaleToZeroConfig: Optional. Configuration for scale-to-zero.
+	ScaleToZeroConfig *ScaleToZeroConfig `json:"scaleToZeroConfig,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AutopilotGeneralProfile") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -2228,6 +2372,9 @@ type ClusterUpdate struct {
 	DesiredGatewayApiConfig *GatewayAPIConfig `json:"desiredGatewayApiConfig,omitempty"`
 	// DesiredGcfsConfig: The desired GCFS config for the cluster.
 	DesiredGcfsConfig *GcfsConfig `json:"desiredGcfsConfig,omitempty"`
+	// DesiredGranularNatConfig: Optional. The desired Granular NAT configuration
+	// for the cluster.
+	DesiredGranularNatConfig *GranularNATConfig `json:"desiredGranularNatConfig,omitempty"`
 	// DesiredHostMaintenancePolicy: HostMaintenancePolicy contains the desired
 	// maintenance policy for the Google Compute Engine hosts.
 	DesiredHostMaintenancePolicy *HostMaintenancePolicy `json:"desiredHostMaintenancePolicy,omitempty"`
@@ -2316,6 +2463,18 @@ type ClusterUpdate struct {
 	DesiredMonitoringService string `json:"desiredMonitoringService,omitempty"`
 	// DesiredNetworkPerformanceConfig: The desired network performance config.
 	DesiredNetworkPerformanceConfig *ClusterNetworkPerformanceConfig `json:"desiredNetworkPerformanceConfig,omitempty"`
+	// DesiredNetworkSuite: Optional. The desired network suite tier for the
+	// cluster.
+	//
+	// Possible values:
+	//   "NETWORK_SUITE_UNSPECIFIED" - Default value.
+	//   "NETWORK_SUITE_ESSENTIALS" - Free tier offering basic networking
+	// capabilities.
+	//   "NETWORK_SUITE_STANDARD" - Paid tier offering advanced networking
+	// capabilities.
+	//   "NETWORK_SUITE_ENTERPRISE" - Premium tier offering enterprise networking
+	// capabilities.
+	DesiredNetworkSuite string `json:"desiredNetworkSuite,omitempty"`
 	// DesiredNetworkTierConfig: The desired network tier configuration for the
 	// cluster.
 	DesiredNetworkTierConfig *NetworkTierConfig `json:"desiredNetworkTierConfig,omitempty"`
@@ -3336,15 +3495,17 @@ func (s DedicatedLocalSsdProfile) MarshalJSON() ([]byte, error) {
 // DefaultComputeClassConfig: DefaultComputeClassConfig defines default compute
 // class configuration.
 type DefaultComputeClassConfig struct {
+	// ComputeClass: Optional. Name of the default compute class.
+	ComputeClass string `json:"computeClass,omitempty"`
 	// Enabled: Enables default compute class.
 	Enabled bool `json:"enabled,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "Enabled") to unconditionally
-	// include in API requests. By default, fields with empty or default values are
-	// omitted from API requests. See
+	// ForceSendFields is a list of field names (e.g. "ComputeClass") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "Enabled") to include in API
+	// NullFields is a list of field names (e.g. "ComputeClass") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -4411,6 +4572,29 @@ func (s GkeBackupAgentConfig) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GranularNATConfig: GranularNATConfig contains the configuration of Granular
+// NAT for the cluster.
+type GranularNATConfig struct {
+	// Enabled: Optional. Enables Granular NAT for this cluster if true.
+	Enabled bool `json:"enabled,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Enabled") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Enabled") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GranularNATConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod GranularNATConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // HighScaleCheckpointingConfig: Configuration for the High Scale
 // Checkpointing.
 type HighScaleCheckpointingConfig struct {
@@ -4766,6 +4950,7 @@ type IPAllocationPolicy struct {
 	//   "STACK_TYPE_UNSPECIFIED" - By default, the clusters will be IPV4 only
 	//   "IPV4" - The value used if the cluster is a IPV4 only
 	//   "IPV4_IPV6" - The value used if the cluster is a dual stack cluster
+	//   "IPV6" - Cluster is IPv6 only.
 	StackType string `json:"stackType,omitempty"`
 	// SubnetIpv6CidrBlock: Output only. The subnet's IPv6 CIDR block used by nodes
 	// and pods.
@@ -5365,6 +5550,36 @@ type LinuxNodeConfig struct {
 
 func (s LinuxNodeConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod LinuxNodeConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ListAcceleratorNetworkProfilesResponse: Response message for listing
+// AcceleratorNetworkProfiles.
+type ListAcceleratorNetworkProfilesResponse struct {
+	// AcceleratorNetworkProfiles: A list of AcceleratorNetworkProfile resources in
+	// the specified parent.
+	AcceleratorNetworkProfiles []*AcceleratorNetworkProfile `json:"acceleratorNetworkProfiles,omitempty"`
+	// NextPageToken: A token, which can be sent as `page_token` to retrieve the
+	// next page. If this field is omitted, there are no subsequent pages.
+	NextPageToken string `json:"nextPageToken,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "AcceleratorNetworkProfiles")
+	// to unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AcceleratorNetworkProfiles") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ListAcceleratorNetworkProfilesResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod ListAcceleratorNetworkProfilesResponse
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -6254,6 +6469,8 @@ type NetworkConfig struct {
 	// GatewayApiConfig: GatewayAPIConfig contains the desired config of Gateway
 	// API on this cluster.
 	GatewayApiConfig *GatewayAPIConfig `json:"gatewayApiConfig,omitempty"`
+	// GranularNatConfig: Optional. Configuration of Granular NAT for this cluster.
+	GranularNatConfig *GranularNATConfig `json:"granularNatConfig,omitempty"`
 	// InTransitEncryptionConfig: Specify the details of in-transit encryption.
 	//
 	// Possible values:
@@ -6270,6 +6487,17 @@ type NetworkConfig struct {
 	Network string `json:"network,omitempty"`
 	// NetworkPerformanceConfig: Network bandwidth tier configuration.
 	NetworkPerformanceConfig *ClusterNetworkPerformanceConfig `json:"networkPerformanceConfig,omitempty"`
+	// NetworkSuite: Optional. The network suite tier for this cluster.
+	//
+	// Possible values:
+	//   "NETWORK_SUITE_UNSPECIFIED" - Default value.
+	//   "NETWORK_SUITE_ESSENTIALS" - Free tier offering basic networking
+	// capabilities.
+	//   "NETWORK_SUITE_STANDARD" - Paid tier offering advanced networking
+	// capabilities.
+	//   "NETWORK_SUITE_ENTERPRISE" - Premium tier offering enterprise networking
+	// capabilities.
+	NetworkSuite string `json:"networkSuite,omitempty"`
 	// PrivateIpv6GoogleAccess: The desired state of IPv6 connectivity to Google
 	// Services. By default, no private IPv6 access to or from Google Services (all
 	// access will be via IPv4)
@@ -6452,6 +6680,66 @@ type NetworkTierConfig struct {
 
 func (s NetworkTierConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod NetworkTierConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// NicConfig: Configuration for each network interface.
+type NicConfig struct {
+	// InternalRange: Optional. The full resource name of the Compute Engine
+	// Internal Range for allocating the subnet's primary range. This field is
+	// OUTPUT_ONLY in the current phase as the network configuration is
+	// automatically managed based on the AcceleratorAutoConfig settings.
+	InternalRange string `json:"internalRange,omitempty"`
+	// Mtu: Optional. MTU of the NIC. This field is OUTPUT_ONLY in the current
+	// phase as the network configuration is automatically managed based on the
+	// AcceleratorAutoConfig settings.
+	Mtu int64 `json:"mtu,omitempty"`
+	// Network: Optional. The full resource name of the Compute Engine VPC to
+	// attach this NIC to. This field is OUTPUT_ONLY in the current phase as the
+	// network configuration is automatically managed based on the
+	// AcceleratorAutoConfig settings.
+	Network string `json:"network,omitempty"`
+	// NetworkProfile: Optional. Compute Engine Network Profile URL/ID attached to
+	// the network. This field is OUTPUT_ONLY in the current phase as the network
+	// configuration is automatically managed based on the AcceleratorAutoConfig
+	// settings.
+	NetworkProfile string `json:"networkProfile,omitempty"`
+	// StackType: Optional. IP stack type for the NIC. This field is OUTPUT_ONLY in
+	// the current phase as the network configuration is automatically managed
+	// based on the AcceleratorAutoConfig settings.
+	//
+	// Possible values:
+	//   "IP_STACK_TYPE_UNSPECIFIED" - Default value indicating IP stack type is
+	// not set.
+	//   "IPV4_ONLY" - IP stack type is IPv4 only.
+	//   "IPV4_IPV6" - IP stack type is IPv4 and IPv6.
+	//   "IPV6_ONLY" - IP stack type is IPv6 only.
+	StackType string `json:"stackType,omitempty"`
+	// Subnetwork: Optional. The full resource name of the Compute Engine
+	// subnetwork to attach this NIC to. This field is OUTPUT_ONLY in the current
+	// phase as the network configuration is automatically managed based on the
+	// AcceleratorAutoConfig settings.
+	Subnetwork string `json:"subnetwork,omitempty"`
+	// Type: Optional. The type of the NIC. Currently supports GVNIC, IRDMA, MRDMA
+	// and IDPF. This field is OUTPUT_ONLY in the current phase as the network
+	// configuration is automatically managed based on the AcceleratorAutoConfig
+	// settings.
+	Type string `json:"type,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "InternalRange") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "InternalRange") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s NicConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod NicConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -7083,9 +7371,11 @@ func (s NodeManagement) MarshalJSON() ([]byte, error) {
 // NodeNetworkConfig: Parameters for node pool-level network config.
 type NodeNetworkConfig struct {
 	// AcceleratorNetworkProfile: Immutable. The accelerator network profile for
-	// the node pool. For now the only valid value is "auto". If specified, the
-	// network configuration of the nodes in this node pool will be managed by this
-	// profile for the supported machine types, zone, etc.
+	// the node pool. Set to "auto" to have GKE create and manage a profile for the
+	// node pool's machine type, or set to the name of an existing
+	// AcceleratorNetworkProfile that belongs to the same cluster. If specified,
+	// the network configuration of the nodes in this node pool is managed by the
+	// profile.
 	AcceleratorNetworkProfile string `json:"acceleratorNetworkProfile,omitempty"`
 	// AdditionalNodeNetworkConfigs: We specify the additional node networks for
 	// this node pool using this list. Each node network corresponds to an
@@ -7808,6 +8098,10 @@ type Operation struct {
 	//   "FLEET_FEATURE_UPGRADE" - Fleet features of GKE Enterprise are being
 	// upgraded. The cluster should be assumed to be blocked for other upgrades
 	// until the operation finishes.
+	//   "CREATE_ACCELERATOR_NETWORK_PROFILE" - An accelerator network profile is
+	// being created.
+	//   "DELETE_ACCELERATOR_NETWORK_PROFILE" - An accelerator network profile is
+	// being deleted.
 	OperationType string `json:"operationType,omitempty"`
 	// Progress: Output only. Progress information for an operation.
 	Progress *OperationProgress `json:"progress,omitempty"`
@@ -9175,6 +9469,37 @@ type SandboxConfig struct {
 
 func (s SandboxConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod SandboxConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ScaleToZeroConfig: ScaleToZeroConfig contains configuration for cluster
+// scale-to-zero.
+type ScaleToZeroConfig struct {
+	// Delay: Optional. Delay before cluster is scaled down to 0 nodes by Cluster
+	// Autoscaler. Must be between `0` seconds and `3` hours, inclusive. Default
+	// value is `3` hours. On Standard clusters, `delay` can only be set when
+	// `enabled` is `true`.
+	Delay string `json:"delay,omitempty"`
+	// Enabled: Optional. Specifies whether Cluster Autoscaler should scale down
+	// the cluster to 0 nodes when there are no non-system workloads running.
+	// Defaults to `false` on Standard clusters. On Autopilot clusters,
+	// scale-to-zero is always enabled and `enabled` can't be set to `false`.
+	Enabled bool `json:"enabled,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Delay") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Delay") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ScaleToZeroConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod ScaleToZeroConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -11332,6 +11657,8 @@ type WindowsNodeConfig struct {
 	// Servercore Base Image.
 	//   "OS_VERSION_LTSC2022" - LTSC2022 specifies to use LTSC2022 as the Windows
 	// Servercore Base Image.
+	//   "OS_VERSION_LTSC2025" - LTSC2025 specifies to use LTSC2025 as the Windows
+	// Servercore Base Image.
 	OsVersion string `json:"osVersion,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "OsVersion") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -11407,9 +11734,21 @@ type WizSensorConfig struct {
 	// "projects/{project_id}/locations/{location_id}/secrets/{secret_name}/versions
 	// /{version}"
 	ApiKeySecretUri string `json:"apiKeySecretUri,omitempty"`
+	// EffectiveImageTag: Output only. The image tag GKE runs for the Wiz Sensor:
+	// "v1" when `image_tag` is unset, otherwise `image_tag`, unless a pinned
+	// version is below GKE's minimum supported sensor version, in which case it is
+	// that minimum.
+	EffectiveImageTag string `json:"effectiveImageTag,omitempty"`
 	// Enabled: Optional. Whether the Wiz Sensor add-on is enabled for this
 	// cluster.
 	Enabled bool `json:"enabled,omitempty"`
+	// ImageTag: Optional. The Wiz Sensor image tag to run. Use "v1" or "v1-prev"
+	// to follow Wiz's auto-update tags, or a sensor version such as "1.0.12603" to
+	// pin the sensor to that release. If unset, the sensor runs the "v1" tag; GKE
+	// doesn't fill in this field. If a pinned version is below GKE's minimum
+	// supported sensor version, GKE runs the minimum instead and reports it in
+	// `effective_image_tag`.
+	ImageTag string `json:"imageTag,omitempty"`
 	// ProxySecretUri: Optional. The GCP Secret Manager URI for the Wiz proxy
 	// configuration. Format:
 	// "projects/{project_id}/secrets/{secret_name}/versions/{version}" or Format:
@@ -11422,6 +11761,11 @@ type WizSensorConfig struct {
 	// "projects/{project_id}/locations/{location_id}/secrets/{secret_name}/versions
 	// /{version}"
 	RegistrySecretUri string `json:"registrySecretUri,omitempty"`
+	// SystemCriticalPriorityEnabled: Optional. When true, the Wiz Sensor DaemonSet
+	// runs with the system-node-critical priority class, so it can preempt
+	// lower-priority pods to get scheduled and is among the last pods evicted
+	// under node pressure. Defaults to false.
+	SystemCriticalPriorityEnabled bool `json:"systemCriticalPriorityEnabled,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ApiKeySecretUri") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -12054,6 +12398,481 @@ func (c *ProjectsLocationsListCall) Do(opts ...googleapi.CallOption) (*ListLocat
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "container.projects.locations.list", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
+}
+
+type ProjectsLocationsAcceleratorNetworkProfilesCreateCall struct {
+	s                         *Service
+	parent                    string
+	acceleratornetworkprofile *AcceleratorNetworkProfile
+	urlParams_                gensupport.URLParams
+	ctx_                      context.Context
+	header_                   http.Header
+}
+
+// Create: Creates a new AcceleratorNetworkProfile. The name of the profile
+// must be unique within the specified location, even across different
+// clusters.
+//
+//   - parent: The parent resource in which this profile will be created. Format:
+//     projects/{project}/locations/{location}.
+func (r *ProjectsLocationsAcceleratorNetworkProfilesService) Create(parent string, acceleratornetworkprofile *AcceleratorNetworkProfile) *ProjectsLocationsAcceleratorNetworkProfilesCreateCall {
+	c := &ProjectsLocationsAcceleratorNetworkProfilesCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.acceleratornetworkprofile = acceleratornetworkprofile
+	return c
+}
+
+// AcceleratorNetworkProfileId sets the optional parameter
+// "acceleratorNetworkProfileId": Required. The ID to use for the
+// AcceleratorNetworkProfile, which will become the final component of the
+// profile's resource name. This ID must be unique within the project and
+// location across all clusters.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesCreateCall) AcceleratorNetworkProfileId(acceleratorNetworkProfileId string) *ProjectsLocationsAcceleratorNetworkProfilesCreateCall {
+	c.urlParams_.Set("acceleratorNetworkProfileId", acceleratorNetworkProfileId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesCreateCall) Fields(s ...googleapi.Field) *ProjectsLocationsAcceleratorNetworkProfilesCreateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesCreateCall) Context(ctx context.Context) *ProjectsLocationsAcceleratorNetworkProfilesCreateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesCreateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAcceleratorNetworkProfilesCreateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.acceleratornetworkprofile)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta1/{+parent}/acceleratorNetworkProfiles")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "container.projects.locations.acceleratorNetworkProfiles.create", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "container.projects.locations.acceleratorNetworkProfiles.create" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesCreateCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "container.projects.locations.acceleratorNetworkProfiles.create", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAcceleratorNetworkProfilesDeleteCall struct {
+	s          *Service
+	name       string
+	urlParams_ gensupport.URLParams
+	ctx_       context.Context
+	header_    http.Header
+}
+
+// Delete: Deletes a specific AcceleratorNetworkProfile.
+//
+//   - name: The name of the AcceleratorNetworkProfile to delete. Format:
+//     projects/{project}/locations/{location}/acceleratorNetworkProfiles/{acceler
+//     ator_network_profile}.
+func (r *ProjectsLocationsAcceleratorNetworkProfilesService) Delete(name string) *ProjectsLocationsAcceleratorNetworkProfilesDeleteCall {
+	c := &ProjectsLocationsAcceleratorNetworkProfilesDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesDeleteCall) Fields(s ...googleapi.Field) *ProjectsLocationsAcceleratorNetworkProfilesDeleteCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesDeleteCall) Context(ctx context.Context) *ProjectsLocationsAcceleratorNetworkProfilesDeleteCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesDeleteCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAcceleratorNetworkProfilesDeleteCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("DELETE", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "container.projects.locations.acceleratorNetworkProfiles.delete", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "container.projects.locations.acceleratorNetworkProfiles.delete" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesDeleteCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "container.projects.locations.acceleratorNetworkProfiles.delete", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAcceleratorNetworkProfilesGetCall struct {
+	s            *Service
+	name         string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// Get: Gets the details of a specific AcceleratorNetworkProfile.
+//
+//   - name: The name of the AcceleratorNetworkProfile to retrieve. Format:
+//     projects/{project}/locations/{location}/acceleratorNetworkProfiles/{acceler
+//     ator_network_profile}.
+func (r *ProjectsLocationsAcceleratorNetworkProfilesService) Get(name string) *ProjectsLocationsAcceleratorNetworkProfilesGetCall {
+	c := &ProjectsLocationsAcceleratorNetworkProfilesGetCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesGetCall) Fields(s ...googleapi.Field) *ProjectsLocationsAcceleratorNetworkProfilesGetCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesGetCall) IfNoneMatch(entityTag string) *ProjectsLocationsAcceleratorNetworkProfilesGetCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesGetCall) Context(ctx context.Context) *ProjectsLocationsAcceleratorNetworkProfilesGetCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesGetCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAcceleratorNetworkProfilesGetCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "container.projects.locations.acceleratorNetworkProfiles.get", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "container.projects.locations.acceleratorNetworkProfiles.get" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *AcceleratorNetworkProfile.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesGetCall) Do(opts ...googleapi.CallOption) (*AcceleratorNetworkProfile, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &AcceleratorNetworkProfile{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "container.projects.locations.acceleratorNetworkProfiles.get", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAcceleratorNetworkProfilesListCall struct {
+	s            *Service
+	parent       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// List: Lists all AcceleratorNetworkProfiles in a given project and location.
+//
+//   - parent: The parent resource in which to list the profiles. Format:
+//     projects/{project}/locations/{location}.
+func (r *ProjectsLocationsAcceleratorNetworkProfilesService) List(parent string) *ProjectsLocationsAcceleratorNetworkProfilesListCall {
+	c := &ProjectsLocationsAcceleratorNetworkProfilesListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	return c
+}
+
+// PageSize sets the optional parameter "pageSize": The maximum number of
+// profiles to return. The service may return fewer than this value. If
+// unspecified, at most 50 profiles will be returned. The maximum value is
+// 1000; values above 1000 will be coerced to 1000.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesListCall) PageSize(pageSize int64) *ProjectsLocationsAcceleratorNetworkProfilesListCall {
+	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
+	return c
+}
+
+// PageToken sets the optional parameter "pageToken": A page token, received
+// from a previous `ListAcceleratorNetworkProfiles` call.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesListCall) PageToken(pageToken string) *ProjectsLocationsAcceleratorNetworkProfilesListCall {
+	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesListCall) Fields(s ...googleapi.Field) *ProjectsLocationsAcceleratorNetworkProfilesListCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesListCall) IfNoneMatch(entityTag string) *ProjectsLocationsAcceleratorNetworkProfilesListCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesListCall) Context(ctx context.Context) *ProjectsLocationsAcceleratorNetworkProfilesListCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesListCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAcceleratorNetworkProfilesListCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta1/{+parent}/acceleratorNetworkProfiles")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "container.projects.locations.acceleratorNetworkProfiles.list", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "container.projects.locations.acceleratorNetworkProfiles.list" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *ListAcceleratorNetworkProfilesResponse.ServerResponse.Header or (if a
+// response was returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesListCall) Do(opts ...googleapi.CallOption) (*ListAcceleratorNetworkProfilesResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &ListAcceleratorNetworkProfilesResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "container.projects.locations.acceleratorNetworkProfiles.list", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+// Pages invokes f for each page of results.
+// A non-nil error returned from f will halt the iteration.
+// The provided context supersedes any context provided to the Context method.
+func (c *ProjectsLocationsAcceleratorNetworkProfilesListCall) Pages(ctx context.Context, f func(*ListAcceleratorNetworkProfilesResponse) error) error {
+	c.ctx_ = ctx
+	defer c.PageToken(c.urlParams_.Get("pageToken"))
+	for {
+		x, err := c.Do()
+		if err != nil {
+			return err
+		}
+		if err := f(x); err != nil {
+			return err
+		}
+		if x.NextPageToken == "" {
+			return nil
+		}
+		c.PageToken(x.NextPageToken)
+	}
 }
 
 type ProjectsLocationsClustersCheckAutopilotCompatibilityCall struct {

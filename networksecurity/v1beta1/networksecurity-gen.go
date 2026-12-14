@@ -1901,6 +1901,12 @@ type FirewallEndpoint struct {
 	// the explicit Private Service Connect (PSC) attachment. Format:
 	// `projects/{project}/regions/{region}/serviceAttachments/{id}`.
 	ExplicitPrivateServiceConnectAttachment string `json:"explicitPrivateServiceConnectAttachment,omitempty"`
+	// KmsKey: Optional. Immutable. The resource name of the KMS key used for CMEK
+	// encryption. If no key is specified, Google-managed encryption keys are used.
+	// The key must be in the same region as the endpoint. Format:
+	// `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{key}
+	// `.
+	KmsKey string `json:"kmsKey,omitempty"`
 	// Labels: Optional. Labels as key-value pairs.
 	Labels map[string]string `json:"labels,omitempty"`
 	// Name: Immutable. Identifier. The name of the resource.
@@ -3369,6 +3375,10 @@ type ListAuthorizationPoliciesResponse struct {
 	// results, call this method again using the value of `next_page_token` as
 	// `page_token`.
 	NextPageToken string `json:"nextPageToken,omitempty"`
+	// Unreachable: Unordered list. Unreachable resources. Populated when the
+	// request opts into `return_partial_success` and reading across collections
+	// e.g. when attempting to list all resources across all supported locations.
+	Unreachable []string `json:"unreachable,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
 	googleapi.ServerResponse `json:"-"`
@@ -6441,8 +6451,8 @@ type TlsInspectionPolicy struct {
 	MinTlsVersion string `json:"minTlsVersion,omitempty"`
 	// Name: Required. Name of the resource. Name is of the form
 	// projects/{project}/locations/{location}/tlsInspectionPolicies/{tls_inspection
-	// _policy} tls_inspection_policy should match the pattern:(^a-z
-	// ([a-z0-9-]{0,61}[a-z0-9])?$).
+	// _policy} tls_inspection_policy should match the pattern: `(^a-z
+	// ([a-z0-9-]{0,61}[a-z0-9])?$)`.
 	Name string `json:"name,omitempty"`
 	// TlsFeatureProfile: Optional. The selected Profile. If this is not set, then
 	// the default value is to allow the broadest set of clients and servers
@@ -13641,6 +13651,17 @@ func (c *ProjectsLocationsAuthorizationPoliciesListCall) PageSize(pageSize int64
 // system should return the next page of data.
 func (c *ProjectsLocationsAuthorizationPoliciesListCall) PageToken(pageToken string) *ProjectsLocationsAuthorizationPoliciesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess":
+// Setting this field to `true` will opt the request into returning the
+// resources that are reachable, and into including the names of those that
+// were unreachable in the [ListAuthorizationPoliciesResponse.unreachable]
+// field. This can only be `true` when reading across collections e.g. when
+// `parent` is set to "projects/example/locations/-".
+func (c *ProjectsLocationsAuthorizationPoliciesListCall) ReturnPartialSuccess(returnPartialSuccess bool) *ProjectsLocationsAuthorizationPoliciesListCall {
+	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 
@@ -29927,8 +29948,8 @@ type ProjectsLocationsTlsInspectionPoliciesPatchCall struct {
 //
 //   - name: Name of the resource. Name is of the form
 //     projects/{project}/locations/{location}/tlsInspectionPolicies/{tls_inspecti
-//     on_policy} tls_inspection_policy should match the pattern:(^a-z
-//     ([a-z0-9-]{0,61}[a-z0-9])?$).
+//     on_policy} tls_inspection_policy should match the pattern: `(^a-z
+//     ([a-z0-9-]{0,61}[a-z0-9])?$)`.
 func (r *ProjectsLocationsTlsInspectionPoliciesService) Patch(name string, tlsinspectionpolicy *TlsInspectionPolicy) *ProjectsLocationsTlsInspectionPoliciesPatchCall {
 	c := &ProjectsLocationsTlsInspectionPoliciesPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.name = name

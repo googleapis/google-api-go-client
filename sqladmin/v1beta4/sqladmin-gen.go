@@ -132,6 +132,7 @@ func NewService(ctx context.Context, opts ...option.ClientOption) (*Service, err
 	s.Backups = NewBackupsService(s)
 	s.BlueGreenDeployments = NewBlueGreenDeploymentsService(s)
 	s.Connect = NewConnectService(s)
+	s.CustomerManagedCertificates = NewCustomerManagedCertificatesService(s)
 	s.Databases = NewDatabasesService(s)
 	s.Flags = NewFlagsService(s)
 	s.Instances = NewInstancesService(s)
@@ -172,6 +173,8 @@ type Service struct {
 	BlueGreenDeployments *BlueGreenDeploymentsService
 
 	Connect *ConnectService
+
+	CustomerManagedCertificates *CustomerManagedCertificatesService
 
 	Databases *DatabasesService
 
@@ -232,6 +235,15 @@ func NewConnectService(s *Service) *ConnectService {
 }
 
 type ConnectService struct {
+	s *Service
+}
+
+func NewCustomerManagedCertificatesService(s *Service) *CustomerManagedCertificatesService {
+	rs := &CustomerManagedCertificatesService{s: s}
+	return rs
+}
+
+type CustomerManagedCertificatesService struct {
 	s *Service
 }
 
@@ -447,6 +459,36 @@ type ApiWarning struct {
 
 func (s ApiWarning) MarshalJSON() ([]byte, error) {
 	type NoMethod ApiWarning
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// AutoReencryptConfig: Configuration for automatic CMEK re-encryption when the
+// primary version of the instance's Cloud KMS key rotates.
+type AutoReencryptConfig struct {
+	// Resources: Optional. The resources to re-encrypt automatically when the key
+	// rotates. An empty list disables automatic re-encryption. Duplicates are
+	// rejected. Order is not significant.
+	//
+	// Possible values:
+	//   "RESOURCE_UNSPECIFIED" - Must not be used. Requests that include this
+	// value are rejected.
+	//   "INSTANCE" - The instance's disks and replication-log storage.
+	Resources []string `json:"resources,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Resources") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Resources") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AutoReencryptConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod AutoReencryptConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -1587,6 +1629,110 @@ func (s ConnectionPoolFlags) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// CustomerManagedCertificate: A single certificate or key in a customer
+// managed certificate bundle.
+type CustomerManagedCertificate struct {
+	// CertificateType: Required. The certificate type.
+	//
+	// Possible values:
+	//   "CERTIFICATE_TYPE_UNSPECIFIED" - Unspecified certificate type.
+	//   "CERTIFICATE_TYPE_PEER_SERVER_CA" - The x509 PEM-encoded certificate of
+	// the CA that signed the source database server's certificate.
+	//   "CERTIFICATE_TYPE_PEER_CLIENT_KEY" - The unencrypted PKCS#1 or PKCS#8
+	// PEM-encoded private key associated with the Client Certificate.
+	//   "CERTIFICATE_TYPE_PEER_CLIENT_CERTIFICATE" - The x509 PEM-encoded
+	// certificate used by the client to authenticate against the source database
+	// server.
+	CertificateType string `json:"certificateType,omitempty"`
+	// Content: Required. Input only. The PEM-encoded certificate or key content in
+	// base64 format.
+	Content string `json:"content,omitempty"`
+	// FilePath: Output only. File path of the PEM-encoded certificate or key
+	// content.
+	FilePath string `json:"filePath,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CertificateType") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CertificateType") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CustomerManagedCertificate) MarshalJSON() ([]byte, error) {
+	type NoMethod CustomerManagedCertificate
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// CustomerManagedCertificateConfig: Customer managed certificate SSL
+// configuration.
+type CustomerManagedCertificateConfig struct {
+	// Bundle: Output only. The name of the customer managed certificate
+	// configuration. This name will be used to identify a certificate bundle.
+	Bundle string `json:"bundle,omitempty"`
+	// CustomerManagedCertificates: Required. The server CA certificate, client key
+	// and client certificate.
+	CustomerManagedCertificates []*CustomerManagedCertificate `json:"customerManagedCertificates,omitempty"`
+	// Intent: Required. The intent for this customer managed certificate
+	// configuration.
+	//
+	// Possible values:
+	//   "INTENT_UNSPECIFIED" - Unspecified intent.
+	//   "PG_LOGICAL" - Configures customer-managed certificates for pg_logical
+	// extension to achieve mTLS authentication.
+	//   "NATIVE_REPLICATION" - Configures customer-managed certificates for
+	// built-in PostgreSQL native replication to achieve mTLS authentication.
+	// Supported for Cloud SQL for PostgreSQL 10 and later.
+	Intent string `json:"intent,omitempty"`
+	// PrimaryDnsRecord: DNS name associated with the primary instance in a
+	// replication topology. This is needed to insert a DNS entry in a replica VM.
+	PrimaryDnsRecord *DNSEntry `json:"primaryDnsRecord,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Bundle") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Bundle") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CustomerManagedCertificateConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod CustomerManagedCertificateConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// DNSEntry: DNS Entry for the primary instance in a replication topology.
+type DNSEntry struct {
+	// Dns: Required. The DNS name.
+	Dns string `json:"dns,omitempty"`
+	// Ipv4Address: Required. The IP address.
+	Ipv4Address string `json:"ipv4Address,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Dns") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Dns") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s DNSEntry) MarshalJSON() ([]byte, error) {
+	type NoMethod DNSEntry
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // DataCacheConfig: Data cache configurations.
 type DataCacheConfig struct {
 	// DataCacheEnabled: Whether data cache is enabled for the instance.
@@ -2003,6 +2149,13 @@ type DatabaseInstance struct {
 	// UpgradableDatabaseVersions: Output only. All database versions that are
 	// available for upgrade.
 	UpgradableDatabaseVersions []*AvailableDatabaseVersion `json:"upgradableDatabaseVersions,omitempty"`
+	// WorkloadCaptureConfig: Output only. The workload capture configuration for
+	// this instance. This field is set only when an active workload capture is
+	// present on the instance.
+	WorkloadCaptureConfig *WorkloadCaptureConfig `json:"workloadCaptureConfig,omitempty"`
+	// WorkloadReplayConfig: Output only. The workload replay configuration for
+	// this instance. This field is set only for workload replay instances.
+	WorkloadReplayConfig *WorkloadReplayConfig `json:"workloadReplayConfig,omitempty"`
 	// WriteEndpoint: Output only. The dns name of the primary instance in a
 	// replication group.
 	WriteEndpoint string `json:"writeEndpoint,omitempty"`
@@ -2322,6 +2475,11 @@ func (s DeploymentTasks) MarshalJSON() ([]byte, error) {
 
 // DiskEncryptionConfiguration: Disk encryption configuration for an instance.
 type DiskEncryptionConfiguration struct {
+	// AutoReencryptConfig: Optional. Automatic CMEK re-encryption configuration.
+	// If not set on create, the server applies the default (`[INSTANCE]` for CMEK
+	// instances). If not set on update, the current value is kept. Set it with an
+	// empty `resources` list to opt out.
+	AutoReencryptConfig *AutoReencryptConfig `json:"autoReencryptConfig,omitempty"`
 	// CmekSourceLogEncryptionEnforced: Optional. Whether to enforce CMEK log
 	// encryption at source. When enforced, transaction logs are encrypted prior to
 	// being uploaded to Cloud Storage. If not enforced, then CMEK logs are
@@ -2335,16 +2493,15 @@ type DiskEncryptionConfiguration struct {
 	Kind string `json:"kind,omitempty"`
 	// KmsKeyName: Resource name of KMS key for disk encryption
 	KmsKeyName string `json:"kmsKeyName,omitempty"`
-	// ForceSendFields is a list of field names (e.g.
-	// "CmekSourceLogEncryptionEnforced") to unconditionally include in API
-	// requests. By default, fields with empty or default values are omitted from
-	// API requests. See
+	// ForceSendFields is a list of field names (e.g. "AutoReencryptConfig") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "CmekSourceLogEncryptionEnforced")
-	// to include in API requests with the JSON null value. By default, fields with
-	// empty values are omitted from API requests. See
+	// NullFields is a list of field names (e.g. "AutoReencryptConfig") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
 	NullFields []string `json:"-"`
 }
@@ -2497,6 +2654,53 @@ type ExecuteSqlPayload struct {
 
 func (s ExecuteSqlPayload) MarshalJSON() ([]byte, error) {
 	type NoMethod ExecuteSqlPayload
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ExecuteSqlReadOnlyPayload: The request payload used to execute SQL
+// statements in read-only mode.
+type ExecuteSqlReadOnlyPayload struct {
+	// AutoIamAuthn: Optional. When set to true, the API caller identity associated
+	// with the request is used for database authentication. The API caller must be
+	// an IAM user in the database.
+	AutoIamAuthn bool `json:"autoIamAuthn,omitempty"`
+	// Database: Optional. Name of the database on which the statement will be
+	// executed. For Postgres and SQL Server it's required, for MySQL it's
+	// optional.
+	Database string `json:"database,omitempty"`
+	// PasswordSecretVersion: Optional. The resource name of the Secret Manager
+	// secret holding the password for the user to log into the database. The
+	// secret should be created using the regional endpoint (for API) or from the
+	// Regional Secrets page (for UI), and stored in the same region as the Cloud
+	// SQL instance. The expected resource name format is
+	// `projects/{project}/locations/{location}/secrets/{secret}/versions/{secret_ve
+	// rsion}`. This field is used together with the `user` field. The secret
+	// resource name will not be stored.
+	PasswordSecretVersion string `json:"passwordSecretVersion,omitempty"`
+	// RowLimit: Optional. The maximum number of rows returned per SQL statement.
+	RowLimit int64 `json:"rowLimit,omitempty,string"`
+	// SqlStatement: Required. SQL statements to run on the database. It can be a
+	// single statement or a sequence of statements separated by semicolons.
+	SqlStatement string `json:"sqlStatement,omitempty"`
+	// User: Optional. The name of an existing database user to connect to the
+	// database. When `auto_iam_authn` is set to true, this field is ignored and
+	// the API caller's IAM user is used.
+	User string `json:"user,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AutoIamAuthn") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AutoIamAuthn") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ExecuteSqlReadOnlyPayload) MarshalJSON() ([]byte, error) {
+	type NoMethod ExecuteSqlReadOnlyPayload
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -3088,7 +3292,8 @@ type GenerateEphemeralCertRequest struct {
 	// ReadTime: Optional. Optional snapshot read timestamp to trade freshness for
 	// performance.
 	ReadTime string `json:"readTime,omitempty"`
-	// ValidDuration: Optional. If set, it will contain the cert valid duration.
+	// ValidDuration: Optional. The valid duration of the certificate. The maximum
+	// duration is 25 hours.
 	ValidDuration string `json:"validDuration,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AccessToken") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -3393,6 +3598,76 @@ type ImportContextTdeImportOptions struct {
 
 func (s ImportContextTdeImportOptions) MarshalJSON() ([]byte, error) {
 	type NoMethod ImportContextTdeImportOptions
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// InitialUser: Configuration for an IAM user created during instance creation.
+type InitialUser struct {
+	// Name: Required. The name of the user in the Cloud SQL instance.
+	Name string `json:"name,omitempty"`
+	// Roles: Optional. The database roles to be assigned to the user. If empty,
+	// will grant role `cloudsqlsuperuser`.
+	Roles []string `json:"roles,omitempty"`
+	// Type: Required. The user type. Cannot be BUILT_IN.
+	//
+	// Possible values:
+	//   "BUILT_IN" - The database's built-in user type. Not supported for initial
+	// user creation.
+	//   "CLOUD_IAM_USER" - Cloud IAM user. MySQL will truncate the @ and domain
+	// when it stores the user.
+	//   "CLOUD_IAM_SERVICE_ACCOUNT" - Cloud IAM service account. For PostgreSQL,
+	// omit the .gserviceaccount.com suffix. MySQL will truncate the @ and domain
+	// when it stores the user.
+	//   "CLOUD_IAM_GROUP" - Cloud IAM group.
+	//   "CLOUD_IAM_GROUP_USER" - Login for a user that belongs to the Cloud IAM
+	// group. Not supported for initial user creation.
+	//   "CLOUD_IAM_GROUP_SERVICE_ACCOUNT" - Login for a service account that
+	// belongs to the Cloud IAM group. Not supported for initial user creation.
+	//   "CLOUD_IAM_WORKFORCE_IDENTITY" - Cloud IAM workforce identity.
+	//   "ENTRAID_USER" - Microsoft Entra ID user. Not supported for initial user
+	// creation.
+	//   "ACTIVE_DIRECTORY_USER" - Active Directory user. Not supported for initial
+	// user creation.
+	Type string `json:"type,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Name") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s InitialUser) MarshalJSON() ([]byte, error) {
+	type NoMethod InitialUser
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// InitialUsersConfig: Configuration for users created during instance
+// creation.
+type InitialUsersConfig struct {
+	// InitialUsers: Optional. List of IAM users to be created during instance
+	// creation. A maximum of 5 users are allowed.
+	InitialUsers []*InitialUser `json:"initialUsers,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "InitialUsers") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "InitialUsers") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s InitialUsersConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod InitialUsersConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -3991,10 +4266,10 @@ type IpConfiguration struct {
 	EnablePrivatePathForGoogleCloudServices bool `json:"enablePrivatePathForGoogleCloudServices,omitempty"`
 	// Ipv4Enabled: Whether the instance is assigned a public IP address or not.
 	Ipv4Enabled bool `json:"ipv4Enabled,omitempty"`
-	// PrivateNetwork: The resource link for the VPC network from which the Cloud
-	// SQL instance is accessible for private IP. For example,
-	// `/projects/myProject/global/networks/default`. This setting can be updated,
-	// but it cannot be removed after it is set.
+	// PrivateNetwork: The resource name for the VPC network that your Cloud SQL
+	// instance uses for private IP connectivity. For example:
+	// `projects/myProject/global/networks/default`. After you set this field, you
+	// can update it, but you can't remove it.
 	PrivateNetwork string `json:"privateNetwork,omitempty"`
 	// PscConfig: PSC settings for this instance.
 	PscConfig *PscConfig `json:"pscConfig,omitempty"`
@@ -4197,6 +4472,34 @@ type ListBlueGreenDeploymentsResponse struct {
 
 func (s ListBlueGreenDeploymentsResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod ListBlueGreenDeploymentsResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ListCustomerManagedCertificatesResponse: Response message for
+// SqlSslCertsService.ListCustomerManagedCertificates.
+type ListCustomerManagedCertificatesResponse struct {
+	// CustomerManagedCertificates: Required. List of customer managed SSL
+	// configurations for the instance. Note: Sensitive private keys (e.g.,
+	// PEER_CLIENT_KEY) are redacted in this response.
+	CustomerManagedCertificates []*CustomerManagedCertificateConfig `json:"customerManagedCertificates,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g.
+	// "CustomerManagedCertificates") to unconditionally include in API requests.
+	// By default, fields with empty or default values are omitted from API
+	// requests. See https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields
+	// for more details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CustomerManagedCertificates") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ListCustomerManagedCertificatesResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod ListCustomerManagedCertificatesResponse
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -4621,6 +4924,8 @@ type Operation struct {
 	// multi-step setup migration workflow: including configuration, replication,
 	// switchover/back, and data reseeding, as defined by operation's intent.
 	//   "AGENT_SEND_MESSAGE" - Sends a message to a Cloud SQL agent.
+	//   "RECONCILE_NETWORKING" - Reconciles network infrastructure (e.g. Private
+	// Service Connect, Automated DNS Records).
 	OperationType string `json:"operationType,omitempty"`
 	// PreCheckMajorVersionUpgradeContext: The context for pre-check major version
 	// upgrade operation, if applicable. This field is only populated when the
@@ -5024,9 +5329,9 @@ type PointInTimeRestoreContext struct {
 	// specified zone. If no zone is specified, then clone to the same primary zone
 	// as the source instance.
 	PreferredZone string `json:"preferredZone,omitempty"`
-	// PrivateNetwork: Optional. The resource link for the VPC network from which
-	// the Cloud SQL instance is accessible for private IP. For example,
-	// `/projects/myProject/global/networks/default`.
+	// PrivateNetwork: Optional. The resource name for the VPC network that your
+	// Cloud SQL instance uses for private IP connectivity. For example:
+	// `projects/myProject/global/networks/default`.
 	PrivateNetwork string `json:"privateNetwork,omitempty"`
 	// Region: Optional. The region of the target instance where the datasource
 	// will be restored. For example: "us-central1".
@@ -5389,6 +5694,41 @@ type PscConfig struct {
 
 func (s PscConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod PscConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// PscDnsReconcileNetworkingRequest: Request parameters specific to PSC DNS
+// networking reconciliation.
+type PscDnsReconcileNetworkingRequest struct {
+	// Force: Optional. Set `true` to force the reset and reapplication of Private
+	// Service Connect connectivity infrastructure if standard reconciliation does
+	// not resolve automated DNS issues. This operation might cause a brief
+	// disruption in network connectivity for connected VPC networks while settings
+	// are reapplied. Use this option only when standard reconciliation fails to
+	// resolve networking issues (for example, if connectivity resources are stuck
+	// in an updating or creating state).
+	Force bool `json:"force,omitempty"`
+	// Networks: Optional. List of specific consumer VPC networks to reconcile.
+	// They must be specified as full resource names (e.g.,
+	// "projects/my-consumer-project/global/networks/prod-vpc"). If empty,
+	// recreates Write Endpoints for all the consumer networks associated with this
+	// instance.
+	Networks []string `json:"networks,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Force") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Force") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s PscDnsReconcileNetworkingRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod PscDnsReconcileNetworkingRequest
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -5801,6 +6141,22 @@ type Settings struct {
 	BackupConfiguration *BackupConfiguration `json:"backupConfiguration,omitempty"`
 	// Collation: The name of server Instance collation.
 	Collation string `json:"collation,omitempty"`
+	// ConnectTunnelAccess: Optional. Controls whether to allow connecting to the
+	// instance using the managed connect tunnel. When `ENABLED`, authorized users
+	// can connect to the instance through the managed connect tunnel. When
+	// `DISABLED` (the default), connections through the managed connect tunnel are
+	// rejected.
+	//
+	// Possible values:
+	//   "CONNECT_TUNNEL_ACCESS_UNSPECIFIED" - Unspecified, effectively the same as
+	// `DISABLED`.
+	//   "DISABLED" - Disallow connecting to the instance using the managed connect
+	// tunnel.
+	//   "ENABLED" - Allow connecting to the instance using the managed connect
+	// tunnel. This allows authorized users to connect to the instance through the
+	// managed connect tunnel without configuring network peering or authorized
+	// networks.
+	ConnectTunnelAccess string `json:"connectTunnelAccess,omitempty"`
 	// ConnectionPoolConfig: Optional. The managed connection pooling configuration
 	// for the instance.
 	ConnectionPoolConfig *ConnectionPoolConfig `json:"connectionPoolConfig,omitempty"`
@@ -5895,6 +6251,9 @@ type Settings struct {
 	// FinalBackupConfig: Optional. The final backup configuration for the
 	// instance.
 	FinalBackupConfig *FinalBackupConfig `json:"finalBackupConfig,omitempty"`
+	// InitialUsersConfig: Optional. Input only. Users to be created on the
+	// instance during instance creation.
+	InitialUsersConfig *InitialUsersConfig `json:"initialUsersConfig,omitempty"`
 	// InsightsConfig: Insights configuration, for now relevant only for Postgres.
 	InsightsConfig *InsightsConfig `json:"insightsConfig,omitempty"`
 	// IpConfiguration: The settings for IP Management. This allows to enable or
@@ -5912,8 +6271,36 @@ type Settings struct {
 	// MaintenanceWindow: The maintenance window for this instance. This specifies
 	// when the instance can be restarted for maintenance purposes.
 	MaintenanceWindow *MaintenanceWindow `json:"maintenanceWindow,omitempty"`
+	// MsdtcEnabled: Optional. Whether Microsoft Distributed Transaction
+	// Coordinator (MSDTC) is enabled for the instance. MSDTC is supported only for
+	// Cloud SQL for SQL Server instances that use private services access, with
+	// public IP and Private Service Connect disabled.
+	MsdtcEnabled bool `json:"msdtcEnabled,omitempty"`
+	// MsdtcRpcAuthMode: Optional. The RPC authentication mode for Microsoft
+	// Distributed Transaction Coordinator (MSDTC). Takes effect only when
+	// `msdtc_enabled` is `true`.
+	//
+	// Possible values:
+	//   "MSDTC_RPC_AUTH_MODE_UNSPECIFIED" - Unspecified RPC authentication mode.
+	//   "ALLOW_ONLY_SECURE_RPC_CALLS" - Allows only mutually authenticated RPC
+	// calls. The caller and the receiver each verify the other's identity,
+	// typically with Active Directory machine accounts and Kerberos service
+	// principal names (SPNs). This is equivalent to the Mutual Authentication
+	// Required setting for MSDTC on Windows.
+	//   "FALLBACK_TO_UNSECURE_RPC_IF_NECESSARY" - Authenticates the caller to the
+	// receiver, but the receiver doesn't authenticate itself back to the caller.
+	// This is equivalent to the Incoming Caller Authentication Required setting
+	// for MSDTC on Windows.
+	//   "TURN_OFF_RPC_SECURITY" - Turns off RPC authentication. MSDTC accepts RPC
+	// calls without verifying the identity of the caller, so any client that can
+	// reach the instance can send MSDTC RPC calls to it. Use this mode only on a
+	// trusted network, and use VPC firewall rules to limit which clients can reach
+	// TCP ports 135 and 51999 on the instance. This is equivalent to the No
+	// Authentication Required setting for MSDTC on Windows.
+	MsdtcRpcAuthMode string `json:"msdtcRpcAuthMode,omitempty"`
 	// PasswordValidationPolicy: The local user password validation policy of the
-	// instance for PostgreSQL and MySQL.
+	// instance for PostgreSQL and MySQL. For SQL Server, see
+	// `sql_server_password_validation_policy`.
 	PasswordValidationPolicy *PasswordValidationPolicy `json:"passwordValidationPolicy,omitempty"`
 	// PerformanceCaptureConfig: Optional. Configuration for Performance Capture,
 	// provides diagnostic metrics during high load situations.
@@ -5961,6 +6348,9 @@ type Settings struct {
 	SettingsVersion int64 `json:"settingsVersion,omitempty,string"`
 	// SqlServerAuditConfig: SQL Server specific audit configuration.
 	SqlServerAuditConfig *SqlServerAuditConfig `json:"sqlServerAuditConfig,omitempty"`
+	// SqlServerPasswordValidationPolicy: Optional. Instance-level password
+	// validation policy configuration for SQL Server local logins.
+	SqlServerPasswordValidationPolicy *SqlServerPasswordValidationPolicy `json:"sqlServerPasswordValidationPolicy,omitempty"`
 	// StorageAutoResize: Configuration to increase storage size automatically. The
 	// default value is true.
 	StorageAutoResize *bool `json:"storageAutoResize,omitempty"`
@@ -6305,6 +6695,43 @@ func (s SqlInstancesAcquireSsrsLeaseResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// SqlInstancesExecuteSqlReadOnlyResponse: Execute SQL statements response.
+// Execute SQL statements in read-only mode response.
+type SqlInstancesExecuteSqlReadOnlyResponse struct {
+	// Messages: A list of notices and warnings generated during query execution.
+	// For PostgreSQL, this includes all notices and warnings. For MySQL, this
+	// includes warnings generated by the last executed statement. To retrieve all
+	// warnings for a multi-statement query, `SHOW WARNINGS` must be executed after
+	// each statement.
+	Messages []*Message `json:"messages,omitempty"`
+	// Metadata: The additional metadata information regarding the execution of the
+	// SQL statements.
+	Metadata *Metadata `json:"metadata,omitempty"`
+	// Results: The list of results after executing all the SQL statements.
+	Results []*QueryResult `json:"results,omitempty"`
+	// Status: Contains the error from the database if the SQL execution failed.
+	Status *Status `json:"status,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "Messages") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Messages") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s SqlInstancesExecuteSqlReadOnlyResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod SqlInstancesExecuteSqlReadOnlyResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 type SqlInstancesExecuteSqlResponse struct {
 	// Messages: A list of notices and warnings generated during query execution.
 	// For PostgreSQL, this includes all notices and warnings. For MySQL, this
@@ -6400,6 +6827,33 @@ type SqlInstancesGetLatestRecoveryTimeResponse struct {
 
 func (s SqlInstancesGetLatestRecoveryTimeResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod SqlInstancesGetLatestRecoveryTimeResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// SqlInstancesReconcileNetworkingRequest: Request message for
+// SqlInstancesService.ReconcileNetworking.
+type SqlInstancesReconcileNetworkingRequest struct {
+	// Location: Optional. Region of the Cloud SQL instance.
+	Location string `json:"location,omitempty"`
+	// PscDns: Request to recreate Private Service Connect DNS write endpoints and
+	// reconcile Private Service Connect connectivity infrastructure for the
+	// instance.
+	PscDns *PscDnsReconcileNetworkingRequest `json:"pscDns,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Location") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Location") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s SqlInstancesReconcileNetworkingRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod SqlInstancesReconcileNetworkingRequest
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -6773,11 +7227,73 @@ func (s SqlServerEntraIdConfig) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// SqlServerPasswordValidationPolicy: Represents instance-level password
+// validation policy configurations for SQL Server local logins.
+type SqlServerPasswordValidationPolicy struct {
+	// EnablePasswordPolicy: Optional. Enables password policy enforcement for SQL
+	// Server logins created via Cloud SQL APIs. When set to `true`, Cloud SQL
+	// enforces default password policy rules when creating or altering logins via
+	// the Control Plane: - Minimum length of 8 characters (can be overridden by
+	// `password_minimum_length`). - Character complexity (password must contain
+	// characters from at least 3 of 4 categories: uppercase, lowercase, numbers,
+	// and special characters). - Password must not contain the SQL Server login
+	// name. Setting this flag to `true` also allows configuring custom password
+	// policy rules on the instance (such as history length, minimum age, and
+	// maximum age). Note: Password policies are already enforced by default for
+	// logins created directly within SQL Server T-SQL. Setting this flag to `true`
+	// will also enable password policy enforcement for logins created via Cloud
+	// SQL APIs.
+	EnablePasswordPolicy bool `json:"enablePasswordPolicy,omitempty"`
+	// PasswordHistoryLength: Optional. Specifies the number of previously used
+	// passwords that cannot be reused when creating or updating a password for a
+	// local login. Allowed values range from 1 to 24. If set to `null`, password
+	// history validation is disabled for the instance. Requires
+	// `enable_password_policy` to be `true`.
+	PasswordHistoryLength int64 `json:"passwordHistoryLength,omitempty"`
+	// PasswordMaximumAge: Optional. Specifies the maximum duration that a password
+	// remains valid before it expires for a local login. Allowed values range from
+	// 1 to 999 days (must be a whole number of days; sub-day values are not
+	// supported). If set to `null`, password expiration validation is disabled for
+	// the instance. Requires `enable_password_policy` to be `true`.
+	PasswordMaximumAge string `json:"passwordMaximumAge,omitempty"`
+	// PasswordMinimumAge: Optional. Specifies the minimum duration that must pass
+	// before a password can be changed for a local login. Allowed values range
+	// from 1 to 999 days (must be a whole number of days; sub-day values are not
+	// supported). If set to `null`, minimum age validation is disabled for the
+	// instance. Requires `enable_password_policy` to be `true`.
+	PasswordMinimumAge string `json:"passwordMinimumAge,omitempty"`
+	// PasswordMinimumLength: Optional. Specifies the minimum number of characters
+	// required for passwords on local logins. Allowed values range from 8 to 14
+	// for SQL Server 2022, and 8 to 128 for SQL Server 2025. If unspecified,
+	// defaults to 8. Requires `enable_password_policy` to be `true`.
+	PasswordMinimumLength int64 `json:"passwordMinimumLength,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "EnablePasswordPolicy") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "EnablePasswordPolicy") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s SqlServerPasswordValidationPolicy) MarshalJSON() ([]byte, error) {
+	type NoMethod SqlServerPasswordValidationPolicy
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // SqlServerUserDetails: Represents a Sql Server user on the Cloud SQL
 // instance.
 type SqlServerUserDetails struct {
 	// Disabled: Indicates if the user has been disabled.
 	Disabled bool `json:"disabled,omitempty"`
+	// PasswordPolicy: Optional. Lists the password policy boolean flags for this
+	// user. This includes flags to enable or disable password policy and password
+	// expiration rules configured on the Cloud SQL for SQL Server instance.
+	PasswordPolicy *SqlServerUserPasswordPolicy `json:"passwordPolicy,omitempty"`
 	// ServerRoles: Indicates the server roles for this user.
 	ServerRoles []string `json:"serverRoles,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Disabled") to
@@ -6795,6 +7311,40 @@ type SqlServerUserDetails struct {
 
 func (s SqlServerUserDetails) MarshalJSON() ([]byte, error) {
 	type NoMethod SqlServerUserDetails
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// SqlServerUserPasswordPolicy: Represents password policy boolean flags for a
+// SQL Server login that control whether instance-level password policy and
+// expiration rules apply to this user.
+type SqlServerUserPasswordPolicy struct {
+	// CheckExpiry: Optional. Indicates whether the SQL Server `CHECK_EXPIRATION`
+	// policy is enforced for this login. If set to `true`, the login follows the
+	// password expiration rules configured on the instance, and the password
+	// periodically expires, requiring the user to change it to maintain access. If
+	// set to `false`, expiration rules are ignored for this login.
+	CheckExpiry bool `json:"checkExpiry,omitempty"`
+	// CheckPolicy: Optional. Indicates whether the SQL Server `CHECK_POLICY`
+	// policy is enforced for this login. If set to `true`, the login follows the
+	// custom password policy configured on the instance (or the default policy if
+	// no custom policy is configured). If set to `false`, password policy rules
+	// are ignored for this login.
+	CheckPolicy bool `json:"checkPolicy,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CheckExpiry") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CheckExpiry") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s SqlServerUserPasswordPolicy) MarshalJSON() ([]byte, error) {
+	type NoMethod SqlServerUserPasswordPolicy
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -7064,6 +7614,10 @@ type StartWorkloadReplayContext struct {
 	// The combined length of `project-ID:instance-name` must be 98 characters or
 	// less.
 	ReplayInstance string `json:"replayInstance,omitempty"`
+	// SourceInstance: Output only. The name of the source Cloud SQL instance where
+	// the workload was captured, excluding the project ID (for example,
+	// `my-source-instance`).
+	SourceInstance string `json:"sourceInstance,omitempty"`
 	// WorkloadId: Output only. The ID of the workload to start executing on the
 	// replay instance. Each workload capture generates a unique ID in the format
 	// `workload-` (for example, `workload-1786046400`). Use this ID to start
@@ -7354,6 +7908,36 @@ func (s TruncateLogContext) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// UpdateCustomerManagedCertificateRequest: Request message for
+// SqlSslCertsService.UpdateCustomerManagedCertificate.
+type UpdateCustomerManagedCertificateRequest struct {
+	// AllowMissing: Optional. If set to true, and the customer managed certificate
+	// bundle configuration is not found, a new customer managed certificate bundle
+	// configuration will be created. In this situation, `update_mask` is ignored.
+	AllowMissing bool `json:"allowMissing,omitempty"`
+	// CustomerManagedCertificateConfig: Required. The customer managed certificate
+	// bundle SSL configuration to update.
+	CustomerManagedCertificateConfig *CustomerManagedCertificateConfig `json:"customerManagedCertificateConfig,omitempty"`
+	// UpdateMask: Optional. The list of fields to be updated.
+	UpdateMask string `json:"updateMask,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AllowMissing") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AllowMissing") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s UpdateCustomerManagedCertificateRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod UpdateCustomerManagedCertificateRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // User: A Cloud SQL user resource.
 type User struct {
 	// DatabaseRoles: Optional. Role memberships of the user
@@ -7427,6 +8011,7 @@ type User struct {
 	//   "CLOUD_IAM_WORKFORCE_IDENTITY" - Cloud IAM workforce identity managed by
 	// Workforce Identity Federation.
 	//   "ENTRAID_USER" - Microsoft Entra ID user.
+	//   "ACTIVE_DIRECTORY_USER" - Active Directory user.
 	Type string `json:"type,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -7541,8 +8126,19 @@ type WorkloadCapture struct {
 	// BackupId: Output only. The base backup ID associated with the workload
 	// capture.
 	BackupId string `json:"backupId,omitempty"`
+	// CaptureMode: Output only. The capture mode of the workload capture.
+	//
+	// Possible values:
+	//   "WORKLOAD_CAPTURE_MODE_UNSPECIFIED" - Default value. This value is unused.
+	//   "CAPTURE_ONLY" - Records and stores the workload without live replay.
+	//   "CAPTURE_AND_LIVE_REPLAY" - Records the workload and simultaneously
+	// replays it on a live replay instance.
+	CaptureMode string `json:"captureMode,omitempty"`
 	// EndTime: Output only. The end time of the workload capture.
 	EndTime string `json:"endTime,omitempty"`
+	// MaxCaptureDuration: Output only. The maximum duration for this workload
+	// capture.
+	MaxCaptureDuration string `json:"maxCaptureDuration,omitempty"`
 	// ReplayInstance: Output only. The name of the replay instance, if live replay
 	// was enabled.
 	ReplayInstance string `json:"replayInstance,omitempty"`
@@ -7582,6 +8178,67 @@ type WorkloadCapture struct {
 
 func (s WorkloadCapture) MarshalJSON() ([]byte, error) {
 	type NoMethod WorkloadCapture
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// WorkloadCaptureConfig: The workload capture configuration for a Cloud SQL
+// primary instance.
+type WorkloadCaptureConfig struct {
+	// BackupId: Output only. The base backup ID associated with the workload
+	// capture.
+	BackupId string `json:"backupId,omitempty"`
+	// CaptureMode: Output only. The mode of the workload capture.
+	//
+	// Possible values:
+	//   "CAPTURE_MODE_UNSPECIFIED" - Default value. This value is unused.
+	//   "CAPTURE_ONLY" - Captures the workload on the primary instance without
+	// live replay.
+	//   "CAPTURE_AND_LIVE_REPLAY" - Captures the workload and simultaneously
+	// replays it on a live replay instance.
+	CaptureMode string `json:"captureMode,omitempty"`
+	// EndTime: Output only. The end time of the workload capture. This field is
+	// unset while the capture is running.
+	EndTime string `json:"endTime,omitempty"`
+	// MaxCaptureDuration: Output only. The maximum duration for this workload
+	// capture.
+	MaxCaptureDuration string `json:"maxCaptureDuration,omitempty"`
+	// ReplayInstance: Output only. The name of the replay instance, excluding the
+	// project ID, if live replay is enabled.
+	ReplayInstance string `json:"replayInstance,omitempty"`
+	// RetentionDays: Output only. The retention period in days for the captured
+	// workload.
+	RetentionDays int64 `json:"retentionDays,omitempty"`
+	// StartTime: Output only. The start time of the workload capture.
+	StartTime string `json:"startTime,omitempty"`
+	// State: Output only. The state of the workload capture.
+	//
+	// Possible values:
+	//   "STATE_UNSPECIFIED" - Default value. This value is unused.
+	//   "RUNNING" - Workload capture is currently running.
+	//   "COMPLETED" - Workload capture completed successfully. Cloud SQL sets this
+	// state when you explicitly stop the capture.
+	//   "FAILED" - Workload capture failed.
+	//   "TERMINATED" - Workload capture was terminated automatically. Cloud SQL
+	// sets this state when it automatically stops the capture because of a
+	// conflicting operation or because the capture reached its maximum duration.
+	State string `json:"state,omitempty"`
+	// WorkloadId: Output only. The ID of the captured workload.
+	WorkloadId string `json:"workloadId,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "BackupId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BackupId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s WorkloadCaptureConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod WorkloadCaptureConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -7706,6 +8363,57 @@ type WorkloadCapturesStopRequest struct {
 
 func (s WorkloadCapturesStopRequest) MarshalJSON() ([]byte, error) {
 	type NoMethod WorkloadCapturesStopRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// WorkloadReplayConfig: The workload replay configuration for a Cloud SQL
+// replay instance.
+type WorkloadReplayConfig struct {
+	// EndTime: Output only. The end time of the workload replay. This field is
+	// unset while the replay is running.
+	EndTime string `json:"endTime,omitempty"`
+	// ReplayMode: Output only. The mode of the workload replay.
+	//
+	// Possible values:
+	//   "REPLAY_MODE_UNSPECIFIED" - Default value. This value is unused.
+	//   "LIVE" - Live workload replay mode.
+	//   "OFFLINE" - Offline (delayed) workload replay mode.
+	ReplayMode string `json:"replayMode,omitempty"`
+	// SourceInstance: Output only. The name of the source instance, excluding the
+	// project ID, where the workload was captured.
+	SourceInstance string `json:"sourceInstance,omitempty"`
+	// StartTime: Output only. The start time of the workload replay.
+	StartTime string `json:"startTime,omitempty"`
+	// State: Output only. The state of the workload replay.
+	//
+	// Possible values:
+	//   "STATE_UNSPECIFIED" - Default value. This value is unused.
+	//   "RUNNING" - Workload replay is currently running.
+	//   "COMPLETED" - Workload replay completed successfully. Cloud SQL sets this
+	// state when all captured workload files finish replaying or when you
+	// explicitly stop the replay.
+	//   "FAILED" - Workload replay failed.
+	//   "TERMINATED" - Workload replay was terminated automatically. Cloud SQL
+	// sets this state when it automatically stops the replay because of a
+	// conflicting operation.
+	State string `json:"state,omitempty"`
+	// WorkloadId: Output only. The ID of the captured workload being replayed.
+	WorkloadId string `json:"workloadId,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "EndTime") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "EndTime") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s WorkloadReplayConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod WorkloadReplayConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -9756,6 +10464,343 @@ func (c *ConnectResolveCall) Do(opts ...googleapi.CallOption) (*ConnectSettings,
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "sql.connect.resolve", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type CustomerManagedCertificatesDeleteCall struct {
+	s                 *Service
+	project           string
+	instance          string
+	certificateBundle string
+	urlParams_        gensupport.URLParams
+	ctx_              context.Context
+	header_           http.Header
+}
+
+// Delete: Delete customer managed certificate bundle for an existing Cloud SQL
+// instance.
+//
+//   - certificateBundle: Name tag of the customer managed certificate bundle to
+//     delete. It must be alphanumeric and have a maximum length of 10
+//     characters.
+//   - instance: Cloud SQL instance ID. This does not include the project ID.
+//   - project: Project ID of the project that contains the instance.
+func (r *CustomerManagedCertificatesService) Delete(project string, instance string, certificateBundle string) *CustomerManagedCertificatesDeleteCall {
+	c := &CustomerManagedCertificatesDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.instance = instance
+	c.certificateBundle = certificateBundle
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *CustomerManagedCertificatesDeleteCall) Fields(s ...googleapi.Field) *CustomerManagedCertificatesDeleteCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *CustomerManagedCertificatesDeleteCall) Context(ctx context.Context) *CustomerManagedCertificatesDeleteCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *CustomerManagedCertificatesDeleteCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *CustomerManagedCertificatesDeleteCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "sql/v1beta4/projects/{project}/instances/{instance}/customerManagedCertificates/{certificateBundle}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("DELETE", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":           c.project,
+		"instance":          c.instance,
+		"certificateBundle": c.certificateBundle,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "sql.customerManagedCertificates.delete", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "sql.customerManagedCertificates.delete" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *CustomerManagedCertificatesDeleteCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "sql.customerManagedCertificates.delete", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type CustomerManagedCertificatesListCall struct {
+	s            *Service
+	project      string
+	instance     string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// List: List all customer managed certificate bundles for an existing Cloud
+// SQL instance.
+//
+// - instance: Cloud SQL instance ID. This does not include the project ID.
+// - project: Project ID of the project that contains the instance.
+func (r *CustomerManagedCertificatesService) List(project string, instance string) *CustomerManagedCertificatesListCall {
+	c := &CustomerManagedCertificatesListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.instance = instance
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *CustomerManagedCertificatesListCall) Fields(s ...googleapi.Field) *CustomerManagedCertificatesListCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *CustomerManagedCertificatesListCall) IfNoneMatch(entityTag string) *CustomerManagedCertificatesListCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *CustomerManagedCertificatesListCall) Context(ctx context.Context) *CustomerManagedCertificatesListCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *CustomerManagedCertificatesListCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *CustomerManagedCertificatesListCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "sql/v1beta4/projects/{project}/instances/{instance}/customerManagedCertificates")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"instance": c.instance,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "sql.customerManagedCertificates.list", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "sql.customerManagedCertificates.list" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *ListCustomerManagedCertificatesResponse.ServerResponse.Header or (if a
+// response was returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *CustomerManagedCertificatesListCall) Do(opts ...googleapi.CallOption) (*ListCustomerManagedCertificatesResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &ListCustomerManagedCertificatesResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "sql.customerManagedCertificates.list", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type CustomerManagedCertificatesUpdateCall struct {
+	s                                       *Service
+	project                                 string
+	instance                                string
+	certificateBundle                       string
+	updatecustomermanagedcertificaterequest *UpdateCustomerManagedCertificateRequest
+	urlParams_                              gensupport.URLParams
+	ctx_                                    context.Context
+	header_                                 http.Header
+}
+
+// Update: Upload and update customer managed certificate bundle for an
+// existing Cloud SQL instance.
+//
+//   - certificateBundle: Name tag of the customer managed certificate bundle to
+//     update. It must be alphanumeric and have a maximum length of 10
+//     characters.
+//   - instance: Cloud SQL instance ID. This does not include the project ID.
+//   - project: Project ID of the project that contains the instance.
+func (r *CustomerManagedCertificatesService) Update(project string, instance string, certificateBundle string, updatecustomermanagedcertificaterequest *UpdateCustomerManagedCertificateRequest) *CustomerManagedCertificatesUpdateCall {
+	c := &CustomerManagedCertificatesUpdateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.instance = instance
+	c.certificateBundle = certificateBundle
+	c.updatecustomermanagedcertificaterequest = updatecustomermanagedcertificaterequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *CustomerManagedCertificatesUpdateCall) Fields(s ...googleapi.Field) *CustomerManagedCertificatesUpdateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *CustomerManagedCertificatesUpdateCall) Context(ctx context.Context) *CustomerManagedCertificatesUpdateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *CustomerManagedCertificatesUpdateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *CustomerManagedCertificatesUpdateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.updatecustomermanagedcertificaterequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "sql/v1beta4/projects/{project}/instances/{instance}/customerManagedCertificates/{certificateBundle}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("PATCH", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":           c.project,
+		"instance":          c.instance,
+		"certificateBundle": c.certificateBundle,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "sql.customerManagedCertificates.update", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "sql.customerManagedCertificates.update" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *CustomerManagedCertificatesUpdateCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "sql.customerManagedCertificates.update", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 
@@ -12136,6 +13181,121 @@ func (c *InstancesExecuteSqlCall) Do(opts ...googleapi.CallOption) (*SqlInstance
 	return ret, nil
 }
 
+type InstancesExecuteSqlReadOnlyCall struct {
+	s                         *Service
+	project                   string
+	instance                  string
+	executesqlreadonlypayload *ExecuteSqlReadOnlyPayload
+	urlParams_                gensupport.URLParams
+	ctx_                      context.Context
+	header_                   http.Header
+}
+
+// ExecuteSqlReadOnly: Execute SQL statements in read-only mode.
+//
+// - instance: Database instance ID. This does not include the project ID.
+// - project: Project ID of the project that contains the instance.
+func (r *InstancesService) ExecuteSqlReadOnly(project string, instance string, executesqlreadonlypayload *ExecuteSqlReadOnlyPayload) *InstancesExecuteSqlReadOnlyCall {
+	c := &InstancesExecuteSqlReadOnlyCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.instance = instance
+	c.executesqlreadonlypayload = executesqlreadonlypayload
+	return c
+}
+
+// Location sets the optional parameter "location": Region of the Cloud SQL
+// instance.
+func (c *InstancesExecuteSqlReadOnlyCall) Location(location string) *InstancesExecuteSqlReadOnlyCall {
+	c.urlParams_.Set("location", location)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *InstancesExecuteSqlReadOnlyCall) Fields(s ...googleapi.Field) *InstancesExecuteSqlReadOnlyCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *InstancesExecuteSqlReadOnlyCall) Context(ctx context.Context) *InstancesExecuteSqlReadOnlyCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *InstancesExecuteSqlReadOnlyCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *InstancesExecuteSqlReadOnlyCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.executesqlreadonlypayload)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "sql/v1beta4/projects/{project}/instances/{instance}/executeSqlReadOnly")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"instance": c.instance,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "sql.instances.executeSqlReadOnly", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "sql.instances.executeSqlReadOnly" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *SqlInstancesExecuteSqlReadOnlyResponse.ServerResponse.Header or (if a
+// response was returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *InstancesExecuteSqlReadOnlyCall) Do(opts ...googleapi.CallOption) (*SqlInstancesExecuteSqlReadOnlyResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &SqlInstancesExecuteSqlReadOnlyResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "sql.instances.executeSqlReadOnly", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
 type InstancesExportCall struct {
 	s                      *Service
 	project                string
@@ -14177,6 +15337,116 @@ func (c *InstancesRotateServerCaCall) Do(opts ...googleapi.CallOption) (*Operati
 	return ret, nil
 }
 
+type InstancesStartCall struct {
+	s          *Service
+	project    string
+	instance   string
+	urlParams_ gensupport.URLParams
+	ctx_       context.Context
+	header_    http.Header
+}
+
+// Start: Starts a Cloud SQL instance.
+//
+//   - instance: Cloud SQL instance ID. This does not include the project ID.
+//   - project: Project ID of the project that contains the instance to be
+//     started.
+func (r *InstancesService) Start(project string, instance string) *InstancesStartCall {
+	c := &InstancesStartCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.instance = instance
+	return c
+}
+
+// Location sets the optional parameter "location": The region of the Cloud SQL
+// instance, for example `us-central1`. If omitted, the region is determined
+// from the instance.
+func (c *InstancesStartCall) Location(location string) *InstancesStartCall {
+	c.urlParams_.Set("location", location)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *InstancesStartCall) Fields(s ...googleapi.Field) *InstancesStartCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *InstancesStartCall) Context(ctx context.Context) *InstancesStartCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *InstancesStartCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *InstancesStartCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "sql/v1beta4/projects/{project}/instances/{instance}:start")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"instance": c.instance,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "sql.instances.start", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "sql.instances.start" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *InstancesStartCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "sql.instances.start", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
 type InstancesStartReplicaCall struct {
 	s          *Service
 	project    string
@@ -14282,6 +15552,116 @@ func (c *InstancesStartReplicaCall) Do(opts ...googleapi.CallOption) (*Operation
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "sql.instances.startReplica", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type InstancesStopCall struct {
+	s          *Service
+	project    string
+	instance   string
+	urlParams_ gensupport.URLParams
+	ctx_       context.Context
+	header_    http.Header
+}
+
+// Stop: Stops a Cloud SQL instance.
+//
+//   - instance: Cloud SQL instance ID. This does not include the project ID.
+//   - project: Project ID of the project that contains the instance to be
+//     stopped.
+func (r *InstancesService) Stop(project string, instance string) *InstancesStopCall {
+	c := &InstancesStopCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.instance = instance
+	return c
+}
+
+// Location sets the optional parameter "location": The region of the Cloud SQL
+// instance, for example `us-central1`. If omitted, the region is determined
+// from the instance.
+func (c *InstancesStopCall) Location(location string) *InstancesStopCall {
+	c.urlParams_.Set("location", location)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *InstancesStopCall) Fields(s ...googleapi.Field) *InstancesStopCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *InstancesStopCall) Context(ctx context.Context) *InstancesStopCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *InstancesStopCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *InstancesStopCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "sql/v1beta4/projects/{project}/instances/{instance}:stop")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"instance": c.instance,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "sql.instances.stop", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "sql.instances.stop" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *InstancesStopCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "sql.instances.stop", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 
@@ -15491,6 +16871,116 @@ func (c *ProjectsInstancesPerformDiskShrinkCall) Do(opts ...googleapi.CallOption
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "sql.projects.instances.performDiskShrink", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsInstancesReconcileNetworkingCall struct {
+	s                                      *Service
+	project                                string
+	instance                               string
+	sqlinstancesreconcilenetworkingrequest *SqlInstancesReconcileNetworkingRequest
+	urlParams_                             gensupport.URLParams
+	ctx_                                   context.Context
+	header_                                http.Header
+}
+
+// ReconcileNetworking: Repairs and recreates networking resources for a Cloud
+// SQL instance. For Private Service Connect (PSC), this operation recreates
+// PSC DNS write endpoints on specified VPC networks and reconciles Private
+// Service Connect connectivity infrastructure for the instance.
+//
+// - instance: Cloud SQL instance ID.
+// - project: Project ID of the project that contains the instance.
+func (r *ProjectsInstancesService) ReconcileNetworking(project string, instance string, sqlinstancesreconcilenetworkingrequest *SqlInstancesReconcileNetworkingRequest) *ProjectsInstancesReconcileNetworkingCall {
+	c := &ProjectsInstancesReconcileNetworkingCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.project = project
+	c.instance = instance
+	c.sqlinstancesreconcilenetworkingrequest = sqlinstancesreconcilenetworkingrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsInstancesReconcileNetworkingCall) Fields(s ...googleapi.Field) *ProjectsInstancesReconcileNetworkingCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsInstancesReconcileNetworkingCall) Context(ctx context.Context) *ProjectsInstancesReconcileNetworkingCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsInstancesReconcileNetworkingCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsInstancesReconcileNetworkingCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.sqlinstancesreconcilenetworkingrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "sql/v1beta4/projects/{project}/instances/{instance}:reconcileNetworking")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"project":  c.project,
+		"instance": c.instance,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "sql.projects.instances.reconcileNetworking", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "sql.projects.instances.reconcileNetworking" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsInstancesReconcileNetworkingCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "sql.projects.instances.reconcileNetworking", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 

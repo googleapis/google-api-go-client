@@ -177,18 +177,11 @@ func newTokenSourceNewAuth(ctx context.Context, audience string, ds *internal.Di
 	}
 
 	clientUD := ds.GetUniverseDomain()
-	client := ds.HTTPClient
-	if client == nil {
-		if ctxClient, ok := ctx.Value(oauth2.HTTPClient).(*http.Client); ok && ctxClient != nil {
-			client = ctxClient
-		}
-	}
-
 	creds, err := newidtoken.NewCredentials(&newidtoken.Options{
 		Audience:        audience,
 		CustomClaims:    ds.CustomClaims,
 		CredentialsJSON: credsJSON, // Pass the bytes to avoid re-reading the file.
-		Client:          client,
+		Client:          idTokenHTTPClient(ctx, ds, credsJSON),
 		UniverseDomain:  clientUD,
 		Logger:          ds.Logger,
 	})
@@ -203,6 +196,41 @@ func newTokenSourceNewAuth(ctx context.Context, audience string, ds *internal.Di
 		return nil, fmt.Errorf("idtoken: configured universe domain (%q) does not match credentials universe domain (%q)", clientUD, credUD)
 	}
 	return oauth2adapt.TokenSourceFromTokenProvider(creds), nil
+}
+
+// idTokenHTTPClient returns the HTTP client to pass to newidtoken.Options.
+// An explicit option.WithHTTPClient is always honored. Otherwise, an
+// oauth2.HTTPClient from ctx is only forwarded for GDU service accounts, which
+// exchange ID tokens directly via 2LO without requiring an authenticated
+// client. Non-GDU service accounts, impersonated service accounts, external
+// accounts, and ADC credentials may call IAM :generateIdToken and require
+// newidtoken to build an authenticated HTTP client when Options.Client is nil.
+func idTokenHTTPClient(ctx context.Context, ds *internal.DialSettings, credsJSON []byte) *http.Client {
+	if ds.HTTPClient != nil {
+		return ds.HTTPClient
+	}
+	if !isGDUServiceAccount(credsJSON, ds.GetDefaultUniverseDomain()) {
+		return nil
+	}
+	if ctxClient, ok := ctx.Value(oauth2.HTTPClient).(*http.Client); ok && ctxClient != nil {
+		return ctxClient
+	}
+	return nil
+}
+
+func isGDUServiceAccount(credsJSON []byte, defaultUD string) bool {
+	if len(credsJSON) == 0 {
+		return false
+	}
+	var f struct {
+		Type           string `json:"type"`
+		UniverseDomain string `json:"universe_domain"`
+	}
+	if err := json.Unmarshal(credsJSON, &f); err != nil {
+		return false
+	}
+	return credentialstype.CredType(f.Type) == ServiceAccount &&
+		(f.UniverseDomain == "" || f.UniverseDomain == defaultUD)
 }
 
 func newTokenSource(ctx context.Context, audience string, ds *internal.DialSettings) (oauth2.TokenSource, error) {

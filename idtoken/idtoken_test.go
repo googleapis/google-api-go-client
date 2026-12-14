@@ -19,6 +19,8 @@ import (
 	"testing"
 	"time"
 
+	"golang.org/x/oauth2"
+	"google.golang.org/api/internal"
 	"google.golang.org/api/internal/credentialstype"
 	"google.golang.org/api/option"
 )
@@ -397,5 +399,92 @@ func TestNewTokenSource_LegacyDisablesRedirects(t *testing.T) {
 	}
 	if got := targetHits.Load(); got != 0 {
 		t.Errorf("target received %d requests, want 0", got)
+	}
+}
+
+func TestIDTokenHTTPClient(t *testing.T) {
+	explicitClient := &http.Client{}
+	ctxClient := &http.Client{}
+	ctxWithClient := context.WithValue(context.Background(), oauth2.HTTPClient, ctxClient)
+
+	tests := []struct {
+		name      string
+		ctx       context.Context
+		ds        *internal.DialSettings
+		credsJSON []byte
+		want      *http.Client
+	}{
+		{
+			name:      "explicit WithHTTPClient always wins for external_account",
+			ctx:       ctxWithClient,
+			ds:        &internal.DialSettings{HTTPClient: explicitClient},
+			credsJSON: []byte(`{"type":"external_account"}`),
+			want:      explicitClient,
+		},
+		{
+			name:      "explicit WithHTTPClient always wins for non-GDU SA",
+			ctx:       ctxWithClient,
+			ds:        &internal.DialSettings{HTTPClient: explicitClient},
+			credsJSON: []byte(`{"type":"service_account","universe_domain":"example.com"}`),
+			want:      explicitClient,
+		},
+		{
+			name:      "ctx oauth2.HTTPClient used for GDU SA without universe_domain",
+			ctx:       ctxWithClient,
+			ds:        &internal.DialSettings{},
+			credsJSON: []byte(`{"type":"service_account"}`),
+			want:      ctxClient,
+		},
+		{
+			name:      "ctx oauth2.HTTPClient used for GDU SA with explicit googleapis.com",
+			ctx:       ctxWithClient,
+			ds:        &internal.DialSettings{},
+			credsJSON: []byte(`{"type":"service_account","universe_domain":"googleapis.com"}`),
+			want:      ctxClient,
+		},
+		{
+			name:      "ctx oauth2.HTTPClient ignored for non-GDU SA",
+			ctx:       ctxWithClient,
+			ds:        &internal.DialSettings{},
+			credsJSON: []byte(`{"type":"service_account","universe_domain":"example.com"}`),
+			want:      nil,
+		},
+		{
+			name:      "ctx oauth2.HTTPClient ignored for external_account",
+			ctx:       ctxWithClient,
+			ds:        &internal.DialSettings{},
+			credsJSON: []byte(`{"type":"external_account"}`),
+			want:      nil,
+		},
+		{
+			name:      "ctx oauth2.HTTPClient ignored for impersonated_service_account",
+			ctx:       ctxWithClient,
+			ds:        &internal.DialSettings{},
+			credsJSON: []byte(`{"type":"impersonated_service_account"}`),
+			want:      nil,
+		},
+		{
+			name:      "ctx oauth2.HTTPClient ignored for empty ADC",
+			ctx:       ctxWithClient,
+			ds:        &internal.DialSettings{},
+			credsJSON: nil,
+			want:      nil,
+		},
+		{
+			name:      "no ctx client returns nil",
+			ctx:       context.Background(),
+			ds:        &internal.DialSettings{},
+			credsJSON: []byte(`{"type":"service_account"}`),
+			want:      nil,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := idTokenHTTPClient(tt.ctx, tt.ds, tt.credsJSON)
+			if got != tt.want {
+				t.Fatalf("idTokenHTTPClient() = %p, want %p", got, tt.want)
+			}
+		})
 	}
 }

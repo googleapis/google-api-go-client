@@ -4101,10 +4101,25 @@ type RestoreTableRequest struct {
 	// Backup: Name of the backup from which to restore. Values are of the form
 	// `projects//instances//clusters//backups/`.
 	Backup string `json:"backup,omitempty"`
+	// Table: Optional. Properties of the table to be restored. Only the fields
+	// specified in update_mask will be used to set the restored table's
+	// properties.
+	Table *Table `json:"table,omitempty"`
 	// TableId: Required. The id of the table to create and restore to. This table
 	// must not already exist. The `table_id` appended to `parent` forms the full
 	// table name of the form `projects//instances//tables/`.
 	TableId string `json:"tableId,omitempty"`
+	// UpdateMask: Optional. The list of fields to set on the new table. A mask
+	// specifying which fields (e.g. `deletion_protection`) in the `table` field
+	// should be set. This mask is relative to the `table` field, not to the
+	// request message. The wildcard (*) path is currently not supported. Currently
+	// RestoreTable only supports the following fields for modification: *
+	// `deletion_protection`: Defaults to `false` if not set. *
+	// `automated_backup_policy`: Defaults to no automated backup policy if not
+	// set. Output-only fields in the mask will be ignored. If any other field not
+	// listed above is included in `update_mask`, it will result in an
+	// INVALID_ARGUMENT error.
+	UpdateMask string `json:"updateMask,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Backup") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
 	// omitted from API requests. See
@@ -4350,7 +4365,8 @@ type Table struct {
 	// EffectiveAutomatedBackupPolicy: Output only. The effective automated backup
 	// policy applied to the table. This represents the policy actually in effect,
 	// which may be a system-default policy if the user has not explicitly
-	// configured one. Views: `SCHEMA_VIEW`, `FULL`.
+	// configured one. If automated backups are disabled, only `disabled` is set to
+	// `true`. Views: `SCHEMA_VIEW`, `FULL`.
 	EffectiveAutomatedBackupPolicy *AutomatedBackupPolicy `json:"effectiveAutomatedBackupPolicy,omitempty"`
 	// Granularity: Immutable. The granularity at which timestamps are stored in
 	// this table. Timestamps not matching the granularity will be rejected. If
@@ -5005,6 +5021,69 @@ type UpdateMemoryLayerRequest struct {
 
 func (s UpdateMemoryLayerRequest) MarshalJSON() ([]byte, error) {
 	type NoMethod UpdateMemoryLayerRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// UpdateNodeScalingFactorMetadata: The metadata for the LRO returned by
+// UpdateNodeScalingFactor.
+type UpdateNodeScalingFactorMetadata struct {
+	// FinishTime: The time at which the operation failed or was completed
+	// successfully.
+	FinishTime string `json:"finishTime,omitempty"`
+	// OriginalRequest: The original request for UpdateNodeScalingFactor.
+	OriginalRequest *UpdateNodeScalingFactorRequest `json:"originalRequest,omitempty"`
+	// RequestTime: The time at which the original request was received.
+	RequestTime string `json:"requestTime,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "FinishTime") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "FinishTime") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s UpdateNodeScalingFactorMetadata) MarshalJSON() ([]byte, error) {
+	type NoMethod UpdateNodeScalingFactorMetadata
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// UpdateNodeScalingFactorRequest: Request message for
+// BigtableInstanceAdmin.UpdateNodeScalingFactor.
+type UpdateNodeScalingFactorRequest struct {
+	// Name: Required. The unique name of the cluster to update. Values are of the
+	// form `projects/{project}/instances/{instance}/clusters/{cluster}`.
+	Name string `json:"name,omitempty"`
+	// NodeScalingFactor: Required. The node scaling factor to set for the cluster.
+	//
+	// Possible values:
+	//   "NODE_SCALING_FACTOR_UNSPECIFIED" - No node scaling specified. Defaults to
+	// NODE_SCALING_FACTOR_1X.
+	//   "NODE_SCALING_FACTOR_1X" - The cluster is running with a scaling factor of
+	// 1.
+	//   "NODE_SCALING_FACTOR_2X" - The cluster is running with a scaling factor of
+	// 2. All node count values must be in increments of 2 with this scaling factor
+	// enabled, otherwise an INVALID_ARGUMENT error will be returned.
+	NodeScalingFactor string `json:"nodeScalingFactor,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Name") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s UpdateNodeScalingFactorRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod UpdateNodeScalingFactorRequest
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -7866,6 +7945,125 @@ func (c *ProjectsInstancesClustersUpdateMemoryLayerCall) Do(opts ...googleapi.Ca
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "bigtableadmin.projects.instances.clusters.updateMemoryLayer", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsInstancesClustersUpdateNodeScalingFactorCall struct {
+	s                              *Service
+	name                           string
+	updatenodescalingfactorrequest *UpdateNodeScalingFactorRequest
+	urlParams_                     gensupport.URLParams
+	ctx_                           context.Context
+	header_                        http.Header
+}
+
+// UpdateNodeScalingFactor: Update a cluster's node scaling factor. This
+// updates the cluster's `node_scaling_factor` to the requested value. Changing
+// the node scaling factor adjusts the node count granularity requirements
+// (e.g. node counts must be multiples of the target node scaling factor) when
+// manually scaling or configuring autoscaling. See
+// https://docs.cloud.google.com/bigtable/docs/scaling#node-scaling To qualify
+// for a node scaling factor update: * For manually scaled clusters,
+// `serve_nodes` must be a multiple of the target node scaling factor (e.g., an
+// even node count when updating to `NODE_SCALING_FACTOR_2X`). * For autoscaled
+// clusters, `min_serve_nodes` and `max_serve_nodes` in
+// `cluster_config.cluster_autoscaling_config.autoscaling_limits` must be
+// multiples of the target node scaling factor. If the current `serve_nodes` is
+// not a multiple of the target node scaling factor, it is rounded up to the
+// nearest multiple during the update. Note that node scaling factor updates
+// are only supported for SSD clusters, and downgrading the node scaling factor
+// is not supported.
+//
+//   - name: The unique name of the cluster to update. Values are of the form
+//     `projects/{project}/instances/{instance}/clusters/{cluster}`.
+func (r *ProjectsInstancesClustersService) UpdateNodeScalingFactor(name string, updatenodescalingfactorrequest *UpdateNodeScalingFactorRequest) *ProjectsInstancesClustersUpdateNodeScalingFactorCall {
+	c := &ProjectsInstancesClustersUpdateNodeScalingFactorCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.updatenodescalingfactorrequest = updatenodescalingfactorrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsInstancesClustersUpdateNodeScalingFactorCall) Fields(s ...googleapi.Field) *ProjectsInstancesClustersUpdateNodeScalingFactorCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsInstancesClustersUpdateNodeScalingFactorCall) Context(ctx context.Context) *ProjectsInstancesClustersUpdateNodeScalingFactorCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsInstancesClustersUpdateNodeScalingFactorCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsInstancesClustersUpdateNodeScalingFactorCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.updatenodescalingfactorrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v2/{+name}:updateNodeScalingFactor")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "bigtableadmin.projects.instances.clusters.updateNodeScalingFactor", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "bigtableadmin.projects.instances.clusters.updateNodeScalingFactor" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Operation.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsInstancesClustersUpdateNodeScalingFactorCall) Do(opts ...googleapi.CallOption) (*Operation, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Operation{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "bigtableadmin.projects.instances.clusters.updateNodeScalingFactor", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 

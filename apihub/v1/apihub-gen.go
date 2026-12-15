@@ -13240,10 +13240,21 @@ func (r *ProjectsLocationsDeploymentsService) List(parent string) *ProjectsLocat
 // (RFC3339)[https://tools.ietf.org/html/rfc3339] format. Allowed comparison
 // operators: `>` and `<`. * `resource_uri` - A URI to the deployment resource.
 // Allowed comparison operators: `=`. * `api_versions` - The API versions
-// linked to this deployment. Allowed comparison operators: `:`. *
-// `source_project` - The project/organization at source for the deployment.
-// Allowed comparison operators: `=`. * `source_environment` - The environment
-// at source for the deployment. Allowed comparison operators: `=`. *
+// linked to this deployment. Allowed comparison operators: `:`. * `specs` -
+// The specs linked to this deployment. Supports exact spec resource names
+// (`projects/{project}/locations/{location}/apis/{api}/versions/{version}/specs
+// /{spec}`) and version-scoped prefix wildcards
+// (`projects/{project}/locations/{location}/apis/{api}/versions/{version}/specs
+// /*`). Allowed comparison operators: `:`. * `api_operations` - The API
+// operations linked to this deployment. Supports exact operation resource
+// names
+// (`projects/{project}/locations/{location}/apis/{api}/versions/{version}/opera
+// tions/{operation}`) and version-scoped prefix wildcards
+// (`projects/{project}/locations/{location}/apis/{api}/versions/{version}/opera
+// tions/*`). Allowed comparison operators: `:`. * `source_project` - The
+// project/organization at source for the deployment. Allowed comparison
+// operators: `=`. * `source_environment` - The environment at source for the
+// deployment. Allowed comparison operators: `=`. *
 // `deployment_type.enum_values.values.id` - The allowed value id of the
 // deployment_type attribute associated with the Deployment. Allowed comparison
 // operators: `:`. * `deployment_type.enum_values.values.display_name` - The
@@ -15188,6 +15199,107 @@ func (c *ProjectsLocationsHostProjectRegistrationsCreateCall) Do(opts ...googlea
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "apihub.projects.locations.hostProjectRegistrations.create", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsHostProjectRegistrationsDeleteCall struct {
+	s          *Service
+	name       string
+	urlParams_ gensupport.URLParams
+	ctx_       context.Context
+	header_    http.Header
+}
+
+// Delete: Deletes a host project registration. The registration can be deleted
+// only if no runtime projects are attached to the host project and the host
+// project has no API hub instance.
+//
+//   - name: The name of the Host Project Registration to delete. Format:
+//     `projects/{project}/locations/{location}/hostProjectRegistrations/{host_pro
+//     ject_registration}`.
+func (r *ProjectsLocationsHostProjectRegistrationsService) Delete(name string) *ProjectsLocationsHostProjectRegistrationsDeleteCall {
+	c := &ProjectsLocationsHostProjectRegistrationsDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsHostProjectRegistrationsDeleteCall) Fields(s ...googleapi.Field) *ProjectsLocationsHostProjectRegistrationsDeleteCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsHostProjectRegistrationsDeleteCall) Context(ctx context.Context) *ProjectsLocationsHostProjectRegistrationsDeleteCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsHostProjectRegistrationsDeleteCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsHostProjectRegistrationsDeleteCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("DELETE", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "apihub.projects.locations.hostProjectRegistrations.delete", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "apihub.projects.locations.hostProjectRegistrations.delete" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Empty.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsHostProjectRegistrationsDeleteCall) Do(opts ...googleapi.CallOption) (*Empty, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Empty{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "apihub.projects.locations.hostProjectRegistrations.delete", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 

@@ -4580,6 +4580,9 @@ type ListScansResponse struct {
 	NextPageToken string `json:"nextPageToken,omitempty"`
 	// Scans: Available scans based on the list query parameters.
 	Scans []*Scan `json:"scans,omitempty"`
+	// Unreachable: Unordered list. Locations that could not be reached. Populated
+	// when the request sets `return_partial_success` to true.
+	Unreachable []string `json:"unreachable,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
 	googleapi.ServerResponse `json:"-"`
@@ -19716,6 +19719,14 @@ func (c *ScansListCall) PageSize(pageSize int64) *ScansListCall {
 // returned from a previous List request, if any.
 func (c *ScansListCall) PageToken(pageToken string) *ScansListCall {
 	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// ReturnPartialSuccess sets the optional parameter "returnPartialSuccess": If
+// true, allow partial responses for requests that span multiple locations.
+// Otherwise, if one of the locations is unavailable, the request fails.
+func (c *ScansListCall) ReturnPartialSuccess(returnPartialSuccess bool) *ScansListCall {
+	c.urlParams_.Set("returnPartialSuccess", fmt.Sprint(returnPartialSuccess))
 	return c
 }
 

@@ -477,6 +477,13 @@ func TestIDTokenHTTPClient(t *testing.T) {
 			credsJSON: []byte(`{"type":"service_account"}`),
 			want:      nil,
 		},
+		{
+			name:      "nil ctx returns nil without panicking",
+			ctx:       nil,
+			ds:        &internal.DialSettings{},
+			credsJSON: []byte(`{"type":"service_account"}`),
+			want:      nil,
+		},
 	}
 
 	for _, tt := range tests {

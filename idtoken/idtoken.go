@@ -212,6 +212,9 @@ func idTokenHTTPClient(ctx context.Context, ds *internal.DialSettings, credsJSON
 	if !isGDUServiceAccount(credsJSON, ds.GetDefaultUniverseDomain()) {
 		return nil
 	}
+	if ctx == nil {
+		return nil
+	}
 	if ctxClient, ok := ctx.Value(oauth2.HTTPClient).(*http.Client); ok && ctxClient != nil {
 		return ctxClient
 	}

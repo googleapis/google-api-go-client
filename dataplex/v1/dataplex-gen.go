@@ -1156,6 +1156,9 @@ type GoogleCloudDataplexV1AspectTypeMetadataTemplateAnnotations struct {
 	// DisplayOrder: Optional. Display order for a field. You can use this to
 	// reorder where a field is rendered.
 	DisplayOrder int64 `json:"displayOrder,omitempty"`
+	// Search: Optional. The Search annotation defines how a field is indexed and
+	// retrieved in search.
+	Search *GoogleCloudDataplexV1AspectTypeMetadataTemplateAnnotationsSearch `json:"search,omitempty"`
 	// StringType: Optional. You can use String Type annotations to specify special
 	// meaning to string fields. The following values are supported: richText: The
 	// field must be interpreted as a rich text field. markdown: The field must be
@@ -1180,6 +1183,33 @@ type GoogleCloudDataplexV1AspectTypeMetadataTemplateAnnotations struct {
 
 func (s GoogleCloudDataplexV1AspectTypeMetadataTemplateAnnotations) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudDataplexV1AspectTypeMetadataTemplateAnnotations
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudDataplexV1AspectTypeMetadataTemplateAnnotationsSearch: The Search
+// annotation defines how a field is indexed and retrieved in search.
+type GoogleCloudDataplexV1AspectTypeMetadataTemplateAnnotationsSearch struct {
+	// Retrievable: Optional. Marks a field as retrievable so that its value is
+	// returned in SearchEntriesResult.aspect_field_values of semantic search
+	// results (SearchEntriesRequest.semantic_search set to true). Can only be set
+	// on primitive and enum fields, including the items of arrays and maps.
+	// Ignored for aspect types whose data_classification is METADATA_AND_DATA.
+	Retrievable bool `json:"retrievable,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Retrievable") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Retrievable") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1AspectTypeMetadataTemplateAnnotationsSearch) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1AspectTypeMetadataTemplateAnnotationsSearch
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -2014,13 +2044,16 @@ func (s GoogleCloudDataplexV1ChangeRequest) MarshalJSON() ([]byte, error) {
 
 // GoogleCloudDataplexV1ContactIdentity: Identity of a business contact.
 type GoogleCloudDataplexV1ContactIdentity struct {
-	// ContactId: Optional. Email ID or freeform ID of the Contact person.
+	// ContactId: Optional. Email ID or freeform ID of the Contact person. If
+	// provided, must not be blank and cannot have leading or trailing whitespace.
 	ContactId string `json:"contactId,omitempty"`
 	// ContactName: Required. Name of the contact person for the Data Domain;
-	// unvalidated freeform text.
+	// freeform text. Must not be blank and cannot have leading or trailing
+	// whitespace.
 	ContactName string `json:"contactName,omitempty"`
 	// ContactRole: Required. Designation of the person i.e. Data Steward or Data
-	// Analyst. Example values: owner, steward, producer, admin.
+	// Analyst. Example values: owner, steward, producer, admin. Must not be blank
+	// and cannot have leading or trailing whitespace.
 	ContactRole string `json:"contactRole,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ContactId") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -2044,7 +2077,8 @@ func (s GoogleCloudDataplexV1ContactIdentity) MarshalJSON() ([]byte, error) {
 // a Data Domain. Corresponds to the Contacts Aspect in Dataplex Universal
 // Catalog.
 type GoogleCloudDataplexV1Contacts struct {
-	// Identities: Required. Identities of the business contacts.
+	// Identities: Required. Identities of the business contacts. Must not be
+	// empty, and at least one contact must have the role owner.
 	Identities []*GoogleCloudDataplexV1ContactIdentity `json:"identities,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Identities") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -2237,6 +2271,15 @@ type GoogleCloudDataplexV1DataAsset struct {
 	// a custom IAM role as per
 	// https://cloud.google.com/iam/docs/creating-custom-roles.
 	AccessGroupConfigs map[string]GoogleCloudDataplexV1DataAssetAccessGroupConfig `json:"accessGroupConfigs,omitempty"`
+	// AssetType: Output only. Type of the data asset.
+	//
+	// Possible values:
+	//   "ASSET_TYPE_UNSPECIFIED" - Asset type is unspecified.
+	//   "DATA" - Represents a data resource (e.g. BigQuery table or dataset, Cloud
+	// Storage bucket).
+	//   "CONTEXT" - Represents a context resource (e.g. Catalog Entry Group or
+	// Context Set).
+	AssetType string `json:"assetType,omitempty"`
 	// CreateTime: Output only. The time at which the data asset was created.
 	CreateTime string `json:"createTime,omitempty"`
 	// Etag: Optional. This checksum is computed by the server based on the value
@@ -9869,26 +9912,58 @@ func (s GoogleCloudDataplexV1SearchEntriesResponse) MarshalJSON() ([]byte, error
 // GoogleCloudDataplexV1SearchEntriesResult: A single result of a SearchEntries
 // request.
 type GoogleCloudDataplexV1SearchEntriesResult struct {
-	DataplexEntry *GoogleCloudDataplexV1Entry `json:"dataplexEntry,omitempty"`
+	// AspectFieldValues: Values of the retrievable fields of the aspects of the
+	// entry, populated for semantic search (SearchEntriesRequest.semantic_search
+	// set to true).
+	AspectFieldValues []*GoogleCloudDataplexV1SearchEntriesResultAspectFieldValue `json:"aspectFieldValues,omitempty"`
+	DataplexEntry     *GoogleCloudDataplexV1Entry                                 `json:"dataplexEntry,omitempty"`
 	// LinkedResource: Linked resource name.
 	LinkedResource string `json:"linkedResource,omitempty"`
 	// Snippets: Snippets.
 	Snippets *GoogleCloudDataplexV1SearchEntriesResultSnippets `json:"snippets,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "DataplexEntry") to
+	// ForceSendFields is a list of field names (e.g. "AspectFieldValues") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "DataplexEntry") to include in API
-	// requests with the JSON null value. By default, fields with empty values are
-	// omitted from API requests. See
+	// NullFields is a list of field names (e.g. "AspectFieldValues") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
 	NullFields []string `json:"-"`
 }
 
 func (s GoogleCloudDataplexV1SearchEntriesResult) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudDataplexV1SearchEntriesResult
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudDataplexV1SearchEntriesResultAspectFieldValue: Represents a
+// single value from an aspect.
+type GoogleCloudDataplexV1SearchEntriesResultAspectFieldValue struct {
+	// Path: Canonical path of the aspect field. For struct_value, the aspect key:
+	// {project_id}.{location}.{aspect_type_id}, followed by @{path} for an aspect
+	// on a path of the entry, such as a column.
+	Path string `json:"path,omitempty"`
+	// StructValue: The retrievable fields of an aspect, keyed by field name, with
+	// nested records as structs and arrays as lists.
+	StructValue googleapi.RawMessage `json:"structValue,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Path") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Path") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1SearchEntriesResultAspectFieldValue) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1SearchEntriesResultAspectFieldValue
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -21256,7 +21331,10 @@ type ProjectsLocationsDataScansJobsCancelCall struct {
 	header_                                       http.Header
 }
 
-// Cancel: Cancels a running/pending DataScan job.
+// Cancel: Cancels a running or pending DataScanJob resource.Canceling a job
+// for a DataScan resource of type DATA_DOCUMENTATION is not supported. You can
+// cancel jobs only for DataScan resources of type DATA_QUALITY, DATA_PROFILE,
+// or DATA_DISCOVERY.
 //
 //   - name: The resource name of the DataScanJob:
 //     projects/{project_id_or_number}/locations/{location_id}/dataScans/{data_sca

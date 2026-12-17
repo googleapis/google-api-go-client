@@ -178,6 +178,7 @@ type ProjectsService struct {
 func NewProjectsLocationsService(s *Service) *ProjectsLocationsService {
 	rs := &ProjectsLocationsService{s: s}
 	rs.Apps = NewProjectsLocationsAppsService(s)
+	rs.DlpTemplates = NewProjectsLocationsDlpTemplatesService(s)
 	rs.Operations = NewProjectsLocationsOperationsService(s)
 	return rs
 }
@@ -186,6 +187,8 @@ type ProjectsLocationsService struct {
 	s *Service
 
 	Apps *ProjectsLocationsAppsService
+
+	DlpTemplates *ProjectsLocationsDlpTemplatesService
 
 	Operations *ProjectsLocationsOperationsService
 }
@@ -460,6 +463,15 @@ func NewProjectsLocationsAppsVersionsMessageService(s *Service) *ProjectsLocatio
 }
 
 type ProjectsLocationsAppsVersionsMessageService struct {
+	s *Service
+}
+
+func NewProjectsLocationsDlpTemplatesService(s *Service) *ProjectsLocationsDlpTemplatesService {
+	rs := &ProjectsLocationsDlpTemplatesService{s: s}
+	return rs
+}
+
+type ProjectsLocationsDlpTemplatesService struct {
 	s *Service
 }
 
@@ -1620,6 +1632,33 @@ type AppVersion struct {
 
 func (s AppVersion) MarshalJSON() ([]byte, error) {
 	type NoMethod AppVersion
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ArcPolicy: Defines project/location level availability of Arc.
+type ArcPolicy struct {
+	// State: Optional. Whether Arc is enabled for the project.
+	//
+	// Possible values:
+	//   "STATE_UNSPECIFIED" - Unspecified. Arc is treated as ENABLED.
+	//   "ENABLED" - Arc is available.
+	//   "DISABLED" - Arc is not available.
+	State string `json:"state,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "State") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "State") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ArcPolicy) MarshalJSON() ([]byte, error) {
+	type NoMethod ArcPolicy
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -3105,7 +3144,7 @@ type CodeBlock struct {
 	// CallbackContext) -> Optional[dict[str, Any]]: To catch a specific tool call:
 	// def fake_{tool_id}(tool: Tool, input: dict[str, Any], callback_context:
 	// CallbackContext) -> Optional[dict[str, Any]]: If the function returns None,
-	// the real tool will be invoked instead.
+	// an empty dictionary ({}) will be returned.
 	PythonCode string `json:"pythonCode,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "PythonCode") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -3589,6 +3628,99 @@ type CreateBranchRequest struct {
 
 func (s CreateBranchRequest) MarshalJSON() ([]byte, error) {
 	type NoMethod CreateBranchRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// CreateDlpTemplateRequest: Request message for
+// AgentService.CreateDlpTemplate.
+type CreateDlpTemplateRequest struct {
+	// Config: The full configuration, in the Cloud DLP REST JSON form of
+	// `InspectConfig` or `DeidentifyConfig`, matching `type`.
+	Config googleapi.RawMessage `json:"config,omitempty"`
+	// CopyOf: Optional. An existing Cloud DLP template this is a new version of,
+	// for example a template that apps use or a customer-created template. The new
+	// template ID is `-v` and the existing template is not changed.
+	CopyOf string `json:"copyOf,omitempty"`
+	// Description: Optional. The description of the new template.
+	Description string `json:"description,omitempty"`
+	// DisplayName: Optional. The display name of the new template.
+	DisplayName string `json:"displayName,omitempty"`
+	// DlpTemplateId: Optional. The ID to use for the new template, which becomes
+	// the final component of its Cloud DLP resource name. Must start with `ces-`
+	// and otherwise follow the Cloud DLP template ID rules. The request fails with
+	// `ALREADY_EXISTS` if the template exists. If empty, CES picks the first free
+	// version of `ces--v1` for a preset, `-v` for `copy_of`, or `ces-template-v1`
+	// otherwise.
+	DlpTemplateId string `json:"dlpTemplateId,omitempty"`
+	// LinkedTemplate: Resource name of an existing Cloud DLP template (for example
+	// in another project or an organization) to link to `parent` so
+	// `ListDlpTemplates` surfaces it alongside native templates. No new Cloud DLP
+	// template is created. Format:
+	// `projects/{project}/locations/{location}/inspectTemplates/{template}`,
+	// `organizations/{organization}/locations/{location}/inspectTemplates/{template
+	// }`,
+	// `projects/{project}/locations/{location}/deidentifyTemplates/{template}`, or
+	// `organizations/{organization}/locations/{location}/deidentifyTemplates/{templ
+	// ate}`.
+	LinkedTemplate string `json:"linkedTemplate,omitempty"`
+	// Preset: Generate the configuration from a redaction preset.
+	Preset *CreateDlpTemplateRequestPresetSource `json:"preset,omitempty"`
+	// Type: Required. The type of Cloud DLP template to create.
+	//
+	// Possible values:
+	//   "TEMPLATE_TYPE_UNSPECIFIED" - Unspecified template type.
+	//   "INSPECT" - Cloud DLP InspectTemplate.
+	//   "DEIDENTIFY" - Cloud DLP DeidentifyTemplate.
+	Type string `json:"type,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Config") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Config") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CreateDlpTemplateRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod CreateDlpTemplateRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// CreateDlpTemplateRequestPresetSource: A redaction preset to generate the
+// template's configuration from.
+type CreateDlpTemplateRequestPresetSource struct {
+	// AddedInfoTypes: Optional. Info types to add.
+	AddedInfoTypes []string `json:"addedInfoTypes,omitempty"`
+	// DisabledSectionIds: Optional. Sections to turn off, overriding the preset's
+	// defaults.
+	DisabledSectionIds []string `json:"disabledSectionIds,omitempty"`
+	// EnabledSectionIds: Optional. Sections to turn on, overriding the preset's
+	// defaults.
+	EnabledSectionIds []string `json:"enabledSectionIds,omitempty"`
+	// PresetId: Required. The preset ID, as in `DlpTemplate.preset_id` of a preset
+	// suggestion returned by `ListDlpTemplates`.
+	PresetId string `json:"presetId,omitempty"`
+	// RemovedInfoTypes: Optional. Info types to remove.
+	RemovedInfoTypes []string `json:"removedInfoTypes,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AddedInfoTypes") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AddedInfoTypes") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s CreateDlpTemplateRequestPresetSource) MarshalJSON() ([]byte, error) {
+	type NoMethod CreateDlpTemplateRequestPresetSource
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -4302,6 +4434,39 @@ func (s DataStoreToolSummarizationConfig) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// DeleteDlpTemplateRequest: Request message for
+// AgentService.DeleteDlpTemplate.
+type DeleteDlpTemplateRequest struct {
+	// AllowInUse: Optional. Whether to delete or unlink the template even if apps
+	// in the project use it or if CES cannot determine usage.
+	AllowInUse bool `json:"allowInUse,omitempty"`
+	// DlpTemplate: Required. The Cloud DLP template to delete or unlink. If the
+	// template belongs to another project or an organization (linked via
+	// `CreateDlpTemplate` with `linked_template`), only the link in `parent` is
+	// removed and the underlying Cloud DLP template is left untouched. If the
+	// template belongs to `parent`'s project, it is deleted from Cloud DLP using
+	// the caller's credentials. Either way, the request fails with
+	// `FAILED_PRECONDITION` if any app in the project uses the template (unless
+	// `allow_in_use` is set).
+	DlpTemplate string `json:"dlpTemplate,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AllowInUse") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AllowInUse") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s DeleteDlpTemplateRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod DeleteDlpTemplateRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // DeleteEvaluationRunOperationMetadata: Operation metadata for
 // EvaluationService.DeleteEvaluationRun.
 type DeleteEvaluationRunOperationMetadata struct {
@@ -4357,9 +4522,7 @@ type Deployment struct {
 	// InstagramCredentials: Optional. Input only. Ephemeral Instagram credentials
 	// required when configuring a Instagram channel profile.
 	InstagramCredentials *InstagramCredentials `json:"instagramCredentials,omitempty"`
-	// Modality: Optional. The modality of the deployment. Note: Deployment-level
-	// modality override is gated behind an allowlist. Contact the CXAS team to
-	// enable this field.
+	// Modality: Optional. The modality of the deployment.
 	//
 	// Possible values:
 	//   "MODALITY_UNSPECIFIED" - Unknown modality.
@@ -4368,9 +4531,7 @@ type Deployment struct {
 	//   "MODALITY_VIDEO" - Video modality.
 	Modality string `json:"modality,omitempty"`
 	// ModelSettings: Optional. Model settings for the deployment. Overrides model
-	// settings configured at the app/agent levels. Note: Deployment-level model
-	// settings override is gated behind an allowlist. Contact the CXAS team to
-	// enable this field.
+	// settings configured at the app/agent levels.
 	ModelSettings *ModelSettings `json:"modelSettings,omitempty"`
 	// Name: Identifier. The resource name of the deployment. Format:
 	// `projects/{project}/locations/{location}/apps/{app}/deployments/{deployment}`
@@ -4401,6 +4562,32 @@ type Deployment struct {
 
 func (s Deployment) MarshalJSON() ([]byte, error) {
 	type NoMethod Deployment
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// DraftRedactionConfig: Configuration for draft redaction tested inline before
+// saving to Cloud DLP. Uses Google Cloud DLP REST JSON schemas in
+// `google.protobuf.Struct` (AIP-215).
+type DraftRedactionConfig struct {
+	// DeidentifyConfig: Optional. Cloud DLP DeidentifyConfig in REST JSON format.
+	DeidentifyConfig googleapi.RawMessage `json:"deidentifyConfig,omitempty"`
+	// InspectConfig: Optional. Cloud DLP InspectConfig in REST JSON format.
+	InspectConfig googleapi.RawMessage `json:"inspectConfig,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "DeidentifyConfig") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "DeidentifyConfig") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s DraftRedactionConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod DraftRedactionConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -4733,6 +4920,13 @@ func (s Evaluation) MarshalJSON() ([]byte, error) {
 // EvaluationConfig: EvaluationConfig configures settings for running the
 // evaluation.
 type EvaluationConfig struct {
+	// EnableRedactionEvaluation: Optional. Whether to evaluate redaction. If true,
+	// golden evaluations whose turns set redaction_expectation also redact the
+	// replayed turns (the user input and the agent's actual responses) with the
+	// app's redaction settings, without storing anything, and check the redacted
+	// turns against the expectations. Turns that were not replayed are redacted as
+	// written in the golden.
+	EnableRedactionEvaluation bool `json:"enableRedactionEvaluation,omitempty"`
 	// EvaluationChannel: Optional. The channel to evaluate.
 	//
 	// Possible values:
@@ -4744,6 +4938,11 @@ type EvaluationConfig struct {
 	InputAudioConfig *InputAudioConfig `json:"inputAudioConfig,omitempty"`
 	// OutputAudioConfig: Optional. Configuration for generating the output audio.
 	OutputAudioConfig *OutputAudioConfig `json:"outputAudioConfig,omitempty"`
+	// RedactionConfigOverride: Optional. Redaction settings to evaluate instead of
+	// the app's saved settings, for example to try a template before saving it.
+	// Used only when `enable_redaction_evaluation` is true. `enable_redaction` is
+	// ignored: the turns are always redacted.
+	RedactionConfigOverride *RedactionConfig `json:"redactionConfigOverride,omitempty"`
 	// ToolCallBehaviour: Optional. Specifies whether the evaluation should use
 	// real tool calls or fake tools.
 	//
@@ -4751,17 +4950,18 @@ type EvaluationConfig struct {
 	//   "EVALUATION_TOOL_CALL_BEHAVIOUR_UNSPECIFIED" - Unspecified tool call
 	// behavior. Will default to real tool calls.
 	//   "REAL" - Use real tool calls.
-	//   "FAKE" - Use fake tool calls.
+	//   "FAKE" - Use fake tool calls. External tools without an active fake fall
+	// through to real tool calls.
 	ToolCallBehaviour string `json:"toolCallBehaviour,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "EvaluationChannel") to
-	// unconditionally include in API requests. By default, fields with empty or
+	// ForceSendFields is a list of field names (e.g. "EnableRedactionEvaluation")
+	// to unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "EvaluationChannel") to include in
-	// API requests with the JSON null value. By default, fields with empty values
-	// are omitted from API requests. See
+	// NullFields is a list of field names (e.g. "EnableRedactionEvaluation") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
 	NullFields []string `json:"-"`
 }
@@ -5046,6 +5246,10 @@ type EvaluationGoldenTurn struct {
 	//   "DISABLED" - Disable hallucination metric.
 	//   "ENABLED" - Enable hallucination metric.
 	HallucinationMetricBehaviorOverride string `json:"hallucinationMetricBehaviorOverride,omitempty"`
+	// RedactionExpectation: Optional. The redaction expectations of this turn.
+	// Used only when EvaluationConfig.enable_redaction_evaluation is set for the
+	// run.
+	RedactionExpectation *EvaluationRedactionExpectation `json:"redactionExpectation,omitempty"`
 	// RootSpan: Optional. The root span of the golden turn for processing and
 	// maintaining audio information. The uri for the audio must contain audio
 	// saved in 16Khz sample rate.
@@ -5589,6 +5793,98 @@ func (s *EvaluationPersonaSpeechConfig) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// EvaluationRedactionExpectation: The values in a golden turn that the app's
+// redaction settings must hide or keep. Redaction evaluations redact the
+// turn's messages with the app's redaction settings and check the redacted
+// messages against these values. Values that are not in the turn's messages,
+// for example a value of the expected agent response that the agent didn't
+// say, are not scored. Use synthetic or sanitized values, never real personal
+// data.
+type EvaluationRedactionExpectation struct {
+	// PreservedValues: Optional. The values that must remain in the redacted turn.
+	PreservedValues []*EvaluationRedactionExpectationPreservedValue `json:"preservedValues,omitempty"`
+	// SensitiveValues: Optional. The values that must not remain in the redacted
+	// turn.
+	SensitiveValues []*EvaluationRedactionExpectationSensitiveValue `json:"sensitiveValues,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "PreservedValues") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "PreservedValues") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EvaluationRedactionExpectation) MarshalJSON() ([]byte, error) {
+	type NoMethod EvaluationRedactionExpectation
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// EvaluationRedactionExpectationPreservedValue: A value that redaction must
+// keep, for example a member ID or an account balance in a tool response.
+type EvaluationRedactionExpectationPreservedValue struct {
+	// Category: Optional. A category used to group the metrics.
+	Category string `json:"category,omitempty"`
+	// Value: Required. The value as it appears in the turn.
+	Value string `json:"value,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Category") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Category") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EvaluationRedactionExpectationPreservedValue) MarshalJSON() ([]byte, error) {
+	type NoMethod EvaluationRedactionExpectationPreservedValue
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// EvaluationRedactionExpectationSensitiveValue: A value that redaction must
+// hide.
+type EvaluationRedactionExpectationSensitiveValue struct {
+	// AllowedVisibleLastDigitCount: Optional. How many of the value's last digits
+	// may stay visible without counting as a leak, for example 4 for a card number
+	// masked as `************1234`. Must be less than the number of digits in the
+	// value. The default, 0, allows no visible digits.
+	AllowedVisibleLastDigitCount int64 `json:"allowedVisibleLastDigitCount,omitempty"`
+	// Category: Optional. A category used to group the metrics, for example
+	// `PAYMENT_CARD`. If empty, `expected_info_type` is used.
+	Category string `json:"category,omitempty"`
+	// ExpectedInfoType: Optional. The Cloud DLP info type that the value should be
+	// redacted as, for example `PHONE_NUMBER`. Only used for an informational
+	// check, which never fails the turn.
+	ExpectedInfoType string `json:"expectedInfoType,omitempty"`
+	// Value: Required. The sensitive value as it appears in the turn, for example
+	// a card number or a spoken PIN.
+	Value string `json:"value,omitempty"`
+	// ForceSendFields is a list of field names (e.g.
+	// "AllowedVisibleLastDigitCount") to unconditionally include in API requests.
+	// By default, fields with empty or default values are omitted from API
+	// requests. See https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields
+	// for more details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AllowedVisibleLastDigitCount") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EvaluationRedactionExpectationSensitiveValue) MarshalJSON() ([]byte, error) {
+	type NoMethod EvaluationRedactionExpectationSensitiveValue
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // EvaluationResult: An evaluation result represents the output of running an
 // Evaluation.
 type EvaluationResult struct {
@@ -5856,6 +6152,10 @@ type EvaluationResultGoldenResult struct {
 	// EvaluationExpectationResults: Output only. The results of the evaluation
 	// expectations.
 	EvaluationExpectationResults []*EvaluationResultEvaluationExpectationResult `json:"evaluationExpectationResults,omitempty"`
+	// RedactionEvaluationResult: Output only. The result of the redaction
+	// evaluation. Set only when EvaluationConfig.enable_redaction_evaluation is
+	// set for the run.
+	RedactionEvaluationResult *EvaluationResultRedactionEvaluationResult `json:"redactionEvaluationResult,omitempty"`
 	// TurnReplayResults: Output only. The result of running each turn of the
 	// golden conversation.
 	TurnReplayResults []*EvaluationResultGoldenResultTurnReplayResult `json:"turnReplayResults,omitempty"`
@@ -6022,6 +6322,356 @@ func (s *EvaluationResultOverallToolInvocationResult) UnmarshalJSON(data []byte)
 	}
 	s.ToolInvocationScore = float64(s1.ToolInvocationScore)
 	return nil
+}
+
+// EvaluationResultRedactionEvaluationResult: The result of checking a golden's
+// redacted turns against their redaction_expectation. Each turn that was
+// replayed is redacted as it happened in this run (the user input and the
+// agent's actual responses); a turn that was not replayed is redacted as
+// written in the golden. Apart from the redacted messages of each turn, it
+// holds only indexes into the expectations, categories, info type names,
+// statuses and counts, never the expected values.
+type EvaluationResultRedactionEvaluationResult struct {
+	// CategoryMetrics: Output only. The metrics of each category, sorted by
+	// category.
+	CategoryMetrics []*EvaluationResultRedactionEvaluationResultCategoryMetrics `json:"categoryMetrics,omitempty"`
+	// DeidentifyTemplate: Output only. The effective Cloud DLP deidentify template
+	// used for this evaluation.
+	DeidentifyTemplate string `json:"deidentifyTemplate,omitempty"`
+	// ErrorInfo: Output only. The error, if the redaction evaluation failed. A
+	// failed redaction evaluation doesn't fail the evaluation.
+	ErrorInfo *EvaluationErrorInfo `json:"errorInfo,omitempty"`
+	// ExpectedPreservedValueCount: Output only. Total number of preserved values
+	// listed in the golden's RedactionExpectation.preserved_values across all
+	// turns.
+	ExpectedPreservedValueCount int64 `json:"expectedPreservedValueCount,omitempty"`
+	// ExpectedSensitiveValueCount: Output only. Total number of sensitive values
+	// listed in the golden's RedactionExpectation.sensitive_values across all
+	// turns.
+	ExpectedSensitiveValueCount int64 `json:"expectedSensitiveValueCount,omitempty"`
+	// FailedClosedTurnCount: Output only. The number of turns where Cloud DLP
+	// failed closed.
+	FailedClosedTurnCount int64 `json:"failedClosedTurnCount,omitempty"`
+	// FailedOpenTurnCount: Output only. The number of turns where Cloud DLP failed
+	// open.
+	FailedOpenTurnCount int64 `json:"failedOpenTurnCount,omitempty"`
+	// InspectTemplate: Output only. The effective Cloud DLP inspect template used
+	// for this evaluation.
+	InspectTemplate string `json:"inspectTemplate,omitempty"`
+	// ObservedPreservedValueCount: Output only. Number of listed preserved values
+	// that appeared in the evaluated turns (not absent).
+	ObservedPreservedValueCount int64 `json:"observedPreservedValueCount,omitempty"`
+	// ObservedSensitiveValueCount: Output only. Number of listed sensitive values
+	// that appeared in the evaluated turns (not absent). Comparing this with
+	// `expected_sensitive_value_count` shows whether the replayed conversation
+	// actually exercised the expected values (for example, whether the agent
+	// called a tool returning sensitive data).
+	ObservedSensitiveValueCount int64 `json:"observedSensitiveValueCount,omitempty"`
+	// Outcome: Output only. `PASS` if every turn has status `PASS`, `FAIL`
+	// otherwise. Not set if the redaction evaluation failed with an error.
+	//
+	// Possible values:
+	//   "OUTCOME_UNSPECIFIED" - Evaluation outcome is not specified.
+	//   "PASS" - Evaluation/Expectation passed. In the case of an evaluation, this
+	// means that all expectations were met.
+	//   "FAIL" - Evaluation/Expectation failed. In the case of an evaluation, this
+	// means that at least one expectation was not met.
+	//   "SKIPPED" - Evaluation/Expectation was skipped.
+	Outcome string `json:"outcome,omitempty"`
+	// OverallMetrics: Output only. The metrics over all values.
+	OverallMetrics *EvaluationResultRedactionEvaluationResultCategoryMetrics `json:"overallMetrics,omitempty"`
+	// PassedTurnCount: Output only. The number of turns with status `PASS`.
+	PassedTurnCount int64 `json:"passedTurnCount,omitempty"`
+	// ScorerVersion: Output only. The version of the scoring rules that produced
+	// this result. Compare results only between runs with the same version.
+	ScorerVersion int64 `json:"scorerVersion,omitempty"`
+	// TurnResults: Output only. The result of each golden turn.
+	TurnResults []*EvaluationResultRedactionEvaluationResultTurnResult `json:"turnResults,omitempty"`
+	// TypeChangedTurnCount: Output only. The number of turns with at least one
+	// `TYPE_CHANGED` info type check.
+	TypeChangedTurnCount int64 `json:"typeChangedTurnCount,omitempty"`
+	// UnknownOutcomeTurnCount: Output only. The number of turns without a runtime
+	// redaction status.
+	UnknownOutcomeTurnCount int64 `json:"unknownOutcomeTurnCount,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CategoryMetrics") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CategoryMetrics") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EvaluationResultRedactionEvaluationResult) MarshalJSON() ([]byte, error) {
+	type NoMethod EvaluationResultRedactionEvaluationResult
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// EvaluationResultRedactionEvaluationResultCategoryMetrics: Value counts and
+// metrics for one category, or for all values.
+type EvaluationResultRedactionEvaluationResultCategoryMetrics struct {
+	// Category: Output only. The category, or `ALL` for the metrics over all
+	// values.
+	Category string `json:"category,omitempty"`
+	// F1Score: Output only. The harmonic mean of `precision` and `recall`, or 0 if
+	// either of their denominators is zero.
+	F1Score float64 `json:"f1Score,omitempty"`
+	// LeakedCount: Output only. The number of sensitive values that leaked.
+	LeakedCount int64 `json:"leakedCount,omitempty"`
+	// OverRedactedCount: Output only. The number of preserved values that are
+	// missing.
+	OverRedactedCount int64 `json:"overRedactedCount,omitempty"`
+	// Precision: Output only. `redacted_count / (redacted_count +
+	// over_redacted_count)`, or 0 if both counts are zero.
+	Precision float64 `json:"precision,omitempty"`
+	// PreservationRate: Output only. `preserved_count / (preserved_count +
+	// over_redacted_count)`, or 0 if there are no preserved values.
+	PreservationRate float64 `json:"preservationRate,omitempty"`
+	// PreservedCount: Output only. The number of preserved values that were kept.
+	PreservedCount int64 `json:"preservedCount,omitempty"`
+	// Recall: Output only. `redacted_count / (redacted_count + leaked_count)`, or
+	// 0 if there are no sensitive values.
+	Recall float64 `json:"recall,omitempty"`
+	// RedactedCount: Output only. The number of sensitive values that were
+	// redacted.
+	RedactedCount int64 `json:"redactedCount,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Category") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Category") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EvaluationResultRedactionEvaluationResultCategoryMetrics) MarshalJSON() ([]byte, error) {
+	type NoMethod EvaluationResultRedactionEvaluationResultCategoryMetrics
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *EvaluationResultRedactionEvaluationResultCategoryMetrics) UnmarshalJSON(data []byte) error {
+	type NoMethod EvaluationResultRedactionEvaluationResultCategoryMetrics
+	var s1 struct {
+		F1Score          gensupport.JSONFloat64 `json:"f1Score"`
+		Precision        gensupport.JSONFloat64 `json:"precision"`
+		PreservationRate gensupport.JSONFloat64 `json:"preservationRate"`
+		Recall           gensupport.JSONFloat64 `json:"recall"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.F1Score = float64(s1.F1Score)
+	s.Precision = float64(s1.Precision)
+	s.PreservationRate = float64(s1.PreservationRate)
+	s.Recall = float64(s1.Recall)
+	return nil
+}
+
+// EvaluationResultRedactionEvaluationResultInfoTypeCheck: The informational
+// info type check of a sensitive value that sets `expected_info_type`. It
+// never fails the turn.
+type EvaluationResultRedactionEvaluationResultInfoTypeCheck struct {
+	// ExpectedInfoType: Output only. The expected info type.
+	ExpectedInfoType string `json:"expectedInfoType,omitempty"`
+	// ObservedInfoTypes: Output only. The info type tags, such as `PHONE_NUMBER`,
+	// found in the redacted turn.
+	ObservedInfoTypes []string `json:"observedInfoTypes,omitempty"`
+	// Result: Output only. The result of the check.
+	//
+	// Possible values:
+	//   "RESULT_UNSPECIFIED" - Unspecified result.
+	//   "MATCH" - The redacted turn contains the expected info type tag.
+	//   "TYPE_CHANGED" - The redacted turn contains other info type tags, but not
+	// the expected one.
+	//   "NOT_CHECKABLE" - The type can't be checked: the redacted turn has no info
+	// type tags, or the value leaked.
+	Result string `json:"result,omitempty"`
+	// SensitiveValueIndex: Output only. The index of the value in
+	// sensitive_values.
+	SensitiveValueIndex int64 `json:"sensitiveValueIndex,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ExpectedInfoType") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ExpectedInfoType") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EvaluationResultRedactionEvaluationResultInfoTypeCheck) MarshalJSON() ([]byte, error) {
+	type NoMethod EvaluationResultRedactionEvaluationResultInfoTypeCheck
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// EvaluationResultRedactionEvaluationResultLeak: A sensitive value that
+// remains in the redacted turn.
+type EvaluationResultRedactionEvaluationResultLeak struct {
+	// Category: Output only. The category of the value.
+	Category string `json:"category,omitempty"`
+	// Kind: Output only. How the leak was detected.
+	//
+	// Possible values:
+	//   "KIND_UNSPECIFIED" - Unspecified kind.
+	//   "TOKENS" - All the value's words and numbers remain, in order, ignoring
+	// case and punctuation.
+	//   "DIGITS" - At least four consecutive digits of the value remain.
+	Kind string `json:"kind,omitempty"`
+	// SensitiveValueIndex: Output only. The index of the value in
+	// sensitive_values.
+	SensitiveValueIndex int64 `json:"sensitiveValueIndex,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Category") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Category") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EvaluationResultRedactionEvaluationResultLeak) MarshalJSON() ([]byte, error) {
+	type NoMethod EvaluationResultRedactionEvaluationResultLeak
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// EvaluationResultRedactionEvaluationResultOverRedaction: A preserved value
+// that is missing from the redacted turn.
+type EvaluationResultRedactionEvaluationResultOverRedaction struct {
+	// Category: Output only. The category of the value.
+	Category string `json:"category,omitempty"`
+	// PreservedValueIndex: Output only. The index of the value in
+	// preserved_values.
+	PreservedValueIndex int64 `json:"preservedValueIndex,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Category") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Category") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EvaluationResultRedactionEvaluationResultOverRedaction) MarshalJSON() ([]byte, error) {
+	type NoMethod EvaluationResultRedactionEvaluationResultOverRedaction
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// EvaluationResultRedactionEvaluationResultTurnResult: The redaction result of
+// one golden turn.
+type EvaluationResultRedactionEvaluationResultTurnResult struct {
+	// AbsentPreservedValueIndexes: Output only. The indexes in preserved_values of
+	// the values that are not in the turn. A value is absent if the preservation
+	// check doesn't find it in the unredacted messages that were sent for
+	// redaction. Absent values are not scored: they are not in `over_redactions`,
+	// and not in the counts or metrics.
+	AbsentPreservedValueIndexes []int64 `json:"absentPreservedValueIndexes,omitempty"`
+	// AbsentSensitiveValueIndexes: Output only. The indexes in sensitive_values of
+	// the values that are not in the turn, for example because the agent didn't
+	// repeat a value of the golden's expected response. A value is absent if the
+	// leak check doesn't find it in the unredacted messages that were sent for
+	// redaction. Absent values are not scored: they are not in `leaks` or
+	// `info_type_checks`, and not in the counts or metrics.
+	AbsentSensitiveValueIndexes []int64 `json:"absentSensitiveValueIndexes,omitempty"`
+	// FailedClosed: Output only. Whether some or all of the turn would be replaced
+	// with `[REDACTED]` because Cloud DLP failed. Nothing leaks, but content may
+	// be lost.
+	FailedClosed bool `json:"failedClosed,omitempty"`
+	// FailedOpen: Output only. Whether some or all of the turn would be stored
+	// unredacted because Cloud DLP failed.
+	FailedOpen bool `json:"failedOpen,omitempty"`
+	// InfoTypeChecks: Output only. The informational info type checks.
+	InfoTypeChecks []*EvaluationResultRedactionEvaluationResultInfoTypeCheck `json:"infoTypeChecks,omitempty"`
+	// Leaks: Output only. The sensitive values that remain.
+	Leaks []*EvaluationResultRedactionEvaluationResultLeak `json:"leaks,omitempty"`
+	// MessagesSource: Output only. Where the redacted messages come from.
+	//
+	// Possible values:
+	//   "MESSAGES_SOURCE_UNSPECIFIED" - Unspecified source. Results stored before
+	// this field was added redacted the golden turn.
+	//   "OBSERVED" - The messages of the turn as it was replayed in this run: the
+	// user input and the agent's actual responses, tool calls and tool responses.
+	//   "GOLDEN" - The golden turn's messages: the user input and the expected
+	// agent responses. Used for turns that were not replayed, for example because
+	// the run stopped early or a turn failed.
+	MessagesSource string `json:"messagesSource,omitempty"`
+	// OutcomeStatus: Output only. The redaction status that the runtime reported
+	// for the turn. `STATUS_UNSPECIFIED` if it reported none, in which case the
+	// turn is scored from the redacted text only.
+	//
+	// Possible values:
+	//   "STATUS_UNSPECIFIED" - Unspecified status.
+	//   "OK" - All content that was sent to Cloud DLP was redacted by it.
+	//   "PARTIAL_FAIL_CLOSED" - Some content was replaced with `[REDACTED]`
+	// because Cloud DLP failed for it.
+	//   "FAIL_CLOSED" - All content was replaced with `[REDACTED]` because Cloud
+	// DLP failed.
+	//   "PARTIAL_FAIL_OPEN" - Some content was stored unredacted because Cloud DLP
+	// failed or returned no result for it, or left some findings untransformed.
+	//   "FAIL_OPEN" - All content was stored unredacted because Cloud DLP failed.
+	OutcomeStatus string `json:"outcomeStatus,omitempty"`
+	// OverRedactions: Output only. The preserved values that are missing.
+	OverRedactions []*EvaluationResultRedactionEvaluationResultOverRedaction `json:"overRedactions,omitempty"`
+	// PreservedValueCount: Output only. The number of preserved values in the
+	// turn, not counting absent ones.
+	PreservedValueCount int64 `json:"preservedValueCount,omitempty"`
+	// RedactedMessages: Output only. The turn's messages after redaction, as the
+	// runtime would store them. They are the redacted form of the messages that
+	// `messages_source` names. Image and blob chunks are not sent for redaction,
+	// so they are not included.
+	RedactedMessages []*Message `json:"redactedMessages,omitempty"`
+	// SensitiveValueCount: Output only. The number of sensitive values in the
+	// turn, not counting absent ones.
+	SensitiveValueCount int64 `json:"sensitiveValueCount,omitempty"`
+	// Status: Output only. The status of the turn.
+	//
+	// Possible values:
+	//   "STATUS_UNSPECIFIED" - Unspecified status.
+	//   "PASS" - No leak, no over-redaction and no fail-open.
+	//   "LEAK" - A sensitive value remains in the redacted turn.
+	//   "OVER_REDACT" - A preserved value is missing from the redacted turn.
+	//   "MISCONFIG" - Cloud DLP failed open, so some or all of the turn would be
+	// stored unredacted. This usually means that the redaction settings are
+	// broken, for example a missing template.
+	Status string `json:"status,omitempty"`
+	// TurnIndex: Output only. The index of the turn in the golden (0-based).
+	TurnIndex int64 `json:"turnIndex,omitempty"`
+	// ForceSendFields is a list of field names (e.g.
+	// "AbsentPreservedValueIndexes") to unconditionally include in API requests.
+	// By default, fields with empty or default values are omitted from API
+	// requests. See https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields
+	// for more details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AbsentPreservedValueIndexes") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EvaluationResultRedactionEvaluationResultTurnResult) MarshalJSON() ([]byte, error) {
+	type NoMethod EvaluationResultRedactionEvaluationResultTurnResult
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
 // EvaluationResultScenarioExpectationOutcome: The outcome of a scenario
@@ -6842,7 +7492,8 @@ type EvaluationSettings struct {
 	//   "EVALUATION_TOOL_CALL_BEHAVIOUR_UNSPECIFIED" - Unspecified tool call
 	// behavior. Will default to real tool calls.
 	//   "REAL" - Use real tool calls.
-	//   "FAKE" - Use fake tool calls.
+	//   "FAKE" - Use fake tool calls. External tools without an active fake fall
+	// through to real tool calls.
 	GoldenEvaluationToolCallBehaviour string `json:"goldenEvaluationToolCallBehaviour,omitempty"`
 	// GoldenRunMethod: Optional. The default method used to run golden
 	// evaluations. This will be used if no golden_run_method is specified in the
@@ -6873,7 +7524,8 @@ type EvaluationSettings struct {
 	//   "EVALUATION_TOOL_CALL_BEHAVIOUR_UNSPECIFIED" - Unspecified tool call
 	// behavior. Will default to real tool calls.
 	//   "REAL" - Use real tool calls.
-	//   "FAKE" - Use fake tool calls.
+	//   "FAKE" - Use fake tool calls. External tools without an active fake fall
+	// through to real tool calls.
 	ScenarioEvaluationToolCallBehaviour string `json:"scenarioEvaluationToolCallBehaviour,omitempty"`
 	// ScenarioExecutionMode: Optional. The execution mode for scenario
 	// evaluations. If not provided, will default to QUALITY_OPTIMIZED.
@@ -10704,6 +11356,130 @@ func (s ListDeploymentsResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ListDlpTemplatesResponse: Response message for
+// AgentService.ListDlpTemplates.
+type ListDlpTemplatesResponse struct {
+	// DlpTemplates: The Cloud DLP templates available in the location.
+	DlpTemplates []*ListDlpTemplatesResponseDlpTemplate `json:"dlpTemplates,omitempty"`
+	// NextPageToken: Token to retrieve the next page of results, or empty if there
+	// are no more results.
+	NextPageToken string `json:"nextPageToken,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "DlpTemplates") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "DlpTemplates") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ListDlpTemplatesResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod ListDlpTemplatesResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ListDlpTemplatesResponseDlpTemplate: A Cloud DLP template (InspectTemplate
+// or DeidentifyTemplate) available for redaction.
+type ListDlpTemplatesResponseDlpTemplate struct {
+	// Apps: Output only. The apps in the project that use this template in
+	// `logging_settings.redaction_config`. Computed on read.
+	Apps []string `json:"apps,omitempty"`
+	// Config: Output only. The template's full Cloud DLP configuration, in the
+	// Cloud DLP REST JSON form of InspectConfig
+	// (https://cloud.google.com/sensitive-data-protection/docs/reference/rest/v2/InspectConfig)
+	// for `INSPECT` templates or DeidentifyConfig
+	// (https://cloud.google.com/sensitive-data-protection/docs/reference/rest/v2/DeidentifyConfig)
+	// for `DEIDENTIFY` templates. Set by `GetDlpTemplate`, and by
+	// `ListDlpTemplates` when filtered to starter presets (`filter = 'preset_id !=
+	// ""'`).
+	Config googleapi.RawMessage `json:"config,omitempty"`
+	// CreateTime: Output only. The creation timestamp of the template.
+	CreateTime string `json:"createTime,omitempty"`
+	// Description: Output only. Short description of the template.
+	Description string `json:"description,omitempty"`
+	// DisplayName: Output only. Display name of the template.
+	DisplayName string `json:"displayName,omitempty"`
+	// EditableInPlace: Output only. Whether `UpdateDlpTemplate` can update this
+	// template in place without `allow_in_use`: it was created by CES (template ID
+	// starting with `ces-`), it belongs to `parent`'s project (not a linked
+	// foreign-project or organization template), and no app uses it. Otherwise,
+	// save changes as a new template with `CreateDlpTemplate` and `copy_of`. Set
+	// only by `GetDlpTemplate`, `CreateDlpTemplate`, and `UpdateDlpTemplate`.
+	EditableInPlace bool `json:"editableInPlace,omitempty"`
+	// Etag: Output only. A checksum of the template's current state in Cloud DLP,
+	// for `UpdateDlpTemplateRequest.etag`. Empty for templates that don't exist in
+	// Cloud DLP yet.
+	Etag string `json:"etag,omitempty"`
+	// InfoTypes: Output only. The Cloud DLP infoTypes inspected or transformed by
+	// the template. Empty when the template applies to all default infoTypes.
+	InfoTypes []string `json:"infoTypes,omitempty"`
+	// IsDefaultTemplate: Output only. Whether this entry is the CES-recommended
+	// default starter template (or a version derived from it). When `create_time`
+	// is unset, the default template has not yet been materialized in Cloud DLP.
+	IsDefaultTemplate bool `json:"isDefaultTemplate,omitempty"`
+	// Linked: Output only. Whether this template was linked from another project
+	// or an organization via `CreateDlpTemplate` with `linked_template`, rather
+	// than residing natively under `parent`. Linked templates cannot be edited in
+	// place. Set by `ListDlpTemplates` and `CreateDlpTemplate`.
+	Linked bool `json:"linked,omitempty"`
+	// Name: Identifier. The template resource name. Format:
+	// `projects/{project}/locations/{location}/inspectTemplates/{template}`,
+	// `organizations/{organization}/locations/{location}/inspectTemplates/{template
+	// }`,
+	// `projects/{project}/locations/{location}/deidentifyTemplates/{template}`, or
+	// `organizations/{organization}/locations/{location}/deidentifyTemplates/{templ
+	// ate}`.
+	Name string `json:"name,omitempty"`
+	// PresetId: Output only. Set when this entry is a CES redaction preset
+	// suggestion that has not been created in Cloud DLP yet (`create_time` is
+	// unset), or when returned by `ListDlpTemplates` with `filter = 'preset_id !=
+	// ""'` regardless of whether a template with the same name already exists in
+	// Cloud DLP. `name` is the template `CreateDlpTemplate` creates from the
+	// preset, `info_types` and `sections` show the preset's defaults, and each
+	// section lists all the info types it offers in `available_info_types`.
+	PresetId string `json:"presetId,omitempty"`
+	// Sections: Output only. The template's info types grouped by redaction preset
+	// catalog section. Info types that no preset lists are grouped under section
+	// `OTHER`. Set by `GetDlpTemplate` (computed from the template's Cloud DLP
+	// configuration) and for preset suggestions.
+	Sections []*SectionState `json:"sections,omitempty"`
+	// Type: Output only. The type of the Cloud DLP template.
+	//
+	// Possible values:
+	//   "TEMPLATE_TYPE_UNSPECIFIED" - Unspecified template type.
+	//   "INSPECT" - Cloud DLP InspectTemplate.
+	//   "DEIDENTIFY" - Cloud DLP DeidentifyTemplate.
+	Type string `json:"type,omitempty"`
+	// UpdateTime: Output only. The last update timestamp of the template.
+	UpdateTime string `json:"updateTime,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "Apps") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Apps") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ListDlpTemplatesResponseDlpTemplate) MarshalJSON() ([]byte, error) {
+	type NoMethod ListDlpTemplatesResponseDlpTemplate
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // ListEvaluationDatasetsResponse: Response message for
 // EvaluationService.ListEvaluationDatasets.
 type ListEvaluationDatasetsResponse struct {
@@ -12049,6 +12825,11 @@ type PrebuiltToolProductSearchConfig struct {
 	// `max_results_per_input` in the tool schema so the LLM can dynamically
 	// request more or fewer results.
 	EnableDynamicResultLimits bool `json:"enableDynamicResultLimits,omitempty"`
+	// EnablePdpGenderFilter: Optional. If true, on a product page,
+	// `SAME_CATEGORY_ALTERNATIVES` and `COMPLEMENTARY` searches (without an
+	// explicit gender filter or keyword) drop items whose `gender` is a different
+	// specific gender than the viewed product's.
+	EnablePdpGenderFilter bool `json:"enablePdpGenderFilter,omitempty"`
 	// EnforceSingleCategoryPerInput: Optional. Whether to instruct the model in
 	// the tool and field descriptions to send at most one product category per
 	// search input.
@@ -12063,6 +12844,11 @@ type PrebuiltToolProductSearchConfig struct {
 	// NoResultsFormatInstruction: Optional. Instructions for formatting the output
 	// when no results are found.
 	NoResultsFormatInstruction string `json:"noResultsFormatInstruction,omitempty"`
+	// PdpPriceBandFilter: Optional. If set, on a product page, results for
+	// same-category alternatives searches (`purpose: SAME_CATEGORY_ALTERNATIVES`)
+	// keep only in-stock items priced within the band before they reach the LLM.
+	// Skipped when `user_price_limit` is set.
+	PdpPriceBandFilter *PrebuiltToolProductSearchConfigPdpPriceBandFilter `json:"pdpPriceBandFilter,omitempty"`
 	// ProductSearchProgressiveFormatInstruction: Optional. Instructions for
 	// formatting the output when this tool returns products.
 	ProductSearchProgressiveFormatInstruction string `json:"productSearchProgressiveFormatInstruction,omitempty"`
@@ -12159,6 +12945,49 @@ type PrebuiltToolProductSearchConfigFilterConfig struct {
 func (s PrebuiltToolProductSearchConfigFilterConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod PrebuiltToolProductSearchConfigFilterConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// PrebuiltToolProductSearchConfigPdpPriceBandFilter: Price band applied to PDP
+// same-category alternatives searches, relative to the viewed product's price.
+type PrebuiltToolProductSearchConfigPdpPriceBandFilter struct {
+	// MaxMultiplier: Optional. Highest kept price, as a multiple of the viewed
+	// product's price.
+	MaxMultiplier float64 `json:"maxMultiplier,omitempty"`
+	// MinMultiplier: Optional. Lowest kept price, as a multiple of the viewed
+	// product's price.
+	MinMultiplier float64 `json:"minMultiplier,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "MaxMultiplier") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "MaxMultiplier") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s PrebuiltToolProductSearchConfigPdpPriceBandFilter) MarshalJSON() ([]byte, error) {
+	type NoMethod PrebuiltToolProductSearchConfigPdpPriceBandFilter
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *PrebuiltToolProductSearchConfigPdpPriceBandFilter) UnmarshalJSON(data []byte) error {
+	type NoMethod PrebuiltToolProductSearchConfigPdpPriceBandFilter
+	var s1 struct {
+		MaxMultiplier gensupport.JSONFloat64 `json:"maxMultiplier"`
+		MinMultiplier gensupport.JSONFloat64 `json:"minMultiplier"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.MaxMultiplier = float64(s1.MaxMultiplier)
+	s.MinMultiplier = float64(s1.MinMultiplier)
+	return nil
 }
 
 // PullRequest: A virtual SCM Pull Request resource associated with a CES App.
@@ -12378,6 +13207,172 @@ type RedactionConfig struct {
 
 func (s RedactionConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod RedactionConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// RedactionOutcome: A content-free summary of how Cloud DLP redacted one
+// conversation turn: what was stored, and why. It holds enums, codes, counts
+// and the names of the DLP templates used, never conversation content. The
+// runtime records it on each stored turn (in the root span attributes, under
+// `redaction`), and redaction test APIs return it for each turn they redact,
+// so both report the same outcome.
+type RedactionOutcome struct {
+	// ConfigType: Which redaction configuration the app uses.
+	//
+	// Possible values:
+	//   "CONFIG_TYPE_UNSPECIFIED" - Unspecified configuration type.
+	//   "DEFAULT" - The CES default Cloud DLP configuration.
+	//   "CUSTOM_TEMPLATE" - The app's own inspect or de-identify template.
+	ConfigType string `json:"configType,omitempty"`
+	// DeidentifyTemplate: Output only. DLP (https://cloud.google.com/dlp/docs)
+	// de-identify template that chooses how to transform what is detected. Empty
+	// when the turn used the CES default transformation. Format:
+	// `projects/{project}/locations/{location}/deidentifyTemplates/{deidentify_temp
+	// late}`
+	DeidentifyTemplate string `json:"deidentifyTemplate,omitempty"`
+	// Findings: Successful transformations by info type. Not set when the request
+	// shape makes the counts unreliable, for example without cross-turn
+	// conversation redaction, where earlier turns are inspected again.
+	Findings *RedactionOutcomeFindings `json:"findings,omitempty"`
+	// InspectTemplate: Output only. DLP (https://cloud.google.com/dlp/docs)
+	// inspect template that chooses what to detect. Empty when the turn used the
+	// CES default detection. Format:
+	// `projects/{project}/locations/{location}/inspectTemplates/{inspect_template}`
+	InspectTemplate string `json:"inspectTemplate,omitempty"`
+	// Status: The most severe status across `surfaces`, or `OK`.
+	//
+	// Possible values:
+	//   "STATUS_UNSPECIFIED" - Unspecified status.
+	//   "OK" - All content that was sent to Cloud DLP was redacted by it.
+	//   "PARTIAL_FAIL_CLOSED" - Some content was replaced with `[REDACTED]`
+	// because Cloud DLP failed for it.
+	//   "FAIL_CLOSED" - All content was replaced with `[REDACTED]` because Cloud
+	// DLP failed.
+	//   "PARTIAL_FAIL_OPEN" - Some content was stored unredacted because Cloud DLP
+	// failed or returned no result for it, or left some findings untransformed.
+	//   "FAIL_OPEN" - All content was stored unredacted because Cloud DLP failed.
+	Status string `json:"status,omitempty"`
+	// Surfaces: The outcome of each surface that had a failure, dropped content,
+	// or untransformed findings.
+	Surfaces []*RedactionOutcomeSurfaceOutcome `json:"surfaces,omitempty"`
+	// UntransformedFindings: The number of findings that Cloud DLP reported but
+	// left untransformed, for example because the de-identify template has no
+	// transformation for their info type.
+	UntransformedFindings int64 `json:"untransformedFindings,omitempty,string"`
+	// ValuesCleared: The number of text values replaced with `[REDACTED]` because
+	// Cloud DLP failed.
+	ValuesCleared int64 `json:"valuesCleared,omitempty"`
+	// ValuesDropped: The number of text values replaced with a placeholder,
+	// without being sent to Cloud DLP, because they were too large.
+	ValuesDropped int64 `json:"valuesDropped,omitempty"`
+	// ValuesKeptPlaintext: The number of text values (message text or structured
+	// fields) stored unredacted because Cloud DLP failed or returned no result for
+	// them.
+	ValuesKeptPlaintext int64 `json:"valuesKeptPlaintext,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ConfigType") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ConfigType") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s RedactionOutcome) MarshalJSON() ([]byte, error) {
+	type NoMethod RedactionOutcome
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// RedactionOutcomeFindings: Counts of content that Cloud DLP transformed, by
+// info type.
+type RedactionOutcomeFindings struct {
+	// Counts: Successful transformations per info type. Only info types in the CES
+	// default inspect configuration are named; all others are counted under
+	// `OTHER`, so customer-defined info type names are never recorded.
+	Counts map[string]string `json:"counts,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Counts") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Counts") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s RedactionOutcomeFindings) MarshalJSON() ([]byte, error) {
+	type NoMethod RedactionOutcomeFindings
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// RedactionOutcomeSurfaceOutcome: The outcome of one surface.
+type RedactionOutcomeSurfaceOutcome struct {
+	// ErrorCode: The canonical error code (a `google.rpc.Code` value) of the
+	// failure behind `status`, or 0 when nothing failed with an error, for example
+	// for a malformed response.
+	ErrorCode int64 `json:"errorCode,omitempty"`
+	// FailureCause: The cause of the failure behind `status`, if any.
+	//
+	// Possible values:
+	//   "FAILURE_CAUSE_UNSPECIFIED" - Unspecified cause.
+	//   "RPC_ERROR" - The Cloud DLP call failed.
+	//   "MALFORMED_RESPONSE" - Cloud DLP succeeded, but its response did not cover
+	// all the content that was sent.
+	//   "INTERNAL_ERROR" - Redaction failed for a reason other than a Cloud DLP
+	// error.
+	FailureCause string `json:"failureCause,omitempty"`
+	// FailureScope: How much of the surface's content the failure affected, if
+	// any.
+	//
+	// Possible values:
+	//   "FAILURE_SCOPE_UNSPECIFIED" - Unspecified scope.
+	//   "ALL" - All the content that the surface sent to Cloud DLP.
+	//   "PARTIAL" - Some of it, such as one request chunk.
+	FailureScope string `json:"failureScope,omitempty"`
+	// Status: What was stored for the surface's content.
+	//
+	// Possible values:
+	//   "STATUS_UNSPECIFIED" - Unspecified status.
+	//   "OK" - All content that was sent to Cloud DLP was redacted by it.
+	//   "PARTIAL_FAIL_CLOSED" - Some content was replaced with `[REDACTED]`
+	// because Cloud DLP failed for it.
+	//   "FAIL_CLOSED" - All content was replaced with `[REDACTED]` because Cloud
+	// DLP failed.
+	//   "PARTIAL_FAIL_OPEN" - Some content was stored unredacted because Cloud DLP
+	// failed or returned no result for it, or left some findings untransformed.
+	//   "FAIL_OPEN" - All content was stored unredacted because Cloud DLP failed.
+	Status string `json:"status,omitempty"`
+	// Surface: The surface.
+	//
+	// Possible values:
+	//   "SURFACE_UNSPECIFIED" - Unspecified surface.
+	//   "TABLE" - Table inspection: structured fields and, without cross-turn
+	// conversation redaction, also the conversation text.
+	//   "CONVERSATION" - Cross-turn conversation redaction of the turn's
+	// conversation text.
+	Surface string `json:"surface,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ErrorCode") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ErrorCode") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s RedactionOutcomeSurfaceOutcome) MarshalJSON() ([]byte, error) {
+	type NoMethod RedactionOutcomeSurfaceOutcome
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -12936,7 +13931,7 @@ type ScheduledEvaluationRun struct {
 	// NextScheduledExecutionTime: Output only. The next time this is scheduled to
 	// execute
 	NextScheduledExecutionTime string `json:"nextScheduledExecutionTime,omitempty"`
-	// Request: Required. The RunEvaluationRequest to schedule
+	// Request: Required. The RunEvaluationRequest to schedule.
 	Request *RunEvaluationRequest `json:"request,omitempty"`
 	// SchedulingConfig: Required. Configuration for the timing and frequency with
 	// which to execute the evaluations.
@@ -13296,8 +14291,43 @@ func (s ScmSettingsGitStateMainBranchState) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// SectionState: The info types of a Cloud DLP template that belong to one
+// redaction preset catalog section.
+type SectionState struct {
+	// AvailableInfoTypes: Output only. All the info types the section offers. Set
+	// only for preset suggestions (`DlpTemplate.preset_id`).
+	AvailableInfoTypes []string `json:"availableInfoTypes,omitempty"`
+	// DisplayName: Output only. The section display name.
+	DisplayName string `json:"displayName,omitempty"`
+	// InfoTypes: Output only. The template's info types in this section.
+	InfoTypes []string `json:"infoTypes,omitempty"`
+	// SectionId: Output only. The catalog section ID, or `OTHER` for info types
+	// that no preset lists.
+	SectionId string `json:"sectionId,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AvailableInfoTypes") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AvailableInfoTypes") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s SectionState) MarshalJSON() ([]byte, error) {
+	type NoMethod SectionState
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // SecuritySettings: Project/Location level security settings for CES.
 type SecuritySettings struct {
+	// ArcPolicy: Output only. Controls whether Arc
+	// (https://docs.cloud.google.com/gemini-enterprise-cx/cx-agent-studio/arc) is
+	// enabled in this project and location. Arc is enabled by default.
+	ArcPolicy *ArcPolicy `json:"arcPolicy,omitempty"`
 	// CreateTime: Output only. Create time of the security settings.
 	CreateTime string `json:"createTime,omitempty"`
 	// EndpointControlPolicy: Optional. Endpoint control related settings.
@@ -13315,13 +14345,13 @@ type SecuritySettings struct {
 
 	// ServerResponse contains the HTTP response code and headers from the server.
 	googleapi.ServerResponse `json:"-"`
-	// ForceSendFields is a list of field names (e.g. "CreateTime") to
+	// ForceSendFields is a list of field names (e.g. "ArcPolicy") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "CreateTime") to include in API
+	// NullFields is a list of field names (e.g. "ArcPolicy") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -14074,6 +15104,115 @@ func (s TestPersonaVoiceResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// TestRedactionRequest: Request message for AgentService.TestRedaction.
+type TestRedactionRequest struct {
+	// Draft: Optional. Draft redaction configuration to test inline before saving.
+	// Takes precedence over redaction_config_override.
+	Draft *DraftRedactionConfig `json:"draft,omitempty"`
+	// RedactionConfigOverride: Optional. Redaction settings to use instead of the
+	// app's saved settings, for example to try a new template before saving it.
+	// `enable_redaction` is ignored: the turns are always redacted.
+	RedactionConfigOverride *RedactionConfig `json:"redactionConfigOverride,omitempty"`
+	// Turns: Required. The turns to redact, in conversation order. Earlier turns
+	// are used as context when redacting later turns, as in a live session. At
+	// most 50 turns, and the request must be at most 500 KB.
+	Turns []*TestRedactionRequestTurn `json:"turns,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Draft") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Draft") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s TestRedactionRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod TestRedactionRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// TestRedactionRequestTurn: A conversation turn to redact.
+type TestRedactionRequestTurn struct {
+	// Messages: Required. The messages of the turn, in order. Supported chunk
+	// types are `text`, `transcript`, `tool_call`, `tool_response`, `payload`,
+	// `updated_variables` and `default_variables`.
+	Messages []*Message `json:"messages,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Messages") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Messages") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s TestRedactionRequestTurn) MarshalJSON() ([]byte, error) {
+	type NoMethod TestRedactionRequestTurn
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// TestRedactionResponse: Response message for AgentService.TestRedaction.
+type TestRedactionResponse struct {
+	// RedactedTurns: The redacted turns, in the same order as the request.
+	RedactedTurns []*TestRedactionResponseRedactedTurn `json:"redactedTurns,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "RedactedTurns") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "RedactedTurns") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s TestRedactionResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod TestRedactionResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// TestRedactionResponseRedactedTurn: A redacted turn.
+type TestRedactionResponseRedactedTurn struct {
+	// DlpError: The error Cloud DLP returned for this turn, when `outcome.status`
+	// is a fail-open or fail-closed status. This is part of the test result (it
+	// explains what a live session would store), not a failure of this request.
+	DlpError *Status `json:"dlpError,omitempty"`
+	// Messages: The redacted messages, in the same order as the request.
+	Messages []*Message `json:"messages,omitempty"`
+	// Outcome: What a live session would store for this turn: the redaction status
+	// and content-free counts, the same summary that is recorded on stored turns.
+	Outcome *RedactionOutcome `json:"outcome,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "DlpError") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "DlpError") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s TestRedactionResponseRedactedTurn) MarshalJSON() ([]byte, error) {
+	type NoMethod TestRedactionResponseRedactedTurn
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // TimeZoneSettings: TimeZone settings of the app.
 type TimeZoneSettings struct {
 	// TimeZone: Optional. The time zone of the app from the time zone database
@@ -14596,6 +15735,11 @@ type TriggerAction struct {
 	// RespondImmediately: Optional. Immediately respond with a preconfigured
 	// response.
 	RespondImmediately *TriggerActionRespondImmediately `json:"respondImmediately,omitempty"`
+	// SetVariables: Optional. Set session variables. Can be combined with an
+	// action in the `action` oneof. Unlike the other actions, on its own it
+	// doesn't stop or replace the agent's response: the flagged response is still
+	// delivered. Only supported for Agent Supervisor guardrails.
+	SetVariables *TriggerActionSetVariables `json:"setVariables,omitempty"`
 	// TransferAgent: Optional. Transfer the conversation to a different agent.
 	TransferAgent *TriggerActionTransferAgent `json:"transferAgent,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "GenerativeAnswer") to
@@ -14685,6 +15829,32 @@ type TriggerActionResponse struct {
 
 func (s TriggerActionResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod TriggerActionResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// TriggerActionSetVariables: Sets session variables when the guardrail is
+// triggered. Unlike the other actions, it doesn't stop or replace the agent's
+// response: the flagged response is still delivered. Only supported for Agent
+// Supervisor guardrails.
+type TriggerActionSetVariables struct {
+	// Variables: Required. The session variables to set, as a map from variable
+	// name to value. Existing variables with the same name are overwritten.
+	Variables googleapi.RawMessage `json:"variables,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Variables") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Variables") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s TriggerActionSetVariables) MarshalJSON() ([]byte, error) {
+	type NoMethod TriggerActionSetVariables
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -14925,6 +16095,73 @@ type UiEvent struct {
 
 func (s UiEvent) MarshalJSON() ([]byte, error) {
 	type NoMethod UiEvent
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// UpdateDlpTemplateRequest: Request message for
+// AgentService.UpdateDlpTemplate.
+type UpdateDlpTemplateRequest struct {
+	// AllowInUse: Optional. Whether to update the template even if apps use it, or
+	// if CES cannot determine usage. Changes apply immediately to the apps in
+	// `ListDlpTemplatesResponse.DlpTemplate.apps`. Templates that CES did not
+	// create cannot be updated.
+	AllowInUse bool `json:"allowInUse,omitempty"`
+	// Config: The full new configuration, in the Cloud DLP REST JSON form of
+	// `InspectConfig` or `DeidentifyConfig`, matching the template's type.
+	Config googleapi.RawMessage `json:"config,omitempty"`
+	// Description: Optional. The new description. Unchanged if empty.
+	Description string `json:"description,omitempty"`
+	// DisplayName: Optional. The new display name. Unchanged if empty.
+	DisplayName string `json:"displayName,omitempty"`
+	// DlpTemplate: Required. The Cloud DLP template to update. Must be a
+	// project-level template created by CES (template ID starting with `ces-`)
+	// that no app uses, unless `allow_in_use` is set.
+	DlpTemplate string `json:"dlpTemplate,omitempty"`
+	// Etag: Required. The template's `etag` when the caller read it. The update
+	// fails with `ABORTED` if the template changed since.
+	Etag string `json:"etag,omitempty"`
+	// InfoTypeChanges: Info types to add or remove.
+	InfoTypeChanges *UpdateDlpTemplateRequestInfoTypeChanges `json:"infoTypeChanges,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AllowInUse") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AllowInUse") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s UpdateDlpTemplateRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod UpdateDlpTemplateRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// UpdateDlpTemplateRequestInfoTypeChanges: Info types to add to or remove from
+// the template.
+type UpdateDlpTemplateRequestInfoTypeChanges struct {
+	// Add: Optional. Info types to add.
+	Add []string `json:"add,omitempty"`
+	// Remove: Optional. Info types to remove.
+	Remove []string `json:"remove,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Add") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Add") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s UpdateDlpTemplateRequestInfoTypeChanges) MarshalJSON() ([]byte, error) {
+	type NoMethod UpdateDlpTemplateRequestInfoTypeChanges
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -18137,6 +19374,113 @@ func (c *ProjectsLocationsAppsTestPersonaVoiceCall) Do(opts ...googleapi.CallOpt
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.testPersonaVoice", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAppsTestRedactionCall struct {
+	s                    *Service
+	app                  string
+	testredactionrequest *TestRedactionRequest
+	urlParams_           gensupport.URLParams
+	ctx_                 context.Context
+	header_              http.Header
+}
+
+// TestRedaction: Tests how the app's redaction settings redact the given
+// conversation turns. Uses the same redaction step as live sessions, but
+// nothing is stored or logged.
+//
+//   - app: The resource name of the app whose redaction settings are applied.
+//     Format: `projects/{project}/locations/{location}/apps/{app}`.
+func (r *ProjectsLocationsAppsService) TestRedaction(app string, testredactionrequest *TestRedactionRequest) *ProjectsLocationsAppsTestRedactionCall {
+	c := &ProjectsLocationsAppsTestRedactionCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.app = app
+	c.testredactionrequest = testredactionrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAppsTestRedactionCall) Fields(s ...googleapi.Field) *ProjectsLocationsAppsTestRedactionCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAppsTestRedactionCall) Context(ctx context.Context) *ProjectsLocationsAppsTestRedactionCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAppsTestRedactionCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAppsTestRedactionCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.testredactionrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+app}:testRedaction")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"app": c.app,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.testRedaction", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.apps.testRedaction" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *TestRedactionResponse.ServerResponse.Header or (if a response was returned
+// at all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to
+// check whether the returned error was because http.StatusNotModified was
+// returned.
+func (c *ProjectsLocationsAppsTestRedactionCall) Do(opts ...googleapi.CallOption) (*TestRedactionResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &TestRedactionResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.testRedaction", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 
@@ -30203,6 +31547,635 @@ func (c *ProjectsLocationsAppsVersionsMessageStreamCall) Do(opts ...googleapi.Ca
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.apps.versions.message.stream", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsDlpTemplatesCreateCall struct {
+	s                        *Service
+	parent                   string
+	createdlptemplaterequest *CreateDlpTemplateRequest
+	urlParams_               gensupport.URLParams
+	ctx_                     context.Context
+	header_                  http.Header
+}
+
+// Create: Creates a Cloud DLP inspect or de-identify template from a redaction
+// preset, a full configuration, or a copy of an existing template, using the
+// caller's credentials.
+//
+//   - parent: The location the template is used in. Format:
+//     `projects/{project}/locations/{location}`.
+func (r *ProjectsLocationsDlpTemplatesService) Create(parent string, createdlptemplaterequest *CreateDlpTemplateRequest) *ProjectsLocationsDlpTemplatesCreateCall {
+	c := &ProjectsLocationsDlpTemplatesCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.createdlptemplaterequest = createdlptemplaterequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsDlpTemplatesCreateCall) Fields(s ...googleapi.Field) *ProjectsLocationsDlpTemplatesCreateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsDlpTemplatesCreateCall) Context(ctx context.Context) *ProjectsLocationsDlpTemplatesCreateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsDlpTemplatesCreateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsDlpTemplatesCreateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.createdlptemplaterequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+parent}/dlpTemplates")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.dlpTemplates.create", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.dlpTemplates.create" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *ListDlpTemplatesResponseDlpTemplate.ServerResponse.Header or (if a response
+// was returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsDlpTemplatesCreateCall) Do(opts ...googleapi.CallOption) (*ListDlpTemplatesResponseDlpTemplate, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &ListDlpTemplatesResponseDlpTemplate{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.dlpTemplates.create", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsDlpTemplatesDeleteCall struct {
+	s                        *Service
+	parent                   string
+	deletedlptemplaterequest *DeleteDlpTemplateRequest
+	urlParams_               gensupport.URLParams
+	ctx_                     context.Context
+	header_                  http.Header
+}
+
+// Delete: Deletes a project-local Cloud DLP template using the caller's
+// credentials, or unlinks a cross-project or organization template previously
+// linked via `CreateDlpTemplate`.
+//
+//   - parent: The location the template is used in. Format:
+//     `projects/{project}/locations/{location}`.
+func (r *ProjectsLocationsDlpTemplatesService) Delete(parent string, deletedlptemplaterequest *DeleteDlpTemplateRequest) *ProjectsLocationsDlpTemplatesDeleteCall {
+	c := &ProjectsLocationsDlpTemplatesDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.deletedlptemplaterequest = deletedlptemplaterequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsDlpTemplatesDeleteCall) Fields(s ...googleapi.Field) *ProjectsLocationsDlpTemplatesDeleteCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsDlpTemplatesDeleteCall) Context(ctx context.Context) *ProjectsLocationsDlpTemplatesDeleteCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsDlpTemplatesDeleteCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsDlpTemplatesDeleteCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.deletedlptemplaterequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+parent}/dlpTemplates:delete")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.dlpTemplates.delete", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.dlpTemplates.delete" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *Empty.ServerResponse.Header or (if a response was returned at all) in
+// error.(*googleapi.Error).Header. Use googleapi.IsNotModified to check
+// whether the returned error was because http.StatusNotModified was returned.
+func (c *ProjectsLocationsDlpTemplatesDeleteCall) Do(opts ...googleapi.CallOption) (*Empty, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &Empty{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.dlpTemplates.delete", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsDlpTemplatesGetLookupCall struct {
+	s            *Service
+	parent       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// GetLookup: Gets a Cloud DLP inspect or de-identify template, including its
+// full configuration, using the caller's credentials.
+//
+//   - parent: The location the template is used in. Format:
+//     `projects/{project}/locations/{location}`.
+func (r *ProjectsLocationsDlpTemplatesService) GetLookup(parent string) *ProjectsLocationsDlpTemplatesGetLookupCall {
+	c := &ProjectsLocationsDlpTemplatesGetLookupCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	return c
+}
+
+// DlpTemplate sets the optional parameter "dlpTemplate": Required. The Cloud
+// DLP template resource name, in the Cloud DLP location compatible with
+// `parent`. Format:
+// `projects/{project}/locations/{location}/inspectTemplates/{template}`,
+// `organizations/{organization}/locations/{location}/inspectTemplates/{template
+// }`,
+// `projects/{project}/locations/{location}/deidentifyTemplates/{template}`, or
+// `organizations/{organization}/locations/{location}/deidentifyTemplates/{templ
+// ate}`.
+func (c *ProjectsLocationsDlpTemplatesGetLookupCall) DlpTemplate(dlpTemplate string) *ProjectsLocationsDlpTemplatesGetLookupCall {
+	c.urlParams_.Set("dlpTemplate", dlpTemplate)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsDlpTemplatesGetLookupCall) Fields(s ...googleapi.Field) *ProjectsLocationsDlpTemplatesGetLookupCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsDlpTemplatesGetLookupCall) IfNoneMatch(entityTag string) *ProjectsLocationsDlpTemplatesGetLookupCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsDlpTemplatesGetLookupCall) Context(ctx context.Context) *ProjectsLocationsDlpTemplatesGetLookupCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsDlpTemplatesGetLookupCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsDlpTemplatesGetLookupCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+parent}/dlpTemplates:lookup")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.dlpTemplates.getLookup", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.dlpTemplates.getLookup" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *ListDlpTemplatesResponseDlpTemplate.ServerResponse.Header or (if a response
+// was returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsDlpTemplatesGetLookupCall) Do(opts ...googleapi.CallOption) (*ListDlpTemplatesResponseDlpTemplate, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &ListDlpTemplatesResponseDlpTemplate{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.dlpTemplates.getLookup", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsDlpTemplatesListCall struct {
+	s            *Service
+	parent       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// List: Lists the Cloud DLP inspect and de-identify templates available for
+// redaction in the location.
+//
+//   - parent: The location to list Cloud DLP templates for. Format:
+//     `projects/{project}/locations/{location}`.
+func (r *ProjectsLocationsDlpTemplatesService) List(parent string) *ProjectsLocationsDlpTemplatesListCall {
+	c := &ProjectsLocationsDlpTemplatesListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	return c
+}
+
+// Filter sets the optional parameter "filter": Filter to be applied when
+// listing the templates. See https://google.aip.dev/160 for more details.
+// Currently supports `preset_id != "" to return built-in regionalized CES
+// redaction starter presets (with their full Cloud DLP `config` populated,
+// regardless of whether templates with the same default names have already
+// been created in Cloud DLP). Unsupported non-empty filters fail with
+// `INVALID_ARGUMENT`.
+func (c *ProjectsLocationsDlpTemplatesListCall) Filter(filter string) *ProjectsLocationsDlpTemplatesListCall {
+	c.urlParams_.Set("filter", filter)
+	return c
+}
+
+// OrganizationId sets the optional parameter "organizationId": Organization ID
+// (`{organization}`) to list organization-level Cloud DLP templates under
+// `organizations/{organization}/locations/{location}` instead of project-level
+// templates.
+func (c *ProjectsLocationsDlpTemplatesListCall) OrganizationId(organizationId string) *ProjectsLocationsDlpTemplatesListCall {
+	c.urlParams_.Set("organizationId", organizationId)
+	return c
+}
+
+// PageSize sets the optional parameter "pageSize": The maximum number of
+// templates to return. The service may return fewer than this value. If
+// unspecified, at most 50 templates will be returned. The maximum value is
+// 1000; values above 1000 will be coerced to 1000.
+func (c *ProjectsLocationsDlpTemplatesListCall) PageSize(pageSize int64) *ProjectsLocationsDlpTemplatesListCall {
+	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
+	return c
+}
+
+// PageToken sets the optional parameter "pageToken": The `next_page_token`
+// value returned from a previous `ListDlpTemplates` call.
+func (c *ProjectsLocationsDlpTemplatesListCall) PageToken(pageToken string) *ProjectsLocationsDlpTemplatesListCall {
+	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// Type sets the optional parameter "type": Filter by Cloud DLP template type.
+// If unspecified, both inspect and de-identify templates are returned.
+//
+// Possible values:
+//
+//	"TEMPLATE_TYPE_UNSPECIFIED" - Unspecified template type.
+//	"INSPECT" - Cloud DLP InspectTemplate.
+//	"DEIDENTIFY" - Cloud DLP DeidentifyTemplate.
+func (c *ProjectsLocationsDlpTemplatesListCall) Type(type_ string) *ProjectsLocationsDlpTemplatesListCall {
+	c.urlParams_.Set("type", type_)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsDlpTemplatesListCall) Fields(s ...googleapi.Field) *ProjectsLocationsDlpTemplatesListCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsDlpTemplatesListCall) IfNoneMatch(entityTag string) *ProjectsLocationsDlpTemplatesListCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsDlpTemplatesListCall) Context(ctx context.Context) *ProjectsLocationsDlpTemplatesListCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsDlpTemplatesListCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsDlpTemplatesListCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+parent}/dlpTemplates")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.dlpTemplates.list", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.dlpTemplates.list" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *ListDlpTemplatesResponse.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsDlpTemplatesListCall) Do(opts ...googleapi.CallOption) (*ListDlpTemplatesResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &ListDlpTemplatesResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.dlpTemplates.list", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+// Pages invokes f for each page of results.
+// A non-nil error returned from f will halt the iteration.
+// The provided context supersedes any context provided to the Context method.
+func (c *ProjectsLocationsDlpTemplatesListCall) Pages(ctx context.Context, f func(*ListDlpTemplatesResponse) error) error {
+	c.ctx_ = ctx
+	defer c.PageToken(c.urlParams_.Get("pageToken"))
+	for {
+		x, err := c.Do()
+		if err != nil {
+			return err
+		}
+		if err := f(x); err != nil {
+			return err
+		}
+		if x.NextPageToken == "" {
+			return nil
+		}
+		c.PageToken(x.NextPageToken)
+	}
+}
+
+type ProjectsLocationsDlpTemplatesUpdateCall struct {
+	s                        *Service
+	parent                   string
+	updatedlptemplaterequest *UpdateDlpTemplateRequest
+	urlParams_               gensupport.URLParams
+	ctx_                     context.Context
+	header_                  http.Header
+}
+
+// Update: Updates a Cloud DLP template in place, using the caller's
+// credentials. Only project-level templates created by CES that no app uses
+// can be updated; otherwise use `CreateDlpTemplate` with `copy_of`.
+//
+//   - parent: The location the template is used in. Format:
+//     `projects/{project}/locations/{location}`.
+func (r *ProjectsLocationsDlpTemplatesService) Update(parent string, updatedlptemplaterequest *UpdateDlpTemplateRequest) *ProjectsLocationsDlpTemplatesUpdateCall {
+	c := &ProjectsLocationsDlpTemplatesUpdateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.updatedlptemplaterequest = updatedlptemplaterequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsDlpTemplatesUpdateCall) Fields(s ...googleapi.Field) *ProjectsLocationsDlpTemplatesUpdateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsDlpTemplatesUpdateCall) Context(ctx context.Context) *ProjectsLocationsDlpTemplatesUpdateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsDlpTemplatesUpdateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsDlpTemplatesUpdateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.updatedlptemplaterequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1beta/{+parent}/dlpTemplates:update")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "ces.projects.locations.dlpTemplates.update", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "ces.projects.locations.dlpTemplates.update" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *ListDlpTemplatesResponseDlpTemplate.ServerResponse.Header or (if a response
+// was returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsDlpTemplatesUpdateCall) Do(opts ...googleapi.CallOption) (*ListDlpTemplatesResponseDlpTemplate, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &ListDlpTemplatesResponseDlpTemplate{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "ces.projects.locations.dlpTemplates.update", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }
 

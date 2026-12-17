@@ -1332,10 +1332,34 @@ type OrganizationsSpacesService struct {
 
 func NewProjectsService(s *Service) *ProjectsService {
 	rs := &ProjectsService{s: s}
+	rs.Locations = NewProjectsLocationsService(s)
 	return rs
 }
 
 type ProjectsService struct {
+	s *Service
+
+	Locations *ProjectsLocationsService
+}
+
+func NewProjectsLocationsService(s *Service) *ProjectsLocationsService {
+	rs := &ProjectsLocationsService{s: s}
+	rs.AuthProviders = NewProjectsLocationsAuthProvidersService(s)
+	return rs
+}
+
+type ProjectsLocationsService struct {
+	s *Service
+
+	AuthProviders *ProjectsLocationsAuthProvidersService
+}
+
+func NewProjectsLocationsAuthProvidersService(s *Service) *ProjectsLocationsAuthProvidersService {
+	rs := &ProjectsLocationsAuthProvidersService{s: s}
+	return rs
+}
+
+type ProjectsLocationsAuthProvidersService struct {
 	s *Service
 }
 
@@ -1744,26 +1768,42 @@ func (s GoogleCloudApigeeV1Alias) MarshalJSON() ([]byte, error) {
 }
 
 type GoogleCloudApigeeV1AliasRevisionConfig struct {
+	// CertLocation: Location of the certificate-only file for an alias whose
+	// private key is provisioned in the hybrid runtime cluster (`key_ref` set,
+	// `cert_ref` empty). `location` is empty for such aliases.
+	CertLocation string `json:"certLocation,omitempty"`
+	// CertRef: Reference to the certificate chain provisioned in the hybrid
+	// runtime cluster, in the same form as `key_ref`. When set, `location` and
+	// `cert_location` are empty and the runtime loads the certificate locally.
+	CertRef string `json:"certRef,omitempty"`
+	// KeyRef: Reference to the private key provisioned in the hybrid runtime
+	// cluster, in the form `NAME`, `k8s://NAME`, `csi://NAME` or `file:///PATH`.
+	// When set, `location` is empty and the runtime pairs the locally provisioned
+	// key with the certificate at `cert_location`, or with `cert_ref` if that is
+	// set.
+	KeyRef string `json:"keyRef,omitempty"`
 	// Location: Location of the alias file. For example, a Google Cloud Storage
-	// URI.
+	// URI. Set only for aliases without `key_ref` or `cert_ref`.
 	Location string `json:"location,omitempty"`
 	// Name: Name of the alias revision included in the keystore in the following
 	// format:
 	// `organizations/{org}/environments/{env}/keystores/{keystore}/aliases/{alias}/
 	// revisions/{rev}`
 	Name string `json:"name,omitempty"`
+	// Type: Type of alias.
+	//
 	// Possible values:
 	//   "ALIAS_TYPE_UNSPECIFIED" - Alias type is not specified.
 	//   "CERT" - Certificate.
 	//   "KEY_CERT" - Key/certificate pair.
 	Type string `json:"type,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "Location") to
+	// ForceSendFields is a list of field names (e.g. "CertLocation") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "Location") to include in API
+	// NullFields is a list of field names (e.g. "CertLocation") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -2105,6 +2145,40 @@ func (s GoogleCloudApigeeV1ApiDocResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudApigeeV1ApiKeyBinding: Binds a verified token claim to an app key
+// (Developer App or AppGroup app).
+type GoogleCloudApigeeV1ApiKeyBinding struct {
+	// ContextHydrationEnabled: Optional. If true, loads the app and its approved
+	// API Products into the request context.
+	ContextHydrationEnabled bool `json:"contextHydrationEnabled,omitempty"`
+	// SourceClaim: Optional. Top-level claim name to read. If unset (recommended),
+	// the value mapped by `claim_mappings.client_id` is used.
+	SourceClaim string `json:"sourceClaim,omitempty"`
+	// TargetField: Required. The Apigee field to match.
+	//
+	// Possible values:
+	//   "TARGET_FIELD_UNSPECIFIED" - Not specified. Rejected.
+	//   "APIGEE_CONSUMER_KEY" - The app's `consumerKey` (Developer App or AppGroup
+	// app).
+	TargetField string `json:"targetField,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ContextHydrationEnabled") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ContextHydrationEnabled") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1ApiKeyBinding) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1ApiKeyBinding
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 type GoogleCloudApigeeV1ApiProduct struct {
 	// ApiResources: Comma-separated list of API resources to be bundled in the API
 	// product. By default, the resource paths are mapped from the
@@ -2171,6 +2245,17 @@ type GoogleCloudApigeeV1ApiProduct struct {
 	// name is not set, this implies quota and authorization are applied to all
 	// gRPC methods implemented by that proxy for that particular gRPC service.
 	GrpcOperationGroup *GoogleCloudApigeeV1GrpcOperationGroup `json:"grpcOperationGroup,omitempty"`
+	// IdentityBindings: Optional. Grants this API product to callers that an
+	// AuthProvider verifies, without a developer app. Each binding names an
+	// AuthProvider in the organization's project and a CEL expression over
+	// `identity`. The API product is granted when any binding evaluates to true.
+	// Once any API product in the organization names an AuthProvider, every API
+	// proxy that uses that AuthProvider requires a matching API product
+	// ("enforced"). Until then, the AuthProvider only verifies callers
+	// ("verify-only"). AuthProviders with an API key binding are always enforced.
+	// You can specify a maximum of 10 bindings. An update replaces the whole list:
+	// an empty or omitted list removes all bindings from the API product.
+	IdentityBindings []*GoogleCloudApigeeV1IdentityBinding `json:"identityBindings,omitempty"`
 	// LastModifiedAt: Response only. Modified time of this environment as
 	// milliseconds since epoch.
 	LastModifiedAt int64 `json:"lastModifiedAt,omitempty,string"`
@@ -2326,10 +2411,11 @@ type GoogleCloudApigeeV1ApiProxy struct {
 	// highly flexible behavior using bundled policy configuration and one or more
 	// programming languages to describe complex sequential and/or conditional
 	// flows of logic.
-	//   "CONFIGURABLE" - Configurable API Proxies enable you to develop efficient
-	// APIs using simple configuration while complex execution control flow logic
-	// is handled by Apigee. This type only works with the ARCHIVE deployment type
-	// and cannot be combined with the PROXY deployment type.
+	//   "CONFIGURABLE" - Deprecated: Configurable API proxies are no longer
+	// supported. Configurable API Proxies enable you to develop efficient APIs
+	// using simple configuration while complex execution control flow logic is
+	// handled by Apigee. This type only works with the ARCHIVE deployment type and
+	// cannot be combined with the PROXY deployment type.
 	ApiProxyType string `json:"apiProxyType,omitempty"`
 	// Labels: User labels applied to this API Proxy.
 	Labels map[string]string `json:"labels,omitempty"`
@@ -2424,6 +2510,26 @@ type GoogleCloudApigeeV1ApiProxyRevision struct {
 	// created using the Edge UI. This is a 'manifest' setting designed to provide
 	// visibility into the contents of the API proxy.
 	ProxyEndpoints []string `json:"proxyEndpoints,omitempty"`
+	// ResourceFileValidationErrorCount: Output only. Total number of resource file
+	// validation findings from the create or update call that produced this
+	// revision, including findings left out of `resource_file_validation_errors`
+	// because of its size limit.
+	ResourceFileValidationErrorCount int64 `json:"resourceFileValidationErrorCount,omitempty"`
+	// ResourceFileValidationErrors: Output only. Resource file validation
+	// findings, such as problems in OpenAPI specs, from the create or update call
+	// that produced this revision. Findings are stored with the revision and
+	// returned on later `Get` calls. Each finding keeps the severity it had when
+	// the upload was checked. Without
+	// `treat_resource_file_validation_errors_as_warnings`, any finding, `WARNING`
+	// included, would have blocked the upload. The severity only says how serious
+	// the problem is. At most 100 findings are returned, errors before warnings.
+	// The total number of findings is in `resource_file_validation_error_count`.
+	// Each entry's `details` include a `google.rpc.ErrorInfo` with domain
+	// `apigee.googleapis.com`. Its `reason` is the finding category in
+	// UPPER_SNAKE_CASE (for example, `PARSE_ERROR`), and its `metadata` has the
+	// `file`, the `location` in the file as an RFC 6901 JSON Pointer (for example,
+	// `/paths/~1pets/get`), and the `severity` (`ERROR` or `WARNING`).
+	ResourceFileValidationErrors []*GoogleRpcStatus `json:"resourceFileValidationErrors,omitempty"`
 	// ResourceFiles: List of resource files included in the API proxy revision.
 	ResourceFiles *GoogleCloudApigeeV1ResourceFiles `json:"resourceFiles,omitempty"`
 	// Resources: List of the resources included in the API proxy revision
@@ -3261,6 +3367,109 @@ func (s GoogleCloudApigeeV1Attributes) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudApigeeV1AuthProvider: A named configuration for one IdP (ingress)
+// or one backend token service (egress).
+type GoogleCloudApigeeV1AuthProvider struct {
+	// AwsIamConfig: Configuration for `AWS_IAM`.
+	AwsIamConfig *GoogleCloudApigeeV1AwsIamConfig `json:"awsIamConfig,omitempty"`
+	// Caching: Optional. Egress only. How runtimes cache the credential.
+	Caching *GoogleCloudApigeeV1Caching `json:"caching,omitempty"`
+	// ClientCredentialsConfig: Configuration for `CLIENT_CREDENTIALS`.
+	ClientCredentialsConfig *GoogleCloudApigeeV1ClientCredentialsConfig `json:"clientCredentialsConfig,omitempty"`
+	// CreateTime: Output only. Creation time.
+	CreateTime string `json:"createTime,omitempty"`
+	// DefaultScopes: Optional. Egress only. OAuth scopes requested when the
+	// binding names none.
+	DefaultScopes []string `json:"defaultScopes,omitempty"`
+	// Delivery: Optional. Egress only. How the credential is written onto the
+	// outbound request.
+	Delivery *GoogleCloudApigeeV1Delivery `json:"delivery,omitempty"`
+	// Description: Optional. Description, at most 1024 characters.
+	Description string `json:"description,omitempty"`
+	// DisplayName: Optional. Human-readable name, at most 63 characters.
+	DisplayName string `json:"displayName,omitempty"`
+	// EntraOboConfig: Configuration for `ENTRA_OBO`.
+	EntraOboConfig *GoogleCloudApigeeV1EntraOboConfig `json:"entraOboConfig,omitempty"`
+	// GatewayServiceAccount: Present to use the deployment service account of the
+	// proxy or shared flow that holds the binding. A shared flow never falls back
+	// to the calling proxy's service account.
+	GatewayServiceAccount *GoogleProtobufEmpty `json:"gatewayServiceAccount,omitempty"`
+	// GcpServiceAccount: Email of a service account that the runtime acts as.
+	GcpServiceAccount string `json:"gcpServiceAccount,omitempty"`
+	// JwtBearerAssertionConfig: Configuration for `JWT_BEARER_ASSERTION`.
+	JwtBearerAssertionConfig *GoogleCloudApigeeV1JwtBearerAssertionConfig `json:"jwtBearerAssertionConfig,omitempty"`
+	// Name: Identifier. Format:
+	// `projects/{project}/locations/{location}/authProviders/{auth_provider}`.
+	Name string `json:"name,omitempty"`
+	// OidcVerifierConfig: Configuration for `OIDC_VERIFIER`.
+	OidcVerifierConfig *GoogleCloudApigeeV1OidcVerifierConfig `json:"oidcVerifierConfig,omitempty"`
+	// StaticSecretConfig: Configuration for `STATIC_SECRET`.
+	StaticSecretConfig *GoogleCloudApigeeV1StaticSecretConfig `json:"staticSecretConfig,omitempty"`
+	// TokenExchangeConfig: Configuration for `TOKEN_EXCHANGE`.
+	TokenExchangeConfig *GoogleCloudApigeeV1TokenExchangeConfig `json:"tokenExchangeConfig,omitempty"`
+	// UpdateTime: Output only. Last update time.
+	UpdateTime string `json:"updateTime,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "AwsIamConfig") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AwsIamConfig") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1AuthProvider) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1AuthProvider
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudApigeeV1AwsIamConfig: Configuration for `AWS_IAM`.
+type GoogleCloudApigeeV1AwsIamConfig struct {
+	// Audience: Optional. The Google ID token's `aud`. Defaults to
+	// `sts.amazonaws.com`.
+	Audience string `json:"audience,omitempty"`
+	// AuthModel: Required. How Apigee obtains AWS credentials.
+	//
+	// Possible values:
+	//   "AUTH_MODEL_UNSPECIFIED" - Not specified. Rejected.
+	//   "WORKLOAD_IDENTITY_FEDERATION" - `AssumeRoleWithWebIdentity` with a
+	// Google-signed ID token.
+	AuthModel string `json:"authModel,omitempty"`
+	// GcpServiceAccount: Optional. Overrides the AuthProvider's `google_identity`
+	// for this step.
+	GcpServiceAccount string `json:"gcpServiceAccount,omitempty"`
+	// Region: Required. AWS region, for example `us-east-1`.
+	Region string `json:"region,omitempty"`
+	// RoleArn: Required. The IAM role to assume, for example
+	// `arn:aws:iam::123456789012:role/ApigeeBedrockCallerRole`.
+	RoleArn string `json:"roleArn,omitempty"`
+	// Service: Required. SigV4 service name, for example `bedrock` or `s3`.
+	Service string `json:"service,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Audience") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Audience") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1AwsIamConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1AwsIamConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // GoogleCloudApigeeV1BatchComputeSecurityAssessmentResultsRequest: Request for
 // BatchComputeSecurityAssessmentResults.
 type GoogleCloudApigeeV1BatchComputeSecurityAssessmentResultsRequest struct {
@@ -3500,6 +3709,50 @@ func (s GoogleCloudApigeeV1BatchUpdateSecurityIncidentsResponse) MarshalJSON() (
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudApigeeV1Caching: How runtimes cache an egress credential.
+type GoogleCloudApigeeV1Caching struct {
+	// KeyStrategy: Optional. How cache entries are keyed.
+	//
+	// Possible values:
+	//   "KEY_STRATEGY_UNSPECIFIED" - Defaults to `SUBJECT_AND_AUDIENCE` for
+	// user-delegated archetypes and `PER_PROVIDER_AND_SCOPE` otherwise.
+	//   "PER_PROVIDER_AND_SCOPE" - One shared entry per AuthProvider, service
+	// account and scopes. Rejected for user-delegated archetypes
+	// (`TOKEN_EXCHANGE`, `ENTRA_OBO`, and `JWT_BEARER_ASSERTION` with
+	// `DYNAMIC_USER`): sharing one caller's delegated credential across callers
+	// would leak it between users.
+	//   "SUBJECT_AND_AUDIENCE" - One entry per mapped subject, audience and
+	// scopes. Keyed per AuthProvider and service account so credentials are never
+	// shared across callers.
+	KeyStrategy string `json:"keyStrategy,omitempty"`
+	// PreemptiveRefreshDisabled: Optional. Disables background refresh of
+	// credentials before they expire. Defaults to false, so preemptive refresh is
+	// enabled.
+	PreemptiveRefreshDisabled bool `json:"preemptiveRefreshDisabled,omitempty"`
+	// RefreshThresholdPercent: Optional. Machine-to-machine credentials: refresh
+	// at this percentage of their lifetime. Unset applies the default 80.
+	RefreshThresholdPercent int64 `json:"refreshThresholdPercent,omitempty"`
+	// TtlBuffer: Optional. User-delegated credentials: refresh this long before
+	// they expire. Defaults to 60s.
+	TtlBuffer string `json:"ttlBuffer,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "KeyStrategy") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "KeyStrategy") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1Caching) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1Caching
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // GoogleCloudApigeeV1CanaryEvaluation: CanaryEvaluation represents the canary
 // analysis between two versions of the runtime that is serving requests.
 type GoogleCloudApigeeV1CanaryEvaluation struct {
@@ -3627,6 +3880,7 @@ func (s GoogleCloudApigeeV1CertInfo) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudApigeeV1Certificate: Chain of X.509 certificates.
 type GoogleCloudApigeeV1Certificate struct {
 	// CertInfo: Chain of certificates under this name.
 	CertInfo []*GoogleCloudApigeeV1CertInfo `json:"certInfo,omitempty"`
@@ -3648,6 +3902,129 @@ func (s GoogleCloudApigeeV1Certificate) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudApigeeV1ClaimMappings: Maps verified IdP claims to `identity.*`
+// flow variables. Each value is a claim name or a JSONPath into the verified
+// claims.
+type GoogleCloudApigeeV1ClaimMappings struct {
+	// ClientId: Optional. Claim holding the OAuth client ID, for example `cid`,
+	// `client_id`, `azp` or `appid`. Populates `identity.clientId`.
+	ClientId string `json:"clientId,omitempty"`
+	// Custom: Optional. Populates `identity.custom.` for each entry.
+	Custom map[string]string `json:"custom,omitempty"`
+	// DisplayName: Optional. Populates `identity.displayName`.
+	DisplayName string `json:"displayName,omitempty"`
+	// Groups: Optional. Populates `identity.groups`, normalized to a list of at
+	// most 1,000 strings.
+	Groups string `json:"groups,omitempty"`
+	// Principal: Required. Claim holding the caller's stable ID, for example `sub`
+	// or `oid`. Never email. Populates `identity.principal`.
+	Principal string `json:"principal,omitempty"`
+	// Scopes: Optional. Populates `identity.scopes`. If unset, `scope` then `scp`
+	// is used.
+	Scopes string `json:"scopes,omitempty"`
+	// Team: Optional. Populates `identity.team`, which AX records as
+	// `identity_team`.
+	Team string `json:"team,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ClientId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ClientId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1ClaimMappings) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1ClaimMappings
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudApigeeV1ClientAuth: How an egress AuthProvider authenticates to
+// its token endpoint. Secrets are always Secret Manager references, never
+// inline values.
+type GoogleCloudApigeeV1ClientAuth struct {
+	// Audience: Optional. `WORKLOAD_IDENTITY_FEDERATION` only. The Google ID
+	// token's `aud`. Defaults to `api://AzureADTokenExchange`, the Microsoft Entra
+	// ID value, so the default is meaningful only for `ENTRA_OBO`. With
+	// `TOKEN_EXCHANGE` or `CLIENT_CREDENTIALS`, set `audience` explicitly.
+	Audience string `json:"audience,omitempty"`
+	// CaCertificates: Optional. PEM CA certificates trusted for the token
+	// endpoint, in addition to public roots.
+	CaCertificates []string `json:"caCertificates,omitempty"`
+	// ClientId: Required. The OAuth client ID.
+	ClientId string `json:"clientId,omitempty"`
+	// ClientSecret: Optional. Required for `CLIENT_SECRET_*`. Format:
+	// `projects/*/secrets/*/versions/*`.
+	ClientSecret string `json:"clientSecret,omitempty"`
+	// GcpServiceAccount: Optional. Overrides the AuthProvider's `google_identity`
+	// for this step.
+	GcpServiceAccount string `json:"gcpServiceAccount,omitempty"`
+	// Method: Required. The client authentication method.
+	//
+	// Possible values:
+	//   "METHOD_UNSPECIFIED" - Not specified. Rejected.
+	//   "CLIENT_SECRET_BASIC" - HTTP Basic with `client_id` and `client_secret`.
+	//   "CLIENT_SECRET_POST" - Form-encoded `client_id` and `client_secret`.
+	//   "PRIVATE_KEY_JWT" - RFC 7523 `client_assertion` signed by Cloud KMS.
+	//   "TLS_CLIENT_AUTH" - RFC 8705 mTLS client certificate.
+	//   "WORKLOAD_IDENTITY_FEDERATION" - Google-signed ID token as
+	// `client_assertion`.
+	Method string `json:"method,omitempty"`
+	// SigningKey: Optional. Required for `PRIVATE_KEY_JWT`.
+	SigningKey *GoogleCloudApigeeV1SigningKey `json:"signingKey,omitempty"`
+	// TlsClientCertificate: Optional. Required for `TLS_CLIENT_AUTH`. Secret
+	// version holding the PEM certificate chain.
+	TlsClientCertificate string `json:"tlsClientCertificate,omitempty"`
+	// TlsClientKey: Optional. Required for `TLS_CLIENT_AUTH`. Secret version
+	// holding the PEM private key.
+	TlsClientKey string `json:"tlsClientKey,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Audience") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Audience") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1ClientAuth) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1ClientAuth
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudApigeeV1ClientCredentialsConfig: Configuration for
+// `CLIENT_CREDENTIALS`.
+type GoogleCloudApigeeV1ClientCredentialsConfig struct {
+	// ClientAuth: Required. How Apigee authenticates to the token endpoint.
+	ClientAuth *GoogleCloudApigeeV1ClientAuth `json:"clientAuth,omitempty"`
+	// TokenEndpoint: Required. The token endpoint URL. Must be HTTPS.
+	TokenEndpoint string `json:"tokenEndpoint,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ClientAuth") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ClientAuth") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1ClientCredentialsConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1ClientCredentialsConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 type GoogleCloudApigeeV1CommonNameConfig struct {
 	MatchWildCards bool   `json:"matchWildCards,omitempty"`
 	Name           string `json:"name,omitempty"`
@@ -3666,6 +4043,64 @@ type GoogleCloudApigeeV1CommonNameConfig struct {
 
 func (s GoogleCloudApigeeV1CommonNameConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudApigeeV1CommonNameConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudApigeeV1ComputeAuthProvidersResponse: Response for
+// ComputeAuthProviders. Contains Secret Manager and Cloud KMS references,
+// never secret values.
+type GoogleCloudApigeeV1ComputeAuthProvidersResponse struct {
+	// AuthProviders: All AuthProviders in the project and location. Empty when
+	// `unchanged` is true.
+	AuthProviders []*GoogleCloudApigeeV1ComputeAuthProvidersResponseComputedAuthProvider `json:"authProviders,omitempty"`
+	// Etag: Opaque unique identifier for the state described by this response.
+	Etag string `json:"etag,omitempty"`
+	// ReadTime: The response data were up-to-date as of this time.
+	ReadTime string `json:"readTime,omitempty"`
+	// Unchanged: True if the request `etag` matched the current state, in which
+	// case `auth_providers` is empty.
+	Unchanged bool `json:"unchanged,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "AuthProviders") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AuthProviders") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1ComputeAuthProvidersResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1ComputeAuthProvidersResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudApigeeV1ComputeAuthProvidersResponseComputedAuthProvider: Groups
+// an AuthProvider with any future child resources.
+type GoogleCloudApigeeV1ComputeAuthProvidersResponseComputedAuthProvider struct {
+	// AuthProvider: The AuthProvider.
+	AuthProvider *GoogleCloudApigeeV1AuthProvider `json:"authProvider,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AuthProvider") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AuthProvider") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1ComputeAuthProvidersResponseComputedAuthProvider) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1ComputeAuthProvidersResponseComputedAuthProvider
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -4420,6 +4855,46 @@ type GoogleCloudApigeeV1DeleteResponse struct {
 
 func (s GoogleCloudApigeeV1DeleteResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudApigeeV1DeleteResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudApigeeV1Delivery: How an egress credential is written onto the
+// outbound request. The credential is written only at send time and never into
+// flow variables.
+type GoogleCloudApigeeV1Delivery struct {
+	// IncomingAuthHeaderPreserved: Optional. Whether the caller's inbound
+	// `Authorization` header is kept on the outbound request. Defaults to false,
+	// so the header is stripped, which enforces the MCP no-token-passthrough rule.
+	IncomingAuthHeaderPreserved bool `json:"incomingAuthHeaderPreserved,omitempty"`
+	// Parameter: Optional. Name of the header, query parameter or cookie. Defaults
+	// to `Authorization`.
+	Parameter string `json:"parameter,omitempty"`
+	// Prefix: Optional. Value prefix. Unset applies the default `Bearer ` for
+	// `HEADER`; an explicit empty string sends the credential with no prefix.
+	Prefix string `json:"prefix,omitempty"`
+	// Type: Optional. Where the credential goes.
+	//
+	// Possible values:
+	//   "TYPE_UNSPECIFIED" - Defaults to `HEADER`.
+	//   "HEADER" - An HTTP header.
+	//   "QUERY_PARAM" - A URL query parameter.
+	//   "COOKIE" - A cookie.
+	Type string `json:"type,omitempty"`
+	// ForceSendFields is a list of field names (e.g.
+	// "IncomingAuthHeaderPreserved") to unconditionally include in API requests.
+	// By default, fields with empty or default values are omitted from API
+	// requests. See https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields
+	// for more details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "IncomingAuthHeaderPreserved") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1Delivery) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1Delivery
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -5279,6 +5754,34 @@ func (s GoogleCloudApigeeV1EntityMetadata) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudApigeeV1EntraOboConfig: Configuration for `ENTRA_OBO`.
+type GoogleCloudApigeeV1EntraOboConfig struct {
+	// ClientAuth: Required. How Apigee authenticates to Entra ID. One of
+	// `CLIENT_SECRET_POST`, `PRIVATE_KEY_JWT` or `WORKLOAD_IDENTITY_FEDERATION`.
+	ClientAuth *GoogleCloudApigeeV1ClientAuth `json:"clientAuth,omitempty"`
+	// TenantId: Required. The Microsoft Entra directory (tenant) ID.
+	TenantId string `json:"tenantId,omitempty"`
+	// TokenEndpoint: Optional. The token endpoint URL. Defaults to
+	// `https://login.microsoftonline.com/{tenant_id}/oauth2/v2.0/token`.
+	TokenEndpoint string `json:"tokenEndpoint,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ClientAuth") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ClientAuth") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1EntraOboConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1EntraOboConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 type GoogleCloudApigeeV1Environment struct {
 	// ApiProxyType: Optional. API Proxy type supported by the environment. The
 	// type can be set when creating the Environment and cannot be changed.
@@ -5289,10 +5792,11 @@ type GoogleCloudApigeeV1Environment struct {
 	// highly flexible behavior using bundled policy configuration and one or more
 	// programming languages to describe complex sequential and/or conditional
 	// flows of logic.
-	//   "CONFIGURABLE" - Configurable API Proxies enable you to develop efficient
-	// APIs using simple configuration while complex execution control flow logic
-	// is handled by Apigee. This type only works with the ARCHIVE deployment type
-	// and cannot be combined with the PROXY deployment type.
+	//   "CONFIGURABLE" - Deprecated: Configurable API proxies are no longer
+	// supported. Configurable API Proxies enable you to develop efficient APIs
+	// using simple configuration while complex execution control flow logic is
+	// handled by Apigee. This type only works with the ARCHIVE deployment type and
+	// cannot be combined with the PROXY deployment type.
 	ApiProxyType string `json:"apiProxyType,omitempty"`
 	// ClientIpResolutionConfig: Optional. The algorithm to resolve IP. This will
 	// affect Analytics, API Security, and other features that use the client ip.
@@ -5448,7 +5952,8 @@ func (s GoogleCloudApigeeV1EnvironmentClientIPResolutionConfigHeaderIndexAlgorit
 type GoogleCloudApigeeV1EnvironmentConfig struct {
 	// AddonsConfig: The latest runtime configurations for add-ons.
 	AddonsConfig *GoogleCloudApigeeV1RuntimeAddonsConfig `json:"addonsConfig,omitempty"`
-	// ArcConfigLocation: The location for the config blob of API Runtime Control,
+	// ArcConfigLocation: Deprecated: Envoy-based configurable gateways are no
+	// longer supported. The location for the config blob of API Runtime Control,
 	// aka Envoy Adapter, for op-based authentication as a URI, e.g. a Cloud
 	// Storage URI. This is only used by Envoy-based gateways.
 	ArcConfigLocation string `json:"arcConfigLocation,omitempty"`
@@ -5477,8 +5982,9 @@ type GoogleCloudApigeeV1EnvironmentConfig struct {
 	// set, runtime will send requests to the target via the given forward proxy.
 	// This is only used by programmable gateways.
 	ForwardProxyUri string `json:"forwardProxyUri,omitempty"`
-	// GatewayConfigLocation: The location for the gateway config blob as a URI,
-	// e.g. a Cloud Storage URI. This is only used by Envoy-based gateways.
+	// GatewayConfigLocation: Deprecated: Envoy-based configurable gateways are no
+	// longer supported. The location for the gateway config blob as a URI, e.g. a
+	// Cloud Storage URI. This is only used by Envoy-based gateways.
 	GatewayConfigLocation string `json:"gatewayConfigLocation,omitempty"`
 	// Keystores: List of keystores in the environment.
 	Keystores []*GoogleCloudApigeeV1KeystoreConfig `json:"keystores,omitempty"`
@@ -5799,6 +6305,8 @@ func (s GoogleCloudApigeeV1ExportRequest) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudApigeeV1FlowHook: A flow hook point in an environment, and the
+// shared flow attached to it. Every environment has all four flow hook points.
 type GoogleCloudApigeeV1FlowHook struct {
 	// ContinueOnError: Optional. Flag that specifies whether execution should
 	// continue if the flow hook throws an exception. Set to `true` to continue
@@ -6194,6 +6702,39 @@ func (s GoogleCloudApigeeV1GrpcOperationGroup) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudApigeeV1IdentityBinding: Grants an API product to the callers
+// that one AuthProvider verifies and that match a CEL expression.
+type GoogleCloudApigeeV1IdentityBinding struct {
+	// AuthProvider: Required. Resource name of an AuthProvider in the
+	// organization's project. Use the following structure in your request:
+	// `projects/{project}/locations/{location}/authProviders/{auth_provider}`
+	// Apigee does not check that the AuthProvider exists. A binding that names an
+	// AuthProvider that does not exist never matches.
+	AuthProvider string `json:"authProvider,omitempty"`
+	// Match: Required. CEL expression that returns a boolean. The only variable is
+	// `identity`, which has the fields `principal`, `clientId`, `displayName`,
+	// `provider`, `issuer`, `team`, `groups`, `scopes`, and `custom`. For example:
+	// "admins" in identity.groups` The expression can have a maximum of 4,096
+	// characters and a maximum nesting depth of 32.
+	Match string `json:"match,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AuthProvider") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AuthProvider") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1IdentityBinding) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1IdentityBinding
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 type GoogleCloudApigeeV1IngressConfig struct {
 	// EnvironmentGroups: List of environment groups in the organization.
 	EnvironmentGroups []*GoogleCloudApigeeV1EnvironmentGroupConfig `json:"environmentGroups,omitempty"`
@@ -6479,6 +7020,50 @@ type GoogleCloudApigeeV1IntegrationConfig struct {
 
 func (s GoogleCloudApigeeV1IntegrationConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudApigeeV1IntegrationConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudApigeeV1JwtBearerAssertionConfig: Configuration for
+// `JWT_BEARER_ASSERTION`.
+type GoogleCloudApigeeV1JwtBearerAssertionConfig struct {
+	// Audience: Required. The assertion's `aud`.
+	Audience string `json:"audience,omitempty"`
+	// ClientAuth: Optional. How Apigee authenticates to the token endpoint, for
+	// token endpoints that require client authentication alongside the assertion.
+	ClientAuth *GoogleCloudApigeeV1ClientAuth `json:"clientAuth,omitempty"`
+	// Issuer: Required. The assertion's `iss`, usually the backend's client ID.
+	Issuer string `json:"issuer,omitempty"`
+	// SigningKey: Required. The Cloud KMS key that signs the assertion.
+	SigningKey *GoogleCloudApigeeV1SigningKey `json:"signingKey,omitempty"`
+	// StaticSubject: Optional. Required for `STATIC_SERVICE_USER`; rejected
+	// otherwise.
+	StaticSubject string `json:"staticSubject,omitempty"`
+	// SubjectMapping: Optional. Required for `DYNAMIC_USER`; rejected otherwise.
+	SubjectMapping *GoogleCloudApigeeV1SubjectMapping `json:"subjectMapping,omitempty"`
+	// SubjectStrategy: Required. Where the assertion's `sub` comes from.
+	//
+	// Possible values:
+	//   "SUBJECT_STRATEGY_UNSPECIFIED" - Not specified. Rejected.
+	//   "DYNAMIC_USER" - From the caller's verified claim (user-delegated).
+	//   "STATIC_SERVICE_USER" - The fixed `static_subject` (machine-to-machine).
+	SubjectStrategy string `json:"subjectStrategy,omitempty"`
+	// TokenEndpoint: Required. The token endpoint URL. Must be HTTPS.
+	TokenEndpoint string `json:"tokenEndpoint,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Audience") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Audience") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1JwtBearerAssertionConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1JwtBearerAssertionConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -6968,6 +7553,34 @@ type GoogleCloudApigeeV1ListAsyncQueriesResponse struct {
 
 func (s GoogleCloudApigeeV1ListAsyncQueriesResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudApigeeV1ListAsyncQueriesResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudApigeeV1ListAuthProvidersResponse: Response for
+// ListAuthProviders.
+type GoogleCloudApigeeV1ListAuthProvidersResponse struct {
+	// AuthProviders: The AuthProviders.
+	AuthProviders []*GoogleCloudApigeeV1AuthProvider `json:"authProviders,omitempty"`
+	// NextPageToken: Token for the next page. Empty if there are no more pages.
+	NextPageToken string `json:"nextPageToken,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "AuthProviders") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AuthProviders") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1ListAuthProvidersResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1ListAuthProvidersResponse
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -8402,6 +9015,44 @@ type GoogleCloudApigeeV1OASDocumentation struct {
 
 func (s GoogleCloudApigeeV1OASDocumentation) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudApigeeV1OASDocumentation
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudApigeeV1OidcVerifierConfig: Configuration for `OIDC_VERIFIER`.
+// Accepts only asymmetric signing algorithms (RS*, PS256, ES*).
+type GoogleCloudApigeeV1OidcVerifierConfig struct {
+	// ApiKeyBinding: Optional. If set, resolves the caller's app (Developer App or
+	// AppGroup app) from a token claim (the app-centric model). If unset, API
+	// Products match through `identityBindings` (the app-less model).
+	ApiKeyBinding *GoogleCloudApigeeV1ApiKeyBinding `json:"apiKeyBinding,omitempty"`
+	// ClaimMappings: Required. Maps IdP claims to `identity.*` flow variables.
+	ClaimMappings *GoogleCloudApigeeV1ClaimMappings `json:"claimMappings,omitempty"`
+	// ClockSkew: Optional. Allowed clock skew for `exp`, `nbf` and `iat`. Defaults
+	// to 60s; at most 300s.
+	ClockSkew string `json:"clockSkew,omitempty"`
+	// DiscoveryUri: Required. URL of the IdP's OIDC discovery document. Must be
+	// HTTPS.
+	DiscoveryUri string `json:"discoveryUri,omitempty"`
+	// ExpectedAudiences: Optional. Accepted `aud` values, at most 20. A proxy can
+	// override them with ``.
+	ExpectedAudiences []string `json:"expectedAudiences,omitempty"`
+	// RequiredIssuers: Required. Accepted `iss` values.
+	RequiredIssuers []string `json:"requiredIssuers,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ApiKeyBinding") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ApiKeyBinding") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1OidcVerifierConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1OidcVerifierConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -12274,6 +12925,26 @@ type GoogleCloudApigeeV1SharedFlowRevision struct {
 	Name string `json:"name,omitempty"`
 	// Policies: A list of policy names included in this shared flow revision.
 	Policies []string `json:"policies,omitempty"`
+	// ResourceFileValidationErrorCount: Output only. Total number of resource file
+	// validation findings from the create or update call that produced this
+	// revision, including findings left out of `resource_file_validation_errors`
+	// because of its size limit.
+	ResourceFileValidationErrorCount int64 `json:"resourceFileValidationErrorCount,omitempty"`
+	// ResourceFileValidationErrors: Output only. Resource file validation
+	// findings, such as problems in OpenAPI specs, from the create or update call
+	// that produced this revision. Findings are stored with the revision and
+	// returned on later `Get` calls. Each finding keeps the severity it had when
+	// the upload was checked. Without
+	// `treat_resource_file_validation_errors_as_warnings`, any finding, `WARNING`
+	// included, would have blocked the upload. The severity only says how serious
+	// the problem is. At most 100 findings are returned, errors before warnings.
+	// The total number of findings is in `resource_file_validation_error_count`.
+	// Each entry's `details` include a `google.rpc.ErrorInfo` with domain
+	// `apigee.googleapis.com`. Its `reason` is the finding category in
+	// UPPER_SNAKE_CASE (for example, `PARSE_ERROR`), and its `metadata` has the
+	// `file`, the `location` in the file as an RFC 6901 JSON Pointer (for example,
+	// `/paths/~1pets/get`), and the `severity` (`ERROR` or `WARNING`).
+	ResourceFileValidationErrors []*GoogleRpcStatus `json:"resourceFileValidationErrors,omitempty"`
 	// ResourceFiles: The resource files included in this shared flow revision.
 	ResourceFiles *GoogleCloudApigeeV1ResourceFiles `json:"resourceFiles,omitempty"`
 	// Resources: A list of the resources included in this shared flow revision
@@ -12307,6 +12978,40 @@ func (s GoogleCloudApigeeV1SharedFlowRevision) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudApigeeV1SigningKey: A Cloud KMS signing key.
+type GoogleCloudApigeeV1SigningKey struct {
+	// Algorithm: Required. The JWS signing algorithm. Must match the key version.
+	//
+	// Possible values:
+	//   "ALGORITHM_UNSPECIFIED" - Not specified. Rejected.
+	//   "RS256" - RSASSA-PKCS1-v1_5 with SHA-256.
+	//   "ES256" - ECDSA P-256 with SHA-256.
+	//   "PS256" - RSASSA-PSS with SHA-256.
+	Algorithm string `json:"algorithm,omitempty"`
+	// KmsKeyVersion: Required. Format:
+	// `projects/*/locations/*/keyRings/*/cryptoKeys/*/cryptoKeyVersions/*`.
+	KmsKeyVersion string `json:"kmsKeyVersion,omitempty"`
+	// X5tS256: Optional. SHA-256 certificate thumbprint, sent as the JWS
+	// `x5t#S256` header. Required by Microsoft Entra ID.
+	X5tS256 string `json:"x5tS256,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Algorithm") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Algorithm") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1SigningKey) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1SigningKey
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // GoogleCloudApigeeV1Space: Organization space resource.
 type GoogleCloudApigeeV1Space struct {
 	// CreateTime: Output only. Create timestamp of the space.
@@ -12337,6 +13042,30 @@ type GoogleCloudApigeeV1Space struct {
 
 func (s GoogleCloudApigeeV1Space) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudApigeeV1Space
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudApigeeV1StaticSecretConfig: Configuration for `STATIC_SECRET`.
+type GoogleCloudApigeeV1StaticSecretConfig struct {
+	// SecretVersion: Required. The Secret Manager secret version holding the API
+	// key or token. Format: `projects/*/secrets/*/versions/*`. `versions/latest`
+	// is polled for rotation.
+	SecretVersion string `json:"secretVersion,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "SecretVersion") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "SecretVersion") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1StaticSecretConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1StaticSecretConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -12440,6 +13169,77 @@ type GoogleCloudApigeeV1StatsHostStats struct {
 
 func (s GoogleCloudApigeeV1StatsHostStats) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudApigeeV1StatsHostStats
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudApigeeV1SubjectMapping: Selects and rewrites the user's subject
+// for user-delegated archetypes.
+type GoogleCloudApigeeV1SubjectMapping struct {
+	// FallbackClaims: Optional. Claims tried in order when `source_claim` is
+	// absent.
+	FallbackClaims []string `json:"fallbackClaims,omitempty"`
+	// RequestParam: Optional. If set, the mapped subject is also sent in this
+	// request parameter, for example `requested_subject`.
+	RequestParam string `json:"requestParam,omitempty"`
+	// SourceClaim: Required. A claim verified at ingress, for example `email`.
+	SourceClaim string `json:"sourceClaim,omitempty"`
+	// SubjectTokenType: Optional. RFC 8693 `subject_token_type`. Defaults to
+	// `urn:ietf:params:oauth:token-type:jwt`.
+	SubjectTokenType string `json:"subjectTokenType,omitempty"`
+	// Transform: Optional. Optional rewrite of the selected value.
+	Transform *GoogleCloudApigeeV1SubjectMappingTransform `json:"transform,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "FallbackClaims") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "FallbackClaims") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1SubjectMapping) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1SubjectMapping
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudApigeeV1SubjectMappingTransform: An in-memory rewrite of the
+// selected claim value.
+type GoogleCloudApigeeV1SubjectMappingTransform struct {
+	// Pattern: Optional. `REGEX` only. RE2 pattern.
+	Pattern string `json:"pattern,omitempty"`
+	// Replacement: Optional. `REGEX` only. Replacement string.
+	Replacement string `json:"replacement,omitempty"`
+	// TemplateValue: Optional. `TEMPLATE` only, for example
+	// `{claim}@salesforce.corp.com`.
+	TemplateValue string `json:"templateValue,omitempty"`
+	// Type: Required. The rewrite type.
+	//
+	// Possible values:
+	//   "TYPE_UNSPECIFIED" - Defaults to `NONE`.
+	//   "NONE" - No rewrite.
+	//   "TEMPLATE" - Substitutes the claim value for `{claim}` in
+	// `template_value`.
+	//   "REGEX" - Applies the RE2 `pattern` and `replacement`.
+	Type string `json:"type,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Pattern") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Pattern") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1SubjectMappingTransform) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1SubjectMappingTransform
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -12765,6 +13565,57 @@ type GoogleCloudApigeeV1TlsInfoConfig struct {
 
 func (s GoogleCloudApigeeV1TlsInfoConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudApigeeV1TlsInfoConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudApigeeV1TokenExchangeConfig: Configuration for `TOKEN_EXCHANGE`.
+type GoogleCloudApigeeV1TokenExchangeConfig struct {
+	// ActorServiceAccount: Optional. `DELEGATION` only. Service account for the
+	// actor token. Overrides the AuthProvider's `google_identity`.
+	ActorServiceAccount string `json:"actorServiceAccount,omitempty"`
+	// ClientAuth: Required. How Apigee authenticates to the token endpoint.
+	ClientAuth *GoogleCloudApigeeV1ClientAuth `json:"clientAuth,omitempty"`
+	// DelegationMode: Required. Delegation or impersonation.
+	//
+	// Possible values:
+	//   "DELEGATION_MODE_UNSPECIFIED" - Not specified. Rejected.
+	//   "IMPERSONATION" - Sends `subject_token` only.
+	//   "DELEGATION" - Also sends an `actor_token`, so the exchanged token carries
+	// an `act` claim naming Apigee.
+	DelegationMode string `json:"delegationMode,omitempty"`
+	// ExchangeProtocol: Optional. The exchange protocol.
+	//
+	// Possible values:
+	//   "EXCHANGE_PROTOCOL_UNSPECIFIED" - Defaults to `RFC8693`.
+	//   "RFC8693" - RFC 8693 OAuth 2.0 Token Exchange.
+	ExchangeProtocol string `json:"exchangeProtocol,omitempty"`
+	// RequestedTokenType: Optional. RFC 8693 `requested_token_type`. Defaults to
+	// `urn:ietf:params:oauth:token-type:access_token`.
+	RequestedTokenType string `json:"requestedTokenType,omitempty"`
+	// SubjectMapping: Required. How the user's subject is derived from the
+	// verified caller token.
+	SubjectMapping *GoogleCloudApigeeV1SubjectMapping `json:"subjectMapping,omitempty"`
+	// TargetAudience: Optional. RFC 8693 `audience` parameter.
+	TargetAudience string `json:"targetAudience,omitempty"`
+	// TargetResources: Optional. RFC 8693 / RFC 8707 `resource` parameters.
+	TargetResources []string `json:"targetResources,omitempty"`
+	// TokenEndpoint: Required. The token endpoint URL. Must be HTTPS.
+	TokenEndpoint string `json:"tokenEndpoint,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ActorServiceAccount") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ActorServiceAccount") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudApigeeV1TokenExchangeConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudApigeeV1TokenExchangeConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -19014,6 +19865,19 @@ func (c *OrganizationsApisCreateCall) Space(space string) *OrganizationsApisCrea
 	return c
 }
 
+// TreatResourceFileValidationErrorsAsWarnings sets the optional parameter
+// "treatResourceFileValidationErrorsAsWarnings": If true, OpenAPI spec
+// validation findings that are returned in `resource_file_validation_errors`
+// don't reject the request. They're saved in that field of the created
+// revision, each with its original severity. Validation still runs. Not every
+// validation error is covered: other bundle and spec errors, including some
+// OpenAPI spec errors, still reject the request. If validation can't run, the
+// request fails.
+func (c *OrganizationsApisCreateCall) TreatResourceFileValidationErrorsAsWarnings(treatResourceFileValidationErrorsAsWarnings bool) *OrganizationsApisCreateCall {
+	c.urlParams_.Set("treatResourceFileValidationErrorsAsWarnings", fmt.Sprint(treatResourceFileValidationErrorsAsWarnings))
+	return c
+}
+
 // Validate sets the optional parameter "validate": Ignored. All uploads are
 // validated regardless of the value of this field. Maintained for
 // compatibility with Apigee Edge API.
@@ -21264,6 +22128,19 @@ func (r *OrganizationsApisRevisionsService) UpdateApiProxyRevision(name string, 
 	c := &OrganizationsApisRevisionsUpdateApiProxyRevisionCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.name = name
 	c.googleapihttpbody = googleapihttpbody
+	return c
+}
+
+// TreatResourceFileValidationErrorsAsWarnings sets the optional parameter
+// "treatResourceFileValidationErrorsAsWarnings": If true, OpenAPI spec
+// validation findings that are returned in `resource_file_validation_errors`
+// don't reject the request. They're saved in that field of the updated
+// revision, each with its original severity. Validation still runs. Not every
+// validation error is covered: other bundle and spec errors, including some
+// OpenAPI spec errors, still reject the request. If validation can't run, the
+// request fails.
+func (c *OrganizationsApisRevisionsUpdateApiProxyRevisionCall) TreatResourceFileValidationErrorsAsWarnings(treatResourceFileValidationErrorsAsWarnings bool) *OrganizationsApisRevisionsUpdateApiProxyRevisionCall {
+	c.urlParams_.Set("treatResourceFileValidationErrorsAsWarnings", fmt.Sprint(treatResourceFileValidationErrorsAsWarnings))
 	return c
 }
 
@@ -54569,6 +55446,19 @@ func (c *OrganizationsSharedflowsCreateCall) Space(space string) *OrganizationsS
 	return c
 }
 
+// TreatResourceFileValidationErrorsAsWarnings sets the optional parameter
+// "treatResourceFileValidationErrorsAsWarnings": If true, OpenAPI spec
+// validation findings that are returned in `resource_file_validation_errors`
+// don't reject the request. They're saved in that field of the created
+// revision, each with its original severity. Validation still runs. Not every
+// validation error is covered: other bundle and spec errors, including some
+// OpenAPI spec errors, still reject the request. If validation can't run, the
+// request fails.
+func (c *OrganizationsSharedflowsCreateCall) TreatResourceFileValidationErrorsAsWarnings(treatResourceFileValidationErrorsAsWarnings bool) *OrganizationsSharedflowsCreateCall {
+	c.urlParams_.Set("treatResourceFileValidationErrorsAsWarnings", fmt.Sprint(treatResourceFileValidationErrorsAsWarnings))
+	return c
+}
+
 // Fields allows partial responses to be retrieved. See
 // https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
 // details.
@@ -55492,6 +56382,19 @@ func (r *OrganizationsSharedflowsRevisionsService) UpdateSharedFlowRevision(name
 	c := &OrganizationsSharedflowsRevisionsUpdateSharedFlowRevisionCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.name = name
 	c.googleapihttpbody = googleapihttpbody
+	return c
+}
+
+// TreatResourceFileValidationErrorsAsWarnings sets the optional parameter
+// "treatResourceFileValidationErrorsAsWarnings": If true, OpenAPI spec
+// validation findings that are returned in `resource_file_validation_errors`
+// don't reject the request. They're saved in that field of the updated
+// revision, each with its original severity. Validation still runs. Not every
+// validation error is covered: other bundle and spec errors, including some
+// OpenAPI spec errors, still reject the request. If validation can't run, the
+// request fails.
+func (c *OrganizationsSharedflowsRevisionsUpdateSharedFlowRevisionCall) TreatResourceFileValidationErrorsAsWarnings(treatResourceFileValidationErrorsAsWarnings bool) *OrganizationsSharedflowsRevisionsUpdateSharedFlowRevisionCall {
+	c.urlParams_.Set("treatResourceFileValidationErrorsAsWarnings", fmt.Sprint(treatResourceFileValidationErrorsAsWarnings))
 	return c
 }
 
@@ -58052,5 +58955,710 @@ func (c *ProjectsProvisionOrganizationCall) Do(opts ...googleapi.CallOption) (*G
 		return nil, err
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "apigee.projects.provisionOrganization", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAuthProvidersComputeCall struct {
+	s            *Service
+	parent       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// Compute: Computes and returns a single data structure representing all
+// AuthProviders in a project and location. Runtime PDPs poll this method. The
+// result can lag recent writes by a few seconds; `read_time` in the response
+// says how current it is.
+//
+// - parent: Format: `projects/{project}/locations/{location}`.
+func (r *ProjectsLocationsAuthProvidersService) Compute(parent string) *ProjectsLocationsAuthProvidersComputeCall {
+	c := &ProjectsLocationsAuthProvidersComputeCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	return c
+}
+
+// Etag sets the optional parameter "etag": The `etag` from the caller's
+// previous response. If it still matches, the server returns `unchanged =
+// true` and no AuthProviders, so polls with nothing new stay cheap.
+func (c *ProjectsLocationsAuthProvidersComputeCall) Etag(etag string) *ProjectsLocationsAuthProvidersComputeCall {
+	c.urlParams_.Set("etag", etag)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAuthProvidersComputeCall) Fields(s ...googleapi.Field) *ProjectsLocationsAuthProvidersComputeCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsAuthProvidersComputeCall) IfNoneMatch(entityTag string) *ProjectsLocationsAuthProvidersComputeCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAuthProvidersComputeCall) Context(ctx context.Context) *ProjectsLocationsAuthProvidersComputeCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAuthProvidersComputeCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAuthProvidersComputeCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+parent}/authProviders:compute")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "apigee.projects.locations.authProviders.compute", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "apigee.projects.locations.authProviders.compute" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleCloudApigeeV1ComputeAuthProvidersResponse.ServerResponse.Header or
+// (if a response was returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsAuthProvidersComputeCall) Do(opts ...googleapi.CallOption) (*GoogleCloudApigeeV1ComputeAuthProvidersResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleCloudApigeeV1ComputeAuthProvidersResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "apigee.projects.locations.authProviders.compute", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAuthProvidersCreateCall struct {
+	s                               *Service
+	parent                          string
+	googlecloudapigeev1authprovider *GoogleCloudApigeeV1AuthProvider
+	urlParams_                      gensupport.URLParams
+	ctx_                            context.Context
+	header_                         http.Header
+}
+
+// Create: Creates an AuthProvider.
+//
+//   - parent: The project and location to create the AuthProvider in. Format:
+//     `projects/{project}/locations/{location}`.
+func (r *ProjectsLocationsAuthProvidersService) Create(parent string, googlecloudapigeev1authprovider *GoogleCloudApigeeV1AuthProvider) *ProjectsLocationsAuthProvidersCreateCall {
+	c := &ProjectsLocationsAuthProvidersCreateCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	c.googlecloudapigeev1authprovider = googlecloudapigeev1authprovider
+	return c
+}
+
+// AuthProviderId sets the optional parameter "authProviderId": Required. The
+// ID to use for the AuthProvider, which becomes the final component of its
+// resource name. Must be 1-63 characters, start with a lowercase letter, end
+// with a lowercase letter or digit, and contain only lowercase letters, digits
+// and hyphens.
+func (c *ProjectsLocationsAuthProvidersCreateCall) AuthProviderId(authProviderId string) *ProjectsLocationsAuthProvidersCreateCall {
+	c.urlParams_.Set("authProviderId", authProviderId)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAuthProvidersCreateCall) Fields(s ...googleapi.Field) *ProjectsLocationsAuthProvidersCreateCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAuthProvidersCreateCall) Context(ctx context.Context) *ProjectsLocationsAuthProvidersCreateCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAuthProvidersCreateCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAuthProvidersCreateCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.googlecloudapigeev1authprovider)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+parent}/authProviders")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "apigee.projects.locations.authProviders.create", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "apigee.projects.locations.authProviders.create" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleCloudApigeeV1AuthProvider.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsAuthProvidersCreateCall) Do(opts ...googleapi.CallOption) (*GoogleCloudApigeeV1AuthProvider, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleCloudApigeeV1AuthProvider{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "apigee.projects.locations.authProviders.create", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAuthProvidersDeleteCall struct {
+	s          *Service
+	name       string
+	urlParams_ gensupport.URLParams
+	ctx_       context.Context
+	header_    http.Header
+}
+
+// Delete: Deletes an AuthProvider.
+//
+//   - name: Format:
+//     `projects/{project}/locations/{location}/authProviders/{auth_provider}`.
+func (r *ProjectsLocationsAuthProvidersService) Delete(name string) *ProjectsLocationsAuthProvidersDeleteCall {
+	c := &ProjectsLocationsAuthProvidersDeleteCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAuthProvidersDeleteCall) Fields(s ...googleapi.Field) *ProjectsLocationsAuthProvidersDeleteCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAuthProvidersDeleteCall) Context(ctx context.Context) *ProjectsLocationsAuthProvidersDeleteCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAuthProvidersDeleteCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAuthProvidersDeleteCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("DELETE", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "apigee.projects.locations.authProviders.delete", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "apigee.projects.locations.authProviders.delete" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleProtobufEmpty.ServerResponse.Header or (if a response was returned at
+// all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to
+// check whether the returned error was because http.StatusNotModified was
+// returned.
+func (c *ProjectsLocationsAuthProvidersDeleteCall) Do(opts ...googleapi.CallOption) (*GoogleProtobufEmpty, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleProtobufEmpty{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "apigee.projects.locations.authProviders.delete", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAuthProvidersGetCall struct {
+	s            *Service
+	name         string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// Get: Gets an AuthProvider.
+//
+//   - name: Format:
+//     `projects/{project}/locations/{location}/authProviders/{auth_provider}`.
+func (r *ProjectsLocationsAuthProvidersService) Get(name string) *ProjectsLocationsAuthProvidersGetCall {
+	c := &ProjectsLocationsAuthProvidersGetCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAuthProvidersGetCall) Fields(s ...googleapi.Field) *ProjectsLocationsAuthProvidersGetCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsAuthProvidersGetCall) IfNoneMatch(entityTag string) *ProjectsLocationsAuthProvidersGetCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAuthProvidersGetCall) Context(ctx context.Context) *ProjectsLocationsAuthProvidersGetCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAuthProvidersGetCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAuthProvidersGetCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "apigee.projects.locations.authProviders.get", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "apigee.projects.locations.authProviders.get" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleCloudApigeeV1AuthProvider.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsAuthProvidersGetCall) Do(opts ...googleapi.CallOption) (*GoogleCloudApigeeV1AuthProvider, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleCloudApigeeV1AuthProvider{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "apigee.projects.locations.authProviders.get", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsAuthProvidersListCall struct {
+	s            *Service
+	parent       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// List: Lists AuthProviders in a project and location.
+//
+// - parent: Format: `projects/{project}/locations/{location}`.
+func (r *ProjectsLocationsAuthProvidersService) List(parent string) *ProjectsLocationsAuthProvidersListCall {
+	c := &ProjectsLocationsAuthProvidersListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	return c
+}
+
+// PageSize sets the optional parameter "pageSize": Maximum number of
+// AuthProviders to return. Defaults to 50; values above 1000 are coerced to
+// 1000.
+func (c *ProjectsLocationsAuthProvidersListCall) PageSize(pageSize int64) *ProjectsLocationsAuthProvidersListCall {
+	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
+	return c
+}
+
+// PageToken sets the optional parameter "pageToken": Page token from a
+// previous `ListAuthProviders` call.
+func (c *ProjectsLocationsAuthProvidersListCall) PageToken(pageToken string) *ProjectsLocationsAuthProvidersListCall {
+	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAuthProvidersListCall) Fields(s ...googleapi.Field) *ProjectsLocationsAuthProvidersListCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsAuthProvidersListCall) IfNoneMatch(entityTag string) *ProjectsLocationsAuthProvidersListCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAuthProvidersListCall) Context(ctx context.Context) *ProjectsLocationsAuthProvidersListCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAuthProvidersListCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAuthProvidersListCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+parent}/authProviders")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "apigee.projects.locations.authProviders.list", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "apigee.projects.locations.authProviders.list" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleCloudApigeeV1ListAuthProvidersResponse.ServerResponse.Header or (if a
+// response was returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsAuthProvidersListCall) Do(opts ...googleapi.CallOption) (*GoogleCloudApigeeV1ListAuthProvidersResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleCloudApigeeV1ListAuthProvidersResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "apigee.projects.locations.authProviders.list", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+// Pages invokes f for each page of results.
+// A non-nil error returned from f will halt the iteration.
+// The provided context supersedes any context provided to the Context method.
+func (c *ProjectsLocationsAuthProvidersListCall) Pages(ctx context.Context, f func(*GoogleCloudApigeeV1ListAuthProvidersResponse) error) error {
+	c.ctx_ = ctx
+	defer c.PageToken(c.urlParams_.Get("pageToken"))
+	for {
+		x, err := c.Do()
+		if err != nil {
+			return err
+		}
+		if err := f(x); err != nil {
+			return err
+		}
+		if x.NextPageToken == "" {
+			return nil
+		}
+		c.PageToken(x.NextPageToken)
+	}
+}
+
+type ProjectsLocationsAuthProvidersPatchCall struct {
+	s                               *Service
+	name                            string
+	googlecloudapigeev1authprovider *GoogleCloudApigeeV1AuthProvider
+	urlParams_                      gensupport.URLParams
+	ctx_                            context.Context
+	header_                         http.Header
+}
+
+// Patch: Updates an AuthProvider.
+//
+//   - name: Identifier. Format:
+//     `projects/{project}/locations/{location}/authProviders/{auth_provider}`.
+func (r *ProjectsLocationsAuthProvidersService) Patch(name string, googlecloudapigeev1authprovider *GoogleCloudApigeeV1AuthProvider) *ProjectsLocationsAuthProvidersPatchCall {
+	c := &ProjectsLocationsAuthProvidersPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.googlecloudapigeev1authprovider = googlecloudapigeev1authprovider
+	return c
+}
+
+// UpdateMask sets the optional parameter "updateMask": Fields to update. If
+// unset, all populated mutable fields are updated. `*` replaces all mutable
+// fields.
+func (c *ProjectsLocationsAuthProvidersPatchCall) UpdateMask(updateMask string) *ProjectsLocationsAuthProvidersPatchCall {
+	c.urlParams_.Set("updateMask", updateMask)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsAuthProvidersPatchCall) Fields(s ...googleapi.Field) *ProjectsLocationsAuthProvidersPatchCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsAuthProvidersPatchCall) Context(ctx context.Context) *ProjectsLocationsAuthProvidersPatchCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsAuthProvidersPatchCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsAuthProvidersPatchCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.googlecloudapigeev1authprovider)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("PATCH", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "apigee.projects.locations.authProviders.patch", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "apigee.projects.locations.authProviders.patch" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleCloudApigeeV1AuthProvider.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsAuthProvidersPatchCall) Do(opts ...googleapi.CallOption) (*GoogleCloudApigeeV1AuthProvider, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleCloudApigeeV1AuthProvider{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "apigee.projects.locations.authProviders.patch", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
 }

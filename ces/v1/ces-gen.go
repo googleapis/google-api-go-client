@@ -2325,7 +2325,7 @@ type CodeBlock struct {
 	// CallbackContext) -> Optional[dict[str, Any]]: To catch a specific tool call:
 	// def fake_{tool_id}(tool: Tool, input: dict[str, Any], callback_context:
 	// CallbackContext) -> Optional[dict[str, Any]]: If the function returns None,
-	// the real tool will be invoked instead.
+	// an empty dictionary ({}) will be returned.
 	PythonCode string `json:"pythonCode,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "PythonCode") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -3325,9 +3325,7 @@ type Deployment struct {
 	// InstagramCredentials: Optional. Input only. Ephemeral Instagram credentials
 	// required when configuring a Instagram channel profile.
 	InstagramCredentials *InstagramCredentials `json:"instagramCredentials,omitempty"`
-	// Modality: Optional. The modality of the deployment. Note: Deployment-level
-	// modality override is gated behind an allowlist. Contact the CXAS team to
-	// enable this field.
+	// Modality: Optional. The modality of the deployment.
 	//
 	// Possible values:
 	//   "MODALITY_UNSPECIFIED" - Unknown modality.
@@ -3336,9 +3334,7 @@ type Deployment struct {
 	//   "MODALITY_VIDEO" - Video modality.
 	Modality string `json:"modality,omitempty"`
 	// ModelSettings: Optional. Model settings for the deployment. Overrides model
-	// settings configured at the app/agent levels. Note: Deployment-level model
-	// settings override is gated behind an allowlist. Contact the CXAS team to
-	// enable this field.
+	// settings configured at the app/agent levels.
 	ModelSettings *ModelSettings `json:"modelSettings,omitempty"`
 	// Name: Identifier. The resource name of the deployment. Format:
 	// `projects/{project}/locations/{location}/apps/{app}/deployments/{deployment}`
@@ -8941,6 +8937,11 @@ type TriggerAction struct {
 	// RespondImmediately: Optional. Immediately respond with a preconfigured
 	// response.
 	RespondImmediately *TriggerActionRespondImmediately `json:"respondImmediately,omitempty"`
+	// SetVariables: Optional. Set session variables. Can be combined with an
+	// action in the `action` oneof. Unlike the other actions, on its own it
+	// doesn't stop or replace the agent's response: the flagged response is still
+	// delivered. Only supported for Agent Supervisor guardrails.
+	SetVariables *TriggerActionSetVariables `json:"setVariables,omitempty"`
 	// TransferAgent: Optional. Transfer the conversation to a different agent.
 	TransferAgent *TriggerActionTransferAgent `json:"transferAgent,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "GenerativeAnswer") to
@@ -9030,6 +9031,32 @@ type TriggerActionResponse struct {
 
 func (s TriggerActionResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod TriggerActionResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// TriggerActionSetVariables: Sets session variables when the guardrail is
+// triggered. Unlike the other actions, it doesn't stop or replace the agent's
+// response: the flagged response is still delivered. Only supported for Agent
+// Supervisor guardrails.
+type TriggerActionSetVariables struct {
+	// Variables: Required. The session variables to set, as a map from variable
+	// name to value. Existing variables with the same name are overwritten.
+	Variables googleapi.RawMessage `json:"variables,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Variables") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Variables") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s TriggerActionSetVariables) MarshalJSON() ([]byte, error) {
+	type NoMethod TriggerActionSetVariables
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 

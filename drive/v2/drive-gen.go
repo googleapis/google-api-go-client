@@ -1858,8 +1858,9 @@ type File struct {
 	// if available.
 	SharingUser *User `json:"sharingUser,omitempty"`
 	// ShortcutDetails: Shortcut file details. Only populated for shortcut files,
-	// which have the mimeType field set to `application/vnd.google-apps.shortcut`.
-	// Can only be set on `files.insert` requests.
+	// which have the mimeType field set to `application/vnd.google-apps.shortcut`
+	// or `application/vnd.google-apps.external-shortcut`. Can only be set on
+	// `files.insert` requests for `application/vnd.google-apps.shortcut`.
 	ShortcutDetails *FileShortcutDetails `json:"shortcutDetails,omitempty"`
 	// Spaces: Output only. The list of spaces which contain the file. Supported
 	// values are `drive`, `appDataFolder` and `photos`.
@@ -2342,18 +2343,26 @@ func (s FileLinkShareMetadata) MarshalJSON() ([]byte, error) {
 
 // FileShortcutDetails: Shortcut file details. Only populated for shortcut
 // files, which have the mimeType field set to
-// `application/vnd.google-apps.shortcut`. Can only be set on `files.insert`
-// requests.
+// `application/vnd.google-apps.shortcut` or
+// `application/vnd.google-apps.external-shortcut`. Can only be set on
+// `files.insert` requests for `application/vnd.google-apps.shortcut`.
 type FileShortcutDetails struct {
 	// TargetId: The ID of the file that this shortcut points to. Can only be set
 	// on `files.insert` requests.
 	TargetId string `json:"targetId,omitempty"`
 	// TargetMimeType: Output only. The MIME type of the file that this shortcut
 	// points to. The value of this field is a snapshot of the target's MIME type,
-	// captured when the shortcut is created.
+	// captured when the shortcut is created. For external shortcuts, the MIME type
+	// of the linked resource, such as `text/x-url`. You can't search for external
+	// shortcuts by `targetMimeType`.
 	TargetMimeType string `json:"targetMimeType,omitempty"`
 	// TargetResourceKey: Output only. The ResourceKey for the target file.
 	TargetResourceKey string `json:"targetResourceKey,omitempty"`
+	// TargetUrl: Output only. The URL that this shortcut points to. Only populated
+	// for shortcuts with the MIME type
+	// `application/vnd.google-apps.external-shortcut`. Never set together with
+	// `targetId`.
+	TargetUrl string `json:"targetUrl,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "TargetId") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See

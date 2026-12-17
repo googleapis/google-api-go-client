@@ -1472,6 +1472,8 @@ type GoogleAnalyticsAdminV1alphaAudienceDimensionOrMetricFilter struct {
 	// BetweenFilter: A filter for numeric or date values between certain values on
 	// a dimension or metric.
 	BetweenFilter *GoogleAnalyticsAdminV1alphaAudienceDimensionOrMetricFilterBetweenFilter `json:"betweenFilter,omitempty"`
+	// EmptyFilter: A filter for empty values such as `(not set)` and "" values.
+	EmptyFilter *GoogleAnalyticsAdminV1alphaAudienceDimensionOrMetricFilterEmptyFilter `json:"emptyFilter,omitempty"`
 	// FieldName: Required. Immutable. The dimension name or metric name to filter.
 	// If the field name refers to a custom dimension or metric, a scope prefix
 	// will be added to the front of the custom dimensions or metric name. For more
@@ -1537,6 +1539,12 @@ type GoogleAnalyticsAdminV1alphaAudienceDimensionOrMetricFilterBetweenFilter str
 func (s GoogleAnalyticsAdminV1alphaAudienceDimensionOrMetricFilterBetweenFilter) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleAnalyticsAdminV1alphaAudienceDimensionOrMetricFilterBetweenFilter
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleAnalyticsAdminV1alphaAudienceDimensionOrMetricFilterEmptyFilter: A
+// filter for empty values. Matches dimension values that are "" or `(not
+// set)`.
+type GoogleAnalyticsAdminV1alphaAudienceDimensionOrMetricFilterEmptyFilter struct {
 }
 
 // GoogleAnalyticsAdminV1alphaAudienceDimensionOrMetricFilterInListFilter: A
@@ -3676,6 +3684,8 @@ func (s GoogleAnalyticsAdminV1alphaExpandedDataSet) MarshalJSON() ([]byte, error
 // GoogleAnalyticsAdminV1alphaExpandedDataSetFilter: A specific filter for a
 // single dimension
 type GoogleAnalyticsAdminV1alphaExpandedDataSetFilter struct {
+	// EmptyFilter: A filter for empty values such as `(not set)` and "" values.
+	EmptyFilter *GoogleAnalyticsAdminV1alphaExpandedDataSetFilterEmptyFilter `json:"emptyFilter,omitempty"`
 	// FieldName: Required. The dimension name to filter.
 	FieldName string `json:"fieldName,omitempty"`
 	// InListFilter: A filter for a string dimension that matches a particular list
@@ -3684,13 +3694,13 @@ type GoogleAnalyticsAdminV1alphaExpandedDataSetFilter struct {
 	// StringFilter: A filter for a string-type dimension that matches a particular
 	// pattern.
 	StringFilter *GoogleAnalyticsAdminV1alphaExpandedDataSetFilterStringFilter `json:"stringFilter,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "FieldName") to
+	// ForceSendFields is a list of field names (e.g. "EmptyFilter") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "FieldName") to include in API
+	// NullFields is a list of field names (e.g. "EmptyFilter") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -3700,6 +3710,11 @@ type GoogleAnalyticsAdminV1alphaExpandedDataSetFilter struct {
 func (s GoogleAnalyticsAdminV1alphaExpandedDataSetFilter) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleAnalyticsAdminV1alphaExpandedDataSetFilter
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleAnalyticsAdminV1alphaExpandedDataSetFilterEmptyFilter: A filter for
+// empty values. Matches dimension values that are "" or `(not set)`.
+type GoogleAnalyticsAdminV1alphaExpandedDataSetFilterEmptyFilter struct {
 }
 
 // GoogleAnalyticsAdminV1alphaExpandedDataSetFilterExpression: A logical
@@ -5880,7 +5895,7 @@ type GoogleAnalyticsAdminV1alphaSearchChangeHistoryEventsRequest struct {
 	//   "DELETED" - Resource was deleted in this change.
 	Action []string `json:"action,omitempty"`
 	// ActorEmail: Optional. If set, only return changes if they are made by a user
-	// in this list.
+	// in this list. At most 100 email addresses can be specified.
 	ActorEmail []string `json:"actorEmail,omitempty"`
 	// EarliestChangeTime: Optional. If set, only return changes made after this
 	// time (inclusive).

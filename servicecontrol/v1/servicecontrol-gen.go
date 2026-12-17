@@ -739,6 +739,13 @@ func (s CheckError) MarshalJSON() ([]byte, error) {
 
 // CheckInfo: Contains additional information about the check operation.
 type CheckInfo struct {
+	// ApiKeyStringUid: The unique id of the API key string in the format of
+	// "keystring:". Introduced for API Keys V3, where an API key is a combination
+	// of a key (identified by `api_key_uid`) and one or more key strings (each
+	// with its own UID). This field will be populated when the consumer passed to
+	// Chemist is an API key and all the API key related validations are
+	// successful.
+	ApiKeyStringUid string `json:"apiKeyStringUid,omitempty"`
 	// ApiKeyUid: The unique id of the api key in the format of "apikey:". This
 	// field will be populated when the consumer passed to Chemist is an API key
 	// and all the API key related validations are successful.
@@ -752,15 +759,15 @@ type CheckInfo struct {
 	// server. The client doesn't need to send them for following requests to
 	// improve performance and allow better aggregation.
 	UnusedArguments []string `json:"unusedArguments,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "ApiKeyUid") to
+	// ForceSendFields is a list of field names (e.g. "ApiKeyStringUid") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "ApiKeyUid") to include in API
-	// requests with the JSON null value. By default, fields with empty values are
-	// omitted from API requests. See
+	// NullFields is a list of field names (e.g. "ApiKeyStringUid") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
 	NullFields []string `json:"-"`
 }

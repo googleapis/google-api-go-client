@@ -1075,7 +1075,7 @@ type CryptoKey struct {
 	// Labels: Labels with user-defined metadata. For more information, see
 	// Labeling Keys (https://cloud.google.com/kms/docs/labeling-keys).
 	Labels map[string]string `json:"labels,omitempty"`
-	// Name: Output only. The resource name for this CryptoKey in the format
+	// Name: Identifier. The resource name for this CryptoKey in the format
 	// `projects/*/locations/*/keyRings/*/cryptoKeys/*`.
 	Name string `json:"name,omitempty"`
 	// NextRotationTime: At next_rotation_time, the Key Management Service will
@@ -1283,7 +1283,7 @@ type CryptoKeyVersion struct {
 	// ImportTime: Output only. The time at which this CryptoKeyVersion's key
 	// material was most recently imported.
 	ImportTime string `json:"importTime,omitempty"`
-	// Name: Output only. The resource name for this CryptoKeyVersion in the format
+	// Name: Identifier. The resource name for this CryptoKeyVersion in the format
 	// `projects/*/locations/*/keyRings/*/cryptoKeys/*/cryptoKeyVersions/*`.
 	Name string `json:"name,omitempty"`
 	// ProtectionLevel: Output only. The ProtectionLevel describing how crypto
@@ -1759,7 +1759,7 @@ type EkmConfig struct {
 	// DefaultEkmConnection: Optional. Resource name of the default EkmConnection.
 	// Setting this field to the empty string removes the default.
 	DefaultEkmConnection string `json:"defaultEkmConnection,omitempty"`
-	// Name: Output only. The resource name for the EkmConfig in the format
+	// Name: Identifier. The resource name for the EkmConfig in the format
 	// `projects/*/locations/*/ekmConfig`.
 	Name string `json:"name,omitempty"`
 
@@ -1818,7 +1818,7 @@ type EkmConnection struct {
 	// be requested by calling DestroyCryptoKeyVersion. * Automatic rotation of key
 	// material is supported.
 	KeyManagementMode string `json:"keyManagementMode,omitempty"`
-	// Name: Output only. The resource name for the EkmConnection in the format
+	// Name: Identifier. The resource name for the EkmConnection in the format
 	// `projects/*/locations/*/ekmConnections/*`.
 	Name string `json:"name,omitempty"`
 	// ServiceResolvers: Optional. A list of ServiceResolvers where the EKM can be
@@ -2308,9 +2308,9 @@ type ImportCryptoKeyVersionRequest struct {
 	// not both) must be specified.
 	RsaAesWrappedKey string `json:"rsaAesWrappedKey,omitempty"`
 	// TrustedWrappingEnabled: Optional. Whether trusted wrapping will be enabled
-	// on the imported [CryptoKeyVersion]. This field is only supported for keys
-	// with CryptoKeyVersionTemplate.protection_level HSM_SINGLE_TENANT. This field
-	// is supported for all CryptoKeyPurposes besides ENCRYPT_DECRYPT.
+	// on the imported CryptoKeyVersion. This field is only supported for keys with
+	// CryptoKeyVersionTemplate.protection_level HSM_SINGLE_TENANT. This field is
+	// supported for all CryptoKeyPurposes besides ENCRYPT_DECRYPT.
 	TrustedWrappingEnabled bool `json:"trustedWrappingEnabled,omitempty"`
 	// WrappedKey: Optional. The wrapped key material to import. Before wrapping,
 	// key material must be formatted. If importing symmetric key material, the
@@ -2453,7 +2453,7 @@ type ImportJob struct {
 	// help of the X-Wing hybrid KEM. For more details, see the [X-Wing
 	// standard](http://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/09/).
 	ImportMethod string `json:"importMethod,omitempty"`
-	// Name: Output only. The resource name for this ImportJob in the format
+	// Name: Identifier. The resource name for this ImportJob in the format
 	// `projects/*/locations/*/keyRings/*/importJobs/*`.
 	Name string `json:"name,omitempty"`
 	// ProtectionLevel: Required. Immutable. The protection level of the ImportJob.
@@ -2892,7 +2892,7 @@ func (s KeyOperationAttestation) MarshalJSON() ([]byte, error) {
 type KeyRing struct {
 	// CreateTime: Output only. The time at which this KeyRing was created.
 	CreateTime string `json:"createTime,omitempty"`
-	// Name: Output only. The resource name for the KeyRing in the format
+	// Name: Identifier. The resource name for the KeyRing in the format
 	// `projects/*/locations/*/keyRings/*`.
 	Name string `json:"name,omitempty"`
 
@@ -5096,7 +5096,9 @@ type FoldersGetKajPolicyConfigCall struct {
 }
 
 // GetKajPolicyConfig: Gets the KeyAccessJustificationsPolicyConfig for a given
-// organization, folder, or project.
+// organization, folder, or project. # IAM Permissions Authorization requires
+// the following IAM permission on the specified resource `name`: -
+// `cloudkms.kajPolicyConfigs.get`
 //
 //   - name: Specifies the name of the KeyAccessJustificationsPolicyConfig to
 //     get.
@@ -5444,7 +5446,10 @@ type FoldersUpdateKajPolicyConfigCall struct {
 }
 
 // UpdateKajPolicyConfig: Updates the KeyAccessJustificationsPolicyConfig for a
-// given organization, folder, or project.
+// given organization, folder, or project. # IAM Permissions Authorization
+// requires the following IAM permission on the specified resource
+// `key_access_justifications_policy_config.name`: -
+// `cloudkms.kajPolicyConfigs.update`
 //
 //   - name: Identifier. Represents the resource name for this
 //     KeyAccessJustificationsPolicyConfig in the format of
@@ -5558,7 +5563,9 @@ type OrganizationsGetKajPolicyConfigCall struct {
 }
 
 // GetKajPolicyConfig: Gets the KeyAccessJustificationsPolicyConfig for a given
-// organization, folder, or project.
+// organization, folder, or project. # IAM Permissions Authorization requires
+// the following IAM permission on the specified resource `name`: -
+// `cloudkms.kajPolicyConfigs.get`
 //
 //   - name: Specifies the name of the KeyAccessJustificationsPolicyConfig to
 //     get.
@@ -5670,7 +5677,10 @@ type OrganizationsUpdateKajPolicyConfigCall struct {
 }
 
 // UpdateKajPolicyConfig: Updates the KeyAccessJustificationsPolicyConfig for a
-// given organization, folder, or project.
+// given organization, folder, or project. # IAM Permissions Authorization
+// requires the following IAM permission on the specified resource
+// `key_access_justifications_policy_config.name`: -
+// `cloudkms.kajPolicyConfigs.update`
 //
 //   - name: Identifier. Represents the resource name for this
 //     KeyAccessJustificationsPolicyConfig in the format of
@@ -5896,7 +5906,9 @@ type ProjectsGetKajPolicyConfigCall struct {
 }
 
 // GetKajPolicyConfig: Gets the KeyAccessJustificationsPolicyConfig for a given
-// organization, folder, or project.
+// organization, folder, or project. # IAM Permissions Authorization requires
+// the following IAM permission on the specified resource `name`: -
+// `cloudkms.kajPolicyConfigs.get`
 //
 //   - name: Specifies the name of the KeyAccessJustificationsPolicyConfig to
 //     get.
@@ -6127,7 +6139,9 @@ type ProjectsShowEffectiveKeyAccessJustificationsEnrollmentConfigCall struct {
 
 // ShowEffectiveKeyAccessJustificationsEnrollmentConfig: Returns the
 // KeyAccessJustificationsEnrollmentConfig of the resource closest to the given
-// project in hierarchy.
+// project in hierarchy. # IAM Permissions Authorization requires the following
+// IAM permission on the specified resource `project`: -
+// `cloudkms.projects.showEffectiveKajEnrollmentConfig`
 //
 //   - project: Specifies the number or id of the project to get the effective
 //     KeyAccessJustificationsEnrollmentConfig for.
@@ -6240,7 +6254,9 @@ type ProjectsShowEffectiveKeyAccessJustificationsPolicyConfigCall struct {
 
 // ShowEffectiveKeyAccessJustificationsPolicyConfig: Returns the
 // KeyAccessJustificationsPolicyConfig of the resource closest to the given
-// project in hierarchy.
+// project in hierarchy. # IAM Permissions Authorization requires the following
+// IAM permission on the specified resource `project`: -
+// `cloudkms.projects.showEffectiveKajPolicyConfig`
 //
 //   - project: Specifies the number or id of the project to get the effective
 //     KeyAccessJustificationsPolicyConfig. In the format of "projects/{|}".
@@ -6470,7 +6486,10 @@ type ProjectsUpdateKajPolicyConfigCall struct {
 }
 
 // UpdateKajPolicyConfig: Updates the KeyAccessJustificationsPolicyConfig for a
-// given organization, folder, or project.
+// given organization, folder, or project. # IAM Permissions Authorization
+// requires the following IAM permission on the specified resource
+// `key_access_justifications_policy_config.name`: -
+// `cloudkms.kajPolicyConfigs.update`
 //
 //   - name: Identifier. Represents the resource name for this
 //     KeyAccessJustificationsPolicyConfig in the format of
@@ -6584,7 +6603,9 @@ type ProjectsLocationsGenerateRandomBytesCall struct {
 }
 
 // GenerateRandomBytes: Generate random bytes using the Cloud KMS randomness
-// source in the provided location.
+// source in the provided location. # IAM Permissions Authorization requires
+// the following IAM permission on the specified resource `location`: -
+// `cloudkms.locations.generateRandomBytes`
 //
 //   - location: The project-specific location in which to generate random bytes.
 //     For example, "projects/my-project/locations/us-central1".
@@ -7082,9 +7103,11 @@ type ProjectsLocationsUpdateEkmConfigCall struct {
 }
 
 // UpdateEkmConfig: Updates the EkmConfig singleton resource for a given
-// project and location.
+// project and location. # IAM Permissions Authorization requires the following
+// IAM permission on the specified resource `ekm_config.name`: -
+// `cloudkms.ekmConfigs.update`
 //
-//   - name: Output only. The resource name for the EkmConfig in the format
+//   - name: Identifier. The resource name for the EkmConfig in the format
 //     `projects/*/locations/*/ekmConfig`.
 func (r *ProjectsLocationsService) UpdateEkmConfig(name string, ekmconfig *EkmConfig) *ProjectsLocationsUpdateEkmConfigCall {
 	c := &ProjectsLocationsUpdateEkmConfigCall{s: r.s, urlParams_: make(gensupport.URLParams)}
@@ -7194,7 +7217,14 @@ type ProjectsLocationsEkmConfigGetIamPolicyCall struct {
 }
 
 // GetIamPolicy: Gets the access control policy for a resource. Returns an
-// empty policy if the resource exists and does not have a policy set.
+// empty policy if the resource exists and does not have a policy set. # IAM
+// Permissions Authorization requires the following IAM permission on the
+// specified `resource`, depending on the resource type: -
+// `cloudkms.keyRings.getIamPolicy` (for a `KeyRing`) -
+// `cloudkms.cryptoKeys.getIamPolicy` (for a `CryptoKey`) -
+// `cloudkms.importJobs.getIamPolicy` (for an `ImportJob`) -
+// `cloudkms.ekmConfigs.getIamPolicy` (for an `EkmConfig`) -
+// `cloudkms.ekmConnections.getIamPolicy` (for an `EkmConnection`)
 //
 //   - resource: REQUIRED: The resource for which the policy is being requested.
 //     See Resource names (https://cloud.google.com/apis/design/resource_names)
@@ -7324,7 +7354,13 @@ type ProjectsLocationsEkmConfigSetIamPolicyCall struct {
 
 // SetIamPolicy: Sets the access control policy on the specified resource.
 // Replaces any existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`,
-// and `PERMISSION_DENIED` errors.
+// and `PERMISSION_DENIED` errors. # IAM Permissions Authorization requires the
+// following IAM permission on the specified `resource`, depending on the
+// resource type: - `cloudkms.keyRings.setIamPolicy` (for a `KeyRing`) -
+// `cloudkms.cryptoKeys.setIamPolicy` (for a `CryptoKey`) -
+// `cloudkms.importJobs.setIamPolicy` (for an `ImportJob`) -
+// `cloudkms.ekmConfigs.setIamPolicy` (for an `EkmConfig`) -
+// `cloudkms.ekmConnections.setIamPolicy` (for an `EkmConnection`)
 //
 //   - resource: REQUIRED: The resource for which the policy is being specified.
 //     See Resource names (https://cloud.google.com/apis/design/resource_names)
@@ -7433,7 +7469,10 @@ type ProjectsLocationsEkmConfigTestIamPermissionsCall struct {
 // resource. If the resource does not exist, this will return an empty set of
 // permissions, not a `NOT_FOUND` error. Note: This operation is designed to be
 // used for building permission-aware UIs and command-line tools, not for
-// authorization checking. This operation may "fail open" without warning.
+// authorization checking. This operation may "fail open" without warning. #
+// IAM Permissions Calling this method does not require any IAM permissions on
+// `resource`. The response returns the subset of the requested `permissions`
+// that the caller has on `resource`.
 //
 //   - resource: REQUIRED: The resource for which the policy detail is being
 //     requested. See Resource names
@@ -7762,7 +7801,14 @@ type ProjectsLocationsEkmConnectionsGetIamPolicyCall struct {
 }
 
 // GetIamPolicy: Gets the access control policy for a resource. Returns an
-// empty policy if the resource exists and does not have a policy set.
+// empty policy if the resource exists and does not have a policy set. # IAM
+// Permissions Authorization requires the following IAM permission on the
+// specified `resource`, depending on the resource type: -
+// `cloudkms.keyRings.getIamPolicy` (for a `KeyRing`) -
+// `cloudkms.cryptoKeys.getIamPolicy` (for a `CryptoKey`) -
+// `cloudkms.importJobs.getIamPolicy` (for an `ImportJob`) -
+// `cloudkms.ekmConfigs.getIamPolicy` (for an `EkmConfig`) -
+// `cloudkms.ekmConnections.getIamPolicy` (for an `EkmConnection`)
 //
 //   - resource: REQUIRED: The resource for which the policy is being requested.
 //     See Resource names (https://cloud.google.com/apis/design/resource_names)
@@ -8057,9 +8103,11 @@ type ProjectsLocationsEkmConnectionsPatchCall struct {
 	header_       http.Header
 }
 
-// Patch: Updates an EkmConnection's metadata.
+// Patch: Updates an EkmConnection's metadata. # IAM Permissions Authorization
+// requires the following IAM permission on the specified resource
+// `ekm_connection.name`: - `cloudkms.ekmConnections.update`
 //
-//   - name: Output only. The resource name for the EkmConnection in the format
+//   - name: Identifier. The resource name for the EkmConnection in the format
 //     `projects/*/locations/*/ekmConnections/*`.
 func (r *ProjectsLocationsEkmConnectionsService) Patch(name string, ekmconnection *EkmConnection) *ProjectsLocationsEkmConnectionsPatchCall {
 	c := &ProjectsLocationsEkmConnectionsPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
@@ -8170,7 +8218,13 @@ type ProjectsLocationsEkmConnectionsSetIamPolicyCall struct {
 
 // SetIamPolicy: Sets the access control policy on the specified resource.
 // Replaces any existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`,
-// and `PERMISSION_DENIED` errors.
+// and `PERMISSION_DENIED` errors. # IAM Permissions Authorization requires the
+// following IAM permission on the specified `resource`, depending on the
+// resource type: - `cloudkms.keyRings.setIamPolicy` (for a `KeyRing`) -
+// `cloudkms.cryptoKeys.setIamPolicy` (for a `CryptoKey`) -
+// `cloudkms.importJobs.setIamPolicy` (for an `ImportJob`) -
+// `cloudkms.ekmConfigs.setIamPolicy` (for an `EkmConfig`) -
+// `cloudkms.ekmConnections.setIamPolicy` (for an `EkmConnection`)
 //
 //   - resource: REQUIRED: The resource for which the policy is being specified.
 //     See Resource names (https://cloud.google.com/apis/design/resource_names)
@@ -8279,7 +8333,10 @@ type ProjectsLocationsEkmConnectionsTestIamPermissionsCall struct {
 // resource. If the resource does not exist, this will return an empty set of
 // permissions, not a `NOT_FOUND` error. Note: This operation is designed to be
 // used for building permission-aware UIs and command-line tools, not for
-// authorization checking. This operation may "fail open" without warning.
+// authorization checking. This operation may "fail open" without warning. #
+// IAM Permissions Calling this method does not require any IAM permissions on
+// `resource`. The response returns the subset of the requested `permissions`
+// that the caller has on `resource`.
 //
 //   - resource: REQUIRED: The resource for which the policy detail is being
 //     requested. See Resource names
@@ -9209,7 +9266,14 @@ type ProjectsLocationsKeyRingsGetIamPolicyCall struct {
 }
 
 // GetIamPolicy: Gets the access control policy for a resource. Returns an
-// empty policy if the resource exists and does not have a policy set.
+// empty policy if the resource exists and does not have a policy set. # IAM
+// Permissions Authorization requires the following IAM permission on the
+// specified `resource`, depending on the resource type: -
+// `cloudkms.keyRings.getIamPolicy` (for a `KeyRing`) -
+// `cloudkms.cryptoKeys.getIamPolicy` (for a `CryptoKey`) -
+// `cloudkms.importJobs.getIamPolicy` (for an `ImportJob`) -
+// `cloudkms.ekmConfigs.getIamPolicy` (for an `EkmConfig`) -
+// `cloudkms.ekmConnections.getIamPolicy` (for an `EkmConnection`)
 //
 //   - resource: REQUIRED: The resource for which the policy is being requested.
 //     See Resource names (https://cloud.google.com/apis/design/resource_names)
@@ -9506,7 +9570,13 @@ type ProjectsLocationsKeyRingsSetIamPolicyCall struct {
 
 // SetIamPolicy: Sets the access control policy on the specified resource.
 // Replaces any existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`,
-// and `PERMISSION_DENIED` errors.
+// and `PERMISSION_DENIED` errors. # IAM Permissions Authorization requires the
+// following IAM permission on the specified `resource`, depending on the
+// resource type: - `cloudkms.keyRings.setIamPolicy` (for a `KeyRing`) -
+// `cloudkms.cryptoKeys.setIamPolicy` (for a `CryptoKey`) -
+// `cloudkms.importJobs.setIamPolicy` (for an `ImportJob`) -
+// `cloudkms.ekmConfigs.setIamPolicy` (for an `EkmConfig`) -
+// `cloudkms.ekmConnections.setIamPolicy` (for an `EkmConnection`)
 //
 //   - resource: REQUIRED: The resource for which the policy is being specified.
 //     See Resource names (https://cloud.google.com/apis/design/resource_names)
@@ -9615,7 +9685,10 @@ type ProjectsLocationsKeyRingsTestIamPermissionsCall struct {
 // resource. If the resource does not exist, this will return an empty set of
 // permissions, not a `NOT_FOUND` error. Note: This operation is designed to be
 // used for building permission-aware UIs and command-line tools, not for
-// authorization checking. This operation may "fail open" without warning.
+// authorization checking. This operation may "fail open" without warning. #
+// IAM Permissions Calling this method does not require any IAM permissions on
+// `resource`. The response returns the subset of the requested `permissions`
+// that the caller has on `resource`.
 //
 //   - resource: REQUIRED: The resource for which the policy detail is being
 //     requested. See Resource names
@@ -9723,7 +9796,21 @@ type ProjectsLocationsKeyRingsCryptoKeysCreateCall struct {
 }
 
 // Create: Create a new CryptoKey within a KeyRing. CryptoKey.purpose and
-// CryptoKey.version_template.algorithm are required.
+// CryptoKey.version_template.algorithm are required. # IAM Permissions
+// Authorization requires the following IAM permission on the specified
+// resource `parent`: - `cloudkms.cryptoKeys.create` Some key configurations
+// require the following additional permissions: -
+// `cloudkms.ekmConnections.use` on the `EkmConnection` specified in
+// crypto_key_backend when protection_level is `EXTERNAL_VPC` and
+// crypto_key_backend is set - `cloudkms.singleTenantHsmInstances.use` on the
+// `SingleTenantHsmInstance` specified in crypto_key_backend when
+// protection_level is `HSM_SINGLE_TENANT` -
+// `cloudkms.cryptoKeyVersions.manageRawPKCS1Keys` on `parent` when algorithm
+// is `RSA_SIGN_RAW_PKCS1_2048`, `RSA_SIGN_RAW_PKCS1_3072`, or
+// `RSA_SIGN_RAW_PKCS1_4096` - `cloudkms.cryptoKeyVersions.manageRawAesCbcKeys`
+// on `parent` when algorithm is `AES_128_CBC` or `AES_256_CBC` -
+// `cloudkms.cryptoKeyVersions.manageRawAesCtrKeys` on `parent` when algorithm
+// is `AES_128_CTR` or `AES_256_CTR`
 //
 // - parent: The name of the KeyRing associated with the CryptoKeys.
 func (r *ProjectsLocationsKeyRingsCryptoKeysService) Create(parent string, cryptokey *CryptoKey) *ProjectsLocationsKeyRingsCryptoKeysCreateCall {
@@ -10279,7 +10366,14 @@ type ProjectsLocationsKeyRingsCryptoKeysGetIamPolicyCall struct {
 }
 
 // GetIamPolicy: Gets the access control policy for a resource. Returns an
-// empty policy if the resource exists and does not have a policy set.
+// empty policy if the resource exists and does not have a policy set. # IAM
+// Permissions Authorization requires the following IAM permission on the
+// specified `resource`, depending on the resource type: -
+// `cloudkms.keyRings.getIamPolicy` (for a `KeyRing`) -
+// `cloudkms.cryptoKeys.getIamPolicy` (for a `CryptoKey`) -
+// `cloudkms.importJobs.getIamPolicy` (for an `ImportJob`) -
+// `cloudkms.ekmConfigs.getIamPolicy` (for an `EkmConfig`) -
+// `cloudkms.ekmConnections.getIamPolicy` (for an `EkmConnection`)
 //
 //   - resource: REQUIRED: The resource for which the policy is being requested.
 //     See Resource names (https://cloud.google.com/apis/design/resource_names)
@@ -10591,9 +10685,18 @@ type ProjectsLocationsKeyRingsCryptoKeysPatchCall struct {
 	header_    http.Header
 }
 
-// Patch: Update a CryptoKey.
+// Patch: Update a CryptoKey. # IAM Permissions Authorization requires the
+// following IAM permission on the specified resource `crypto_key.name`: -
+// `cloudkms.cryptoKeys.update` In addition, when updating algorithm,
+// authorization requires: - `cloudkms.cryptoKeyVersions.manageRawPKCS1Keys` on
+// `crypto_key.name` when setting algorithm to `RSA_SIGN_RAW_PKCS1_2048`,
+// `RSA_SIGN_RAW_PKCS1_3072`, or `RSA_SIGN_RAW_PKCS1_4096` -
+// `cloudkms.cryptoKeyVersions.manageRawAesCbcKeys` on `crypto_key.name` when
+// setting algorithm to `AES_128_CBC` or `AES_256_CBC` -
+// `cloudkms.cryptoKeyVersions.manageRawAesCtrKeys` on `crypto_key.name` when
+// setting algorithm to `AES_128_CTR` or `AES_256_CTR`
 //
-//   - name: Output only. The resource name for this CryptoKey in the format
+//   - name: Identifier. The resource name for this CryptoKey in the format
 //     `projects/*/locations/*/keyRings/*/cryptoKeys/*`.
 func (r *ProjectsLocationsKeyRingsCryptoKeysService) Patch(name string, cryptokey *CryptoKey) *ProjectsLocationsKeyRingsCryptoKeysPatchCall {
 	c := &ProjectsLocationsKeyRingsCryptoKeysPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
@@ -10704,7 +10807,13 @@ type ProjectsLocationsKeyRingsCryptoKeysSetIamPolicyCall struct {
 
 // SetIamPolicy: Sets the access control policy on the specified resource.
 // Replaces any existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`,
-// and `PERMISSION_DENIED` errors.
+// and `PERMISSION_DENIED` errors. # IAM Permissions Authorization requires the
+// following IAM permission on the specified `resource`, depending on the
+// resource type: - `cloudkms.keyRings.setIamPolicy` (for a `KeyRing`) -
+// `cloudkms.cryptoKeys.setIamPolicy` (for a `CryptoKey`) -
+// `cloudkms.importJobs.setIamPolicy` (for an `ImportJob`) -
+// `cloudkms.ekmConfigs.setIamPolicy` (for an `EkmConfig`) -
+// `cloudkms.ekmConnections.setIamPolicy` (for an `EkmConnection`)
 //
 //   - resource: REQUIRED: The resource for which the policy is being specified.
 //     See Resource names (https://cloud.google.com/apis/design/resource_names)
@@ -10813,7 +10922,10 @@ type ProjectsLocationsKeyRingsCryptoKeysTestIamPermissionsCall struct {
 // resource. If the resource does not exist, this will return an empty set of
 // permissions, not a `NOT_FOUND` error. Note: This operation is designed to be
 // used for building permission-aware UIs and command-line tools, not for
-// authorization checking. This operation may "fail open" without warning.
+// authorization checking. This operation may "fail open" without warning. #
+// IAM Permissions Calling this method does not require any IAM permissions on
+// `resource`. The response returns the subset of the requested `permissions`
+// that the caller has on `resource`.
 //
 //   - resource: REQUIRED: The resource for which the policy detail is being
 //     requested. See Resource names
@@ -11238,7 +11350,18 @@ type ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersionsCreateCall struct {
 }
 
 // Create: Create a new CryptoKeyVersion in a CryptoKey. The server will assign
-// the next sequential id. If unset, state will be set to ENABLED.
+// the next sequential id. If unset, state will be set to ENABLED. # IAM
+// Permissions Authorization requires the following IAM permission on the
+// specified resource `parent`: - `cloudkms.cryptoKeyVersions.create` Some key
+// configurations require the following additional permissions: -
+// `cloudkms.ekmConnections.use` on the `EkmConnection` specified in
+// ekm_connection_backend_override when set -
+// `cloudkms.cryptoKeyVersions.manageRawPKCS1Keys` on `parent` when the parent
+// key's algorithm is `RSA_SIGN_RAW_PKCS1_2048`, `RSA_SIGN_RAW_PKCS1_3072`, or
+// `RSA_SIGN_RAW_PKCS1_4096` - `cloudkms.cryptoKeyVersions.manageRawAesCbcKeys`
+// on `parent` when the parent key's algorithm is `AES_128_CBC` or
+// `AES_256_CBC` - `cloudkms.cryptoKeyVersions.manageRawAesCtrKeys` on `parent`
+// when the parent key's algorithm is `AES_128_CTR` or `AES_256_CTR`
 //
 // - parent: The name of the CryptoKey associated with the CryptoKeyVersions.
 func (r *ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersionsService) Create(parent string, cryptokeyversion *CryptoKeyVersion) *ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersionsCreateCall {
@@ -11662,7 +11785,10 @@ type ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersionsExportTrustedKeyWrapped
 // ExportTrustedKeyWrappedCryptoKeyVersion: Exports a CryptoKeyVersion with a
 // trusted key. The CryptoKeyVersion must have trusted_wrapping_enabled set to
 // true. The CryptoKeyVersion of the [wrapping_key] must have the AES_WRAPPING
-// purpose. The [wrapping_key] must have the AES_256_KWP algorithm.
+// purpose. The [wrapping_key] must have the AES_256_KWP algorithm. # IAM
+// Permissions Authorization requires the following IAM permissions: -
+// `cloudkms.cryptoKeyVersions.get` on `name` -
+// `cloudkms.cryptoKeyVersions.trustedImportExport` on `wrapping_key`
 //
 //   - name: The name of the CryptoKeyVersion to export. The CryptoKeyVersion
 //     must have trusted_wrapping_enabled set to true.
@@ -12045,7 +12171,19 @@ type ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersionsImportCall struct {
 // must specify a CryptoKey. If a CryptoKeyVersion is additionally specified in
 // the request, key material will be reimported into that version. Otherwise, a
 // new version will be created, and will be assigned the next sequential id
-// within the CryptoKey.
+// within the CryptoKey. # IAM Permissions Authorization requires the following
+// IAM permissions: - `cloudkms.cryptoKeyVersions.create` on `parent` when
+// creating a new CryptoKeyVersion (when `crypto_key_version` is not
+// specified), or `cloudkms.cryptoKeyVersions.update` on `crypto_key_version`
+// when reimporting into an existing version -
+// `cloudkms.importJobs.useToImport` on `import_job` Some key configurations
+// require the following additional permissions: -
+// `cloudkms.cryptoKeyVersions.manageRawPKCS1Keys` on `parent` when `algorithm`
+// is `RSA_SIGN_RAW_PKCS1_2048`, `RSA_SIGN_RAW_PKCS1_3072`, or
+// `RSA_SIGN_RAW_PKCS1_4096` - `cloudkms.cryptoKeyVersions.manageRawAesCbcKeys`
+// on `parent` when `algorithm` is `AES_128_CBC` or `AES_256_CBC` -
+// `cloudkms.cryptoKeyVersions.manageRawAesCtrKeys` on `parent` when
+// `algorithm` is `AES_128_CTR` or `AES_256_CTR`
 //
 //   - parent: The name of the CryptoKey to be imported into. The create
 //     permission is only required on this key when creating a new
@@ -12156,7 +12294,13 @@ type ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersionsImportTrustedKeyWrapped
 // If a CryptoKeyVersion is additionally specified in the request, key material
 // will be reimported into that version. Otherwise, a new version will be
 // created, and will be assigned the next sequential id within the CryptoKey.
-// The CryptoKeyVersion will have trusted_wrapping_enabled set to true.
+// The CryptoKeyVersion will have trusted_wrapping_enabled set to true. # IAM
+// Permissions Authorization requires the following IAM permissions: -
+// `cloudkms.cryptoKeyVersions.create` on `parent` when creating a new
+// CryptoKeyVersion (when `crypto_key_version` is not specified), or
+// `cloudkms.cryptoKeyVersions.update` on `crypto_key_version` when reimporting
+// into an existing version - `cloudkms.cryptoKeyVersions.trustedImportExport`
+// on `importing_key`
 //
 // - parent: The name of the CryptoKey to be imported into.
 func (r *ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersionsService) ImportTrustedKeyWrappedCryptoKeyVersion(parent string, importtrustedkeywrappedcryptokeyversionrequest *ImportTrustedKeyWrappedCryptoKeyVersionRequest) *ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersionsImportTrustedKeyWrappedCryptoKeyVersionCall {
@@ -12657,9 +12801,16 @@ type ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersionsPatchCall struct {
 
 // Patch: Update a CryptoKeyVersion's metadata. state may be changed between
 // ENABLED and DISABLED using this method. See DestroyCryptoKeyVersion and
-// RestoreCryptoKeyVersion to move between other states.
+// RestoreCryptoKeyVersion to move between other states. # IAM Permissions
+// Authorization requires the following IAM permission on the specified
+// resource `crypto_key_version.name`: - `cloudkms.cryptoKeyVersions.update` In
+// addition, when changing the `EkmConnection` associated with an
+// `EXTERNAL_VPC` key version (for example, when updating
+// ekm_connection_backend_override or changing protection_level from `EXTERNAL`
+// to `EXTERNAL_VPC`), authorization requires the following IAM permission on
+// the target `EkmConnection`: - `cloudkms.ekmConnections.use`
 //
-//   - name: Output only. The resource name for this CryptoKeyVersion in the
+//   - name: Identifier. The resource name for this CryptoKeyVersion in the
 //     format
 //     `projects/*/locations/*/keyRings/*/cryptoKeys/*/cryptoKeyVersions/*`.
 func (r *ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersionsService) Patch(name string, cryptokeyversion *CryptoKeyVersion) *ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersionsPatchCall {
@@ -13088,7 +13239,12 @@ type ProjectsLocationsKeyRingsImportJobsCreateCall struct {
 }
 
 // Create: Create a new ImportJob within a KeyRing. ImportJob.import_method is
-// required.
+// required. # IAM Permissions Authorization requires the following IAM
+// permission on the specified resource `parent`: -
+// `cloudkms.importJobs.create` In addition, when protection_level is
+// `HSM_SINGLE_TENANT`, authorization requires the following IAM permission on
+// the `SingleTenantHsmInstance` specified in crypto_key_backend: -
+// `cloudkms.singleTenantHsmInstances.use`
 //
 // - parent: The name of the KeyRing associated with the ImportJobs.
 func (r *ProjectsLocationsKeyRingsImportJobsService) Create(parent string, importjob *ImportJob) *ProjectsLocationsKeyRingsImportJobsCreateCall {
@@ -13351,7 +13507,14 @@ type ProjectsLocationsKeyRingsImportJobsGetIamPolicyCall struct {
 }
 
 // GetIamPolicy: Gets the access control policy for a resource. Returns an
-// empty policy if the resource exists and does not have a policy set.
+// empty policy if the resource exists and does not have a policy set. # IAM
+// Permissions Authorization requires the following IAM permission on the
+// specified `resource`, depending on the resource type: -
+// `cloudkms.keyRings.getIamPolicy` (for a `KeyRing`) -
+// `cloudkms.cryptoKeys.getIamPolicy` (for a `CryptoKey`) -
+// `cloudkms.importJobs.getIamPolicy` (for an `ImportJob`) -
+// `cloudkms.ekmConfigs.getIamPolicy` (for an `EkmConfig`) -
+// `cloudkms.ekmConnections.getIamPolicy` (for an `EkmConnection`)
 //
 //   - resource: REQUIRED: The resource for which the policy is being requested.
 //     See Resource names (https://cloud.google.com/apis/design/resource_names)
@@ -13648,7 +13811,13 @@ type ProjectsLocationsKeyRingsImportJobsSetIamPolicyCall struct {
 
 // SetIamPolicy: Sets the access control policy on the specified resource.
 // Replaces any existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`,
-// and `PERMISSION_DENIED` errors.
+// and `PERMISSION_DENIED` errors. # IAM Permissions Authorization requires the
+// following IAM permission on the specified `resource`, depending on the
+// resource type: - `cloudkms.keyRings.setIamPolicy` (for a `KeyRing`) -
+// `cloudkms.cryptoKeys.setIamPolicy` (for a `CryptoKey`) -
+// `cloudkms.importJobs.setIamPolicy` (for an `ImportJob`) -
+// `cloudkms.ekmConfigs.setIamPolicy` (for an `EkmConfig`) -
+// `cloudkms.ekmConnections.setIamPolicy` (for an `EkmConnection`)
 //
 //   - resource: REQUIRED: The resource for which the policy is being specified.
 //     See Resource names (https://cloud.google.com/apis/design/resource_names)
@@ -13757,7 +13926,10 @@ type ProjectsLocationsKeyRingsImportJobsTestIamPermissionsCall struct {
 // resource. If the resource does not exist, this will return an empty set of
 // permissions, not a `NOT_FOUND` error. Note: This operation is designed to be
 // used for building permission-aware UIs and command-line tools, not for
-// authorization checking. This operation may "fail open" without warning.
+// authorization checking. This operation may "fail open" without warning. #
+// IAM Permissions Calling this method does not require any IAM permissions on
+// `resource`. The response returns the subset of the requested `permissions`
+// that the caller has on `resource`.
 //
 //   - resource: REQUIRED: The resource for which the policy detail is being
 //     requested. See Resource names

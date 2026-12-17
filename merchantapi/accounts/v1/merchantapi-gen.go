@@ -3416,11 +3416,11 @@ type LoyaltyProgramTier struct {
 	// generate a description of the benefit. For example, a
 	// `points_earning_benefit` with a `points_earning_benefit_annotation` of 5
 	// points per $1 spent will be displayed to users as "5 points earned per $1
-	// spent". Only one `points_earning_benefit` and one `shipping_benefit` are
-	// allowed per tier, while up to 10 `points_redemption_benefit` are allowed per
-	// tier. Free-form strings will be displayed to users as-is. A maximum of 10
-	// free-form string benefits are allowed per tier. These constraints are
-	// enforced during API requests.
+	// spent". Each tier allows the following benefits: - One
+	// `points_earning_benefit` - One `shipping_benefit` - One `price_benefit` - Up
+	// to 10 `points_redemption_benefit` items Free-form strings will be displayed
+	// to users as-is. A maximum of 10 free-form string benefits are allowed per
+	// tier. These constraints are enforced during API requests.
 	TierBenefits []*TierBenefit `json:"tierBenefits,omitempty"`
 	// TierLabel: Required. The label of the tier. The label may not contain any
 	// spaces and can have a max length of 25 characters.
@@ -4266,6 +4266,31 @@ type Price struct {
 
 func (s Price) MarshalJSON() ([]byte, error) {
 	type NoMethod Price
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// PriceBenefit: Pricing benefit provided to the user.
+type PriceBenefit struct {
+	// HasPriceBenefit: Required. Indicates whether this tier has a price benefit.
+	// This does not indicate whether the merchant has configured loyalty prices.
+	// Setting this to true will create a reminder in the Merchant Center UI that a
+	// price benefit should be configured.
+	HasPriceBenefit bool `json:"hasPriceBenefit,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "HasPriceBenefit") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "HasPriceBenefit") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s PriceBenefit) MarshalJSON() ([]byte, error) {
+	type NoMethod PriceBenefit
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -5263,6 +5288,8 @@ type StructuredBenefit struct {
 	PointsEarningBenefit *PointsEarningBenefit `json:"pointsEarningBenefit,omitempty"`
 	// PointsRedemptionBenefit: Points redemption benefit.
 	PointsRedemptionBenefit *PointsRedemptionBenefit `json:"pointsRedemptionBenefit,omitempty"`
+	// PriceBenefit: Price benefit.
+	PriceBenefit *PriceBenefit `json:"priceBenefit,omitempty"`
 	// ShippingBenefit: Shipping benefit.
 	ShippingBenefit *ShippingBenefit `json:"shippingBenefit,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "CustomId") to
@@ -10659,6 +10686,15 @@ type AccountsProgramsEnableCall struct {
 }
 
 // Enable: Enable participation in the specified program for the account.
+// Executing this method requires administrator access. If the program is
+// already enabled, this method returns the current Program without making
+// changes. Before calling this method, check eligibility with GetProgram. If
+// the account isn't eligible to participate in the program (for example, state
+// is `NOT_ELIGIBLE`), this method returns a `FAILED_PRECONDITION` error. For
+// more information about error response formats and error reasons, see Handle
+// error responses
+// (https://developers.google.com/merchant/api/guides/error-handling) and Error
+// messages (https://developers.google.com/merchant/api/guides/error-messages).
 //
 //   - name: The name of the program for which to enable participation for the
 //     given account. Format: `accounts/{account}/programs/{program}`. For

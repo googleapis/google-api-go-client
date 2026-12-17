@@ -82914,7 +82914,10 @@ func (s SubnetworksExpandIpCidrRangeRequest) MarshalJSON() ([]byte, error) {
 }
 
 type SubnetworksScopedList struct {
-	// Subnetworks: A list of subnetworks contained in this scope.
+	// Subnetworks: A list of subnetworks contained in this scope. If there are no
+	// subnetworks
+	// created within the specified scope, then this field is not included in
+	// the results.
 	Subnetworks []*Subnetwork `json:"subnetworks,omitempty"`
 	// Warning: An informational warning that appears when the list of addresses
 	// is empty.
@@ -93785,10 +93788,23 @@ func (s WireProperties) MarshalJSON() ([]byte, error) {
 type WorkloadIdentityConfig struct {
 	Identity                   string `json:"identity,omitempty"`
 	IdentityCertificateEnabled bool   `json:"identityCertificateEnabled,omitempty"`
+	// IdentityType: The type of identity used by the instance. Supported
+	// values:
+	//
+	// * `IDENTITY_TYPE_UNSPECIFIED`: Default value. Equivalent to
+	//   `SERVICE_ACCOUNT`.
+	// * `SERVICE_ACCOUNT`: The instance uses a service account as its default
+	//   identity.
+	// * `AGENT_IDENTITY`: The instance uses an agent identity as its default
+	//   identity.
+	//
 	// Possible values:
-	//   "AGENT_IDENTITY"
-	//   "IDENTITY_TYPE_UNSPECIFIED"
-	//   "SERVICE_ACCOUNT"
+	//   "AGENT_IDENTITY" - The instance uses an agent identity as its default
+	// identity.
+	//   "IDENTITY_TYPE_UNSPECIFIED" - Default value. Equivalent to
+	// `SERVICE_ACCOUNT`.
+	//   "SERVICE_ACCOUNT" - The instance uses a service account as its default
+	// identity.
 	IdentityType string `json:"identityType,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Identity") to
 	// unconditionally include in API requests. By default, fields with empty or

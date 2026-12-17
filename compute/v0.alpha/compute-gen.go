@@ -26663,6 +26663,12 @@ type HaController struct {
 	// backend services and forwarding
 	// rules will be automatically created with default parameters.
 	NetworkingAutoConfiguration *HaControllerNetworkingAutoConfiguration `json:"networkingAutoConfiguration,omitempty"`
+	// Params: Input only. Additional parameters passed with the request, but not
+	// persisted as part
+	// of the resource. Both `params: null` and `params: {}` are
+	// treated
+	// identically as a no-op.
+	Params *HaControllerParams `json:"params,omitempty"`
 	// Region: Output only. [Output Only] URL of the region where the resource
 	// resides.
 	// You must specify this field as part of the HTTP request URL.
@@ -26784,6 +26790,30 @@ type HaControllerNetworkingAutoConfigurationInternal struct {
 
 func (s HaControllerNetworkingAutoConfigurationInternal) MarshalJSON() ([]byte, error) {
 	type NoMethod HaControllerNetworkingAutoConfigurationInternal
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// HaControllerParams: Additional HA Controller params.
+type HaControllerParams struct {
+	// MigrateDisksToRegional: Specifies whether to automatically migrate all disks
+	// of an instance from
+	// zonal to regional before attempting to create the HaController.
+	MigrateDisksToRegional bool `json:"migrateDisksToRegional,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "MigrateDisksToRegional") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "MigrateDisksToRegional") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s HaControllerParams) MarshalJSON() ([]byte, error) {
+	type NoMethod HaControllerParams
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -91163,7 +91193,10 @@ func (s SubnetworksExpandIpCidrRangeRequest) MarshalJSON() ([]byte, error) {
 }
 
 type SubnetworksScopedList struct {
-	// Subnetworks: A list of subnetworks contained in this scope.
+	// Subnetworks: A list of subnetworks contained in this scope. If there are no
+	// subnetworks
+	// created within the specified scope, then this field is not included in
+	// the results.
 	Subnetworks []*Subnetwork `json:"subnetworks,omitempty"`
 	// Warning: An informational warning that appears when the list of addresses
 	// is empty.
@@ -102649,10 +102682,23 @@ func (s WireProperties) MarshalJSON() ([]byte, error) {
 type WorkloadIdentityConfig struct {
 	Identity                   string `json:"identity,omitempty"`
 	IdentityCertificateEnabled bool   `json:"identityCertificateEnabled,omitempty"`
+	// IdentityType: The type of identity used by the instance. Supported
+	// values:
+	//
+	// * `IDENTITY_TYPE_UNSPECIFIED`: Default value. Equivalent to
+	//   `SERVICE_ACCOUNT`.
+	// * `SERVICE_ACCOUNT`: The instance uses a service account as its default
+	//   identity.
+	// * `AGENT_IDENTITY`: The instance uses an agent identity as its default
+	//   identity.
+	//
 	// Possible values:
-	//   "AGENT_IDENTITY"
-	//   "IDENTITY_TYPE_UNSPECIFIED"
-	//   "SERVICE_ACCOUNT"
+	//   "AGENT_IDENTITY" - The instance uses an agent identity as its default
+	// identity.
+	//   "IDENTITY_TYPE_UNSPECIFIED" - Default value. Equivalent to
+	// `SERVICE_ACCOUNT`.
+	//   "SERVICE_ACCOUNT" - The instance uses a service account as its default
+	// identity.
 	IdentityType string `json:"identityType,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Identity") to
 	// unconditionally include in API requests. By default, fields with empty or

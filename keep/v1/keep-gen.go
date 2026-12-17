@@ -537,7 +537,7 @@ type Section struct {
 	// List: Used if this section's content is a list.
 	List *ListContent `json:"list,omitempty"`
 	// Text: Used if this section's content is a block of text. The length of the
-	// text content must be less than 20,000 characters.
+	// text content must be less than 20,000 characters when creating a note.
 	Text *TextContent `json:"text,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "List") to unconditionally
 	// include in API requests. By default, fields with empty or default values are

@@ -6416,8 +6416,8 @@ func (s ListRecentUpdateEventsResponse) MarshalJSON() ([]byte, error) {
 }
 
 // ListReleaseSummariesResponse: Response listing all releases for a given
-// track that are either ready to be sent for review, in review, approved, not
-// approved or available.
+// track that are either ready to be sent for review, queued for review, in
+// review, approved, not approved or available.
 type ListReleaseSummariesResponse struct {
 	// Releases: List of releases for this track. A maximum of 20 releases can be
 	// returned.
@@ -9627,6 +9627,8 @@ type ReleaseSummary struct {
 	//   "RELEASE_LIFECYCLE_STATE_PUBLISHED" - Available to users on the track.
 	// This includes fully- or partially-rolled out releases and any halted release
 	// that can be resumed.
+	//   "RELEASE_LIFECYCLE_STATE_QUEUED" - Queued to be sent for review once the
+	// release in review gets a review decision.
 	ReleaseLifecycleState string `json:"releaseLifecycleState,omitempty"`
 	// ReleaseName: Name of the release.
 	ReleaseName string `json:"releaseName,omitempty"`

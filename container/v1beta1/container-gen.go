@@ -2594,6 +2594,9 @@ type ClusterUpdate struct {
 	//   "IPV4" - The value used if the cluster is a IPV4 only
 	//   "IPV4_IPV6" - The value used if the cluster is a dual stack cluster
 	DesiredStackType string `json:"desiredStackType,omitempty"`
+	// DesiredTargetNodeVersion: Optional. The desired target node version for the
+	// cluster.
+	DesiredTargetNodeVersion string `json:"desiredTargetNodeVersion,omitempty"`
 	// DesiredTpuConfig: The desired Cloud TPU configuration. This field is
 	// deprecated due to the deprecation of 2VM TPU. The end of life date for 2VM
 	// TPU is 2025-04-25.
@@ -5946,6 +5949,9 @@ type MaintenanceExclusionOptions struct {
 	//   "NO_MINOR_OR_NODE_UPGRADES" - NO_MINOR_OR_NODE_UPGRADES excludes all minor
 	// upgrades for the cluster, and also exclude all node pool upgrades. Only
 	// control plane patches are allowed.
+	//   "NO_TARGET_NODE_VERSION_UPDATE" - NO_TARGET_NODE_VERSION_UPDATE excludes
+	// target node version updates but allows clusters to be upgraded to target
+	// node version.
 	Scope string `json:"scope,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "EndTimeBehavior") to
 	// unconditionally include in API requests. By default, fields with empty or

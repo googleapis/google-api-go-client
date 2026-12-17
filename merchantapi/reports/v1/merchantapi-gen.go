@@ -1900,7 +1900,7 @@ func (s StatusPerReportingContext) MarshalJSON() ([]byte, error) {
 // (https://developers.google.com/merchant/api/guides/reports/analyze-youtube-affiliate-performance).
 type YoutubeCampaignProductsStatsView struct {
 	// CampaignId: Required. The id of the campaign. Required filter in `WHERE`
-	// clause.
+	// clause. Cannot be selected.
 	CampaignId string `json:"campaignId,omitempty"`
 	// ChannelTitle: Optional. The title of the creator channel.
 	ChannelTitle string `json:"channelTitle,omitempty"`
@@ -1983,8 +1983,10 @@ func (s *YoutubeCampaignProductsStatsView) UnmarshalJSON(data []byte) error {
 // (https://developers.google.com/merchant/api/guides/reports/analyze-youtube-affiliate-performance).
 type YoutubeCampaignVideosStatsView struct {
 	// CampaignId: The ID of the campaign. Required filter in `WHERE` clause.
+	// Cannot be selected.
 	CampaignId string `json:"campaignId,omitempty"`
 	// ChannelId: The ID of the creator channel. Required filter in `WHERE` clause.
+	// Cannot be selected.
 	ChannelId string `json:"channelId,omitempty"`
 	// Clicks: Number of product clicks.
 	Clicks int64 `json:"clicks,omitempty,string"`
@@ -2251,6 +2253,10 @@ type YoutubeCreatorPerformanceView struct {
 	Date *Date `json:"date,omitempty"`
 	// GrossSales: The gross sales amount, before refunds.
 	GrossSales *Price `json:"grossSales,omitempty"`
+	// Impressions: Optional. The number of product impressions, which is the
+	// number of times your tagged products were shown to viewers on the creator's
+	// YouTube content.
+	Impressions int64 `json:"impressions,omitempty,string"`
 	// NetSales: The net sales amount (includes both purchase and refunds).
 	NetSales *Price `json:"netSales,omitempty"`
 	// Orders: The number of orders.
@@ -2301,7 +2307,7 @@ func (s *YoutubeCreatorPerformanceView) UnmarshalJSON(data []byte) error {
 // (https://developers.google.com/merchant/api/guides/reports/analyze-youtube-affiliate-performance).
 type YoutubeIndividualCampaignStatsView struct {
 	// CampaignId: The ID of the campaign. **Condition on `campaign_id` is required
-	// in the `WHERE` clause.**
+	// in the `WHERE` clause.** Cannot be selected.
 	CampaignId string `json:"campaignId,omitempty"`
 	// ChannelAvatarUri: The avatar URI of the creator channel.
 	ChannelAvatarUri string `json:"channelAvatarUri,omitempty"`

@@ -8601,6 +8601,7 @@ type GoogleCloudDialogflowV2Generator struct {
 	SummarizationContext     *GoogleCloudDialogflowV2SummarizationContext     `json:"summarizationContext,omitempty"`
 	Tools                    []string                                         `json:"tools,omitempty"`
 	ToolsetTools             []*GoogleCloudDialogflowV2ToolsetTool            `json:"toolsetTools,omitempty"`
+	TranslationContext       *GoogleCloudDialogflowV2TranslationContext       `json:"translationContext,omitempty"`
 	// Possible values:
 	//   "TRIGGER_EVENT_UNSPECIFIED"
 	//   "END_OF_UTTERANCE"
@@ -8790,6 +8791,7 @@ type GoogleCloudDialogflowV2GeneratorSuggestion struct {
 	FreeFormSuggestion      *GoogleCloudDialogflowV2FreeFormSuggestion                `json:"freeFormSuggestion,omitempty"`
 	SummarySuggestion       *GoogleCloudDialogflowV2SummarySuggestion                 `json:"summarySuggestion,omitempty"`
 	ToolCallInfo            []*GoogleCloudDialogflowV2GeneratorSuggestionToolCallInfo `json:"toolCallInfo,omitempty"`
+	TranslationSuggestion   *GoogleCloudDialogflowV2TranslationSuggestion             `json:"translationSuggestion,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AgentCoachingSuggestion") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -9053,9 +9055,10 @@ func (s GoogleCloudDialogflowV2HumanAgentAssistantConfigConversationProcessConfi
 }
 
 type GoogleCloudDialogflowV2HumanAgentAssistantConfigMessageAnalysisConfig struct {
-	EnableEntityExtraction    bool `json:"enableEntityExtraction,omitempty"`
-	EnableSentimentAnalysis   bool `json:"enableSentimentAnalysis,omitempty"`
-	EnableSentimentAnalysisV3 bool `json:"enableSentimentAnalysisV3,omitempty"`
+	EnableEntityExtraction    bool                                                                                          `json:"enableEntityExtraction,omitempty"`
+	EnableSentimentAnalysis   bool                                                                                          `json:"enableSentimentAnalysis,omitempty"`
+	EnableSentimentAnalysisV3 bool                                                                                          `json:"enableSentimentAnalysisV3,omitempty"`
+	SentimentAnalysisConfig   *GoogleCloudDialogflowV2HumanAgentAssistantConfigMessageAnalysisConfigSentimentAnalysisConfig `json:"sentimentAnalysisConfig,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "EnableEntityExtraction") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -9071,6 +9074,30 @@ type GoogleCloudDialogflowV2HumanAgentAssistantConfigMessageAnalysisConfig struc
 
 func (s GoogleCloudDialogflowV2HumanAgentAssistantConfigMessageAnalysisConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudDialogflowV2HumanAgentAssistantConfigMessageAnalysisConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type GoogleCloudDialogflowV2HumanAgentAssistantConfigMessageAnalysisConfigSentimentAnalysisConfig struct {
+	// Possible values:
+	//   "VERSION_UNSPECIFIED"
+	//   "V3"
+	//   "V4"
+	Version string `json:"version,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Version") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Version") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDialogflowV2HumanAgentAssistantConfigMessageAnalysisConfigSentimentAnalysisConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDialogflowV2HumanAgentAssistantConfigMessageAnalysisConfigSentimentAnalysisConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -14738,6 +14765,91 @@ func (s GoogleCloudDialogflowV2ToolsetTool) MarshalJSON() ([]byte, error) {
 type GoogleCloudDialogflowV2TrainAgentRequest struct {
 }
 
+type GoogleCloudDialogflowV2TranslationContext struct {
+	AgentLanguageCode        string                                           `json:"agentLanguageCode,omitempty"`
+	CustomerLanguageCode     string                                           `json:"customerLanguageCode,omitempty"`
+	TranslationCustomization *GoogleCloudDialogflowV2TranslationCustomization `json:"translationCustomization,omitempty"`
+	Version                  string                                           `json:"version,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AgentLanguageCode") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AgentLanguageCode") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDialogflowV2TranslationContext) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDialogflowV2TranslationContext
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type GoogleCloudDialogflowV2TranslationCustomization struct {
+	GlossaryTerms []*GoogleCloudDialogflowV2TranslationCustomizationGlossaryTerm `json:"glossaryTerms,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "GlossaryTerms") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "GlossaryTerms") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDialogflowV2TranslationCustomization) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDialogflowV2TranslationCustomization
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type GoogleCloudDialogflowV2TranslationCustomizationGlossaryTerm struct {
+	AgentLanguageGlossary    string `json:"agentLanguageGlossary,omitempty"`
+	CustomerLanguageGlossary string `json:"customerLanguageGlossary,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AgentLanguageGlossary") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AgentLanguageGlossary") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDialogflowV2TranslationCustomizationGlossaryTerm) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDialogflowV2TranslationCustomizationGlossaryTerm
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type GoogleCloudDialogflowV2TranslationSuggestion struct {
+	OriginalMessage   *GoogleCloudDialogflowV2MessageEntry `json:"originalMessage,omitempty"`
+	TranslatedMessage *GoogleCloudDialogflowV2MessageEntry `json:"translatedMessage,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "OriginalMessage") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "OriginalMessage") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDialogflowV2TranslationSuggestion) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDialogflowV2TranslationSuggestion
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 type GoogleCloudDialogflowV2UndeployConversationModelOperationMetadata struct {
 	ConversationModel string `json:"conversationModel,omitempty"`
 	CreateTime        string `json:"createTime,omitempty"`
@@ -15709,6 +15821,7 @@ type GoogleCloudDialogflowV2beta1GeneratorSuggestion struct {
 	FreeFormSuggestion      *GoogleCloudDialogflowV2beta1FreeFormSuggestion                `json:"freeFormSuggestion,omitempty"`
 	SummarySuggestion       *GoogleCloudDialogflowV2beta1SummarySuggestion                 `json:"summarySuggestion,omitempty"`
 	ToolCallInfo            []*GoogleCloudDialogflowV2beta1GeneratorSuggestionToolCallInfo `json:"toolCallInfo,omitempty"`
+	TranslationSuggestion   *GoogleCloudDialogflowV2beta1TranslationSuggestion             `json:"translationSuggestion,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AgentCoachingSuggestion") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -17636,6 +17749,34 @@ func (s GoogleCloudDialogflowV2beta1MessageAnnotation) MarshalJSON() ([]byte, er
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+type GoogleCloudDialogflowV2beta1MessageEntry struct {
+	CreateTime   string `json:"createTime,omitempty"`
+	LanguageCode string `json:"languageCode,omitempty"`
+	// Possible values:
+	//   "ROLE_UNSPECIFIED"
+	//   "HUMAN_AGENT"
+	//   "AUTOMATED_AGENT"
+	//   "END_USER"
+	Role string `json:"role,omitempty"`
+	Text string `json:"text,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CreateTime") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CreateTime") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDialogflowV2beta1MessageEntry) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDialogflowV2beta1MessageEntry
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 type GoogleCloudDialogflowV2beta1OriginalDetectIntentRequest struct {
 	Payload googleapi.RawMessage `json:"payload,omitempty"`
 	Source  string               `json:"source,omitempty"`
@@ -18507,6 +18648,27 @@ type GoogleCloudDialogflowV2beta1ToolCallSuggestion struct {
 
 func (s GoogleCloudDialogflowV2beta1ToolCallSuggestion) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudDialogflowV2beta1ToolCallSuggestion
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type GoogleCloudDialogflowV2beta1TranslationSuggestion struct {
+	OriginalMessage   *GoogleCloudDialogflowV2beta1MessageEntry `json:"originalMessage,omitempty"`
+	TranslatedMessage *GoogleCloudDialogflowV2beta1MessageEntry `json:"translatedMessage,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "OriginalMessage") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "OriginalMessage") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDialogflowV2beta1TranslationSuggestion) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDialogflowV2beta1TranslationSuggestion
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 

@@ -146,6 +146,12 @@ const (
 	// Add nutrition data to Google Health, and edit or delete the data it adds.
 	GooglehealthNutritionWriteonlyScope = "https://www.googleapis.com/auth/googlehealth.nutrition.writeonly"
 
+	// See your Google Health pregnancy data
+	GooglehealthPregnancyReadonlyScope = "https://www.googleapis.com/auth/googlehealth.pregnancy.readonly"
+
+	// Add pregnancy data to Google Health, and edit or delete the data it adds
+	GooglehealthPregnancyWriteonlyScope = "https://www.googleapis.com/auth/googlehealth.pregnancy.writeonly"
+
 	// See your Google Health profile data
 	GooglehealthProfileReadonlyScope = "https://www.googleapis.com/auth/googlehealth.profile.readonly"
 
@@ -164,6 +170,12 @@ const (
 
 	// Add settings data to Google Health, and edit or delete the data it adds.
 	GooglehealthSettingsWriteonlyScope = "https://www.googleapis.com/auth/googlehealth.settings.writeonly"
+
+	// See your Google Health sexual health data
+	GooglehealthSexualHealthReadonlyScope = "https://www.googleapis.com/auth/googlehealth.sexual_health.readonly"
+
+	// Add sexual health data to Google Health, and edit or delete the data it adds
+	GooglehealthSexualHealthWriteonlyScope = "https://www.googleapis.com/auth/googlehealth.sexual_health.writeonly"
 
 	// See your Google Health sleep data
 	GooglehealthSleepReadonlyScope = "https://www.googleapis.com/auth/googlehealth.sleep.readonly"
@@ -188,12 +200,16 @@ func NewService(ctx context.Context, opts ...option.ClientOption) (*Service, err
 		"https://www.googleapis.com/auth/googlehealth.mindfulness.readonly",
 		"https://www.googleapis.com/auth/googlehealth.mindfulness.writeonly",
 		"https://www.googleapis.com/auth/googlehealth.nutrition.writeonly",
+		"https://www.googleapis.com/auth/googlehealth.pregnancy.readonly",
+		"https://www.googleapis.com/auth/googlehealth.pregnancy.writeonly",
 		"https://www.googleapis.com/auth/googlehealth.profile.readonly",
 		"https://www.googleapis.com/auth/googlehealth.profile.writeonly",
 		"https://www.googleapis.com/auth/googlehealth.reproductive_health.readonly",
 		"https://www.googleapis.com/auth/googlehealth.reproductive_health.writeonly",
 		"https://www.googleapis.com/auth/googlehealth.settings.readonly",
 		"https://www.googleapis.com/auth/googlehealth.settings.writeonly",
+		"https://www.googleapis.com/auth/googlehealth.sexual_health.readonly",
+		"https://www.googleapis.com/auth/googlehealth.sexual_health.writeonly",
 		"https://www.googleapis.com/auth/googlehealth.sleep.readonly",
 		"https://www.googleapis.com/auth/googlehealth.sleep.writeonly",
 	)

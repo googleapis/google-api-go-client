@@ -1346,6 +1346,9 @@ type GoogleMapsPlacesV1Place struct {
 	// special_days subfield of all hours, set for dates that have exceptional
 	// hours.
 	CurrentSecondaryOpeningHours []*GoogleMapsPlacesV1PlaceOpeningHours `json:"currentSecondaryOpeningHours,omitempty"`
+	// DarkIconBackgroundColor: Background color for icon_mask in dark mode in hex
+	// format, e.g. #F0B178.
+	DarkIconBackgroundColor string `json:"darkIconBackgroundColor,omitempty"`
 	// Delivery: Specifies if the business supports delivery.
 	Delivery bool `json:"delivery,omitempty"`
 	// DineIn: Specifies if the business supports indoor or outdoor seating
@@ -1360,7 +1363,10 @@ type GoogleMapsPlacesV1Place struct {
 	// applicable. Summary text must be presented as-is and can not be modified or
 	// altered.
 	EditorialSummary *GoogleTypeLocalizedText `json:"editorialSummary,omitempty"`
-	// Entrances: Entrances for this destination.
+	// Entrances: Entrances for this destination. Entrances are only populated for
+	// public places, such as businesses, venues, or multi-unit complexes
+	// associated with a point of interest. Entrances are not populated for private
+	// residences, such as single-family homes.
 	Entrances []*GoogleMapsPlacesV1PlaceEntrance `json:"entrances,omitempty"`
 	// EvChargeAmenitySummary: The summary of amenities near the EV charging
 	// station.
@@ -1791,8 +1797,11 @@ func (s GoogleMapsPlacesV1PlaceContainingPlace) MarshalJSON() ([]byte, error) {
 }
 
 // GoogleMapsPlacesV1PlaceEntrance: An entrance is a single latitude/longitude
-// coordinate pair that defines the location of an entry and exit point for a
-// place.
+// coordinate pair that defines the location of a building entry point for a
+// place. Entrances are only populated for public places, such as businesses,
+// venues, or multi-unit complexes associated with a point of interest.
+// Entrances are not populated for private residences, such as single-family
+// homes.
 type GoogleMapsPlacesV1PlaceEntrance struct {
 	// Location: The location of the entrance.
 	Location *GoogleTypeLatLng `json:"location,omitempty"`

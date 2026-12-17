@@ -262,6 +262,11 @@ type AccessApprovalSettings struct {
 	// key should be used for signing. This property will be ignored if set by an
 	// ancestor of this resource, and new non-empty values may not be set.
 	ActiveKeyVersion string `json:"activeKeyVersion,omitempty"`
+	// AgentApprovalPolicy: Optional. Optional policy configuration governing
+	// automated agent accesses. If no agent_approval_policy is configured anywhere
+	// in the resource hierarchy, effective_approval_policy is applied to automated
+	// agent accesses instead.
+	AgentApprovalPolicy *CustomerApprovalApprovalPolicy `json:"agentApprovalPolicy,omitempty"`
 	// AncestorHasActiveKeyVersion: Output only. This field is read only (not
 	// settable via UpdateAccessApprovalSettings method). If the field is true,
 	// that indicates that an ancestor of this Project or Folder has set
@@ -275,6 +280,11 @@ type AccessApprovalSettings struct {
 	// the operating mode. The available policies are Transparency, Streamlined
 	// Support, and Approval Required.
 	ApprovalPolicy *CustomerApprovalApprovalPolicy `json:"approvalPolicy,omitempty"`
+	// EffectiveAgentApprovalPolicy: Output only. Effective policy applied for
+	// automated agent accesses, inclusive of inheritance. If no
+	// agent_approval_policy is configured anywhere in the resource hierarchy, this
+	// defaults to effective_approval_policy.
+	EffectiveAgentApprovalPolicy *CustomerApprovalApprovalPolicy `json:"effectiveAgentApprovalPolicy,omitempty"`
 	// EffectiveApprovalPolicy: Output only. Effective policy applied for Access
 	// Approval, inclusive of inheritance.
 	EffectiveApprovalPolicy *CustomerApprovalApprovalPolicy `json:"effectiveApprovalPolicy,omitempty"`
@@ -472,6 +482,19 @@ type ApprovalRequest struct {
 	RequestedExpiration string `json:"requestedExpiration,omitempty"`
 	// RequestedLocations: The locations for which approval is being requested.
 	RequestedLocations *AccessLocations `json:"requestedLocations,omitempty"`
+	// RequestedPermissionRules: The set of data access permission rules (e.g.,
+	// metadata/customer data read/write) that apply to the approval request.
+	RequestedPermissionRules *DataAccessPermissionRules `json:"requestedPermissionRules,omitempty"`
+	// RequestedPrincipalType: The type of principal initiating access.
+	//
+	// Possible values:
+	//   "PRINCIPAL_TYPE_UNSPECIFIED" - Default value, do not use.
+	//   "PRINCIPAL_TYPE_EMPLOYEE" - Direct access by a human employee.
+	//   "PRINCIPAL_TYPE_EMPLOYEE_AGENT" - AI agent acting with delegation on
+	// behalf of an employee.
+	//   "PRINCIPAL_TYPE_AGENT" - Autonomous AI agent operating without direct
+	// human delegation.
+	RequestedPrincipalType string `json:"requestedPrincipalType,omitempty"`
 	// RequestedReason: The access reason for which approval is being requested.
 	RequestedReason *AccessReason `json:"requestedReason,omitempty"`
 	// RequestedResourceName: The resource for which approval is being requested.
@@ -510,6 +533,9 @@ func (s ApprovalRequest) MarshalJSON() ([]byte, error) {
 type ApproveApprovalRequestMessage struct {
 	// ExpireTime: The expiration time of this approval.
 	ExpireTime string `json:"expireTime,omitempty"`
+	// PermissionRules: Optional. The set of data access permission rules (e.g.,
+	// metadata/customer data read/write) to apply to the approval.
+	PermissionRules *DataAccessPermissionRules `json:"permissionRules,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "ExpireTime") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -540,6 +566,9 @@ type ApproveDecision struct {
 	// InvalidateTime: If set, denotes the timestamp at which the approval is
 	// invalidated.
 	InvalidateTime string `json:"invalidateTime,omitempty"`
+	// PermissionRules: The set of data access permission rules (e.g.,
+	// metadata/customer data read/write) that were approved.
+	PermissionRules *DataAccessPermissionRules `json:"permissionRules,omitempty"`
 	// PolicyApproved: True when the request has been approved by the customer's
 	// defined policy.
 	PolicyApproved bool `json:"policyApproved,omitempty"`
@@ -592,6 +621,60 @@ func (s AugmentedInfo) MarshalJSON() ([]byte, error) {
 // CustomerApprovalApprovalPolicy: Represents all the policies that can be set
 // for Customer Approval.
 type CustomerApprovalApprovalPolicy struct {
+	// ConfigAndMetadataPermissionRule: Optional. Permission Rule tiers governing
+	// Config and Metadata access requests.
+	//
+	// Possible values:
+	//   "CONFIG_AND_METADATA_PERMISSION_RULE_UNSPECIFIED" - Default value,
+	// defaults to CONFIG_AND_METADATA_PERMISSION_RULE_READ_AND_WRITE if not set.
+	// This value is not able to be configured by the user, do not use.
+	//   "CONFIG_AND_METADATA_PERMISSION_RULE_READ_AND_WRITE" - Both read and write
+	// accesses to config and metadata are eligible for policy auto-approval. This
+	// value is used if the rule is not set and there is no parent value to
+	// inherit.
+	//   "CONFIG_AND_METADATA_PERMISSION_RULE_READ_ONLY" - Only read accesses to
+	// config and metadata are eligible for policy auto-approval. Write accesses
+	// require customer approval.
+	//   "CONFIG_AND_METADATA_PERMISSION_RULE_INHERITED" - Defer configuration to
+	// parent settings. This value is used if the rule is not set and the parent
+	// has a value set to inherit.
+	ConfigAndMetadataPermissionRule string `json:"configAndMetadataPermissionRule,omitempty"`
+	// CustomerDataLogsPermissionRule: Optional. Controls whether Customer Data
+	// logs are governed by Metadata rules or Customer Data rules.
+	//
+	// Possible values:
+	//   "CUSTOMER_DATA_LOGS_PERMISSION_RULE_UNSPECIFIED" - Default value, defaults
+	// to CUSTOMER_DATA_LOGS_PERMISSION_RULE_METADATA if not set. This value is not
+	// able to be configured by the user, do not use.
+	//   "CUSTOMER_DATA_LOGS_PERMISSION_RULE_CUSTOMER_DATA" - Accesses to customer
+	// data logs are governed by the Customer Data rule
+	// (CustomerDataPermissionRule). In hierarchy evaluation, this is stricter than
+	// the Metadata rule.
+	//   "CUSTOMER_DATA_LOGS_PERMISSION_RULE_METADATA" - Accesses to customer data
+	// logs are governed by the Config and Metadata rule
+	// (ConfigAndMetadataPermissionRule). This value is used if the rule is not set
+	// and there is no parent value to inherit.
+	CustomerDataLogsPermissionRule string `json:"customerDataLogsPermissionRule,omitempty"`
+	// CustomerDataPermissionRule: Optional. Permission Rule tiers governing
+	// Customer Data access requests.
+	//
+	// Possible values:
+	//   "CUSTOMER_DATA_PERMISSION_RULE_UNSPECIFIED" - Default value, defaults to
+	// CUSTOMER_DATA_PERMISSION_RULE_READ_AND_WRITE if not set. This value is not
+	// able to be configured by the user, do not use.
+	//   "CUSTOMER_DATA_PERMISSION_RULE_READ_AND_WRITE" - Both read and write
+	// accesses to customer data are eligible for policy auto-approval. This value
+	// is used if the rule is not set and there is no parent value to inherit.
+	//   "CUSTOMER_DATA_PERMISSION_RULE_READ_ONLY" - Only read accesses to customer
+	// data are eligible for policy auto-approval. Write accesses require customer
+	// approval.
+	//   "CUSTOMER_DATA_PERMISSION_RULE_NO_ACCESS" - Accesses to customer data are
+	// not eligible for policy auto-approval. All customer data accesses require
+	// customer approval.
+	//   "CUSTOMER_DATA_PERMISSION_RULE_INHERITED" - Defer configuration to parent
+	// settings. This value is used if the rule is not set and the parent has a
+	// value set to inherit.
+	CustomerDataPermissionRule string `json:"customerDataPermissionRule,omitempty"`
 	// JustificationBasedApprovalPolicy: Optional. Policy for approval based on the
 	// justification given.
 	//
@@ -612,22 +695,77 @@ type CustomerApprovalApprovalPolicy struct {
 	// has a value set.
 	JustificationBasedApprovalPolicy string `json:"justificationBasedApprovalPolicy,omitempty"`
 	// ForceSendFields is a list of field names (e.g.
-	// "JustificationBasedApprovalPolicy") to unconditionally include in API
+	// "ConfigAndMetadataPermissionRule") to unconditionally include in API
 	// requests. By default, fields with empty or default values are omitted from
 	// API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g.
-	// "JustificationBasedApprovalPolicy") to include in API requests with the JSON
-	// null value. By default, fields with empty values are omitted from API
-	// requests. See https://pkg.go.dev/google.golang.org/api#hdr-NullFields for
-	// more details.
+	// NullFields is a list of field names (e.g. "ConfigAndMetadataPermissionRule")
+	// to include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
 	NullFields []string `json:"-"`
 }
 
 func (s CustomerApprovalApprovalPolicy) MarshalJSON() ([]byte, error) {
 	type NoMethod CustomerApprovalApprovalPolicy
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// DataAccessPermissionRules: Rules defining data access permissions for an
+// access ticket or request.
+type DataAccessPermissionRules struct {
+	// CustomerDataLogsPermissionRule: Optional. Permission rule governing Customer
+	// Data Logs access requests.
+	//
+	// Possible values:
+	//   "CUSTOMER_DATA_LOGS_PERMISSION_RULE_UNSPECIFIED" - Default value, defaults
+	// to CUSTOMER_DATA_LOGS_PERMISSION_RULE_METADATA if not set. This value is not
+	// able to be configured by the user, do not use.
+	//   "CUSTOMER_DATA_LOGS_PERMISSION_RULE_CUSTOMER_DATA" - Accesses to customer
+	// data logs are governed by the Customer Data rule
+	// (CustomerDataPermissionRule). In hierarchy evaluation, this is stricter than
+	// the Metadata rule.
+	//   "CUSTOMER_DATA_LOGS_PERMISSION_RULE_METADATA" - Accesses to customer data
+	// logs are governed by the Config and Metadata rule
+	// (ConfigAndMetadataPermissionRule). This value is used if the rule is not set
+	// and there is no parent value to inherit.
+	CustomerDataLogsPermissionRule string `json:"customerDataLogsPermissionRule,omitempty"`
+	// CustomerDataRule: Optional. Permission rule for accessing customer data on
+	// an access ticket or request.
+	//
+	// Possible values:
+	//   "CUSTOMER_DATA_RULE_UNSPECIFIED" - Default value, do not use.
+	//   "CUSTOMER_DATA_RULE_WRITE" - Write (and read) access to customer data.
+	//   "CUSTOMER_DATA_RULE_READ" - Read-only access to customer data.
+	//   "CUSTOMER_DATA_RULE_NONE" - No access to customer data.
+	CustomerDataRule string `json:"customerDataRule,omitempty"`
+	// MetadataRule: Optional. Permission rule for accessing config and metadata on
+	// an access ticket or request.
+	//
+	// Possible values:
+	//   "METADATA_RULE_UNSPECIFIED" - Default value, do not use.
+	//   "METADATA_RULE_WRITE" - Write (and read) access to config and metadata.
+	//   "METADATA_RULE_READ" - Read-only access to config and metadata.
+	//   "METADATA_RULE_NONE" - No access to config and metadata.
+	MetadataRule string `json:"metadataRule,omitempty"`
+	// ForceSendFields is a list of field names (e.g.
+	// "CustomerDataLogsPermissionRule") to unconditionally include in API
+	// requests. By default, fields with empty or default values are omitted from
+	// API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CustomerDataLogsPermissionRule")
+	// to include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s DataAccessPermissionRules) MarshalJSON() ([]byte, error) {
+	type NoMethod DataAccessPermissionRules
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 

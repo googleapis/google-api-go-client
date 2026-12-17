@@ -280,7 +280,7 @@
       }
     }
   },
-  "revision": "20261101",
+  "revision": "20261213",
   "rootUrl": "https://places.googleapis.com/",
   "schemas": {
     "GoogleGeoTypeViewport": {
@@ -1086,6 +1086,10 @@
           },
           "type": "array"
         },
+        "darkIconBackgroundColor": {
+          "description": "Background color for icon_mask in dark mode in hex format, e.g. #F0B178.",
+          "type": "string"
+        },
         "delivery": {
           "description": "Specifies if the business supports delivery.",
           "type": "boolean"
@@ -1103,7 +1107,7 @@
           "description": "Contains a summary of the place. A summary is comprised of a textual overview, and also includes the language code for these if applicable. Summary text must be presented as-is and can not be modified or altered."
         },
         "entrances": {
-          "description": "Entrances for this destination.",
+          "description": "Entrances for this destination. Entrances are only populated for public places, such as businesses, venues, or multi-unit complexes associated with a point of interest. Entrances are not populated for private residences, such as single-family homes.",
           "items": {
             "$ref": "GoogleMapsPlacesV1PlaceEntrance"
           },
@@ -1534,7 +1538,7 @@
       "type": "object"
     },
     "GoogleMapsPlacesV1PlaceEntrance": {
-      "description": "An entrance is a single latitude/longitude coordinate pair that defines the location of an entry and exit point for a place.",
+      "description": "An entrance is a single latitude/longitude coordinate pair that defines the location of a building entry point for a place. Entrances are only populated for public places, such as businesses, venues, or multi-unit complexes associated with a point of interest. Entrances are not populated for private residences, such as single-family homes.",
       "id": "GoogleMapsPlacesV1PlaceEntrance",
       "properties": {
         "location": {

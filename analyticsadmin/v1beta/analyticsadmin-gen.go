@@ -2507,7 +2507,7 @@ type GoogleAnalyticsAdminV1betaSearchChangeHistoryEventsRequest struct {
 	//   "DELETED" - Resource was deleted in this change.
 	Action []string `json:"action,omitempty"`
 	// ActorEmail: Optional. If set, only return changes if they are made by a user
-	// in this list.
+	// in this list. At most 100 email addresses can be specified.
 	ActorEmail []string `json:"actorEmail,omitempty"`
 	// EarliestChangeTime: Optional. If set, only return changes made after this
 	// time (inclusive).

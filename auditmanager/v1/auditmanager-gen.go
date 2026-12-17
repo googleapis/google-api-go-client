@@ -936,6 +936,59 @@ func (s DestinationDetails) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// DownloadCertificationsRequest: The request message for
+// DownloadCertifications.
+type DownloadCertificationsRequest struct {
+	// CertificationFramework: Required. The certification framework to download.
+	// Supported values: `fedramp-20x-class-b`. Values are case-insensitive.
+	// Unsupported values return an `INVALID_ARGUMENT` error.
+	CertificationFramework string `json:"certificationFramework,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CertificationFramework") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CertificationFramework") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s DownloadCertificationsRequest) MarshalJSON() ([]byte, error) {
+	type NoMethod DownloadCertificationsRequest
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// DownloadCertificationsResponse: The response message for
+// DownloadCertifications. The message includes the signed URI for the Cloud
+// Storage bucket that the compliance documents are stored in.
+type DownloadCertificationsResponse struct {
+	// SignedUrl: The URL for the ZIP file that includes the compliance documents
+	// of the selected frameworks.
+	SignedUrl string `json:"signedUrl,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "SignedUrl") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "SignedUrl") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s DownloadCertificationsResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod DownloadCertificationsResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // EligibleDestination: Details about the bucket where you want to upload the
 // audit report.
 type EligibleDestination struct {
@@ -1830,6 +1883,114 @@ type StringList struct {
 func (s StringList) MarshalJSON() ([]byte, error) {
 	type NoMethod StringList
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type FoldersLocationsDownloadCertificationsCall struct {
+	s                             *Service
+	name                          string
+	downloadcertificationsrequest *DownloadCertificationsRequest
+	urlParams_                    gensupport.URLParams
+	ctx_                          context.Context
+	header_                       http.Header
+}
+
+// DownloadCertifications: Download multiple compliance documents in a single
+// zip file.
+//
+//   - name: The name of the organization, folder, or project that you want to
+//     download compliance documents for. Supported formats include:
+//     `organizations/{organization}/locations/global`
+//     `folders/{folder}/locations/global` `projects/{project}/locations/global`.
+func (r *FoldersLocationsService) DownloadCertifications(name string, downloadcertificationsrequest *DownloadCertificationsRequest) *FoldersLocationsDownloadCertificationsCall {
+	c := &FoldersLocationsDownloadCertificationsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.downloadcertificationsrequest = downloadcertificationsrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *FoldersLocationsDownloadCertificationsCall) Fields(s ...googleapi.Field) *FoldersLocationsDownloadCertificationsCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *FoldersLocationsDownloadCertificationsCall) Context(ctx context.Context) *FoldersLocationsDownloadCertificationsCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *FoldersLocationsDownloadCertificationsCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *FoldersLocationsDownloadCertificationsCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.downloadcertificationsrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}:downloadCertifications")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "auditmanager.folders.locations.downloadCertifications", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "auditmanager.folders.locations.downloadCertifications" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *DownloadCertificationsResponse.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *FoldersLocationsDownloadCertificationsCall) Do(opts ...googleapi.CallOption) (*DownloadCertificationsResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &DownloadCertificationsResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "auditmanager.folders.locations.downloadCertifications", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
 }
 
 type FoldersLocationsEnrollResourceCall struct {
@@ -3587,6 +3748,114 @@ func (c *FoldersLocationsStandardsControlsListCall) Pages(ctx context.Context, f
 		}
 		c.PageToken(x.NextPageToken)
 	}
+}
+
+type OrganizationsLocationsDownloadCertificationsCall struct {
+	s                             *Service
+	name                          string
+	downloadcertificationsrequest *DownloadCertificationsRequest
+	urlParams_                    gensupport.URLParams
+	ctx_                          context.Context
+	header_                       http.Header
+}
+
+// DownloadCertifications: Download multiple compliance documents in a single
+// zip file.
+//
+//   - name: The name of the organization, folder, or project that you want to
+//     download compliance documents for. Supported formats include:
+//     `organizations/{organization}/locations/global`
+//     `folders/{folder}/locations/global` `projects/{project}/locations/global`.
+func (r *OrganizationsLocationsService) DownloadCertifications(name string, downloadcertificationsrequest *DownloadCertificationsRequest) *OrganizationsLocationsDownloadCertificationsCall {
+	c := &OrganizationsLocationsDownloadCertificationsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.downloadcertificationsrequest = downloadcertificationsrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *OrganizationsLocationsDownloadCertificationsCall) Fields(s ...googleapi.Field) *OrganizationsLocationsDownloadCertificationsCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *OrganizationsLocationsDownloadCertificationsCall) Context(ctx context.Context) *OrganizationsLocationsDownloadCertificationsCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *OrganizationsLocationsDownloadCertificationsCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *OrganizationsLocationsDownloadCertificationsCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.downloadcertificationsrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}:downloadCertifications")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "auditmanager.organizations.locations.downloadCertifications", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "auditmanager.organizations.locations.downloadCertifications" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *DownloadCertificationsResponse.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *OrganizationsLocationsDownloadCertificationsCall) Do(opts ...googleapi.CallOption) (*DownloadCertificationsResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &DownloadCertificationsResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "auditmanager.organizations.locations.downloadCertifications", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
 }
 
 type OrganizationsLocationsEnrollResourceCall struct {
@@ -5831,6 +6100,114 @@ func (c *OrganizationsLocationsStandardsControlsListCall) Pages(ctx context.Cont
 		}
 		c.PageToken(x.NextPageToken)
 	}
+}
+
+type ProjectsLocationsDownloadCertificationsCall struct {
+	s                             *Service
+	name                          string
+	downloadcertificationsrequest *DownloadCertificationsRequest
+	urlParams_                    gensupport.URLParams
+	ctx_                          context.Context
+	header_                       http.Header
+}
+
+// DownloadCertifications: Download multiple compliance documents in a single
+// zip file.
+//
+//   - name: The name of the organization, folder, or project that you want to
+//     download compliance documents for. Supported formats include:
+//     `organizations/{organization}/locations/global`
+//     `folders/{folder}/locations/global` `projects/{project}/locations/global`.
+func (r *ProjectsLocationsService) DownloadCertifications(name string, downloadcertificationsrequest *DownloadCertificationsRequest) *ProjectsLocationsDownloadCertificationsCall {
+	c := &ProjectsLocationsDownloadCertificationsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	c.downloadcertificationsrequest = downloadcertificationsrequest
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsDownloadCertificationsCall) Fields(s ...googleapi.Field) *ProjectsLocationsDownloadCertificationsCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsDownloadCertificationsCall) Context(ctx context.Context) *ProjectsLocationsDownloadCertificationsCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsDownloadCertificationsCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsDownloadCertificationsCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "application/json", c.header_)
+	body, err := googleapi.WithoutDataWrapper.JSONBuffer(c.downloadcertificationsrequest)
+	if err != nil {
+		return nil, err
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}:downloadCertifications")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("POST", urls, body)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "auditmanager.projects.locations.downloadCertifications", "request", internallog.HTTPRequest(req, body.Bytes()))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "auditmanager.projects.locations.downloadCertifications" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *DownloadCertificationsResponse.ServerResponse.Header or (if a response was
+// returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsDownloadCertificationsCall) Do(opts ...googleapi.CallOption) (*DownloadCertificationsResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &DownloadCertificationsResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "auditmanager.projects.locations.downloadCertifications", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
 }
 
 type ProjectsLocationsEnrollResourceCall struct {

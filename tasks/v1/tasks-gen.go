@@ -223,6 +223,66 @@ func (s AssignmentInfo) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// Date: Represents a whole or partial calendar date, such as a birthday. The
+// time of day and time zone are either specified elsewhere or are
+// insignificant. The date is relative to the Gregorian Calendar. This can
+// represent one of the following: * A full date, with non-zero year, month,
+// and day values. * A month and day, with a zero year (for example, an
+// anniversary). * A year on its own, with a zero month and a zero day. * A
+// year and month, with a zero day (for example, a credit card expiration
+// date). Related types: * google.type.TimeOfDay * google.type.DateTime *
+// google.protobuf.Timestamp
+type Date struct {
+	// Day: Day of a month. Must be from 1 to 31 and valid for the year and month,
+	// or 0 to specify a year by itself or a year and month where the day isn't
+	// significant.
+	Day int64 `json:"day,omitempty"`
+	// Month: Month of a year. Must be from 1 to 12, or 0 to specify a year without
+	// a month and day.
+	Month int64 `json:"month,omitempty"`
+	// Year: Year of the date. Must be from 1 to 9999, or 0 to specify a date
+	// without a year.
+	Year int64 `json:"year,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Day") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Day") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Date) MarshalJSON() ([]byte, error) {
+	type NoMethod Date
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// Deadline: Deadline information for a task.
+type Deadline struct {
+	// Date: Optional. The deadline date: a calendar date without a time zone.
+	Date *Date `json:"date,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Date") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Date") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Deadline) MarshalJSON() ([]byte, error) {
+	type NoMethod Deadline
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // DriveResourceInfo: Information about the Drive resource where a task was
 // assigned from (the document, sheet, etc.).
 type DriveResourceInfo struct {
@@ -280,22 +340,25 @@ type Task struct {
 	// Chat Spaces. This field is populated for tasks assigned to the current user
 	// and identifies where the task was assigned from. This field is read-only.
 	AssignmentInfo *AssignmentInfo `json:"assignmentInfo,omitempty"`
-	// Completed: Completion date of the task (as a RFC 3339 timestamp). This field
-	// is omitted if the task has not been completed.
+	// Completed: Optional. Completion date of the task (as a RFC 3339 timestamp).
+	// This field is omitted if the task has not been completed.
 	Completed *string `json:"completed,omitempty"`
-	// Deleted: Flag indicating whether the task has been deleted. For assigned
-	// tasks this field is read-only. They can only be deleted by calling
+	// Deadline: Optional. The date by which the task should be completed. Not
+	// permitted to be set on recurring tasks. Clearing or omitting it never fails.
+	Deadline *Deadline `json:"deadline,omitempty"`
+	// Deleted: Optional. Flag indicating whether the task has been deleted. For
+	// assigned tasks this field is read-only. They can only be deleted by calling
 	// tasks.delete, in which case both the assigned task and the original task (in
 	// Docs or Chat Spaces) are deleted. To delete the assigned task only, navigate
 	// to the assignment surface and unassign the task from there. The default is
 	// False.
 	Deleted bool `json:"deleted,omitempty"`
-	// Due: Scheduled date for the task (as an RFC 3339 timestamp). Optional. This
+	// Due: Optional. Scheduled date for the task (as an RFC 3339 timestamp). This
 	// represents the day that the task should be done, or that the task is visible
-	// on the calendar grid. It doesn't represent the deadline of the task. Only
-	// date information is recorded; the time portion of the timestamp is discarded
-	// when setting this field. It isn't possible to read or write the time that a
-	// task is scheduled for using the API.
+	// on the calendar grid. It doesn't represent the deadline of the task; use
+	// `deadline` for that. Only date information is recorded; the time portion of
+	// the timestamp is discarded when setting this field. It isn't possible to
+	// read or write the time that a task is scheduled for using the API.
 	Due string `json:"due,omitempty"`
 	// Etag: ETag of the resource.
 	Etag string `json:"etag,omitempty"`
@@ -309,8 +372,8 @@ type Task struct {
 	Kind string `json:"kind,omitempty"`
 	// Links: Output only. Collection of links. This collection is read-only.
 	Links []*TaskLinks `json:"links,omitempty"`
-	// Notes: Notes describing the task. Tasks assigned from Google Docs cannot
-	// have notes. Optional. Maximum length allowed: 8192 characters.
+	// Notes: Optional. Notes describing the task. Tasks assigned from Google Docs
+	// cannot have notes. Maximum length allowed: 8192 characters.
 	Notes string `json:"notes,omitempty"`
 	// Parent: Output only. Parent task identifier. This field is omitted if it is
 	// a top-level task. Use the "move" method to move the task under a different
@@ -327,9 +390,10 @@ type Task struct {
 	// SelfLink: Output only. URL pointing to this task. Used to retrieve, update,
 	// or delete this task.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Status: Status of the task. This is either "needsAction" or "completed".
+	// Status: Optional. Status of the task. This is either "needsAction" or
+	// "completed".
 	Status string `json:"status,omitempty"`
-	// Title: Title of the task. Maximum length allowed: 1024 characters.
+	// Title: Optional. Title of the task. Maximum length allowed: 1024 characters.
 	Title string `json:"title,omitempty"`
 	// Updated: Output only. Last modification time of the task (as a RFC 3339
 	// timestamp).
@@ -396,7 +460,8 @@ type TaskList struct {
 	// SelfLink: Output only. URL pointing to this task list. Used to retrieve,
 	// update, or delete this task list.
 	SelfLink string `json:"selfLink,omitempty"`
-	// Title: Title of the task list. Maximum length allowed: 1024 characters.
+	// Title: Optional. Title of the task list. Maximum length allowed: 1024
+	// characters.
 	Title string `json:"title,omitempty"`
 	// Updated: Output only. Last modification time of the task list (as a RFC 3339
 	// timestamp).

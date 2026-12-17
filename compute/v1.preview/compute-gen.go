@@ -148,6 +148,7 @@ func NewService(ctx context.Context, opts ...option.ClientOption) (*Service, err
 	s := &Service{client: client, BasePath: basePath, logger: internaloption.GetLogger(opts)}
 	s.AcceleratorInterconnectMemberInstances = NewAcceleratorInterconnectMemberInstancesService(s)
 	s.AcceleratorInterconnects = NewAcceleratorInterconnectsService(s)
+	s.AcceleratorPodControllers = NewAcceleratorPodControllersService(s)
 	s.AcceleratorTypes = NewAcceleratorTypesService(s)
 	s.Addresses = NewAddressesService(s)
 	s.Advice = NewAdviceService(s)
@@ -318,6 +319,8 @@ type Service struct {
 	AcceleratorInterconnectMemberInstances *AcceleratorInterconnectMemberInstancesService
 
 	AcceleratorInterconnects *AcceleratorInterconnectsService
+
+	AcceleratorPodControllers *AcceleratorPodControllersService
 
 	AcceleratorTypes *AcceleratorTypesService
 
@@ -628,6 +631,15 @@ func NewAcceleratorInterconnectsService(s *Service) *AcceleratorInterconnectsSer
 }
 
 type AcceleratorInterconnectsService struct {
+	s *Service
+}
+
+func NewAcceleratorPodControllersService(s *Service) *AcceleratorPodControllersService {
+	rs := &AcceleratorPodControllersService{s: s}
+	return rs
+}
+
+type AcceleratorPodControllersService struct {
 	s *Service
 }
 
@@ -2358,6 +2370,246 @@ type AcceleratorInterconnectsList struct {
 
 func (s AcceleratorInterconnectsList) MarshalJSON() ([]byte, error) {
 	type NoMethod AcceleratorInterconnectsList
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// AcceleratorPodController: Represents a controller for managing out-of-band
+// access to an accelerator
+// domain (e.g., NVLink Domain).
+type AcceleratorPodController struct {
+	// CreationTimestamp: Output only. [Output Only] Creation timestamp inRFC3339
+	// text format.
+	CreationTimestamp string `json:"creationTimestamp,omitempty"`
+	// Description: An optional description of this resource.
+	Description string `json:"description,omitempty"`
+	// Id: Output only. [Output Only] The unique identifier for the resource. This
+	// identifier is
+	// defined by the server.
+	Id   uint64 `json:"id,omitempty,string"`
+	Kind string `json:"kind,omitempty"`
+	// ManagementInterfaces: Map of management interfaces. Keys must be valid
+	// RFC1035 names and at most
+	// 63 characters long.
+	// For TYPE_NVLINK_SWITCH_MONITORING interfaces, keys must match the
+	// pattern
+	// "gnmi-nvswitch-[0-8]" (e.g., "gnmi-nvswitch-0" through
+	// "gnmi-nvswitch-8").
+	// For TYPE_NVLINK_SWITCH_DEBUG interfaces, keys must match the
+	// pattern
+	// "gnoi-nvswitch-[0-8]" (e.g., "gnoi-nvswitch-0" through "gnoi-nvswitch-8").
+	ManagementInterfaces map[string]ManagementInterface `json:"managementInterfaces,omitempty"`
+	// Name: Required. The name of the resource, provided by the client when
+	// initially creating
+	// the resource. The resource name must be 1-63 characters long, and
+	// comply
+	// withRFC1035.
+	// Specifically, the name must match the regular
+	// expression
+	// `[a-z]([-a-z0-9]*[a-z0-9])?` which means the first character must be
+	// a
+	// lowercase letter, and all following characters must be a dash,
+	// lowercase
+	// letter, or digit, except the last character, which cannot be a dash.
+	Name string `json:"name,omitempty"`
+	// SelfLink: Output only. [Output Only] Server-defined URL for the resource.
+	SelfLink string `json:"selfLink,omitempty"`
+	// SelfLinkWithId: Output only. [Output Only] Server-defined URL for the
+	// resource with the resource ID.
+	SelfLinkWithId string `json:"selfLinkWithId,omitempty"`
+	// Target: Required. The target accelerator domain this controller
+	// manages.
+	// This must be a resolvable identifier for the specific NVLink Domain or
+	// TPU system (e.g., a Reservation Sub-block
+	// URI).
+	// Example:
+	// "projects/my-project/reservations/my-reservation/subBlocks/subblock-1".
+	Target string `json:"target,omitempty"`
+	// Zone: Output only. [Output Only] URL of the zone where the accelerator pod
+	// controller resides.
+	Zone string `json:"zone,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "CreationTimestamp") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CreationTimestamp") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AcceleratorPodController) MarshalJSON() ([]byte, error) {
+	type NoMethod AcceleratorPodController
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type AcceleratorPodControllersListResponse struct {
+	Items         []*AcceleratorPodController                   `json:"items,omitempty"`
+	Kind          string                                        `json:"kind,omitempty"`
+	NextPageToken string                                        `json:"nextPageToken,omitempty"`
+	SelfLink      string                                        `json:"selfLink,omitempty"`
+	Warning       *AcceleratorPodControllersListResponseWarning `json:"warning,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "Items") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Items") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AcceleratorPodControllersListResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod AcceleratorPodControllersListResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type AcceleratorPodControllersListResponseWarning struct {
+	// Code: [Output Only] A warning code, if applicable. For example,
+	// Compute
+	// Engine returns NO_RESULTS_ON_PAGE if there
+	// are no results in the response.
+	//
+	// Possible values:
+	//   "CLEANUP_FAILED" - Warning about failed cleanup of transient changes made
+	// by a failed
+	// operation.
+	//   "DEPRECATED_RESOURCE_USED" - A link to a deprecated resource was created.
+	//   "DEPRECATED_TYPE_USED" - When deploying and at least one of the resources
+	// has a type marked as
+	// deprecated
+	//   "DISK_SIZE_LARGER_THAN_IMAGE_SIZE" - The user created a boot disk that is
+	// larger than image size.
+	//   "EXPERIMENTAL_TYPE_USED" - When deploying and at least one of the
+	// resources has a type marked as
+	// experimental
+	//   "EXTERNAL_API_WARNING" - Warning that is present in an external api call
+	//   "FIELD_VALUE_OVERRIDEN" - Warning that value of a field has been
+	// overridden.
+	// Deprecated unused field.
+	//   "INJECTED_KERNELS_DEPRECATED" - The operation involved use of an injected
+	// kernel, which is deprecated.
+	//   "INVALID_HEALTH_CHECK_FOR_DYNAMIC_WIEGHTED_LB" - A WEIGHTED_MAGLEV backend
+	// service is associated with a health check that is
+	// not of type HTTP/HTTPS/HTTP2.
+	//   "LARGE_DEPLOYMENT_WARNING" - When deploying a deployment with a
+	// exceedingly large number of resources
+	//   "LIST_OVERHEAD_QUOTA_EXCEED" - Resource can't be retrieved due to list
+	// overhead quota exceed
+	// which captures the amount of resources filtered out by
+	// user-defined list filter.
+	//   "MISSING_TYPE_DEPENDENCY" - A resource depends on a missing type
+	//   "NEXT_HOP_ADDRESS_NOT_ASSIGNED" - The route's nextHopIp address is not
+	// assigned to an instance on the
+	// network.
+	//   "NEXT_HOP_CANNOT_IP_FORWARD" - The route's next hop instance cannot ip
+	// forward.
+	//   "NEXT_HOP_INSTANCE_HAS_NO_IPV6_INTERFACE" - The route's nextHopInstance
+	// URL refers to an instance that does not have an
+	// ipv6 interface on the same network as the route.
+	//   "NEXT_HOP_INSTANCE_NOT_FOUND" - The route's nextHopInstance URL refers to
+	// an instance that does not exist.
+	//   "NEXT_HOP_INSTANCE_NOT_ON_NETWORK" - The route's nextHopInstance URL
+	// refers to an instance that is not on the
+	// same network as the route.
+	//   "NEXT_HOP_NOT_RUNNING" - The route's next hop instance does not have a
+	// status of RUNNING.
+	//   "NOT_CRITICAL_ERROR" - Error which is not critical. We decided to continue
+	// the process despite
+	// the mentioned error.
+	//   "NO_RESULTS_ON_PAGE" - No results are present on a particular list page.
+	//   "PARTIAL_SUCCESS" - Success is reported, but some results may be missing
+	// due to errors
+	//   "QUOTA_INFO_UNAVAILABLE" - Quota information is not available to client
+	// requests (e.g:
+	// regions.list).
+	//   "REQUIRED_TOS_AGREEMENT" - The user attempted to use a resource that
+	// requires a TOS they have not
+	// accepted.
+	//   "RESOURCE_IN_USE_BY_OTHER_RESOURCE_WARNING" - Warning that a resource is
+	// in use.
+	//   "RESOURCE_NOT_DELETED" - One or more of the resources set to auto-delete
+	// could not be deleted
+	// because they were in use.
+	//   "SCHEMA_VALIDATION_IGNORED" - When a resource schema validation is
+	// ignored.
+	//   "SINGLE_INSTANCE_PROPERTY_TEMPLATE" - Instance template used in instance
+	// group manager is valid as such, but
+	// its application does not make a lot of sense, because it allows only
+	// single instance in instance group.
+	//   "UNDECLARED_PROPERTIES" - When undeclared properties in the schema are
+	// present
+	//   "UNREACHABLE" - A given scope cannot be reached.
+	Code string `json:"code,omitempty"`
+	// Data: [Output Only] Metadata about this warning in key:
+	// value format. For example:
+	//
+	// "data": [
+	//   {
+	//    "key": "scope",
+	//    "value": "zones/us-east1-d"
+	//   }]
+	Data []*AcceleratorPodControllersListResponseWarningData `json:"data,omitempty"`
+	// Message: [Output Only] A human-readable description of the warning code.
+	Message string `json:"message,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Code") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Code") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AcceleratorPodControllersListResponseWarning) MarshalJSON() ([]byte, error) {
+	type NoMethod AcceleratorPodControllersListResponseWarning
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type AcceleratorPodControllersListResponseWarningData struct {
+	// Key: [Output Only] A key that provides more detail on the warning
+	// being
+	// returned. For example, for warnings where there are no results in a
+	// list
+	// request for a particular zone, this key might be scope and
+	// the key value might be the zone name. Other examples might be a
+	// key
+	// indicating a deprecated resource and a suggested replacement, or a
+	// warning about invalid network settings (for example, if an instance
+	// attempts to perform IP forwarding but is not enabled for IP forwarding).
+	Key string `json:"key,omitempty"`
+	// Value: [Output Only] A warning data value corresponding to the key.
+	Value string `json:"value,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Key") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Key") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AcceleratorPodControllersListResponseWarningData) MarshalJSON() ([]byte, error) {
+	type NoMethod AcceleratorPodControllersListResponseWarningData
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -5326,6 +5578,33 @@ type AuditLogConfig struct {
 
 func (s AuditLogConfig) MarshalJSON() ([]byte, error) {
 	type NoMethod AuditLogConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// AuthenticationConfig: Authentication configuration for the management
+// interface, typically using
+// mTLS.
+type AuthenticationConfig struct {
+	// TrustConfig: Required. Resource name of the Cloud Certificate Manager
+	// TrustConfig used to validate
+	// client certificates for mTLS.
+	// Format: projects/{project}/locations/{location}/trustConfigs/{trust_config}
+	TrustConfig string `json:"trustConfig,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "TrustConfig") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "TrustConfig") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AuthenticationConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod AuthenticationConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -31821,6 +32100,10 @@ type Instance struct {
 	// For a full list of restrictions, read theSpecifications
 	// for custom machine types.
 	MachineType string `json:"machineType,omitempty"`
+	// ManagementInterfaces: Map of management interfaces. Keys must be valid
+	// RFC1035 names and at most
+	// 63 characters long.
+	ManagementInterfaces map[string]InstanceManagementInterface `json:"managementInterfaces,omitempty"`
 	// Metadata: The metadata key/value pairs assigned
 	// to this instance. This includes metadata keys that were explicitly
 	// defined
@@ -36913,6 +37196,97 @@ type InstanceManagedByIgmErrorManagedInstanceError struct {
 
 func (s InstanceManagedByIgmErrorManagedInstanceError) MarshalJSON() ([]byte, error) {
 	type NoMethod InstanceManagedByIgmErrorManagedInstanceError
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// InstanceManagementInterface: Represents Out-of-Band (OOB) Host Management
+// Interface configuration
+// details for direct host control.
+type InstanceManagementInterface struct {
+	// AuthenticationConfig: The authentication configuration for secure
+	// connection.
+	AuthenticationConfig *InstanceManagementInterfaceAuthenticationConfig `json:"authenticationConfig,omitempty"`
+	// Ipv4Address: The IPv4 internal IP address assigned to this management
+	// interface
+	// endpoint. This address will be used by the customer to route traffic to
+	// the management interface.
+	Ipv4Address string `json:"ipv4Address,omitempty"`
+	// Ipv6Address: The IPv6 internal IP address assigned to this management
+	// interface
+	// endpoint. This address will be used by the customer to route traffic to
+	// the management interface if IPv6 is supported and configured.
+	Ipv6Address string `json:"ipv6Address,omitempty"`
+	// Network: The URL of the VPC network to which the management interface
+	// endpoint is
+	// attached. The customer must ensure that this network is correctly
+	// configured for routing to the instance.
+	Network string `json:"network,omitempty"`
+	// State: Output only. [Output Only] The current state of the management
+	// interface endpoint.
+	//
+	// Possible values:
+	//   "ACTIVE" - Endpoint is active and ready.
+	//   "INACTIVE" - Endpoint is inactive or failed.
+	//   "PENDING" - Endpoint is pending creation.
+	//   "STATE_UNSPECIFIED" - State unspecified.
+	State string `json:"state,omitempty"`
+	// Subnetwork: The URL of the subnetwork from which to assign the IP address
+	// for the
+	// endpoint. The subnetwork must belong to the specified network and
+	// have
+	// available IP addresses.
+	Subnetwork string `json:"subnetwork,omitempty"`
+	// Type: Required. The type of management service this interface
+	// provides.
+	// Supported types include HOST_MANAGEMENT for direct host control.
+	//
+	// Possible values:
+	//   "HOST_MANAGEMENT" - Host management type.
+	//   "TYPE_UNSPECIFIED" - Type unspecified.
+	Type string `json:"type,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AuthenticationConfig") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AuthenticationConfig") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s InstanceManagementInterface) MarshalJSON() ([]byte, error) {
+	type NoMethod InstanceManagementInterface
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// InstanceManagementInterfaceAuthenticationConfig: Authentication
+// configuration for the management interface, typically
+// using mTLS.
+type InstanceManagementInterfaceAuthenticationConfig struct {
+	// TrustConfig: Required. Resource name of the Cloud Certificate Manager
+	// TrustConfig used to
+	// validate client certificates for mTLS.
+	// Format:
+	// projects/{project}/locations/{location}/trustConfigs/{trust_config}
+	TrustConfig string `json:"trustConfig,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "TrustConfig") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "TrustConfig") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s InstanceManagementInterfaceAuthenticationConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod InstanceManagementInterfaceAuthenticationConfig
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -47298,6 +47672,73 @@ type ManagedRulesetListWarningData struct {
 
 func (s ManagedRulesetListWarningData) MarshalJSON() ([]byte, error) {
 	type NoMethod ManagedRulesetListWarningData
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ManagementInterface: Represents a managed interface for an accelerator
+// domain.
+// It defines the network endpoint and authentication configuration needed
+// to
+// access specific management services like NMX-C or gNMI.
+type ManagementInterface struct {
+	AuthenticationConfig *AuthenticationConfig `json:"authenticationConfig,omitempty"`
+	// Ipv4Address: The IPv4 internal IP address assigned to this management
+	// interface
+	// endpoint. This address will be used by the customer to route traffic to
+	// the
+	// management interface.
+	Ipv4Address string `json:"ipv4Address,omitempty"`
+	// Ipv6Address: The IPv6 internal IP address assigned to this management
+	// interface
+	// endpoint. This address will be used by the customer to route traffic to
+	// the
+	// management interface if IPv6 is supported and configured.
+	Ipv6Address string `json:"ipv6Address,omitempty"`
+	// Network: The URL of the VPC network to which the management interface
+	// endpoint is
+	// attached. The customer must ensure that this network is correctly
+	// configured for routing to the accelerator domain.
+	Network string `json:"network,omitempty"`
+	// Possible values:
+	//   "ACTIVE"
+	//   "INACTIVE"
+	//   "PENDING"
+	//   "STATE_UNSPECIFIED"
+	State string `json:"state,omitempty"`
+	// Subnetwork: The URL of the subnetwork from which to assign the IP address
+	// for the
+	// endpoint. The subnetwork must belong to the specified network and
+	// have
+	// available IP addresses.
+	Subnetwork string `json:"subnetwork,omitempty"`
+	// Type: Required. The type of management service this interface
+	// provides.
+	// Supported types include NMX-C for partition management and gNMI for
+	// switch
+	// monitoring.
+	//
+	// Possible values:
+	//   "TYPE_NVLINK_PARTITION_MANAGEMENT"
+	//   "TYPE_NVLINK_SWITCH_DEBUG" - Management interface for NVLink switch
+	// debugging via gNOI.
+	//   "TYPE_NVLINK_SWITCH_MONITORING"
+	//   "TYPE_UNSPECIFIED"
+	Type string `json:"type,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AuthenticationConfig") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AuthenticationConfig") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s ManagementInterface) MarshalJSON() ([]byte, error) {
+	type NoMethod ManagementInterface
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -80709,7 +81150,10 @@ func (s SubnetworksExpandIpCidrRangeRequest) MarshalJSON() ([]byte, error) {
 }
 
 type SubnetworksScopedList struct {
-	// Subnetworks: A list of subnetworks contained in this scope.
+	// Subnetworks: A list of subnetworks contained in this scope. If there are no
+	// subnetworks
+	// created within the specified scope, then this field is not included in
+	// the results.
 	Subnetworks []*Subnetwork `json:"subnetworks,omitempty"`
 	// Warning: An informational warning that appears when the list of addresses
 	// is empty.
@@ -91380,10 +91824,23 @@ func (s WireProperties) MarshalJSON() ([]byte, error) {
 type WorkloadIdentityConfig struct {
 	Identity                   string `json:"identity,omitempty"`
 	IdentityCertificateEnabled bool   `json:"identityCertificateEnabled,omitempty"`
+	// IdentityType: The type of identity used by the instance. Supported
+	// values:
+	//
+	// * `IDENTITY_TYPE_UNSPECIFIED`: Default value. Equivalent to
+	//   `SERVICE_ACCOUNT`.
+	// * `SERVICE_ACCOUNT`: The instance uses a service account as its default
+	//   identity.
+	// * `AGENT_IDENTITY`: The instance uses an agent identity as its default
+	//   identity.
+	//
 	// Possible values:
-	//   "AGENT_IDENTITY"
-	//   "IDENTITY_TYPE_UNSPECIFIED"
-	//   "SERVICE_ACCOUNT"
+	//   "AGENT_IDENTITY" - The instance uses an agent identity as its default
+	// identity.
+	//   "IDENTITY_TYPE_UNSPECIFIED" - Default value. Equivalent to
+	// `SERVICE_ACCOUNT`.
+	//   "SERVICE_ACCOUNT" - The instance uses a service account as its default
+	// identity.
 	IdentityType string `json:"identityType,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Identity") to
 	// unconditionally include in API requests. By default, fields with empty or

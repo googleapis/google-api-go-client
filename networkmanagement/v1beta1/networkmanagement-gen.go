@@ -947,6 +947,8 @@ type DeliverInfo struct {
 	// https://cloud.google.com/vpc/docs/configure-private-service-connect-apis
 	// Google API via Serverless VPC Access.
 	// https://cloud.google.com/vpc/docs/serverless-vpc-access
+	//   "CHROME_ENTERPRISE_PREMIUM" - Chrome Enterprise Premium secure gateway.
+	// https://cloud.google.com/vpc/docs/routes#cep-secure-gateway
 	GoogleServiceType string `json:"googleServiceType,omitempty"`
 	// IpAddress: IP address of the target (if applicable).
 	IpAddress string `json:"ipAddress,omitempty"`
@@ -1164,8 +1166,8 @@ type DropInfo struct {
 	// block health check probes to the Envoy proxies that power this load
 	// balancer.
 	//   "INGRESS_FIREWALL_TAGS_UNSUPPORTED_BY_DIRECT_VPC_EGRESS" - Matching
-	// ingress firewall rules by network tags for packets sent via serverless VPC
-	// direct egress is unsupported. Behavior is undefined.
+	// ingress firewall rules by network tags or service accounts for packets sent
+	// via serverless VPC direct egress is unsupported. Behavior is undefined.
 	// https://cloud.google.com/run/docs/configuring/vpc-direct-vpc#limitations
 	//   "INSTANCE_NOT_RUNNING" - Packet is sent from or to a Compute Engine
 	// instance that is not in a running state.
@@ -1183,6 +1185,11 @@ type DropInfo struct {
 	// cannot configure a firewall rule to enable it. See [Always blocked
 	// traffic](https://cloud.google.com/vpc/docs/firewalls#blockedtraffic) for
 	// more details.
+	//   "SMTP_EGRESS_BLOCKED" - Egress SMTP traffic (TCP port 25) to external IP
+	// addresses via the default internet gateway is blocked. See [Blocked and
+	// limited
+	// traffic](https://cloud.google.com/firewall/docs/firewalls#blockedtraffic)
+	// for more details.
 	//   "GKE_MASTER_UNAUTHORIZED_ACCESS" - Access to Google Kubernetes Engine
 	// cluster master's endpoint is not authorized. See [Access to the cluster
 	// endpoints](https://cloud.google.com/kubernetes-engine/docs/how-to/private-clu
@@ -2273,6 +2280,8 @@ type GoogleServiceInfo struct {
 	// https://cloud.google.com/vpc/docs/configure-private-service-connect-apis
 	//   "SERVERLESS_VPC_ACCESS" - Google API via Serverless VPC Access.
 	// https://cloud.google.com/vpc/docs/serverless-vpc-access
+	//   "CHROME_ENTERPRISE_PREMIUM" - Chrome Enterprise Premium secure gateway.
+	// https://cloud.google.com/vpc/docs/routes#cep-secure-gateway
 	GoogleServiceType string `json:"googleServiceType,omitempty"`
 	// SourceIp: Source IP address.
 	SourceIp string `json:"sourceIp,omitempty"`

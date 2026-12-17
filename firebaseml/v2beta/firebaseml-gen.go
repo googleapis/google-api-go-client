@@ -365,6 +365,11 @@ func (s GoogleCloudAiplatformV1beta1AudioResponseFormat) MarshalJSON() ([]byte, 
 // audio part. For multi-speaker audio, each speaker segment is a separate
 // `Part` with its own `AudioTranscription` carrying the `speaker_label`.
 type GoogleCloudAiplatformV1beta1AudioTranscription struct {
+	// LanguageCode: Optional. Represents the IETF BCP-47
+	// (https://en.wikipedia.org/wiki/IETF_language_tag) language code of the
+	// detected language for this audio segment (e.g. "en", "es"). Populated
+	// automatically in `VERBATIM` transcription mode.
+	LanguageCode string `json:"languageCode,omitempty"`
 	// SpeakerLabel: Optional. A label identifying the speaker of this audio
 	// segment (e.g. `spk_1`, `spk_2`). Present when `diarization` is set.
 	SpeakerLabel string `json:"speakerLabel,omitempty"`
@@ -373,13 +378,13 @@ type GoogleCloudAiplatformV1beta1AudioTranscription struct {
 	// Words: Optional. Detailed word-level transcriptions and timing details.
 	// Present when `word_timestamp` is set.
 	Words []*GoogleCloudAiplatformV1beta1AudioTranscriptionWordInfo `json:"words,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "SpeakerLabel") to
+	// ForceSendFields is a list of field names (e.g. "LanguageCode") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "SpeakerLabel") to include in API
+	// NullFields is a list of field names (e.g. "LanguageCode") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -1444,6 +1449,18 @@ type GoogleCloudAiplatformV1beta1FunctionDeclaration struct {
 	// Description: Optional. Description and purpose of the function. Model uses
 	// it to decide how and whether to call the function.
 	Description string `json:"description,omitempty"`
+	// InterimResponse: Optional. Specifies whether the model gives an interim
+	// response before calling this function. This is a hint to the model, so the
+	// behavior is best effort. This field is currently only supported by the
+	// BidiGenerateContent method.
+	//
+	// Possible values:
+	//   "INTERIM_RESPONSE_UNSPECIFIED" - Defaults to `AUTO`.
+	//   "AUTO" - Uses the model's default behavior.
+	//   "ENABLED" - The model gives an interim response before calling the
+	// function.
+	//   "DISABLED" - The model calls the function without an interim response.
+	InterimResponse string `json:"interimResponse,omitempty"`
 	// Name: Required. The name of the function to call. Must start with a letter
 	// or an underscore. Must be a-z, A-Z, 0-9, or contain underscores, dots,
 	// colons and dashes, with a maximum length of 128.
@@ -2826,14 +2843,31 @@ func (s *GoogleCloudAiplatformV1beta1GroundingSupport) UnmarshalJSON(data []byte
 // images of people.
 type GoogleCloudAiplatformV1beta1ImageConfig struct {
 	// AspectRatio: Optional. The desired aspect ratio for the generated images.
-	// The following aspect ratios are supported: "1:1" "2:3", "3:2" "3:4", "4:3"
-	// "4:5", "5:4" "9:16", "16:9" "21:9"
+	// Supported aspect ratios depend on the model and include: "1:1" "1:4", "4:1"
+	// "1:8", "8:1" "2:3", "3:2" "3:4", "4:3" "4:5", "5:4" "9:16", "16:9" "21:9"
+	// Cannot be specified when `image_size` is set to custom pixel dimensions.
 	AspectRatio string `json:"aspectRatio,omitempty"`
+	// Background: Optional. Background transparency mode for generated images.
+	//
+	// Possible values:
+	//   "BACKGROUND_UNSPECIFIED" - Default value. Treated as `AUTO`.
+	//   "AUTO" - The model automatically decides whether the background is
+	// transparent or opaque based on the prompt. Supported when the output MIME
+	// type is `image/png`, `image/jpeg`, or unset (when unset, transparent images
+	// are returned as `image/png` and opaque images as `image/jpeg`).
+	//   "TRANSPARENT" - Generates an image with a transparent background.
+	// Supported when the output MIME type is `image/png` or unset (unset returns
+	// `image/png`); fails with `INVALID_ARGUMENT` when the output MIME type is
+	// `image/jpeg`.
+	//   "OPAQUE" - Generates an image with an opaque background.
+	Background string `json:"background,omitempty"`
 	// ImageOutputOptions: Optional. The image output format for generated images.
 	ImageOutputOptions *GoogleCloudAiplatformV1beta1ImageConfigImageOutputOptions `json:"imageOutputOptions,omitempty"`
 	// ImageSize: Optional. Specifies the size of generated images. Supported
-	// values are `1K`, `2K`, `4K`. If not specified, the model will use default
-	// value `1K`.
+	// values depend on the model and include `512`, `1K`, `2K`, `4K`, `8K`, or
+	// custom pixel dimensions in `x` format (for example, `1024x1024`). Custom
+	// pixel dimensions cannot be combined with `aspect_ratio`. If not specified,
+	// the model uses its default size.
 	ImageSize string `json:"imageSize,omitempty"`
 	// PersonGeneration: Optional. Controls whether the model can generate people.
 	//
@@ -2860,6 +2894,16 @@ type GoogleCloudAiplatformV1beta1ImageConfig struct {
 	//   "BLOCK_PROMINENT_PEOPLE" - Prevents the model from generating images of
 	// prominent people.
 	ProminentPeople string `json:"prominentPeople,omitempty"`
+	// Task: Optional. Optional image task. If not set, the model decides what to
+	// do from the prompt and input images.
+	//
+	// Possible values:
+	//   "TASK_UNSPECIFIED" - The model decides what to do from the prompt and
+	// input images.
+	//   "UPSCALE" - Upscales the input images to `image_size` without changing
+	// their content. Returns one image per input image, in input order.
+	//   "SVG_LAYERING" - Generates an image as separate SVG layers.
+	Task string `json:"task,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AspectRatio") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
@@ -2900,6 +2944,37 @@ type GoogleCloudAiplatformV1beta1ImageConfigImageOutputOptions struct {
 
 func (s GoogleCloudAiplatformV1beta1ImageConfigImageOutputOptions) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudAiplatformV1beta1ImageConfigImageOutputOptions
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudAiplatformV1beta1ImageMetadata: Metadata describing how the model
+// uses an input image.
+type GoogleCloudAiplatformV1beta1ImageMetadata struct {
+	// ReferenceType: Optional. How the model uses this image.
+	//
+	// Possible values:
+	//   "REFERENCE_TYPE_UNSPECIFIED" - Default value. No masked-editing role is
+	// assigned to the image.
+	//   "BASE_IMAGE" - The image to edit; the mask is applied to it. At most one
+	// per turn. If no image is marked, the model selects the image to edit.
+	//   "MASK" - A mask over the base image. White pixels mark the area to edit.
+	// Exactly one per masked edit; must match the base image's size.
+	ReferenceType string `json:"referenceType,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ReferenceType") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ReferenceType") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudAiplatformV1beta1ImageMetadata) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudAiplatformV1beta1ImageMetadata
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -2946,6 +3021,7 @@ type GoogleCloudAiplatformV1beta1ImageResponseFormat struct {
 	// Possible values:
 	//   "MIME_TYPE_UNSPECIFIED" - Default value. This value is unused.
 	//   "IMAGE_JPEG" - JPEG image format.
+	//   "IMAGE_PNG" - PNG image format.
 	MimeType string `json:"mimeType,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AspectRatio") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -3204,6 +3280,9 @@ type GoogleCloudAiplatformV1beta1Part struct {
 	// FunctionResponse: Optional. The result of a function call. This is used to
 	// provide the model with the result of a function call that it predicted.
 	FunctionResponse *GoogleCloudAiplatformV1beta1FunctionResponse `json:"functionResponse,omitempty"`
+	// ImageMetadata: Optional. Metadata describing how the model uses an input
+	// image. Only valid on parts that contain an image.
+	ImageMetadata *GoogleCloudAiplatformV1beta1ImageMetadata `json:"imageMetadata,omitempty"`
 	// InlineData: Optional. The inline data content of the part. This can be used
 	// to include images, audio, or video in a request.
 	InlineData *GoogleCloudAiplatformV1beta1Blob `json:"inlineData,omitempty"`
@@ -3246,8 +3325,9 @@ type GoogleCloudAiplatformV1beta1Part struct {
 	// client is expected to echo this message back to the API.
 	ToolCall *GoogleCloudAiplatformV1beta1PartToolCall `json:"toolCall,omitempty"`
 	// ToolResponse: Optional. The output from a server-side `ToolCall` execution.
-	// This field is populated by the client with the results of executing the
-	// corresponding `ToolCall`.
+	// The server populates this field with the results of executing the
+	// corresponding `ToolCall`. The client should pass this message back to the
+	// API in a subsequent turn along with the corresponding `ToolCall`.
 	ToolResponse *GoogleCloudAiplatformV1beta1PartToolResponse `json:"toolResponse,omitempty"`
 	// VideoMetadata: Optional. Video metadata. The metadata should only be
 	// specified while the video data is presented in inline_data or file_data.

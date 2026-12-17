@@ -995,6 +995,8 @@ type DeliverInfo struct {
 	// https://cloud.google.com/vpc/docs/configure-private-service-connect-apis
 	// Google API via Serverless VPC Access.
 	// https://cloud.google.com/vpc/docs/serverless-vpc-access
+	//   "CHROME_ENTERPRISE_PREMIUM" - Chrome Enterprise Premium secure gateway.
+	// https://cloud.google.com/vpc/docs/routes#cep-secure-gateway
 	GoogleServiceType string `json:"googleServiceType,omitempty"`
 	// IpAddress: IP address of the target (if applicable).
 	IpAddress string `json:"ipAddress,omitempty"`
@@ -1212,8 +1214,8 @@ type DropInfo struct {
 	// block health check probes to the Envoy proxies that power this load
 	// balancer.
 	//   "INGRESS_FIREWALL_TAGS_UNSUPPORTED_BY_DIRECT_VPC_EGRESS" - Matching
-	// ingress firewall rules by network tags for packets sent via serverless VPC
-	// direct egress is unsupported. Behavior is undefined.
+	// ingress firewall rules by network tags or service accounts for packets sent
+	// via serverless VPC direct egress is unsupported. Behavior is undefined.
 	// https://cloud.google.com/run/docs/configuring/vpc-direct-vpc#limitations
 	//   "INSTANCE_NOT_RUNNING" - Packet is sent from or to a Compute Engine
 	// instance that is not in a running state.
@@ -1231,6 +1233,11 @@ type DropInfo struct {
 	// cannot configure a firewall rule to enable it. See [Always blocked
 	// traffic](https://cloud.google.com/vpc/docs/firewalls#blockedtraffic) for
 	// more details.
+	//   "SMTP_EGRESS_BLOCKED" - Egress SMTP traffic (TCP port 25) to external IP
+	// addresses via the default internet gateway is blocked. See [Blocked and
+	// limited
+	// traffic](https://cloud.google.com/firewall/docs/firewalls#blockedtraffic)
+	// for more details.
 	//   "GKE_MASTER_UNAUTHORIZED_ACCESS" - Access to Google Kubernetes Engine
 	// cluster master's endpoint is not authorized. See [Access to the cluster
 	// endpoints](https://cloud.google.com/kubernetes-engine/docs/how-to/private-clu
@@ -2399,6 +2406,8 @@ type GoogleServiceInfo struct {
 	// https://cloud.google.com/vpc/docs/configure-private-service-connect-apis
 	//   "SERVERLESS_VPC_ACCESS" - Google API via Serverless VPC Access.
 	// https://cloud.google.com/vpc/docs/serverless-vpc-access
+	//   "CHROME_ENTERPRISE_PREMIUM" - Chrome Enterprise Premium secure gateway.
+	// https://cloud.google.com/vpc/docs/routes#cep-secure-gateway
 	GoogleServiceType string `json:"googleServiceType,omitempty"`
 	// SourceIp: Source IP address.
 	SourceIp string `json:"sourceIp,omitempty"`
@@ -9246,20 +9255,18 @@ func (c *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadInst
 //
 //	"CLOUD_DEPLOYMENT_TYPE_UNSPECIFIED" - Default value. If unspecified,
 //
-// defaults to `TERRAFORM` for `GCE_VM`, `BICEP` for `AZURE_VM`, and
-// `CLOUD_FORMATION` for `AWS_EC2`.
+// defaults to `TERRAFORM` for Compute Engine VMs, `BICEP` for Azure VMs, and
+// `CLOUD_FORMATION` for AWS EC2 instances.
 //
-//	"TERRAFORM" - Deploys using Terraform. Supported only for `GCE_VM`,
+//	"TERRAFORM" - Deploys using Terraform. Supported only for Compute Engine
 //
-// `AZURE_VM`, and `AWS_EC2` deployments.
+// VMs, Azure VMs, and AWS EC2 instances.
 //
 //	"CLOUD_FORMATION" - Deploys using AWS CloudFormation. Supported only for
 //
-// `AWS_EC2` deployments.
+// AWS EC2 instances.
 //
-//	"BICEP" - Deploys using Azure Bicep. Supported only for `AZURE_VM`
-//
-// deployments.
+//	"BICEP" - Deploys using Azure Bicep. Supported only for Azure VMs.
 func (c *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadInstallScriptCall) CloudDeploymentType(cloudDeploymentType string) *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadInstallScriptCall {
 	c.urlParams_.Set("cloudDeploymentType", cloudDeploymentType)
 	return c
@@ -9322,9 +9329,11 @@ func (c *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadInst
 }
 
 // PrivateConnectivityEnabled sets the optional parameter
-// "privateConnectivityEnabled": For Google Cloud MPs, this field indicates
-// whether the Monitoring Point is deployed in a Private Service Connect
-// deployment. Not used for non-Google Cloud MPs.
+// "privateConnectivityEnabled": Whether the MonitoringPoint connects to the
+// provider through private connectivity, such as Private Service Connect. If
+// `true`, the package for a `GCE_VM`, `AZURE_VM`, or `AWS_EC2` MonitoringPoint
+// uses the private endpoints of the provider; otherwise, it uses the public
+// endpoints. Not used for other types.
 func (c *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadInstallScriptCall) PrivateConnectivityEnabled(privateConnectivityEnabled bool) *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadInstallScriptCall {
 	c.urlParams_.Set("privateConnectivityEnabled", fmt.Sprint(privateConnectivityEnabled))
 	return c
@@ -9497,10 +9506,24 @@ type ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadRecreate
 	header_      http.Header
 }
 
-// DownloadRecreateInstallScript: Downloads an install script for a specific
-// Container MonitoringPoint. Only MonitoringPoints whose `connection_status`
-// isn't `ONLINE` can be recreated; otherwise, the request fails with
-// `FAILED_PRECONDITION`.
+// DownloadRecreateInstallScript: Downloads an install script for recreating a
+// specific MonitoringPoint with the same GUID. The returned file depends on
+// how the MonitoringPoint is deployed: * Docker or Podman container: a tar.gz
+// file with Docker Compose files. * Helm: a tar.gz file with Helm chart values
+// files. * Compute Engine VM: a zip file with a Terraform package. * Azure VM:
+// a zip file with an Azure Bicep package (default) or a Terraform package. *
+// AWS EC2 instance: a zip file with an AWS CloudFormation package (default) or
+// a Terraform package. A MonitoringPoint whose `deployment_type` is `DOCKER`,
+// `PODMAN`, or `HELM` gets a container or Helm package, even if it runs in a
+// cloud. Otherwise, `host.cloud_provider` (`GCP`, `Azure`, or `AWS`)
+// determines whether it is a Compute Engine VM, Azure VM, or AWS EC2 instance.
+// Other MonitoringPoints can't be recreated. Only MonitoringPoints whose
+// `connection_status` isn't `ONLINE` can be recreated; otherwise, the request
+// fails with `FAILED_PRECONDITION`. Before you deploy the recreated package,
+// delete or stop the original container or Helm release, or delete the
+// original VM, so that only one deployment connects with the GUID. The package
+// of a Compute Engine VM, Azure VM, or AWS EC2 instance names its cloud
+// resources after the hostname, which can't change.
 //
 //   - name: Resource name of the MonitoringPoint. Format:
 //     projects/{project}/locations/{location}/networkMonitoringProviders/{network
@@ -9511,10 +9534,59 @@ func (r *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsService) Dow
 	return c
 }
 
-// Hostname sets the optional parameter "hostname": The hostname of the
-// MonitoringPoint, e.g. "test-vm"
+// CloudDeploymentType sets the optional parameter "cloudDeploymentType":
+// Specifies the deployment type for recreating a Compute Engine VM, Azure VM,
+// or AWS EC2 instance. Supported values: `TERRAFORM` for Compute Engine VMs;
+// `BICEP` or `TERRAFORM` for Azure VMs; and `CLOUD_FORMATION` or `TERRAFORM`
+// for AWS EC2 instances. If unspecified, defaults to `TERRAFORM`, `BICEP`, and
+// `CLOUD_FORMATION`, respectively. Must be unspecified for container and Helm
+// MonitoringPoints.
+//
+// Possible values:
+//
+//	"CLOUD_DEPLOYMENT_TYPE_UNSPECIFIED" - Default value. If unspecified,
+//
+// defaults to `TERRAFORM` for Compute Engine VMs, `BICEP` for Azure VMs, and
+// `CLOUD_FORMATION` for AWS EC2 instances.
+//
+//	"TERRAFORM" - Deploys using Terraform. Supported only for Compute Engine
+//
+// VMs, Azure VMs, and AWS EC2 instances.
+//
+//	"CLOUD_FORMATION" - Deploys using AWS CloudFormation. Supported only for
+//
+// AWS EC2 instances.
+//
+//	"BICEP" - Deploys using Azure Bicep. Supported only for Azure VMs.
+func (c *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadRecreateInstallScriptCall) CloudDeploymentType(cloudDeploymentType string) *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadRecreateInstallScriptCall {
+	c.urlParams_.Set("cloudDeploymentType", cloudDeploymentType)
+	return c
+}
+
+// Hostname sets the optional parameter "hostname": The hostname for the
+// recreated MonitoringPoint, for example `test-vm`. * Container or Helm
+// MonitoringPoint: it keeps the existing hostname unless you set a new one. A
+// new hostname must contain only ASCII letters, digits, and hyphens, and start
+// with a letter or digit. It's required if the existing hostname can't be used
+// in the package. * Compute Engine VM, Azure VM, or AWS EC2 instance: it
+// always keeps the existing hostname, like its GUID. A different hostname
+// fails with `INVALID_ARGUMENT`.
 func (c *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadRecreateInstallScriptCall) Hostname(hostname string) *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadRecreateInstallScriptCall {
 	c.urlParams_.Set("hostname", hostname)
+	return c
+}
+
+// PrivateConnectivityEnabled sets the optional parameter
+// "privateConnectivityEnabled": Whether the MonitoringPoint connects to the
+// provider through private connectivity, such as Private Service Connect. If
+// `true`, the package for a Compute Engine VM, Azure VM, or AWS EC2 instance
+// uses the private endpoints of the provider; otherwise, it uses the public
+// endpoints. It isn't taken from the existing MonitoringPoint, so set it again
+// if that MonitoringPoint uses private connectivity. Ignored for container and
+// Helm MonitoringPoints, whose packages have files for both the public and the
+// private endpoints.
+func (c *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadRecreateInstallScriptCall) PrivateConnectivityEnabled(privateConnectivityEnabled bool) *ProjectsLocationsNetworkMonitoringProvidersMonitoringPointsDownloadRecreateInstallScriptCall {
+	c.urlParams_.Set("privateConnectivityEnabled", fmt.Sprint(privateConnectivityEnabled))
 	return c
 }
 

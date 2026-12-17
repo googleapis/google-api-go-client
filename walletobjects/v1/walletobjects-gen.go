@@ -118,6 +118,7 @@ func NewService(ctx context.Context, opts ...option.ClientOption) (*Service, err
 		return nil, err
 	}
 	s := &Service{client: client, BasePath: basePath, logger: internaloption.GetLogger(opts)}
+	s.Analytics = NewAnalyticsService(s)
 	s.Eventticketclass = NewEventticketclassService(s)
 	s.Eventticketobject = NewEventticketobjectService(s)
 	s.Flightclass = NewFlightclassService(s)
@@ -161,6 +162,8 @@ type Service struct {
 	logger    *slog.Logger
 	BasePath  string // API endpoint base URL
 	UserAgent string // optional additional User-Agent fragment
+
+	Analytics *AnalyticsService
 
 	Eventticketclass *EventticketclassService
 
@@ -208,6 +211,15 @@ func (s *Service) userAgent() string {
 		return googleapi.UserAgent
 	}
 	return googleapi.UserAgent + " " + s.UserAgent
+}
+
+func NewAnalyticsService(s *Service) *AnalyticsService {
+	rs := &AnalyticsService{s: s}
+	return rs
+}
+
+type AnalyticsService struct {
+	s *Service
 }
 
 func NewEventticketclassService(s *Service) *EventticketclassService {
@@ -1219,6 +1231,44 @@ func (s ContentTypeInfo) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// Date: Represents a whole or partial calendar date, such as a birthday. The
+// time of day and time zone are either specified elsewhere or are
+// insignificant. The date is relative to the Gregorian Calendar. This can
+// represent one of the following: * A full date, with non-zero year, month,
+// and day values. * A month and day, with a zero year (for example, an
+// anniversary). * A year on its own, with a zero month and a zero day. * A
+// year and month, with a zero day (for example, a credit card expiration
+// date). Related types: * google.type.TimeOfDay * google.type.DateTime *
+// google.protobuf.Timestamp
+type Date struct {
+	// Day: Day of a month. Must be from 1 to 31 and valid for the year and month,
+	// or 0 to specify a year by itself or a year and month where the day isn't
+	// significant.
+	Day int64 `json:"day,omitempty"`
+	// Month: Month of a year. Must be from 1 to 12, or 0 to specify a year without
+	// a month and day.
+	Month int64 `json:"month,omitempty"`
+	// Year: Year of the date. Must be from 1 to 9999, or 0 to specify a date
+	// without a year.
+	Year int64 `json:"year,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Day") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Day") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Date) MarshalJSON() ([]byte, error) {
+	type NoMethod Date
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 type DateTime struct {
 	// Date: An ISO 8601 extended format date/time. Offset may or may not be
 	// required (refer to the parent field's documentation). Time may be specified
@@ -1258,6 +1308,34 @@ type DateTime struct {
 
 func (s DateTime) MarshalJSON() ([]byte, error) {
 	type NoMethod DateTime
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// DatedMetric: The aggregated metrics over a single time window specified by
+// the given dates.
+type DatedMetric struct {
+	// EndDate: The end of the date range (exclusive) covered by the metric.
+	EndDate *Date `json:"endDate,omitempty"`
+	// Metric: The aggregated metrics from start_date (inclusive) to end_date
+	// (exclusive).
+	Metric *Metric `json:"metric,omitempty"`
+	// StartDate: The start of the date range (inclusive) covered by the metric.
+	StartDate *Date `json:"startDate,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "EndDate") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "EndDate") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s DatedMetric) MarshalJSON() ([]byte, error) {
+	type NoMethod DatedMetric
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -5598,6 +5676,32 @@ func (s Message) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// Metric: The aggregated metrics over a single time window.
+type Metric struct {
+	// ObjectsCreatedCount: The number of objects created.
+	ObjectsCreatedCount int64 `json:"objectsCreatedCount,omitempty,string"`
+	// PassViewsCount: The number of views of saved passes.
+	PassViewsCount int64 `json:"passViewsCount,omitempty,string"`
+	// PassesSavedCount: The number of passes saved.
+	PassesSavedCount int64 `json:"passesSavedCount,omitempty,string"`
+	// ForceSendFields is a list of field names (e.g. "ObjectsCreatedCount") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ObjectsCreatedCount") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Metric) MarshalJSON() ([]byte, error) {
+	type NoMethod Metric
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 type ModifyLinkedOfferObjects struct {
 	// AddLinkedOfferObjectIds: The linked offer object ids to add to the object.
 	AddLinkedOfferObjectIds []string `json:"addLinkedOfferObjectIds,omitempty"`
@@ -6427,6 +6531,31 @@ type PurchaseDetails struct {
 
 func (s PurchaseDetails) MarshalJSON() ([]byte, error) {
 	type NoMethod PurchaseDetails
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// QueryAnalyticsResponse: Response with the queried analytics.
+type QueryAnalyticsResponse struct {
+	// Metrics: The series of metrics over the requested date range.
+	Metrics []*DatedMetric `json:"metrics,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "Metrics") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Metrics") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s QueryAnalyticsResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod QueryAnalyticsResponse
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -8028,6 +8157,170 @@ type ValueAddedModuleData struct {
 func (s ValueAddedModuleData) MarshalJSON() ([]byte, error) {
 	type NoMethod ValueAddedModuleData
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+type AnalyticsQueryAnalyticsCall struct {
+	s            *Service
+	issuerId     int64
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// QueryAnalytics: Returns analytics for a particular class over a requested
+// date range.
+//
+// - issuerId: The ID of the issuer account.
+func (r *AnalyticsService) QueryAnalytics(issuerId int64) *AnalyticsQueryAnalyticsCall {
+	c := &AnalyticsQueryAnalyticsCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.issuerId = issuerId
+	return c
+}
+
+// ClassId sets the optional parameter "classId": Required. The ID of the
+// class. Analytics data is queried on a per-class basis. Class IDs should
+// follow the format `issuerID.identifier` where `issuerID` is issued by Google
+// and `identifier` is chosen by you.
+func (c *AnalyticsQueryAnalyticsCall) ClassId(classId string) *AnalyticsQueryAnalyticsCall {
+	c.urlParams_.Set("classId", classId)
+	return c
+}
+
+// EndDateDay sets the optional parameter "endDate.day": Day of a month. Must
+// be from 1 to 31 and valid for the year and month, or 0 to specify a year by
+// itself or a year and month where the day isn't significant.
+func (c *AnalyticsQueryAnalyticsCall) EndDateDay(endDateDay int64) *AnalyticsQueryAnalyticsCall {
+	c.urlParams_.Set("endDate.day", fmt.Sprint(endDateDay))
+	return c
+}
+
+// EndDateMonth sets the optional parameter "endDate.month": Month of a year.
+// Must be from 1 to 12, or 0 to specify a year without a month and day.
+func (c *AnalyticsQueryAnalyticsCall) EndDateMonth(endDateMonth int64) *AnalyticsQueryAnalyticsCall {
+	c.urlParams_.Set("endDate.month", fmt.Sprint(endDateMonth))
+	return c
+}
+
+// EndDateYear sets the optional parameter "endDate.year": Year of the date.
+// Must be from 1 to 9999, or 0 to specify a date without a year.
+func (c *AnalyticsQueryAnalyticsCall) EndDateYear(endDateYear int64) *AnalyticsQueryAnalyticsCall {
+	c.urlParams_.Set("endDate.year", fmt.Sprint(endDateYear))
+	return c
+}
+
+// StartDateDay sets the optional parameter "startDate.day": Day of a month.
+// Must be from 1 to 31 and valid for the year and month, or 0 to specify a
+// year by itself or a year and month where the day isn't significant.
+func (c *AnalyticsQueryAnalyticsCall) StartDateDay(startDateDay int64) *AnalyticsQueryAnalyticsCall {
+	c.urlParams_.Set("startDate.day", fmt.Sprint(startDateDay))
+	return c
+}
+
+// StartDateMonth sets the optional parameter "startDate.month": Month of a
+// year. Must be from 1 to 12, or 0 to specify a year without a month and day.
+func (c *AnalyticsQueryAnalyticsCall) StartDateMonth(startDateMonth int64) *AnalyticsQueryAnalyticsCall {
+	c.urlParams_.Set("startDate.month", fmt.Sprint(startDateMonth))
+	return c
+}
+
+// StartDateYear sets the optional parameter "startDate.year": Year of the
+// date. Must be from 1 to 9999, or 0 to specify a date without a year.
+func (c *AnalyticsQueryAnalyticsCall) StartDateYear(startDateYear int64) *AnalyticsQueryAnalyticsCall {
+	c.urlParams_.Set("startDate.year", fmt.Sprint(startDateYear))
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *AnalyticsQueryAnalyticsCall) Fields(s ...googleapi.Field) *AnalyticsQueryAnalyticsCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *AnalyticsQueryAnalyticsCall) IfNoneMatch(entityTag string) *AnalyticsQueryAnalyticsCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *AnalyticsQueryAnalyticsCall) Context(ctx context.Context) *AnalyticsQueryAnalyticsCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *AnalyticsQueryAnalyticsCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *AnalyticsQueryAnalyticsCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "walletobjects/v1/analytics/{issuerId}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"issuerId": strconv.FormatInt(c.issuerId, 10),
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "walletobjects.analytics.queryAnalytics", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "walletobjects.analytics.queryAnalytics" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *QueryAnalyticsResponse.ServerResponse.Header or (if a response was returned
+// at all) in error.(*googleapi.Error).Header. Use googleapi.IsNotModified to
+// check whether the returned error was because http.StatusNotModified was
+// returned.
+func (c *AnalyticsQueryAnalyticsCall) Do(opts ...googleapi.CallOption) (*QueryAnalyticsResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &QueryAnalyticsResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "walletobjects.analytics.queryAnalytics", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
 }
 
 type EventticketclassAddmessageCall struct {

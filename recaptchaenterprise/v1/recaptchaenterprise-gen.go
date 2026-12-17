@@ -763,10 +763,18 @@ type GoogleCloudRecaptchaenterpriseV1Bot struct {
 	// stackscope - CONTENT_SCRAPER * manus - AI_AGENT * kernel-sh - AI_AGENT *
 	// zvelo - SEARCH_INDEXER * meta-muse - AI_AGENT * duck-duck-bot -
 	// SEARCH_INDEXER * my-porta - SEARCH_INDEXER * ison-search - SEARCH_INDEXER *
-	// rokt - SEARCH_INDEXER Ensure that your applications can handle identifier
-	// values not explicitly listed here. Deprecated values might take some time to
-	// stop showing up in responses. New values can be pushed so this list should
-	// be taken as non exhaustive.
+	// rokt - SEARCH_INDEXER * claude-agent
+	// (https://support.claude.com/en/articles/18234133-how-do-anthropic-hosted-browsers-identify-themselves-when-they-browse-the-web-on-a-user-s-behalf)
+	// - AI_AGENT * claude-user
+	// (https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler)
+	// - AI_AGENT * claude-bot
+	// (https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler)
+	// - CONTENT_SCRAPER * claude-search-bot
+	// (https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler)
+	// - SEARCH_INDEXER Ensure that your applications can handle identifier values
+	// not explicitly listed here. Deprecated values might take some time to stop
+	// showing up in responses. New values can be pushed so this list should be
+	// taken as non exhaustive.
 	Name string `json:"name,omitempty"`
 	// VerificationInfo: Optional. Verification details and confidence tier for the
 	// bot's claimed or detected identity.

@@ -489,7 +489,7 @@ type GoogleCloudKmsV1CryptoKey struct {
 	// Labels: Labels with user-defined metadata. For more information, see
 	// Labeling Keys (https://cloud.google.com/kms/docs/labeling-keys).
 	Labels map[string]string `json:"labels,omitempty"`
-	// Name: Output only. The resource name for this CryptoKey in the format
+	// Name: Identifier. The resource name for this CryptoKey in the format
 	// `projects/*/locations/*/keyRings/*/cryptoKeys/*`.
 	Name string `json:"name,omitempty"`
 	// NextRotationTime: At next_rotation_time, the Key Management Service will
@@ -694,7 +694,7 @@ type GoogleCloudKmsV1CryptoKeyVersion struct {
 	// ImportTime: Output only. The time at which this CryptoKeyVersion's key
 	// material was most recently imported.
 	ImportTime string `json:"importTime,omitempty"`
-	// Name: Output only. The resource name for this CryptoKeyVersion in the format
+	// Name: Identifier. The resource name for this CryptoKeyVersion in the format
 	// `projects/*/locations/*/keyRings/*/cryptoKeys/*/cryptoKeyVersions/*`.
 	Name string `json:"name,omitempty"`
 	// ProtectionLevel: Output only. The ProtectionLevel describing how crypto

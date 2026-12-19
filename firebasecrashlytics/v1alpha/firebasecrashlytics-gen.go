@@ -246,7 +246,9 @@ type ProjectsAppsUsersService struct {
 
 // BatchGetEventsResponse: Response message for the BatchGetEvents method.
 type BatchGetEventsResponse struct {
-	// Events: The list of retrieved events.
+	// Events: The list of retrieved events. Requested event IDs that do not exist
+	// for the parent app (including IDs belonging to another app), or that lack
+	// retained details, are expired, or were deleted, are omitted.
 	Events []*Event `json:"events,omitempty"`
 
 	// ServerResponse contains the HTTP response code and headers from the server.
@@ -1044,8 +1046,9 @@ func (s IssueVariant) MarshalJSON() ([]byte, error) {
 
 // ListEventsResponse: Response message for the ListEvents method.
 type ListEventsResponse struct {
-	// Events: Returns one element per event, in descending order the by event
-	// timestamp.
+	// Events: Returns one element per retained event, in descending order by event
+	// timestamp. On mobile apps, high-volume issues return a representative sample
+	// of retained events rather than every processed event.
 	Events []*Event `json:"events,omitempty"`
 	// NextPageToken: A pagination token to retrieve the next page of events. The
 	// next page will have earlier or later events depending on the request's
@@ -1317,7 +1320,10 @@ func (s ProfilingManagerConfig) MarshalJSON() ([]byte, error) {
 // results of a query over an application's events. The events may be filtered
 // by various criteria defined in the filters proto. The result will consist of
 // a number of paginated groups, of a type relevant to the report such as
-// issues or device models.
+// issues or device models. On mobile apps, `events_count` is an exact count
+// across all processed events matching the filters, while distinct user and
+// session counts (`impacted_users_count`, `total_users_count`,
+// `impacted_sessions_count`, and `total_sessions_count`) are approximate.
 type Report struct {
 	// DisplayName: Output only. The displayable title of the report.
 	DisplayName string `json:"displayName,omitempty"`
@@ -1845,7 +1851,7 @@ func (r *ProjectsAppsService) UpdateProfilingManagerConfig(name string, profilin
 }
 
 // UpdateMask sets the optional parameter "updateMask": The list of
-// ProfilingManagerConfig fields to update (`gcs_bucket`,
+// ProfilingManagerConfig fields to update (`bucket`,
 // `heap_dump_collection_enabled`). If omitted, all populated (non-default)
 // fields are updated; specify an explicit `update_mask` (or `*`) when clearing
 // a field to its default value (such as "" or `false`).
@@ -1948,7 +1954,13 @@ type ProjectsAppsEventsBatchGetCall struct {
 	header_      http.Header
 }
 
-// BatchGet: Fetch a batch of up to 100 events by name.
+// BatchGet: Fetch a batch of up to 100 events by name. Every entry in `names`
+// must match the `parent` app and project (`project` may be `-`), or the
+// entire request fails with `INVALID_ARGUMENT`. Requested event IDs that do
+// not exist for the `parent` app (including IDs belonging to another app) or
+// lack retained details (for example, not sampled for detailed storage on
+// mobile, deleted via `DeleteUserCrashReports`, or past the 90-day retention
+// window) are omitted from the response.
 //
 //   - parent: The firebase application. Format:
 //     "projects/{project}/apps/{app_id}".
@@ -2077,7 +2089,18 @@ type ProjectsAppsEventsListCall struct {
 }
 
 // List: List the events for an issue matching filter criteria, sorted in
-// descending order by timestamp.
+// descending order by timestamp. For mobile apps, this method mirrors the
+// Firebase console and returns only events for which full event details were
+// retained within the 90-day retention window. When an issue and app version
+// generate high event volume, Crashlytics retains full details for a
+// representative sample of events rather than every occurrence; events deleted
+// via `DeleteUserCrashReports` are also omitted. All processed events remain
+// counted in `GetReport` aggregate metrics and exported to BigQuery, so use
+// the Crashlytics BigQuery export
+// (https://firebase.google.com/docs/crashlytics/bigquery-export) for complete
+// event-level exports or reconciliation. For web apps, this method returns up
+// to 10,000 matching events from Cloud Logging and is subject to any
+// configured web session sampling.
 //
 //   - parent: The Firebase application. Format:
 //     "projects/{project}/apps/{app_id}".
@@ -2145,26 +2168,29 @@ func (c *ProjectsAppsEventsListCall) FilterIntervalStartTime(filterIntervalStart
 	return c
 }
 
-// FilterIssueContent sets the optional parameter "filter.issue.content": A
-// space separated list of filter terms matched against the contents of the
-// issue. Contents include the title and the stack trace. Matches must begin at
-// alphanumeric tokens, i.e., 'util.Sorted' matches 'java.util.SortedSet' but
-// not 'myutil.SortedArray'. The filter matches if all filter terms match. All
-// non-alphanumeric characters are ignored for matching. Filtering is assumed
-// to be prefix-search and order-independent unless phrases are surrounded by
-// "". Any terms contained in quotes are searched using exact-match (given
-// filter term "foo", we will not return "foobar"), and must appear in the
-// order given exactly. To get order-dependence but prefix-search, use a *
-// within the quotes ("abc foo*" will match "abc foobar", but not "foo abc"
-// "abcd foobar", or "abc xyz foobar").
+// FilterIssueContent sets the optional parameter "filter.issue.content": Only
+// available for `topIssues` reports; ignored on other reports and
+// `ListEvents`. For mobile apps, matches substrings of the issue title and
+// subtitle. For web apps, a space-separated list of filter terms matched
+// against the contents of the issue (including the title and the stack trace):
+// Matches must begin at alphanumeric tokens, i.e., 'util.Sorted' matches
+// 'java.util.SortedSet' but not 'myutil.SortedArray'. The filter matches if
+// all filter terms match. All non-alphanumeric characters are ignored for
+// matching. Filtering is assumed to be prefix-search and order-independent
+// unless phrases are surrounded by "". Any terms contained in quotes are
+// searched using exact-match (given filter term "foo", we will not return
+// "foobar"), and must appear in the order given exactly. To get
+// order-dependence but prefix-search, use a * within the quotes ("abc foo*"
+// will match "abc foobar", but not "foo abc" "abcd foobar", or "abc xyz
+// foobar").
 func (c *ProjectsAppsEventsListCall) FilterIssueContent(filterIssueContent string) *ProjectsAppsEventsListCall {
 	c.urlParams_.Set("filter.issue.content", filterIssueContent)
 	return c
 }
 
 // FilterIssueErrorTypes sets the optional parameter "filter.issue.errorTypes":
-// Only counts events of the given error types. This field matches
-// [Issue.error_type].
+// Only counts events of the given error types. Mobile apps only; rejected with
+// `INVALID_ARGUMENT` for web apps. This field matches Issue.error_type.
 //
 // Possible values:
 //
@@ -2181,15 +2207,17 @@ func (c *ProjectsAppsEventsListCall) FilterIssueErrorTypes(filterIssueErrorTypes
 }
 
 // FilterIssueId sets the optional parameter "filter.issue.id": Only counts
-// events in the given issue ID. This field matches [Issue.id].
+// events in the given issue ID. This field matches Issue.id.
 func (c *ProjectsAppsEventsListCall) FilterIssueId(filterIssueId string) *ProjectsAppsEventsListCall {
 	c.urlParams_.Set("filter.issue.id", filterIssueId)
 	return c
 }
 
 // FilterIssueSignals sets the optional parameter "filter.issue.signals": Only
-// returns issues currently marked with the given signals. This field matches
-// [Issue.signals.signal].
+// returns issues currently marked with the given signals. Mobile `topIssues`
+// reports only; ignored on other mobile reports and mobile `ListEvents`, and
+// rejected with `INVALID_ARGUMENT` for web apps. This field matches
+// IssueSignals.signal.
 //
 // Possible values:
 //
@@ -2213,7 +2241,8 @@ func (c *ProjectsAppsEventsListCall) FilterIssueSignals(filterIssueSignals ...st
 
 // FilterIssueState sets the optional parameter "filter.issue.state":
 // Deprecated: Prefer `states` field. Only includes events for issues with the
-// given issue state. Only available for `topIssues` reports.
+// given issue state. Only available for `topIssues` reports; ignored on other
+// reports and `ListEvents`.
 //
 // Possible values:
 //
@@ -2228,7 +2257,10 @@ func (c *ProjectsAppsEventsListCall) FilterIssueState(filterIssueState string) *
 
 // FilterIssueStates sets the optional parameter "filter.issue.states": Only
 // includes events for issues with the given issue states. Only available for
-// `topIssues` reports.
+// `topIssues` reports; ignored on other reports and `ListEvents`. If omitted
+// on `topIssues`: mobile apps default to `OPEN` issues only (specify `OPEN`,
+// `CLOSED`, and `MUTED` to include all states), while web apps include all
+// issue states by default.
 //
 // Possible values:
 //
@@ -2242,8 +2274,9 @@ func (c *ProjectsAppsEventsListCall) FilterIssueStates(filterIssueStates ...stri
 }
 
 // FilterIssueVariantId sets the optional parameter "filter.issue.variantId":
-// Only counts events for the given issue variant ID. This field matches
-// [IssueVariant.id].
+// Only counts events for the given issue variant ID. Mobile apps only;
+// rejected with `INVALID_ARGUMENT` for web apps. This field matches
+// IssueVariant.id.
 func (c *ProjectsAppsEventsListCall) FilterIssueVariantId(filterIssueVariantId string) *ProjectsAppsEventsListCall {
 	c.urlParams_.Set("filter.issue.variantId", filterIssueVariantId)
 	return c
@@ -2300,21 +2333,24 @@ func (c *ProjectsAppsEventsListCall) FilterExpression(filterExpression string) *
 }
 
 // PageSize sets the optional parameter "pageSize": The maximum number of
-// events per page. If omitted, defaults to 10.
+// events per page. If omitted, defaults to 25 for mobile apps and 10 for web
+// apps.
 func (c *ProjectsAppsEventsListCall) PageSize(pageSize int64) *ProjectsAppsEventsListCall {
 	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
 	return c
 }
 
 // PageToken sets the optional parameter "pageToken": A page token, received
-// from a previous calls.
+// from a previous call. For mobile apps, this token is valid for 10 minutes
+// after it is issued.
 func (c *ProjectsAppsEventsListCall) PageToken(pageToken string) *ProjectsAppsEventsListCall {
 	c.urlParams_.Set("pageToken", pageToken)
 	return c
 }
 
 // ReadMask sets the optional parameter "readMask": The list of Event fields to
-// include in the response. If omitted, the full event is returned.
+// include in the response (mobile apps only; ignored for web apps). If
+// omitted, the full event is returned.
 func (c *ProjectsAppsEventsListCall) ReadMask(readMask string) *ProjectsAppsEventsListCall {
 	c.urlParams_.Set("readMask", readMask)
 	return c
@@ -3121,7 +3157,18 @@ type ProjectsAppsReportsGetCall struct {
 	header_      http.Header
 }
 
-// Get: Get a report with its computed results.
+// Get: Get a report with its computed results. Reports aggregate all processed
+// events matching the requested filters within the last 90 days (defaulting to
+// the previous 7 days when `filter.interval` is omitted). On mobile apps,
+// `events_count` reflects all processed events (including events whose
+// detailed payloads were not retained), while distinct user and session counts
+// are approximate. On web apps, use `metrics_mode` to choose between observed
+// and extrapolated counts. Individual reports may cap the number of returned
+// groups or apply default filters (for example, `topIssues` defaults to `OPEN`
+// issues on mobile apps); check each report's `usage` field from `ListReports`
+// or `GetReport` for report-specific behavior and limits. For complete
+// event-level exports and reconciliation, use the Crashlytics BigQuery export
+// (https://firebase.google.com/docs/crashlytics/bigquery-export).
 //
 //   - name: The report name. Format:
 //     "projects/{project}/apps/{app_id}/reports/{report}".
@@ -3189,26 +3236,29 @@ func (c *ProjectsAppsReportsGetCall) FilterIntervalStartTime(filterIntervalStart
 	return c
 }
 
-// FilterIssueContent sets the optional parameter "filter.issue.content": A
-// space separated list of filter terms matched against the contents of the
-// issue. Contents include the title and the stack trace. Matches must begin at
-// alphanumeric tokens, i.e., 'util.Sorted' matches 'java.util.SortedSet' but
-// not 'myutil.SortedArray'. The filter matches if all filter terms match. All
-// non-alphanumeric characters are ignored for matching. Filtering is assumed
-// to be prefix-search and order-independent unless phrases are surrounded by
-// "". Any terms contained in quotes are searched using exact-match (given
-// filter term "foo", we will not return "foobar"), and must appear in the
-// order given exactly. To get order-dependence but prefix-search, use a *
-// within the quotes ("abc foo*" will match "abc foobar", but not "foo abc"
-// "abcd foobar", or "abc xyz foobar").
+// FilterIssueContent sets the optional parameter "filter.issue.content": Only
+// available for `topIssues` reports; ignored on other reports and
+// `ListEvents`. For mobile apps, matches substrings of the issue title and
+// subtitle. For web apps, a space-separated list of filter terms matched
+// against the contents of the issue (including the title and the stack trace):
+// Matches must begin at alphanumeric tokens, i.e., 'util.Sorted' matches
+// 'java.util.SortedSet' but not 'myutil.SortedArray'. The filter matches if
+// all filter terms match. All non-alphanumeric characters are ignored for
+// matching. Filtering is assumed to be prefix-search and order-independent
+// unless phrases are surrounded by "". Any terms contained in quotes are
+// searched using exact-match (given filter term "foo", we will not return
+// "foobar"), and must appear in the order given exactly. To get
+// order-dependence but prefix-search, use a * within the quotes ("abc foo*"
+// will match "abc foobar", but not "foo abc" "abcd foobar", or "abc xyz
+// foobar").
 func (c *ProjectsAppsReportsGetCall) FilterIssueContent(filterIssueContent string) *ProjectsAppsReportsGetCall {
 	c.urlParams_.Set("filter.issue.content", filterIssueContent)
 	return c
 }
 
 // FilterIssueErrorTypes sets the optional parameter "filter.issue.errorTypes":
-// Only counts events of the given error types. This field matches
-// [Issue.error_type].
+// Only counts events of the given error types. Mobile apps only; rejected with
+// `INVALID_ARGUMENT` for web apps. This field matches Issue.error_type.
 //
 // Possible values:
 //
@@ -3225,15 +3275,17 @@ func (c *ProjectsAppsReportsGetCall) FilterIssueErrorTypes(filterIssueErrorTypes
 }
 
 // FilterIssueId sets the optional parameter "filter.issue.id": Only counts
-// events in the given issue ID. This field matches [Issue.id].
+// events in the given issue ID. This field matches Issue.id.
 func (c *ProjectsAppsReportsGetCall) FilterIssueId(filterIssueId string) *ProjectsAppsReportsGetCall {
 	c.urlParams_.Set("filter.issue.id", filterIssueId)
 	return c
 }
 
 // FilterIssueSignals sets the optional parameter "filter.issue.signals": Only
-// returns issues currently marked with the given signals. This field matches
-// [Issue.signals.signal].
+// returns issues currently marked with the given signals. Mobile `topIssues`
+// reports only; ignored on other mobile reports and mobile `ListEvents`, and
+// rejected with `INVALID_ARGUMENT` for web apps. This field matches
+// IssueSignals.signal.
 //
 // Possible values:
 //
@@ -3257,7 +3309,8 @@ func (c *ProjectsAppsReportsGetCall) FilterIssueSignals(filterIssueSignals ...st
 
 // FilterIssueState sets the optional parameter "filter.issue.state":
 // Deprecated: Prefer `states` field. Only includes events for issues with the
-// given issue state. Only available for `topIssues` reports.
+// given issue state. Only available for `topIssues` reports; ignored on other
+// reports and `ListEvents`.
 //
 // Possible values:
 //
@@ -3272,7 +3325,10 @@ func (c *ProjectsAppsReportsGetCall) FilterIssueState(filterIssueState string) *
 
 // FilterIssueStates sets the optional parameter "filter.issue.states": Only
 // includes events for issues with the given issue states. Only available for
-// `topIssues` reports.
+// `topIssues` reports; ignored on other reports and `ListEvents`. If omitted
+// on `topIssues`: mobile apps default to `OPEN` issues only (specify `OPEN`,
+// `CLOSED`, and `MUTED` to include all states), while web apps include all
+// issue states by default.
 //
 // Possible values:
 //
@@ -3286,8 +3342,9 @@ func (c *ProjectsAppsReportsGetCall) FilterIssueStates(filterIssueStates ...stri
 }
 
 // FilterIssueVariantId sets the optional parameter "filter.issue.variantId":
-// Only counts events for the given issue variant ID. This field matches
-// [IssueVariant.id].
+// Only counts events for the given issue variant ID. Mobile apps only;
+// rejected with `INVALID_ARGUMENT` for web apps. This field matches
+// IssueVariant.id.
 func (c *ProjectsAppsReportsGetCall) FilterIssueVariantId(filterIssueVariantId string) *ProjectsAppsReportsGetCall {
 	c.urlParams_.Set("filter.issue.variantId", filterIssueVariantId)
 	return c

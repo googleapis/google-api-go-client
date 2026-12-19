@@ -576,7 +576,7 @@
       }
     }
   },
-  "revision": "20261213",
+  "revision": "20261215",
   "rootUrl": "https://tasks.googleapis.com/",
   "schemas": {
     "AssignmentInfo": {
@@ -695,7 +695,7 @@
         },
         "deadline": {
           "$ref": "Deadline",
-          "description": "Optional. The date by which the task should be completed. Not permitted to be set on recurring tasks. Clearing or omitting it never fails."
+          "description": "Optional. The date by which the task should be completed. Not permitted to be set on recurring tasks. In `tasks.update`, omitting `deadline` leaves an existing deadline unchanged; to clear it, pass an empty `deadline` object (`{}`). Clearing or omitting it never fails."
         },
         "deleted": {
           "description": "Optional. Flag indicating whether the task has been deleted. For assigned tasks this field is read-only. They can only be deleted by calling tasks.delete, in which case both the assigned task and the original task (in Docs or Chat Spaces) are deleted. To delete the assigned task only, navigate to the assignment surface and unassign the task from there. The default is False.",

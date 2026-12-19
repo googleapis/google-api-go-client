@@ -416,6 +416,7 @@ type ProjectsLocationsDataTaxonomiesAttributesService struct {
 
 func NewProjectsLocationsEntryGroupsService(s *Service) *ProjectsLocationsEntryGroupsService {
 	rs := &ProjectsLocationsEntryGroupsService{s: s}
+	rs.ChangeEvents = NewProjectsLocationsEntryGroupsChangeEventsService(s)
 	rs.Entries = NewProjectsLocationsEntryGroupsEntriesService(s)
 	rs.EntryLinks = NewProjectsLocationsEntryGroupsEntryLinksService(s)
 	return rs
@@ -424,9 +425,20 @@ func NewProjectsLocationsEntryGroupsService(s *Service) *ProjectsLocationsEntryG
 type ProjectsLocationsEntryGroupsService struct {
 	s *Service
 
+	ChangeEvents *ProjectsLocationsEntryGroupsChangeEventsService
+
 	Entries *ProjectsLocationsEntryGroupsEntriesService
 
 	EntryLinks *ProjectsLocationsEntryGroupsEntryLinksService
+}
+
+func NewProjectsLocationsEntryGroupsChangeEventsService(s *Service) *ProjectsLocationsEntryGroupsChangeEventsService {
+	rs := &ProjectsLocationsEntryGroupsChangeEventsService{s: s}
+	return rs
+}
+
+type ProjectsLocationsEntryGroupsChangeEventsService struct {
+	s *Service
 }
 
 func NewProjectsLocationsEntryGroupsEntriesService(s *Service) *ProjectsLocationsEntryGroupsEntriesService {
@@ -1907,6 +1919,112 @@ type GoogleCloudDataplexV1CancelJobRequest struct {
 
 // GoogleCloudDataplexV1CancelMetadataJobRequest: Cancel metadata job request.
 type GoogleCloudDataplexV1CancelMetadataJobRequest struct {
+}
+
+// GoogleCloudDataplexV1ChangeEvent: A change event represents a single change
+// to a resource in the Knowledge Catalog.The old_state and new_state fields
+// (of type ResourceState) represent the state of the resource before and after
+// the change, respectively. For CREATE events, old_state is not set. For
+// DELETE events, new_state is not set.These states are not full copies of the
+// resource, but are stripped down to contain only: The fields that were
+// actually modified in this change, as specified in the change_mask. Resource
+// identifiers and required fields necessary to identify and interpret the
+// resource: For EntryGroup: name is omitted as it is already present in
+// ChangeEvent.resource. For Entry: entry_type (Required). name is omitted as
+// it is already present in ChangeEvent.resource. For EntryLink:
+// entry_link_type (Required). entry_references is included for CREATE and
+// DELETE events. name is omitted as it is already present in
+// ChangeEvent.resource. Modified aspects (contained within Entry or
+// EntryLink), whose keys are listed in aspect_keys. The populated fields of
+// each Aspect depend on how the aspect changed: For created aspects (present
+// only in new_state): only data and, if set, aspect_source are populated.
+// Other fields such as aspect_type and path are omitted (they can be derived
+// from the aspect map key). For updated aspects (present in old_state and
+// new_state): only the modified fields among data and aspect_source are
+// populated. For example, an aspect_source-only update populates only
+// aspect_source and omits data (omitting data does not indicate that data was
+// cleared). Other fields such as aspect_type and path are omitted. For deleted
+// aspects (present only in old_state): the full Aspect before deletion is
+// populated, including aspect_type, path (for Entry), data, aspect_source (if
+// set), and output-only metadata fields (create_time and
+// update_time).Output-only metadata fields of the resource, create_time and
+// update_time, are excluded from old_state and new_state as they are redundant
+// with the ChangeEvent's own event_time.
+type GoogleCloudDataplexV1ChangeEvent struct {
+	// ActionType: Output only. The type of action that triggered this change
+	// event.
+	//
+	// Possible values:
+	//   "ACTION_TYPE_UNSPECIFIED" - Action type is unspecified.
+	//   "CREATE" - The resource was created.
+	//   "UPDATE" - The resource was updated.
+	//   "DELETE" - The resource was deleted.
+	ActionType string `json:"actionType,omitempty"`
+	// AspectKeys: Output only. The keys of the Aspects that were modified in this
+	// change. Only populated if the changed resource is an Entry or EntryLink.
+	// Uses the same key format as Entry.aspects and EntryLink.aspects:
+	// {project_number}.{location_id}.{aspect_type_id} for top-level aspects, or
+	// {project_number}.{location_id}.{aspect_type_id}@{path} for path-level Entry
+	// aspects.
+	AspectKeys []string `json:"aspectKeys,omitempty"`
+	// Author: Output only. The email address of the user or service account that
+	// initiated the change.
+	Author string `json:"author,omitempty"`
+	// ChangeMask: Output only. The field mask containing the paths of the fields
+	// modified in this change. For CREATE and DELETE actions, this mask contains a
+	// single path '*' representing a full change of all fields in the resource.
+	ChangeMask string `json:"changeMask,omitempty"`
+	// EventTime: Output only. The time when the change was applied to the catalog.
+	EventTime string `json:"eventTime,omitempty"`
+	// Name: Output only. Identifier. The relative resource name of the change
+	// event, in the format:
+	// projects/{project_id_or_number}/locations/{location_id}/entryGroups/{entry_gr
+	// oup_id}/changeEvents/{change_event_id}.
+	Name string `json:"name,omitempty"`
+	// NewState: Output only. The state of the resource after this change was
+	// applied. In case of DELETE, this field is not set. This sub-message is
+	// populated ONLY with the fields specified in the change_mask and ONLY with
+	// the aspects specified in aspect_keys. This field is omitted in
+	// ListChangeEvents and only returned in GetChangeEvent.
+	NewState *GoogleCloudDataplexV1ResourceState `json:"newState,omitempty"`
+	// OldState: Output only. The state of the resource before this change was
+	// applied. In case of CREATE, this field is not set. This sub-message is
+	// populated ONLY with the fields specified in the change_mask and ONLY with
+	// the aspects specified in aspect_keys. This field is omitted in
+	// ListChangeEvents and only returned in GetChangeEvent.
+	OldState *GoogleCloudDataplexV1ResourceState `json:"oldState,omitempty"`
+	// Resource: Output only. The relative resource name of the resource that was
+	// changed, e.g.:
+	// projects/{project_id}/locations/{location_id}/entryGroups/{entry_group_id}/en
+	// tries/{entry_id}.
+	Resource string `json:"resource,omitempty"`
+	// ResourceType: Output only. The type of resource that was changed.
+	//
+	// Possible values:
+	//   "RESOURCE_TYPE_UNSPECIFIED" - Resource type is unspecified.
+	//   "ENTRY_GROUP" - The resource is an EntryGroup.
+	//   "ENTRY" - The resource is an Entry.
+	//   "ENTRY_LINK" - The resource is an EntryLink.
+	ResourceType string `json:"resourceType,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "ActionType") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ActionType") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1ChangeEvent) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1ChangeEvent
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
 // GoogleCloudDataplexV1ChangeRequest: Represents a proposed change to a
@@ -4161,6 +4279,184 @@ func (s GoogleCloudDataplexV1DataQualityResultPostScanActionsResultBigQueryExpor
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudDataplexV1DataQualityRollupDimensionResult:
+// DataQualityRollupDimensionResult provides a per-dimension view of the rollup
+// results.
+type GoogleCloudDataplexV1DataQualityRollupDimensionResult struct {
+	// Dimension: Output only. The dimension config specified in the
+	// DataQualityRollupSpec, as is.
+	Dimension *GoogleCloudDataplexV1DataQualityRollupDimensionThreshold `json:"dimension,omitempty"`
+	// EvaluatedAssetCount: Output only. Number of member assets evaluated for this
+	// dimension in a Data Product scan.
+	EvaluatedAssetCount int64 `json:"evaluatedAssetCount,omitempty"`
+	// Passed: Output only. Whether the dimension passed or failed.
+	Passed bool `json:"passed,omitempty"`
+	// Score: Output only. The dimension-level data quality score for this data
+	// scan job.The score ranges between 0.0, 100.0.
+	Score float64 `json:"score,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Dimension") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Dimension") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1DataQualityRollupDimensionResult) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1DataQualityRollupDimensionResult
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *GoogleCloudDataplexV1DataQualityRollupDimensionResult) UnmarshalJSON(data []byte) error {
+	type NoMethod GoogleCloudDataplexV1DataQualityRollupDimensionResult
+	var s1 struct {
+		Score gensupport.JSONFloat64 `json:"score"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.Score = float64(s1.Score)
+	return nil
+}
+
+// GoogleCloudDataplexV1DataQualityRollupDimensionThreshold:
+// DataQualityRollupDimensionThreshold provides a threshold for a dimension.
+type GoogleCloudDataplexV1DataQualityRollupDimensionThreshold struct {
+	// Name: Required. The name of the dimension. Only predefined dimensions are
+	// supported. Allowed values are: COMPLETENESS, ACCURACY, CONSISTENCY,
+	// VALIDITY, UNIQUENESS, FRESHNESS, and VOLUME.
+	Name string `json:"name,omitempty"`
+	// Threshold: Required. The minimum passing quality score threshold in 0.0,
+	// 100.0.
+	Threshold float64 `json:"threshold,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Name") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1DataQualityRollupDimensionThreshold) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1DataQualityRollupDimensionThreshold
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *GoogleCloudDataplexV1DataQualityRollupDimensionThreshold) UnmarshalJSON(data []byte) error {
+	type NoMethod GoogleCloudDataplexV1DataQualityRollupDimensionThreshold
+	var s1 struct {
+		Threshold gensupport.JSONFloat64 `json:"threshold"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.Threshold = float64(s1.Threshold)
+	return nil
+}
+
+// GoogleCloudDataplexV1DataQualityRollupResult: The output of a data quality
+// rollup scan.
+type GoogleCloudDataplexV1DataQualityRollupResult struct {
+	// CatalogPublishingStatus: Output only. The status of publishing the data scan
+	// as Dataplex Universal Catalog metadata.
+	CatalogPublishingStatus *GoogleCloudDataplexV1DataScanCatalogPublishingStatus `json:"catalogPublishingStatus,omitempty"`
+	// DimensionResults: Output only. A list of results at the dimension level.
+	DimensionResults []*GoogleCloudDataplexV1DataQualityRollupDimensionResult `json:"dimensionResults,omitempty"`
+	// Passed: Output only. Overall data quality result -- true if all thresholds
+	// passed.
+	Passed bool `json:"passed,omitempty"`
+	// Score: Output only. The overall data quality score in 0.0, 100.0.
+	Score float64 `json:"score,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CatalogPublishingStatus") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CatalogPublishingStatus") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1DataQualityRollupResult) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1DataQualityRollupResult
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *GoogleCloudDataplexV1DataQualityRollupResult) UnmarshalJSON(data []byte) error {
+	type NoMethod GoogleCloudDataplexV1DataQualityRollupResult
+	var s1 struct {
+		Score gensupport.JSONFloat64 `json:"score"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.Score = float64(s1.Score)
+	return nil
+}
+
+// GoogleCloudDataplexV1DataQualityRollupSpec: Settings for a data quality
+// rollup scan.
+type GoogleCloudDataplexV1DataQualityRollupSpec struct {
+	// CatalogPublishingEnabled: Optional. If set, the latest DataScan job result
+	// will be published as Dataplex Universal Catalog metadata.
+	CatalogPublishingEnabled bool `json:"catalogPublishingEnabled,omitempty"`
+	// DimensionThresholds: Optional. The dimension thresholds for the data quality
+	// rollup scan.
+	DimensionThresholds []*GoogleCloudDataplexV1DataQualityRollupDimensionThreshold `json:"dimensionThresholds,omitempty"`
+	// OverallScoreThreshold: Optional. The minimum passing quality score threshold
+	// in 0.0, 100.0.
+	OverallScoreThreshold float64 `json:"overallScoreThreshold,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CatalogPublishingEnabled")
+	// to unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CatalogPublishingEnabled") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1DataQualityRollupSpec) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1DataQualityRollupSpec
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *GoogleCloudDataplexV1DataQualityRollupSpec) UnmarshalJSON(data []byte) error {
+	type NoMethod GoogleCloudDataplexV1DataQualityRollupSpec
+	var s1 struct {
+		OverallScoreThreshold gensupport.JSONFloat64 `json:"overallScoreThreshold"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.OverallScoreThreshold = float64(s1.OverallScoreThreshold)
+	return nil
+}
+
 // GoogleCloudDataplexV1DataQualityRule: A rule captures data quality intent
 // about a data source.
 type GoogleCloudDataplexV1DataQualityRule struct {
@@ -5257,7 +5553,9 @@ func (s *GoogleCloudDataplexV1DataQualitySpecPostScanActionsScoreThresholdTrigge
 // insights. For tables, insights include descriptions and sample SQL queries.
 // For datasets, insights include descriptions, schema relationships and sample
 // SQL queries. For more information, see Generate data insights in BigQuery
-// (https://cloud.google.com/bigquery/docs/data-insights).
+// (https://cloud.google.com/bigquery/docs/data-insights). Data quality rollup:
+// computes overall and per-dimension data quality scores for a data product
+// and evaluates them against the configured thresholds.
 type GoogleCloudDataplexV1DataScan struct {
 	// CreateTime: Output only. The time when the scan was created.
 	CreateTime string `json:"createTime,omitempty"`
@@ -5278,6 +5576,11 @@ type GoogleCloudDataplexV1DataScan struct {
 	DataProfileSpec *GoogleCloudDataplexV1DataProfileSpec `json:"dataProfileSpec,omitempty"`
 	// DataQualityResult: Output only. The result of a data quality scan.
 	DataQualityResult *GoogleCloudDataplexV1DataQualityResult `json:"dataQualityResult,omitempty"`
+	// DataQualityRollupResult: Output only. The result of a data quality rollup
+	// scan.
+	DataQualityRollupResult *GoogleCloudDataplexV1DataQualityRollupResult `json:"dataQualityRollupResult,omitempty"`
+	// DataQualityRollupSpec: Optional. Settings for a data quality rollup scan.
+	DataQualityRollupSpec *GoogleCloudDataplexV1DataQualityRollupSpec `json:"dataQualityRollupSpec,omitempty"`
 	// DataQualitySpec: Settings for a data quality scan.
 	DataQualitySpec *GoogleCloudDataplexV1DataQualitySpec `json:"dataQualitySpec,omitempty"`
 	// Description: Optional. Description of the scan. Must be between 1-1024
@@ -5319,6 +5622,7 @@ type GoogleCloudDataplexV1DataScan struct {
 	//   "DATA_PROFILE" - Data profile scan.
 	//   "DATA_DISCOVERY" - Data discovery scan.
 	//   "DATA_DOCUMENTATION" - Data documentation scan.
+	//   "DATA_QUALITY_ROLLUP" - Data quality rollup scan.
 	Type string `json:"type,omitempty"`
 	// Uid: Output only. System generated globally unique ID for the scan. This ID
 	// will be different if the scan is deleted and re-created with the same name.
@@ -5443,6 +5747,7 @@ type GoogleCloudDataplexV1DataScanEvent struct {
 	//   "DATA_PROFILE" - Data scan for data profile.
 	//   "DATA_QUALITY" - Data scan for data quality.
 	//   "DATA_DISCOVERY" - Data scan for data discovery.
+	//   "DATA_QUALITY_ROLLUP" - Data scan for data quality rollup.
 	Type string `json:"type,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "CatalogPublishingStatus") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -5838,6 +6143,11 @@ type GoogleCloudDataplexV1DataScanJob struct {
 	DataProfileSpec *GoogleCloudDataplexV1DataProfileSpec `json:"dataProfileSpec,omitempty"`
 	// DataQualityResult: Output only. The result of a data quality scan.
 	DataQualityResult *GoogleCloudDataplexV1DataQualityResult `json:"dataQualityResult,omitempty"`
+	// DataQualityRollupResult: Output only. The result of a data quality rollup
+	// scan.
+	DataQualityRollupResult *GoogleCloudDataplexV1DataQualityRollupResult `json:"dataQualityRollupResult,omitempty"`
+	// DataQualityRollupSpec: Output only. Settings for a data quality rollup scan.
+	DataQualityRollupSpec *GoogleCloudDataplexV1DataQualityRollupSpec `json:"dataQualityRollupSpec,omitempty"`
 	// DataQualitySpec: Output only. Settings for a data quality scan.
 	DataQualitySpec *GoogleCloudDataplexV1DataQualitySpec `json:"dataQualitySpec,omitempty"`
 	// EndTime: Output only. The time when the DataScanJob ended.
@@ -5875,6 +6185,7 @@ type GoogleCloudDataplexV1DataScanJob struct {
 	//   "DATA_PROFILE" - Data profile scan.
 	//   "DATA_DISCOVERY" - Data discovery scan.
 	//   "DATA_DOCUMENTATION" - Data documentation scan.
+	//   "DATA_QUALITY_ROLLUP" - Data quality rollup scan.
 	Type string `json:"type,omitempty"`
 	// Uid: Output only. System generated globally unique ID for the DataScanJob.
 	Uid string `json:"uid,omitempty"`
@@ -5914,7 +6225,10 @@ type GoogleCloudDataplexV1DataSource struct {
 	// DataProfileScan/DataQualityScan/DataDocumentationScan Format:
 	// //bigquery.googleapis.com/projects/PROJECT_ID/datasets/DATASET_ID/tables/TABL
 	// E_ID or BigQuery dataset for DataDocumentationScan only Format:
-	// //bigquery.googleapis.com/projects/PROJECT_ID/datasets/DATASET_ID
+	// //bigquery.googleapis.com/projects/PROJECT_ID/datasets/DATASET_ID or Data
+	// product for DataQualityRollupScan only Format:
+	// //dataplex.googleapis.com/projects/PROJECT_ID/locations/LOCATION_ID/dataProdu
+	// cts/DATA_PRODUCT_ID
 	Resource string `json:"resource,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Entity") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -7966,6 +8280,35 @@ func (s GoogleCloudDataplexV1ListAssetsResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// GoogleCloudDataplexV1ListChangeEventsResponse: Response message for
+// ListChangeEvents.
+type GoogleCloudDataplexV1ListChangeEventsResponse struct {
+	// ChangeEvents: The list of ChangeEvents.
+	ChangeEvents []*GoogleCloudDataplexV1ChangeEvent `json:"changeEvents,omitempty"`
+	// NextPageToken: A token, which can be sent as page_token to retrieve the next
+	// page. If this field is omitted, there are no subsequent pages.
+	NextPageToken string `json:"nextPageToken,omitempty"`
+
+	// ServerResponse contains the HTTP response code and headers from the server.
+	googleapi.ServerResponse `json:"-"`
+	// ForceSendFields is a list of field names (e.g. "ChangeEvents") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ChangeEvents") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1ListChangeEventsResponse) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1ListChangeEventsResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // GoogleCloudDataplexV1ListChangeRequestsResponse: Response message for
 // ListChangeRequests.
 type GoogleCloudDataplexV1ListChangeRequestsResponse struct {
@@ -9578,6 +9921,35 @@ type GoogleCloudDataplexV1RequestDataProductAccessResponse struct {
 
 func (s GoogleCloudDataplexV1RequestDataProductAccessResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudDataplexV1RequestDataProductAccessResponse
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudDataplexV1ResourceState: Wrapper for polymorphic resource
+// payloads. Represents a partial state of a resource in a ChangeEvent. See the
+// ChangeEvent documentation for details on which fields are populated in this
+// message.
+type GoogleCloudDataplexV1ResourceState struct {
+	// Entry: Output only. The state of the Entry.
+	Entry *GoogleCloudDataplexV1Entry `json:"entry,omitempty"`
+	// EntryGroup: Output only. The state of the EntryGroup.
+	EntryGroup *GoogleCloudDataplexV1EntryGroup `json:"entryGroup,omitempty"`
+	// EntryLink: Output only. The state of the EntryLink.
+	EntryLink *GoogleCloudDataplexV1EntryLink `json:"entryLink,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Entry") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Entry") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDataplexV1ResourceState) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDataplexV1ResourceState
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
@@ -13448,7 +13820,7 @@ type ProjectsLocationsLookupContextCall struct {
 }
 
 // LookupContext: Looks up LLM Context for the specified resources.Note: For
-// each resource, LookupContext retrieves up to 5 linked Business Glossary
+// each resource, LookupContext retrieves up to 10 linked Business Glossary
 // terms (definition entry links) and includes up to 25 top-level schema fields
 // by default (when all_schema_fields is false, subject to context_budget). On
 // wide tables with many column-level glossary terms, some linked terms may not
@@ -21334,7 +21706,7 @@ type ProjectsLocationsDataScansJobsCancelCall struct {
 // Cancel: Cancels a running or pending DataScanJob resource.Canceling a job
 // for a DataScan resource of type DATA_DOCUMENTATION is not supported. You can
 // cancel jobs only for DataScan resources of type DATA_QUALITY, DATA_PROFILE,
-// or DATA_DISCOVERY.
+// DATA_DISCOVERY, or DATA_QUALITY_ROLLUP.
 //
 //   - name: The resource name of the DataScanJob:
 //     projects/{project_id_or_number}/locations/{location_id}/dataScans/{data_sca
@@ -23720,6 +24092,287 @@ func (c *ProjectsLocationsEntryGroupsTestIamPermissionsCall) Do(opts ...googleap
 	}
 	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryGroups.testIamPermissions", "response", internallog.HTTPResponse(res, b))
 	return ret, nil
+}
+
+type ProjectsLocationsEntryGroupsChangeEventsGetCall struct {
+	s            *Service
+	name         string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// Get: Gets details of a single ChangeEvent.
+//
+//   - name: The resource name of the ChangeEvent, in the format:
+//     projects/{project_id_or_number}/locations/{location_id}/entryGroups/{entry_
+//     group_id}/changeEvents/{change_event_id}.
+func (r *ProjectsLocationsEntryGroupsChangeEventsService) Get(name string) *ProjectsLocationsEntryGroupsChangeEventsGetCall {
+	c := &ProjectsLocationsEntryGroupsChangeEventsGetCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.name = name
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsEntryGroupsChangeEventsGetCall) Fields(s ...googleapi.Field) *ProjectsLocationsEntryGroupsChangeEventsGetCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsEntryGroupsChangeEventsGetCall) IfNoneMatch(entityTag string) *ProjectsLocationsEntryGroupsChangeEventsGetCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsEntryGroupsChangeEventsGetCall) Context(ctx context.Context) *ProjectsLocationsEntryGroupsChangeEventsGetCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsEntryGroupsChangeEventsGetCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsEntryGroupsChangeEventsGetCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+name}")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"name": c.name,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryGroups.changeEvents.get", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "dataplex.projects.locations.entryGroups.changeEvents.get" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleCloudDataplexV1ChangeEvent.ServerResponse.Header or (if a response
+// was returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsEntryGroupsChangeEventsGetCall) Do(opts ...googleapi.CallOption) (*GoogleCloudDataplexV1ChangeEvent, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleCloudDataplexV1ChangeEvent{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryGroups.changeEvents.get", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+type ProjectsLocationsEntryGroupsChangeEventsListCall struct {
+	s            *Service
+	parent       string
+	urlParams_   gensupport.URLParams
+	ifNoneMatch_ string
+	ctx_         context.Context
+	header_      http.Header
+}
+
+// List: Lists ChangeEvents under an entry group, or across all entry groups in
+// a project and location (using wildcard -). Results are returned in reverse
+// chronological order (event_time descending). The new_state and old_state
+// fields in the returned ChangeEvent objects are omitted. Use GetChangeEvent
+// to retrieve them.
+//
+//   - parent: The parent entry group name, in the format:
+//     projects/{project_id_or_number}/locations/{location_id}/entryGroups/{entry_
+//     group_id}. Use - as the entry_group_id to list change events across all
+//     entry groups.
+func (r *ProjectsLocationsEntryGroupsChangeEventsService) List(parent string) *ProjectsLocationsEntryGroupsChangeEventsListCall {
+	c := &ProjectsLocationsEntryGroupsChangeEventsListCall{s: r.s, urlParams_: make(gensupport.URLParams)}
+	c.parent = parent
+	return c
+}
+
+// Filter sets the optional parameter "filter": Filter expression to restrict
+// the returned change events. Supported filter fields and operators: -
+// resource: Exact match (=) or prefix match (:). - resource_type: Exact match
+// (=). - action_type: Exact match (=). - author: Exact match (=). -
+// event_time: Relational operators (>, >=, <, <=). - aspect_keys: Has element
+// operator (:). Filters by modified aspect keys.String equality (=) and
+// aspect_keys (:) support * wildcards. * cannot be escaped to match a literal
+// asterisk in these operators (\* is still treated as a wildcard), whereas
+// resource: performs a literal prefix match.
+func (c *ProjectsLocationsEntryGroupsChangeEventsListCall) Filter(filter string) *ProjectsLocationsEntryGroupsChangeEventsListCall {
+	c.urlParams_.Set("filter", filter)
+	return c
+}
+
+// PageSize sets the optional parameter "pageSize": Maximum number of
+// ChangeEvents to return. The service may return fewer than this value. If
+// unspecified, at most 10 events will be returned. The maximum value is 100;
+// values above 100 will be coerced to 100.
+func (c *ProjectsLocationsEntryGroupsChangeEventsListCall) PageSize(pageSize int64) *ProjectsLocationsEntryGroupsChangeEventsListCall {
+	c.urlParams_.Set("pageSize", fmt.Sprint(pageSize))
+	return c
+}
+
+// PageToken sets the optional parameter "pageToken": A page token, received
+// from a previous ListChangeEvents call. Provide this to retrieve the
+// subsequent page.
+func (c *ProjectsLocationsEntryGroupsChangeEventsListCall) PageToken(pageToken string) *ProjectsLocationsEntryGroupsChangeEventsListCall {
+	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// Fields allows partial responses to be retrieved. See
+// https://developers.google.com/gdata/docs/2.0/basics#PartialResponse for more
+// details.
+func (c *ProjectsLocationsEntryGroupsChangeEventsListCall) Fields(s ...googleapi.Field) *ProjectsLocationsEntryGroupsChangeEventsListCall {
+	c.urlParams_.Set("fields", googleapi.CombineFields(s))
+	return c
+}
+
+// IfNoneMatch sets an optional parameter which makes the operation fail if the
+// object's ETag matches the given value. This is useful for getting updates
+// only after the object has changed since the last request.
+func (c *ProjectsLocationsEntryGroupsChangeEventsListCall) IfNoneMatch(entityTag string) *ProjectsLocationsEntryGroupsChangeEventsListCall {
+	c.ifNoneMatch_ = entityTag
+	return c
+}
+
+// Context sets the context to be used in this call's Do method.
+func (c *ProjectsLocationsEntryGroupsChangeEventsListCall) Context(ctx context.Context) *ProjectsLocationsEntryGroupsChangeEventsListCall {
+	c.ctx_ = ctx
+	return c
+}
+
+// Header returns a http.Header that can be modified by the caller to add
+// headers to the request.
+func (c *ProjectsLocationsEntryGroupsChangeEventsListCall) Header() http.Header {
+	if c.header_ == nil {
+		c.header_ = make(http.Header)
+	}
+	return c.header_
+}
+
+func (c *ProjectsLocationsEntryGroupsChangeEventsListCall) doRequest(alt string) (*http.Response, error) {
+	reqHeaders := gensupport.SetHeaders(c.s.userAgent(), "", c.header_)
+	if c.ifNoneMatch_ != "" {
+		reqHeaders.Set("If-None-Match", c.ifNoneMatch_)
+	}
+	c.urlParams_.Set("alt", alt)
+	c.urlParams_.Set("prettyPrint", "false")
+	urls := googleapi.ResolveRelative(c.s.BasePath, "v1/{+parent}/changeEvents")
+	urls += "?" + c.urlParams_.Encode()
+	req, err := http.NewRequest("GET", urls, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header = reqHeaders
+	googleapi.Expand(req.URL, map[string]string{
+		"parent": c.parent,
+	})
+	c.s.logger.DebugContext(c.ctx_, "api request", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryGroups.changeEvents.list", "request", internallog.HTTPRequest(req, nil))
+	return gensupport.SendRequest(c.ctx_, c.s.client, req)
+}
+
+// Do executes the "dataplex.projects.locations.entryGroups.changeEvents.list" call.
+// Any non-2xx status code is an error. Response headers are in either
+// *GoogleCloudDataplexV1ListChangeEventsResponse.ServerResponse.Header or (if
+// a response was returned at all) in error.(*googleapi.Error).Header. Use
+// googleapi.IsNotModified to check whether the returned error was because
+// http.StatusNotModified was returned.
+func (c *ProjectsLocationsEntryGroupsChangeEventsListCall) Do(opts ...googleapi.CallOption) (*GoogleCloudDataplexV1ListChangeEventsResponse, error) {
+	gensupport.SetOptions(c.urlParams_, opts...)
+	res, err := c.doRequest("json")
+	if res != nil && res.StatusCode == http.StatusNotModified {
+		if res.Body != nil {
+			res.Body.Close()
+		}
+		return nil, gensupport.WrapError(&googleapi.Error{
+			Code:   res.StatusCode,
+			Header: res.Header,
+		})
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer googleapi.CloseBody(res)
+	if err := googleapi.CheckResponse(res); err != nil {
+		return nil, gensupport.WrapError(err)
+	}
+	ret := &GoogleCloudDataplexV1ListChangeEventsResponse{
+		ServerResponse: googleapi.ServerResponse{
+			Header:         res.Header,
+			HTTPStatusCode: res.StatusCode,
+		},
+	}
+	target := &ret
+	b, err := gensupport.DecodeResponseBytes(target, res)
+	if err != nil {
+		return nil, err
+	}
+	c.s.logger.DebugContext(c.ctx_, "api response", "serviceName", apiName, "rpcName", "dataplex.projects.locations.entryGroups.changeEvents.list", "response", internallog.HTTPResponse(res, b))
+	return ret, nil
+}
+
+// Pages invokes f for each page of results.
+// A non-nil error returned from f will halt the iteration.
+// The provided context supersedes any context provided to the Context method.
+func (c *ProjectsLocationsEntryGroupsChangeEventsListCall) Pages(ctx context.Context, f func(*GoogleCloudDataplexV1ListChangeEventsResponse) error) error {
+	c.ctx_ = ctx
+	defer c.PageToken(c.urlParams_.Get("pageToken"))
+	for {
+		x, err := c.Do()
+		if err != nil {
+			return err
+		}
+		if err := f(x); err != nil {
+			return err
+		}
+		if x.NextPageToken == "" {
+			return nil
+		}
+		c.PageToken(x.NextPageToken)
+	}
 }
 
 type ProjectsLocationsEntryGroupsEntriesCreateCall struct {

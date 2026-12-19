@@ -3422,7 +3422,7 @@ type LogScope struct {
 	// Description: Optional. Describes this log scope.The maximum length of the
 	// description is 8000 characters.
 	Description string `json:"description,omitempty"`
-	// Name: Output only. The resource name of the log scope.Log scopes are only
+	// Name: Identifier. The resource name of the log scope.Log scopes are only
 	// available in the global location. For
 	// example:projects/my-project/locations/global/logScopes/my-log-scope
 	Name string `json:"name,omitempty"`
@@ -3624,7 +3624,7 @@ type LogView struct {
 	// operator.For example:SOURCE("projects/myproject") AND resource.type =
 	// "gce_instance" AND NOT LOG_ID("stdout")
 	Filter string `json:"filter,omitempty"`
-	// Name: Output only. The resource name of the view.For
+	// Name: Identifier. The resource name of the view.For
 	// example:projects/my-project/locations/global/buckets/my-bucket/views/my-view
 	Name string `json:"name,omitempty"`
 	// UpdateTime: Output only. The last update timestamp of the view.
@@ -16085,7 +16085,7 @@ type FoldersLocationsLogScopesPatchCall struct {
 
 // Patch: Updates a log scope.
 //
-//   - name: Output only. The resource name of the log scope.Log scopes are only
+//   - name: Identifier. The resource name of the log scope.Log scopes are only
 //     available in the global location. For
 //     example:projects/my-project/locations/global/logScopes/my-log-scope.
 func (r *FoldersLocationsLogScopesService) Patch(name string, logscope *LogScope) *FoldersLocationsLogScopesPatchCall {
@@ -26358,7 +26358,7 @@ type OrganizationsLocationsLogScopesPatchCall struct {
 
 // Patch: Updates a log scope.
 //
-//   - name: Output only. The resource name of the log scope.Log scopes are only
+//   - name: Identifier. The resource name of the log scope.Log scopes are only
 //     available in the global location. For
 //     example:projects/my-project/locations/global/logScopes/my-log-scope.
 func (r *OrganizationsLocationsLogScopesService) Patch(name string, logscope *LogScope) *OrganizationsLocationsLogScopesPatchCall {
@@ -32912,7 +32912,7 @@ type ProjectsLocationsLogScopesPatchCall struct {
 
 // Patch: Updates a log scope.
 //
-//   - name: Output only. The resource name of the log scope.Log scopes are only
+//   - name: Identifier. The resource name of the log scope.Log scopes are only
 //     available in the global location. For
 //     example:projects/my-project/locations/global/logScopes/my-log-scope.
 func (r *ProjectsLocationsLogScopesService) Patch(name string, logscope *LogScope) *ProjectsLocationsLogScopesPatchCall {

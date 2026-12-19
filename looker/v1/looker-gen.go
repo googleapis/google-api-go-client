@@ -539,6 +539,11 @@ func (s ExportInstanceRequest) MarshalJSON() ([]byte, error) {
 // artifacts. The metadata.json file in export artifact can be parsed as this
 // message
 type ExportMetadata struct {
+	// CloudSqlBackup: Cloud SQL backup resource name
+	// (`projects/{project}/backups/{backup}`) produced by GCP-native Cloud SQL
+	// export. When populated, logical MySQL dump files are omitted and Looker Core
+	// restores directly from this backup.
+	CloudSqlBackup string `json:"cloudSqlBackup,omitempty"`
 	// EsaMigrationToken: Opaque capability token for O2C Elite System Activity
 	// (ESA) direct dataset migration, encrypted by the exporter with the export
 	// encryption key (base64-encoded Cloud KMS ciphertext). It is minted by the
@@ -582,13 +587,13 @@ type ExportMetadata struct {
 	//   "LOOKER_ORIGINAL" - Source of export is Looker Original
 	//   "LOOKER_SELF_HOSTED" - Source of export is Self-Hosted Looker
 	Source string `json:"source,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "EsaMigrationToken") to
+	// ForceSendFields is a list of field names (e.g. "CloudSqlBackup") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "EsaMigrationToken") to include in
+	// NullFields is a list of field names (e.g. "CloudSqlBackup") to include in
 	// API requests with the JSON null value. By default, fields with empty values
 	// are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.

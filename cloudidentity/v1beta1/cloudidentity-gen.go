@@ -557,6 +557,10 @@ func (s AntivirusInfo) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// ApproveDeviceUserMetadata: Metadata for ApproveDeviceUser LRO.
+type ApproveDeviceUserMetadata struct {
+}
+
 // ApproveDeviceUserRequest: Request message for approving the device to access
 // user data.
 type ApproveDeviceUserRequest struct {
@@ -606,6 +610,10 @@ type ApproveDeviceUserResponse struct {
 func (s ApproveDeviceUserResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod ApproveDeviceUserResponse
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// BlockDeviceUserMetadata: Metadata for BlockDeviceUser LRO.
+type BlockDeviceUserMetadata struct {
 }
 
 // BlockDeviceUserRequest: Request message for blocking account on device.
@@ -798,6 +806,10 @@ func (s BrowserInfo) MarshalJSON() ([]byte, error) {
 type CancelUserInvitationRequest struct {
 }
 
+// CancelWipeDeviceMetadata: Metadata for CancelWipeDevice LRO.
+type CancelWipeDeviceMetadata struct {
+}
+
 // CancelWipeDeviceRequest: Request message for cancelling an unfinished device
 // wipe.
 type CancelWipeDeviceRequest struct {
@@ -848,6 +860,10 @@ type CancelWipeDeviceResponse struct {
 func (s CancelWipeDeviceResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod CancelWipeDeviceResponse
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// CancelWipeDeviceUserMetadata: Metadata for CancelWipeDeviceUser LRO.
+type CancelWipeDeviceUserMetadata struct {
 }
 
 // CancelWipeDeviceUserRequest: Request message for cancelling an unfinished
@@ -1157,6 +1173,10 @@ func (s ClientState) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// CreateDeviceMetadata: Metadata for CreateDevice LRO.
+type CreateDeviceMetadata struct {
+}
+
 // CreateDeviceRequest: Request message for creating a Company Owned device.
 type CreateDeviceRequest struct {
 	// Customer: Optional. Resource name
@@ -1287,6 +1307,14 @@ func (s *CustomAttributeValue) UnmarshalJSON(data []byte) error {
 	}
 	s.NumberValue = float64(s1.NumberValue)
 	return nil
+}
+
+// DeleteDeviceMetadata: Metadata for DeleteDevice LRO.
+type DeleteDeviceMetadata struct {
+}
+
+// DeleteDeviceUserMetadata: Metadata for DeleteDeviceUser LRO.
+type DeleteDeviceUserMetadata struct {
 }
 
 // DeleteIdpCredentialOperationMetadata: LRO response metadata for
@@ -2603,6 +2631,11 @@ type GoogleAppsCloudidentityDevicesV1ListEndpointAppsMetadata struct {
 type GoogleAppsCloudidentityDevicesV1SignoutDeviceUserMetadata struct {
 }
 
+// GoogleAppsCloudidentityDevicesV1SignoutDeviceUserResponse: Response message
+// for signing out of the device.
+type GoogleAppsCloudidentityDevicesV1SignoutDeviceUserResponse struct {
+}
+
 // GoogleAppsCloudidentityDevicesV1UpdateClientStateMetadata: Metadata for
 // UpdateClientState LRO.
 type GoogleAppsCloudidentityDevicesV1UpdateClientStateMetadata struct {
@@ -3103,6 +3136,10 @@ type ListDevicesResponse struct {
 func (s ListDevicesResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod ListDevicesResponse
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// ListEndpointAppsMetadata: Metadata for ListEndpointApps LRO.
+type ListEndpointAppsMetadata struct {
 }
 
 // ListGroupsResponse: The response message for GroupsService.ListGroups.
@@ -4570,6 +4607,14 @@ func (s SignInBehavior) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// SignoutDeviceUserMetadata: Metadata for SignoutDeviceUser LRO.
+type SignoutDeviceUserMetadata struct {
+}
+
+// SignoutDeviceUserResponse: Response message for signing out of the device.
+type SignoutDeviceUserResponse struct {
+}
+
 // Status: The `Status` type defines a logical error model that is suitable for
 // different programming environments, including REST APIs and RPC APIs. It is
 // used by gRPC (https://github.com/grpc). Each `Status` message contains three
@@ -4626,6 +4671,14 @@ type TransitiveMembershipRole struct {
 func (s TransitiveMembershipRole) MarshalJSON() ([]byte, error) {
 	type NoMethod TransitiveMembershipRole
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// UpdateClientStateMetadata: Metadata for UpdateClientState LRO.
+type UpdateClientStateMetadata struct {
+}
+
+// UpdateDeviceMetadata: Metadata for UpdateDevice LRO.
+type UpdateDeviceMetadata struct {
 }
 
 // UpdateInboundOidcSsoProfileOperationMetadata: LRO response metadata for
@@ -4797,6 +4850,10 @@ func (s WindowsSpecificDeviceAttributes) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// WipeDeviceMetadata: Metadata for WipeDevice LRO.
+type WipeDeviceMetadata struct {
+}
+
 // WipeDeviceRequest: Request message for wiping all data on the device.
 type WipeDeviceRequest struct {
 	// Customer: Optional. Resource name
@@ -4851,6 +4908,10 @@ type WipeDeviceResponse struct {
 func (s WipeDeviceResponse) MarshalJSON() ([]byte, error) {
 	type NoMethod WipeDeviceResponse
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// WipeDeviceUserMetadata: Metadata for WipeDeviceUser LRO.
+type WipeDeviceUserMetadata struct {
 }
 
 // WipeDeviceUserRequest: Request message for starting an account wipe on
@@ -13696,6 +13757,17 @@ func (c *PoliciesListCall) PageSize(pageSize int64) *PoliciesListCall {
 // `ListPoliciesRequest` must match the call that provided the page token.
 func (c *PoliciesListCall) PageToken(pageToken string) *PoliciesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// ReturnAccessibleResources sets the optional parameter
+// "returnAccessibleResources": Whether to return only the policies that the
+// caller has access to. If `true`, the response contains only those policies,
+// which can be all or a subset of the customer's policies. If `false`, the
+// request fails with a `PERMISSION_DENIED` error when the caller doesn't have
+// access to all of the requested policies. Default: `false`.
+func (c *PoliciesListCall) ReturnAccessibleResources(returnAccessibleResources bool) *PoliciesListCall {
+	c.urlParams_.Set("returnAccessibleResources", fmt.Sprint(returnAccessibleResources))
 	return c
 }
 

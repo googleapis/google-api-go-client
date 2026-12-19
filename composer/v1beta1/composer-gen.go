@@ -988,6 +988,11 @@ type EnvironmentConfig struct {
 	// SoftwareConfig: Optional. The configuration settings for software inside the
 	// environment.
 	SoftwareConfig *SoftwareConfig `json:"softwareConfig,omitempty"`
+	// UserWorkloadsConfig: Optional. The configuration for the user workloads
+	// (Kubernetes pods started using KubernetesPodOperator) running in the
+	// composer-user-workloads namespace. This field is supported for Cloud
+	// Composer environments in versions `composer-3-airflow-*.*.*` and newer.
+	UserWorkloadsConfig *UserWorkloadsConfig `json:"userWorkloadsConfig,omitempty"`
 	// WebServerConfig: Optional. The configuration settings for the Airflow web
 	// server App Engine instance. This field is supported for Cloud Composer
 	// environments in versions composer-1.*.*-airflow-*.*.*.
@@ -2555,6 +2560,33 @@ func (s *TriggererResource) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// UserWorkloadsConfig: Configuration for user workloads in a Composer
+// environment.
+type UserWorkloadsConfig struct {
+	// ServiceAccounts: Optional. A list of service accounts used by user
+	// workloads. Currently, only KubernetesPodOperator workloads support usage of
+	// custom service accounts different from the environment service account.
+	// There is a limit of 100 user workloads service accounts per Composer
+	// environment. Only used in Composer 3.
+	ServiceAccounts []*UserWorkloadsServiceAccount `json:"serviceAccounts,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ServiceAccounts") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ServiceAccounts") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s UserWorkloadsConfig) MarshalJSON() ([]byte, error) {
+	type NoMethod UserWorkloadsConfig
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // UserWorkloadsConfigMap: User workloads ConfigMap used by Airflow tasks that
 // run with Kubernetes executor or KubernetesPodOperator.
 type UserWorkloadsConfigMap struct {
@@ -2623,6 +2655,33 @@ type UserWorkloadsSecret struct {
 
 func (s UserWorkloadsSecret) MarshalJSON() ([]byte, error) {
 	type NoMethod UserWorkloadsSecret
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// UserWorkloadsServiceAccount: Describes a Kubernetes Service Account and its
+// corresponding Google Service Account.
+type UserWorkloadsServiceAccount struct {
+	// GoogleServiceAccount: Required. The email address of the Google Service
+	// Account that will be used by the Kubernetes Service Account.
+	GoogleServiceAccount string `json:"googleServiceAccount,omitempty"`
+	// KubernetesServiceAccount: Required. The name of the Kubernetes Service
+	// Account to be created in the Kubernetes cluster.
+	KubernetesServiceAccount string `json:"kubernetesServiceAccount,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "GoogleServiceAccount") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "GoogleServiceAccount") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s UserWorkloadsServiceAccount) MarshalJSON() ([]byte, error) {
+	type NoMethod UserWorkloadsServiceAccount
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 

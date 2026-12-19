@@ -11010,6 +11010,67 @@ func (s *GoogleCloudDiscoveryengineV1alphaConnectorRunEntityRunProgress) Unmarsh
 	return nil
 }
 
+// GoogleCloudDiscoveryengineV1alphaConnectorTool: A connector tool, whether
+// agents may call it, and when the user approves a call, as the admin records
+// them on `DataConnector.connector_tools`. `enabled` and `hitl_mode` match
+// Agent Registry's `toolEnabled` and `hitlMode`.
+type GoogleCloudDiscoveryengineV1alphaConnectorTool struct {
+	// Annotations: Output only. The tool's behavior hints. Unset means not
+	// declared, which permission defaults treat as mutating.
+	Annotations *GoogleCloudDiscoveryengineV1alphaToolAnnotations `json:"annotations,omitempty"`
+	// Available: Output only. Whether the connector offers the tool: a registry
+	// action listed in BAPConfig.enabled_actions or read-only and always on, a
+	// runtime tool whose DynamicTool.enabled is set, or a custom tool the
+	// connector lists. Only an available tool can be updated.
+	Available bool `json:"available,omitempty"`
+	// Enabled: Optional. Whether agents may call the tool: true while the tool is
+	// available and the admin allows it. On update, sets whether the admin allows
+	// it.
+	Enabled bool `json:"enabled,omitempty"`
+	// HitlMode: Optional. When the user must approve a call to the tool: the
+	// admin's choice, or the default (`HITL_MODE_DISABLED` when the tool only
+	// reads, else `HITL_MODE_IF_UNSAFE`) when there is none. The mode is
+	// `HITL_MODE_UNSPECIFIED` while the admin disallows the tool. On update, sets
+	// the admin's choice, and `HITL_MODE_UNSPECIFIED` restores the default; an
+	// update that disallows the tool clears it.
+	//
+	// Possible values:
+	//   "HITL_MODE_UNSPECIFIED" - Unset. Treated as the default:
+	// `HITL_MODE_DISABLED` when the tool only reads, else `HITL_MODE_IF_UNSAFE`. A
+	// tool the admin disallows has no mode.
+	//   "HITL_MODE_DISABLED" - The agent may call the tool without asking.
+	//   "HITL_MODE_ALWAYS" - The user is asked before each call.
+	//   "HITL_MODE_IF_UNSAFE" - The agent's guardian judges each call: one it
+	// judges safe runs, and one it judges unsafe is refused or sent to the user.
+	// Where no guardian runs, the user is asked before each call.
+	HitlMode string `json:"hitlMode,omitempty"`
+	// ShortDescription: Output only. One-line description of the tool, from the
+	// same source as title. Empty when neither source has one.
+	ShortDescription string `json:"shortDescription,omitempty"`
+	// Title: Output only. Display name of the tool, from the connector registry
+	// or, for a tool the registry does not declare, from the connector's runtime
+	// tool list. Equal to tool_name when neither has one.
+	Title string `json:"title,omitempty"`
+	// ToolName: Required. System name of the tool, e.g. "create_issue".
+	ToolName string `json:"toolName,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Annotations") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Annotations") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDiscoveryengineV1alphaConnectorTool) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDiscoveryengineV1alphaConnectorTool
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // GoogleCloudDiscoveryengineV1alphaContactDetails: The contact info stored in
 // resource level. If both project level and resource level is populated, the
 // resource level contact info will override the project level contact info.
@@ -11678,6 +11739,12 @@ type GoogleCloudDiscoveryengineV1alphaDataConnector struct {
 	// ConnectorSourceId: Optional. If set, this value instead of `data_source` is
 	// used to fetch the corresponding connector source.
 	ConnectorSourceId string `json:"connectorSourceId,omitempty"`
+	// ConnectorTools: Optional. The connector's tools, each with whether it is
+	// available, whether agents may call it, and its HITL mode. Built when the
+	// connector is read; only the admin's choices are stored. On update, each
+	// listed tool's `enabled` and `hitl_mode` replace the admin's choice; only an
+	// available tool can change.
+	ConnectorTools []*GoogleCloudDiscoveryengineV1alphaConnectorTool `json:"connectorTools,omitempty"`
 	// ConnectorType: Output only. The type of connector. Each source can only map
 	// to one type. For example, salesforce, confluence and jira have THIRD_PARTY
 	// connector type. It is not mutable once set by system.
@@ -19199,6 +19266,40 @@ type GoogleCloudDiscoveryengineV1alphaTenant struct {
 
 func (s GoogleCloudDiscoveryengineV1alphaTenant) MarshalJSON() ([]byte, error) {
 	type NoMethod GoogleCloudDiscoveryengineV1alphaTenant
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// GoogleCloudDiscoveryengineV1alphaToolAnnotations: Field-for-field the MCP
+// `ToolAnnotations`. An unset hint means "not declared", not false -- the MCP
+// defaults of true are not applied.
+type GoogleCloudDiscoveryengineV1alphaToolAnnotations struct {
+	// DestructiveHint: Meaningful only when `read_only_hint` is false.
+	DestructiveHint bool `json:"destructiveHint,omitempty"`
+	// IdempotentHint: Repeated calls with the same arguments have no additional
+	// effect.
+	IdempotentHint bool `json:"idempotentHint,omitempty"`
+	// OpenWorldHint: The tool interacts with an open world of external entities.
+	OpenWorldHint bool `json:"openWorldHint,omitempty"`
+	// ReadOnlyHint: Presence-tracked: unset means the surface said nothing, not
+	// false.
+	ReadOnlyHint bool `json:"readOnlyHint,omitempty"`
+	// Title: Human-readable title for the tool.
+	Title string `json:"title,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "DestructiveHint") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "DestructiveHint") to include in
+	// API requests with the JSON null value. By default, fields with empty values
+	// are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s GoogleCloudDiscoveryengineV1alphaToolAnnotations) MarshalJSON() ([]byte, error) {
+	type NoMethod GoogleCloudDiscoveryengineV1alphaToolAnnotations
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 

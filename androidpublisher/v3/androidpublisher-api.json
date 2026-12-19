@@ -6106,7 +6106,7 @@
       }
     }
   },
-  "revision": "20261215",
+  "revision": "20261216",
   "rootUrl": "https://androidpublisher.googleapis.com/",
   "schemas": {
     "Abi": {
@@ -7703,6 +7703,10 @@
         "firstReleaseDate": {
           "$ref": "Date",
           "description": "The date when the app was first released."
+        },
+        "firstReleaseDateInTheUnitedStates": {
+          "$ref": "Date",
+          "description": "The date when the app was first released in the United States. Empty if the release date in the United States is unavailable."
         },
         "hasInAppAds": {
           "description": "Whether the app has ads.",

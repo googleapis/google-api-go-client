@@ -2055,6 +2055,10 @@ func (s BigQueryTableSpec) MarshalJSON() ([]byte, error) {
 // BooleanConditions are used by conditional formatting, data validation, and
 // the criteria in filters.
 type BooleanCondition struct {
+	// AllowMultipleSelections: Optional. Whether multiple selections are allowed.
+	// Supported for data validation ONE_OF_LIST and ONE_OF_RANGE conditions with
+	// chip custom UI mode.
+	AllowMultipleSelections bool `json:"allowMultipleSelections,omitempty"`
 	// Type: The type of condition.
 	//
 	// Possible values:
@@ -2169,15 +2173,15 @@ type BooleanCondition struct {
 	// on the condition type. Some support zero values, others one or two values,
 	// and ConditionType.ONE_OF_LIST supports an arbitrary number of values.
 	Values []*ConditionValue `json:"values,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "Type") to unconditionally
-	// include in API requests. By default, fields with empty or default values are
-	// omitted from API requests. See
+	// ForceSendFields is a list of field names (e.g. "AllowMultipleSelections") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "Type") to include in API requests
-	// with the JSON null value. By default, fields with empty values are omitted
-	// from API requests. See
+	// NullFields is a list of field names (e.g. "AllowMultipleSelections") to
+	// include in API requests with the JSON null value. By default, fields with
+	// empty values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
 	NullFields []string `json:"-"`
 }
@@ -3431,6 +3435,9 @@ func (s CommentThread) MarshalJSON() ([]byte, error) {
 
 // ConditionValue: The value of the condition.
 type ConditionValue struct {
+	// DropdownStyle: Optional. The dropdown styling to use for the value.
+	// Supported for data validation ONE_OF_LIST condition.
+	DropdownStyle *DropdownStyle `json:"dropdownStyle,omitempty"`
 	// RelativeDate: A relative date (based on the current date). Valid only if the
 	// type is DATE_BEFORE, DATE_AFTER, DATE_ON_OR_BEFORE or DATE_ON_OR_AFTER.
 	// Relative dates are not supported in data validation. They are supported only
@@ -3449,13 +3456,13 @@ type ConditionValue struct {
 	// if the user typed into a cell. Formulas are supported (and must begin with
 	// an `=` or a '+').
 	UserEnteredValue string `json:"userEnteredValue,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "RelativeDate") to
+	// ForceSendFields is a list of field names (e.g. "DropdownStyle") to
 	// unconditionally include in API requests. By default, fields with empty or
 	// default values are omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "RelativeDate") to include in API
+	// NullFields is a list of field names (e.g. "DropdownStyle") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -4328,6 +4335,14 @@ func (s DataSourceTable) MarshalJSON() ([]byte, error) {
 type DataValidationRule struct {
 	// Condition: The condition that data in the cell must match.
 	Condition *BooleanCondition `json:"condition,omitempty"`
+	// CustomUiMode: Optional. The custom UI mode to use for dropdowns. Will only
+	// be used if show_custom_ui is true.
+	//
+	// Possible values:
+	//   "CUSTOM_UI_MODE_UNSPECIFIED" - By default will render as dropdown arrows.
+	//   "ARROW" - Arrow dropdown.
+	//   "CHIP" - Chip dropdown.
+	CustomUiMode string `json:"customUiMode,omitempty"`
 	// InputMessage: A message to show the user when adding data to the cell.
 	InputMessage string `json:"inputMessage,omitempty"`
 	// ShowCustomUi: True if the UI should be customized based on the kind of
@@ -5214,6 +5229,30 @@ type Drawing struct {
 
 func (s Drawing) MarshalJSON() ([]byte, error) {
 	type NoMethod Drawing
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// DropdownStyle: Styling for dropdowns.
+type DropdownStyle struct {
+	// BackgroundColorStyle: Optional. Background color of the dropdown.
+	BackgroundColorStyle *ColorStyle `json:"backgroundColorStyle,omitempty"`
+	// ForegroundColorStyle: Optional. Text color of the dropdown.
+	ForegroundColorStyle *ColorStyle `json:"foregroundColorStyle,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "BackgroundColorStyle") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BackgroundColorStyle") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s DropdownStyle) MarshalJSON() ([]byte, error) {
+	type NoMethod DropdownStyle
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 

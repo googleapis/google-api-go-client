@@ -2158,7 +2158,8 @@ type DatacenterConnector struct {
 	// registration process and can not be modified.
 	RegistrationId string `json:"registrationId,omitempty"`
 	// ServiceAccount: The service account to use in the connector when
-	// communicating with the cloud.
+	// communicating with the cloud. The caller must have the
+	// `iam.serviceAccounts.actAs` permission on this service account.
 	ServiceAccount string `json:"serviceAccount,omitempty"`
 	// State: Output only. State of the DatacenterConnector, as determined by the
 	// health checks.

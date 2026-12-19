@@ -2801,7 +2801,7 @@
       }
     }
   },
-  "revision": "20261215",
+  "revision": "20261218",
   "rootUrl": "https://walletobjects.googleapis.com/",
   "schemas": {
     "ActivationOptions": {
@@ -4139,7 +4139,7 @@
             "Unspecified preference.",
             "The Pass object is shareable by a user and can be saved by any number of different users, and on any number of devices. Partners typically use this setup for passes that do not need to be restricted to a single user or pinned to a single device.",
             "An object can only be saved by one user, but this user can view and use it on multiple of their devices. Once the first user saves the object, no other user will be allowed to view or save it.",
-            "An object can only be saved by one user on a single device. Intended for use by select partners in limited circumstances. An example use case is a transit ticket that should be \"device pinned\", meaning it can be saved, viewed and used only by a single user on a single device. Contact support for additional information.",
+            "An object can only be saved by one user on a single device. Intended for use by select partners in limited circumstances. An example use case is a transit ticket that should be \"device pinned\", meaning it can be saved, viewed and used only by a single user on a single device.",
             "Legacy alias for `MULTIPLE_HOLDERS`. Deprecated.",
             "Legacy alias for `ONE_USER_ALL_DEVICES`. Deprecated.",
             "Legacy alias for `ONE_USER_ONE_DEVICE`. Deprecated."
@@ -4984,7 +4984,7 @@
             "Unspecified preference.",
             "The Pass object is shareable by a user and can be saved by any number of different users, and on any number of devices. Partners typically use this setup for passes that do not need to be restricted to a single user or pinned to a single device.",
             "An object can only be saved by one user, but this user can view and use it on multiple of their devices. Once the first user saves the object, no other user will be allowed to view or save it.",
-            "An object can only be saved by one user on a single device. Intended for use by select partners in limited circumstances. An example use case is a transit ticket that should be \"device pinned\", meaning it can be saved, viewed and used only by a single user on a single device. Contact support for additional information.",
+            "An object can only be saved by one user on a single device. Intended for use by select partners in limited circumstances. An example use case is a transit ticket that should be \"device pinned\", meaning it can be saved, viewed and used only by a single user on a single device.",
             "Legacy alias for `MULTIPLE_HOLDERS`. Deprecated.",
             "Legacy alias for `ONE_USER_ALL_DEVICES`. Deprecated.",
             "Legacy alias for `ONE_USER_ONE_DEVICE`. Deprecated."
@@ -5483,7 +5483,7 @@
             "Unspecified preference.",
             "The Pass object is shareable by a user and can be saved by any number of different users, and on any number of devices. Partners typically use this setup for passes that do not need to be restricted to a single user or pinned to a single device.",
             "An object can only be saved by one user, but this user can view and use it on multiple of their devices. Once the first user saves the object, no other user will be allowed to view or save it.",
-            "An object can only be saved by one user on a single device. Intended for use by select partners in limited circumstances. An example use case is a transit ticket that should be \"device pinned\", meaning it can be saved, viewed and used only by a single user on a single device. Contact support for additional information.",
+            "An object can only be saved by one user on a single device. Intended for use by select partners in limited circumstances. An example use case is a transit ticket that should be \"device pinned\", meaning it can be saved, viewed and used only by a single user on a single device.",
             "Legacy alias for `MULTIPLE_HOLDERS`. Deprecated.",
             "Legacy alias for `ONE_USER_ALL_DEVICES`. Deprecated.",
             "Legacy alias for `ONE_USER_ONE_DEVICE`. Deprecated."
@@ -5956,7 +5956,7 @@
             "Unspecified preference.",
             "The Pass object is shareable by a user and can be saved by any number of different users, and on any number of devices. Partners typically use this setup for passes that do not need to be restricted to a single user or pinned to a single device.",
             "An object can only be saved by one user, but this user can view and use it on multiple of their devices. Once the first user saves the object, no other user will be allowed to view or save it.",
-            "An object can only be saved by one user on a single device. Intended for use by select partners in limited circumstances. An example use case is a transit ticket that should be \"device pinned\", meaning it can be saved, viewed and used only by a single user on a single device. Contact support for additional information.",
+            "An object can only be saved by one user on a single device. Intended for use by select partners in limited circumstances. An example use case is a transit ticket that should be \"device pinned\", meaning it can be saved, viewed and used only by a single user on a single device.",
             "Legacy alias for `MULTIPLE_HOLDERS`. Deprecated.",
             "Legacy alias for `ONE_USER_ALL_DEVICES`. Deprecated.",
             "Legacy alias for `ONE_USER_ONE_DEVICE`. Deprecated."
@@ -6867,7 +6867,7 @@
             "Unspecified preference.",
             "The Pass object is shareable by a user and can be saved by any number of different users, and on any number of devices. Partners typically use this setup for passes that do not need to be restricted to a single user or pinned to a single device.",
             "An object can only be saved by one user, but this user can view and use it on multiple of their devices. Once the first user saves the object, no other user will be allowed to view or save it.",
-            "An object can only be saved by one user on a single device. Intended for use by select partners in limited circumstances. An example use case is a transit ticket that should be \"device pinned\", meaning it can be saved, viewed and used only by a single user on a single device. Contact support for additional information.",
+            "An object can only be saved by one user on a single device. Intended for use by select partners in limited circumstances. An example use case is a transit ticket that should be \"device pinned\", meaning it can be saved, viewed and used only by a single user on a single device.",
             "Legacy alias for `MULTIPLE_HOLDERS`. Deprecated.",
             "Legacy alias for `ONE_USER_ALL_DEVICES`. Deprecated.",
             "Legacy alias for `ONE_USER_ONE_DEVICE`. Deprecated."
@@ -7908,7 +7908,7 @@
             "Unspecified preference.",
             "The Pass object is shareable by a user and can be saved by any number of different users, and on any number of devices. Partners typically use this setup for passes that do not need to be restricted to a single user or pinned to a single device.",
             "An object can only be saved by one user, but this user can view and use it on multiple of their devices. Once the first user saves the object, no other user will be allowed to view or save it.",
-            "An object can only be saved by one user on a single device. Intended for use by select partners in limited circumstances. An example use case is a transit ticket that should be \"device pinned\", meaning it can be saved, viewed and used only by a single user on a single device. Contact support for additional information.",
+            "An object can only be saved by one user on a single device. Intended for use by select partners in limited circumstances. An example use case is a transit ticket that should be \"device pinned\", meaning it can be saved, viewed and used only by a single user on a single device.",
             "Legacy alias for `MULTIPLE_HOLDERS`. Deprecated.",
             "Legacy alias for `ONE_USER_ALL_DEVICES`. Deprecated.",
             "Legacy alias for `ONE_USER_ONE_DEVICE`. Deprecated."
@@ -9376,7 +9376,7 @@
             "Unspecified preference.",
             "The Pass object is shareable by a user and can be saved by any number of different users, and on any number of devices. Partners typically use this setup for passes that do not need to be restricted to a single user or pinned to a single device.",
             "An object can only be saved by one user, but this user can view and use it on multiple of their devices. Once the first user saves the object, no other user will be allowed to view or save it.",
-            "An object can only be saved by one user on a single device. Intended for use by select partners in limited circumstances. An example use case is a transit ticket that should be \"device pinned\", meaning it can be saved, viewed and used only by a single user on a single device. Contact support for additional information.",
+            "An object can only be saved by one user on a single device. Intended for use by select partners in limited circumstances. An example use case is a transit ticket that should be \"device pinned\", meaning it can be saved, viewed and used only by a single user on a single device.",
             "Legacy alias for `MULTIPLE_HOLDERS`. Deprecated.",
             "Legacy alias for `ONE_USER_ALL_DEVICES`. Deprecated.",
             "Legacy alias for `ONE_USER_ONE_DEVICE`. Deprecated."

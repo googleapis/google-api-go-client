@@ -554,7 +554,7 @@ func (s AccessConfig) MarshalJSON() ([]byte, error) {
 // consists of resource_type, resource_name and pattern_type.
 type Acl struct {
 	// AclEntries: Required. The ACL entries that apply to the resource pattern.
-	// The maximum number of allowed entries 100.
+	// The maximum number of allowed entries is 1000.
 	AclEntries []*AclEntry `json:"aclEntries,omitempty"`
 	// Etag: Optional. `etag` is used for concurrency control. An `etag` is
 	// returned in the response to `GetAcl` and `CreateAcl`. Callers are required
@@ -855,7 +855,7 @@ type Cluster struct {
 	// loud.goog` -
 	// `bootstrap.my-cluster.us-central1.managedkafka.my-project.cloud.goog` The
 	// port number is omitted so clients can connect to their target listener (for
-	// example, `:9092` for TLS or `:9094` for mTLS).
+	// example, `:9092` for TLS or `:9192` for mTLS).
 	BootstrapAddress string `json:"bootstrapAddress,omitempty"`
 	// BrokerCapacityConfig: Optional. Capacity configuration at a per-broker level
 	// within the Kafka cluster. The config will be appled to each broker in the

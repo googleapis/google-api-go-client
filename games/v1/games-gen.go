@@ -975,9 +975,12 @@ type DeveloperIntegrityVerdict struct {
 	// player.
 	//   "OTHER" - Other abuse category.
 	Category string `json:"category,omitempty"`
-	// Description: Optional. Free-form diagnostic description or internal error
-	// code. Maximum length: 128 characters. Stored for console debugging; never
-	// shown to players.
+	// Description: Optional. Diagnostic reason code or internal error code for the
+	// integrity verdict. Must not contain personally identifiable information
+	// (PII) or user-specific data (such as names, emails, IP addresses, or device
+	// identifiers). Maximum length: 128 characters. This information might be used
+	// to explain to players why they were banned if they appeal, so avoid
+	// including sensitive internal details.
 	Description string `json:"description,omitempty"`
 	// Source: Required. The source that issued the verdict.
 	//

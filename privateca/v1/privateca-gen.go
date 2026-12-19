@@ -724,7 +724,10 @@ type Certificate struct {
 	// and/or SubjectAltNames are specified in the certificate request. When
 	// parsing a PEM CSR this mode will maintain the sequence of RDNs found in the
 	// CSR's subject field in the issued Certificate. This mode requires the caller
-	// to have the `privateca.certificates.create` permission.
+	// to have the `privateca.certificates.create` permission. Note: `RDN_SEQUENCE`
+	// is not supported with CEL expressions in CertificateIdentityConstraints or
+	// conditional IAM policies that inspect the certificate subject; requests that
+	// combine them will be rejected.
 	//   "REFLECTED_SPIFFE" - A mode reserved for special cases. Indicates that the
 	// certificate should have one SPIFFE SubjectAltNames set by the service based
 	// on the caller's identity. This mode will ignore any explicitly specified
@@ -2680,6 +2683,9 @@ type Subject struct {
 	// Province: The province, territory, or regional state of the subject.
 	Province string `json:"province,omitempty"`
 	// RdnSequence: This field can be used in place of the named subject fields.
+	// Note: `rdn_sequence` is not supported with CEL expressions in
+	// CertificateIdentityConstraints or conditional IAM policies that inspect the
+	// certificate subject; requests that combine them will be rejected.
 	RdnSequence []*RelativeDistinguishedName `json:"rdnSequence,omitempty"`
 	// StreetAddress: The street address of the subject.
 	StreetAddress string `json:"streetAddress,omitempty"`

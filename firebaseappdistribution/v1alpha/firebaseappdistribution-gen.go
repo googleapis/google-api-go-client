@@ -1515,6 +1515,8 @@ type GoogleFirebaseAppdistroV1alphaLoginCredential struct {
 	Google bool `json:"google,omitempty"`
 	// Password: Optional. Password for automated tests
 	Password string `json:"password,omitempty"`
+	// PasswordSet: Output only. Whether a password is saved for this credential.
+	PasswordSet bool `json:"passwordSet,omitempty"`
 	// Username: Optional. Username for automated tests
 	Username string `json:"username,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "FieldHints") to
@@ -3289,6 +3291,16 @@ func (r *ProjectsAppsReleasesTestsService) Create(parent string, googlefirebasea
 // is not provided one will be automatically generated.
 func (c *ProjectsAppsReleasesTestsCreateCall) ReleaseTestId(releaseTestId string) *ProjectsAppsReleasesTestsCreateCall {
 	c.urlParams_.Set("releaseTestId", releaseTestId)
+	return c
+}
+
+// UseTestConfigLoginCredentials sets the optional parameter
+// "useTestConfigLoginCredentials": If true, uses the login credentials from
+// the app's stored TestConfig verbatim. Must not be set if
+// `release_test.login_credential` is set. Fails with `FAILED_PRECONDITION` if
+// no credentials are saved in the TestConfig.
+func (c *ProjectsAppsReleasesTestsCreateCall) UseTestConfigLoginCredentials(useTestConfigLoginCredentials bool) *ProjectsAppsReleasesTestsCreateCall {
+	c.urlParams_.Set("useTestConfigLoginCredentials", fmt.Sprint(useTestConfigLoginCredentials))
 	return c
 }
 

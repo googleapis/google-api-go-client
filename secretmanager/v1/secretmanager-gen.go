@@ -1521,7 +1521,7 @@ type Secret struct {
 	// expression: `[\p{Ll}\p{Lo}\p{N}_-]{0,63}` No more than 64 labels can be
 	// assigned to a given resource.
 	Labels map[string]string `json:"labels,omitempty"`
-	// Name: Output only. The resource name of the Secret in the format
+	// Name: Identifier. The resource name of the Secret in the format
 	// `projects/*/secrets/*`.
 	Name string `json:"name,omitempty"`
 	// PolicyMember: Output only. Defines the policy member for the secret. This
@@ -4105,7 +4105,7 @@ type ProjectsLocationsSecretsPatchCall struct {
 
 // Patch: Updates metadata of an existing Secret.
 //
-//   - name: Output only. The resource name of the Secret in the format
+//   - name: Identifier. The resource name of the Secret in the format
 //     `projects/*/secrets/*`.
 func (r *ProjectsLocationsSecretsService) Patch(name string, secret *Secret) *ProjectsLocationsSecretsPatchCall {
 	c := &ProjectsLocationsSecretsPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
@@ -6080,7 +6080,7 @@ type ProjectsSecretsPatchCall struct {
 
 // Patch: Updates metadata of an existing Secret.
 //
-//   - name: Output only. The resource name of the Secret in the format
+//   - name: Identifier. The resource name of the Secret in the format
 //     `projects/*/secrets/*`.
 func (r *ProjectsSecretsService) Patch(name string, secret *Secret) *ProjectsSecretsPatchCall {
 	c := &ProjectsSecretsPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}

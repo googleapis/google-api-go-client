@@ -1270,7 +1270,7 @@ type AutoscalingPolicy struct {
 	// (https://www.ietf.org/rfc/rfc1035.txt). No more than 32 labels can be
 	// associated with an autoscaling policy.
 	Labels map[string]string `json:"labels,omitempty"`
-	// Name: Output only. The "resource name" of the autoscaling policy, as
+	// Name: Identifier. The "resource name" of the autoscaling policy, as
 	// described in https://cloud.google.com/apis/design/resource_names. For
 	// projects.regions.autoscalingPolicies, the resource name of the policy has
 	// the following format:
@@ -1510,7 +1510,7 @@ type Batch struct {
 	// (https://www.ietf.org/rfc/rfc1035.txt). No more than 32 labels can be
 	// associated with a batch.
 	Labels map[string]string `json:"labels,omitempty"`
-	// Name: Output only. The resource name of the batch.
+	// Name: Identifier. The resource name of the batch.
 	Name string `json:"name,omitempty"`
 	// Operation: Output only. The resource name of the operation associated with
 	// this batch.
@@ -10242,7 +10242,7 @@ type WorkflowTemplate struct {
 	// (https://www.ietf.org/rfc/rfc1035.txt).No more than 32 labels can be
 	// associated with a template.
 	Labels map[string]string `json:"labels,omitempty"`
-	// Name: Output only. The resource name of the workflow template, as described
+	// Name: Identifier. The resource name of the workflow template, as described
 	// in https://cloud.google.com/apis/design/resource_names. For
 	// projects.regions.workflowTemplates, the resource name of the template has
 	// the following format:
@@ -11267,7 +11267,7 @@ type ProjectsLocationsAutoscalingPoliciesUpdateCall struct {
 // Update: Updates (replaces) autoscaling policy.Disabled check for
 // update_mask, because all updates will be full replacements.
 //
-//   - name: Output only. The "resource name" of the autoscaling policy, as
+//   - name: Identifier. The "resource name" of the autoscaling policy, as
 //     described in https://cloud.google.com/apis/design/resource_names. For
 //     projects.regions.autoscalingPolicies, the resource name of the policy has
 //     the following format:
@@ -21573,8 +21573,8 @@ type ProjectsLocationsWorkflowTemplatesUpdateCall struct {
 // Update: Updates (replaces) workflow template. The updated template must
 // contain version that matches the current server version.
 //
-//   - name: Output only. The resource name of the workflow template, as
-//     described in https://cloud.google.com/apis/design/resource_names. For
+//   - name: Identifier. The resource name of the workflow template, as described
+//     in https://cloud.google.com/apis/design/resource_names. For
 //     projects.regions.workflowTemplates, the resource name of the template has
 //     the following format:
 //     projects/{project_id}/regions/{region}/workflowTemplates/{template_id} For
@@ -22493,7 +22493,7 @@ type ProjectsRegionsAutoscalingPoliciesUpdateCall struct {
 // Update: Updates (replaces) autoscaling policy.Disabled check for
 // update_mask, because all updates will be full replacements.
 //
-//   - name: Output only. The "resource name" of the autoscaling policy, as
+//   - name: Identifier. The "resource name" of the autoscaling policy, as
 //     described in https://cloud.google.com/apis/design/resource_names. For
 //     projects.regions.autoscalingPolicies, the resource name of the policy has
 //     the following format:
@@ -27767,8 +27767,8 @@ type ProjectsRegionsWorkflowTemplatesUpdateCall struct {
 // Update: Updates (replaces) workflow template. The updated template must
 // contain version that matches the current server version.
 //
-//   - name: Output only. The resource name of the workflow template, as
-//     described in https://cloud.google.com/apis/design/resource_names. For
+//   - name: Identifier. The resource name of the workflow template, as described
+//     in https://cloud.google.com/apis/design/resource_names. For
 //     projects.regions.workflowTemplates, the resource name of the template has
 //     the following format:
 //     projects/{project_id}/regions/{region}/workflowTemplates/{template_id} For

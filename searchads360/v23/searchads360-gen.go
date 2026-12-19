@@ -18717,9 +18717,10 @@ type GoogleAdsSearchads360V23Errors__ErrorCode struct {
 	//   "OPERATION_DOES_NOT_SUPPORT_PARTIAL_FAILURE" - This operation cannot be
 	// used with "partial_failure".
 	//   "RESOURCE_READ_ONLY" - Attempt to write to read-only fields.
-	//   "EU_POLITICAL_ADVERTISING_DECLARATION_REQUIRED" - Mutates are generally
-	// not allowed if the customer contains non-exempt campaigns without the EU
-	// political advertising declaration.
+	//   "EU_POLITICAL_ADVERTISING_DECLARATION_REQUIRED" - Deprecated: Account-wide
+	// blocking for missing EU political advertising declarations is no longer
+	// enforced. Mutates are generally not allowed if the customer contains
+	// non-exempt campaigns without the EU political advertising declaration.
 	MutateError string `json:"mutateError,omitempty"`
 	// NewResourceCreationError: The reasons for the new resource creation error
 	//
@@ -38265,9 +38266,10 @@ type GoogleAdsSearchads360V23Resources__OfflineConversionError struct {
 	//   "OPERATION_DOES_NOT_SUPPORT_PARTIAL_FAILURE" - This operation cannot be
 	// used with "partial_failure".
 	//   "RESOURCE_READ_ONLY" - Attempt to write to read-only fields.
-	//   "EU_POLITICAL_ADVERTISING_DECLARATION_REQUIRED" - Mutates are generally
-	// not allowed if the customer contains non-exempt campaigns without the EU
-	// political advertising declaration.
+	//   "EU_POLITICAL_ADVERTISING_DECLARATION_REQUIRED" - Deprecated: Account-wide
+	// blocking for missing EU political advertising declarations is no longer
+	// enforced. Mutates are generally not allowed if the customer contains
+	// non-exempt campaigns without the EU political advertising declaration.
 	MutateError string `json:"mutateError,omitempty"`
 	// NotAllowlistedError: Output only. Not allowlisted error.
 	//
@@ -58583,9 +58585,10 @@ type GoogleAdsSearchads360V26Errors__ErrorCode struct {
 	//   "OPERATION_DOES_NOT_SUPPORT_PARTIAL_FAILURE" - This operation cannot be
 	// used with "partial_failure".
 	//   "RESOURCE_READ_ONLY" - Attempt to write to read-only fields.
-	//   "EU_POLITICAL_ADVERTISING_DECLARATION_REQUIRED" - Mutates are generally
-	// not allowed if the customer contains non-exempt campaigns without the EU
-	// political advertising declaration.
+	//   "EU_POLITICAL_ADVERTISING_DECLARATION_REQUIRED" - Deprecated: Account-wide
+	// blocking for missing EU political advertising declarations is no longer
+	// enforced. Mutates are generally not allowed if the customer contains
+	// non-exempt campaigns without the EU political advertising declaration.
 	MutateError string `json:"mutateError,omitempty"`
 	// NewResourceCreationError: The reasons for the new resource creation error
 	//

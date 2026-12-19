@@ -3209,7 +3209,7 @@
       }
     }
   },
-  "revision": "20261210",
+  "revision": "20261215",
   "rootUrl": "https://searchads360.googleapis.com/",
   "schemas": {
     "GoogleAdsSearchads360V0Common__Value": {
@@ -19492,6 +19492,20 @@
             "RESOURCE_READ_ONLY",
             "EU_POLITICAL_ADVERTISING_DECLARATION_REQUIRED"
           ],
+          "enumDeprecated": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true
+          ],
           "enumDescriptions": [
             "Enum unspecified.",
             "The received error code is not known in this version.",
@@ -19504,7 +19518,7 @@
             "This resource cannot be used with \"validate_only\".",
             "This operation cannot be used with \"partial_failure\".",
             "Attempt to write to read-only fields.",
-            "Mutates are generally not allowed if the customer contains non-exempt campaigns without the EU political advertising declaration."
+            "Deprecated: Account-wide blocking for missing EU political advertising declarations is no longer enforced. Mutates are generally not allowed if the customer contains non-exempt campaigns without the EU political advertising declaration."
           ],
           "type": "string"
         },
@@ -39653,6 +39667,20 @@
             "RESOURCE_READ_ONLY",
             "EU_POLITICAL_ADVERTISING_DECLARATION_REQUIRED"
           ],
+          "enumDeprecated": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true
+          ],
           "enumDescriptions": [
             "Enum unspecified.",
             "The received error code is not known in this version.",
@@ -39665,7 +39693,7 @@
             "This resource cannot be used with \"validate_only\".",
             "This operation cannot be used with \"partial_failure\".",
             "Attempt to write to read-only fields.",
-            "Mutates are generally not allowed if the customer contains non-exempt campaigns without the EU political advertising declaration."
+            "Deprecated: Account-wide blocking for missing EU political advertising declarations is no longer enforced. Mutates are generally not allowed if the customer contains non-exempt campaigns without the EU political advertising declaration."
           ],
           "readOnly": true,
           "type": "string"
@@ -57549,6 +57577,20 @@
             "RESOURCE_READ_ONLY",
             "EU_POLITICAL_ADVERTISING_DECLARATION_REQUIRED"
           ],
+          "enumDeprecated": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true
+          ],
           "enumDescriptions": [
             "Enum unspecified.",
             "The received error code is not known in this version.",
@@ -57561,7 +57603,7 @@
             "This resource cannot be used with \"validate_only\".",
             "This operation cannot be used with \"partial_failure\".",
             "Attempt to write to read-only fields.",
-            "Mutates are generally not allowed if the customer contains non-exempt campaigns without the EU political advertising declaration."
+            "Deprecated: Account-wide blocking for missing EU political advertising declarations is no longer enforced. Mutates are generally not allowed if the customer contains non-exempt campaigns without the EU political advertising declaration."
           ],
           "type": "string"
         },

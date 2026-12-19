@@ -34,11 +34,6 @@
 //
 // # Other authentication options
 //
-// By default, all available scopes (see "Constants") are used to authenticate.
-// To restrict scopes, use [google.golang.org/api/option.WithScopes]:
-//
-//	colaboratoryService, err := colaboratory.NewService(ctx, option.WithScopes(colaboratory.ColaboratoryReadonlyScope))
-//
 // To use an API key for authentication (note: some APIs do not support API
 // keys), use [google.golang.org/api/option.WithAPIKey]:
 //
@@ -105,16 +100,12 @@ const mtlsBasePath = "https://colaboratory.mtls.googleapis.com/"
 const (
 	// Read, write, and delete your Colab resources
 	ColaboratoryScope = "https://www.googleapis.com/auth/colaboratory"
-
-	// Read-only access to your Colab resources
-	ColaboratoryReadonlyScope = "https://www.googleapis.com/auth/colaboratory.readonly"
 )
 
 // NewService creates a new Service.
 func NewService(ctx context.Context, opts ...option.ClientOption) (*Service, error) {
 	scopesOption := internaloption.WithDefaultScopes(
 		"https://www.googleapis.com/auth/colaboratory",
-		"https://www.googleapis.com/auth/colaboratory.readonly",
 	)
 	// NOTE: prepend, so we don't override user-specified scopes.
 	opts = append([]option.ClientOption{scopesOption}, opts...)

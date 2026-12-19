@@ -1830,6 +1830,11 @@ func (s GoogleAppsCloudidentityDevicesV1LookupSelfDeviceUsersResponse) MarshalJS
 type GoogleAppsCloudidentityDevicesV1SignoutDeviceUserMetadata struct {
 }
 
+// GoogleAppsCloudidentityDevicesV1SignoutDeviceUserResponse: Response message
+// for signing out of the device.
+type GoogleAppsCloudidentityDevicesV1SignoutDeviceUserResponse struct {
+}
+
 // GoogleAppsCloudidentityDevicesV1UpdateClientStateMetadata: Metadata for
 // UpdateClientState LRO.
 type GoogleAppsCloudidentityDevicesV1UpdateClientStateMetadata struct {
@@ -12248,6 +12253,17 @@ func (c *PoliciesListCall) PageSize(pageSize int64) *PoliciesListCall {
 // `ListPoliciesRequest` must match the call that provided the page token.
 func (c *PoliciesListCall) PageToken(pageToken string) *PoliciesListCall {
 	c.urlParams_.Set("pageToken", pageToken)
+	return c
+}
+
+// ReturnAccessibleResources sets the optional parameter
+// "returnAccessibleResources": Whether to return only the policies that the
+// caller has access to. If `true`, the response contains only those policies,
+// which can be all or a subset of the customer's policies. If `false`, the
+// request fails with a `PERMISSION_DENIED` error when the caller doesn't have
+// access to all of the requested policies. Default: `false`.
+func (c *PoliciesListCall) ReturnAccessibleResources(returnAccessibleResources bool) *PoliciesListCall {
+	c.urlParams_.Set("returnAccessibleResources", fmt.Sprint(returnAccessibleResources))
 	return c
 }
 

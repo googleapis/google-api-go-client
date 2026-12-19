@@ -842,8 +842,10 @@ type ExistingNetworkConfig struct {
 	// Network: Required. Immutable. Name of the network to import, in the format
 	// `projects/{project}/global/networks/{network}`.
 	Network string `json:"network,omitempty"`
-	// Subnetwork: Required. Immutable. Particular subnetwork to use, in the format
-	// `projects/{project}/regions/{region}/subnetworks/{subnetwork}`.
+	// Subnetwork: Optional. Immutable. Particular subnetwork to use, in the format
+	// `projects/{project}/regions/{region}/subnetworks/{subnetwork}`. Required
+	// unless `subnetworks` is set; `subnetwork` and `subnetworks` are mutually
+	// exclusive.
 	Subnetwork string `json:"subnetwork,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Network") to unconditionally
 	// include in API requests. By default, fields with empty or default values are
@@ -1128,7 +1130,9 @@ type NetworkReference struct {
 	Network string `json:"network,omitempty"`
 	// Subnetwork: Output only. Name of the particular subnetwork being used by the
 	// cluster, in the format
-	// `projects/{project}/regions/{region}/subnetworks/{subnetwork}`.
+	// `projects/{project}/regions/{region}/subnetworks/{subnetwork}`. If the
+	// cluster uses multiple subnetworks of this network, this is the primary
+	// subnetwork.
 	Subnetwork string `json:"subnetwork,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Network") to unconditionally
 	// include in API requests. By default, fields with empty or default values are

@@ -2957,6 +2957,10 @@ type CatalogAppView struct {
 	ExcludedDevicesBySelector []*CatalogDeviceSelector `json:"excludedDevicesBySelector,omitempty"`
 	// FirstReleaseDate: The date when the app was first released.
 	FirstReleaseDate *Date `json:"firstReleaseDate,omitempty"`
+	// FirstReleaseDateInTheUnitedStates: The date when the app was first released
+	// in the United States. Empty if the release date in the United States is
+	// unavailable.
+	FirstReleaseDateInTheUnitedStates *Date `json:"firstReleaseDateInTheUnitedStates,omitempty"`
 	// HasInAppAds: Whether the app has ads.
 	HasInAppAds bool `json:"hasInAppAds,omitempty"`
 	// HasInAppPurchases: Whether the app has in-app purchases through Google Play.

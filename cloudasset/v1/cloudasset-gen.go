@@ -301,9 +301,9 @@ type AnalyzeIamPolicyLongrunningRequest struct {
 	// `analysis_query` as overrides. For more details of the merge behavior, refer
 	// to the MergeFrom
 	// (https://developers.google.com/protocol-buffers/docs/reference/cpp/google.protobuf.message#Message.MergeFrom.details)
-	// doc. Note that you cannot override primitive fields with default value, such
-	// as 0 or empty string, etc., because we use proto3, which doesn't support
-	// field presence yet.
+	// doc. You can't override scalar fields with their default value (such as `0`
+	// or an empty string) because proto3 doesn't support field presence for these
+	// fields.
 	SavedAnalysisQuery string `json:"savedAnalysisQuery,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AnalysisQuery") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -593,7 +593,7 @@ type Asset struct {
 	// resource. There can be a maximum of one IAM policy set on any given
 	// resource. In addition, IAM policies inherit their granted access scope from
 	// any policies set on parent resources in the resource hierarchy. Therefore,
-	// the effectively policy is the union of both the policy set on this resource
+	// the effective policy is the union of both the policy set on this resource
 	// and each policy set on all of the resource's ancestry resource levels in the
 	// hierarchy. See this topic
 	// (https://cloud.google.com/iam/help/allow-policies/inheritance) for more
@@ -617,10 +617,10 @@ type Asset struct {
 	OsInventory *Inventory `json:"osInventory,omitempty"`
 	// RelatedAsset: One related asset of the current asset.
 	RelatedAsset *RelatedAsset `json:"relatedAsset,omitempty"`
-	// RelatedAssets: DEPRECATED. This field only presents for the purpose of
-	// backward-compatibility. The server will never generate responses with this
-	// field. The related assets of the asset of one relationship type. One asset
-	// only represents one type of relationship.
+	// RelatedAssets: Depricated: This field is only present for backward
+	// compatibility. The server never generates responses with this field. The
+	// related assets of the asset of one relationship type. One asset only
+	// represents one type of relationship.
 	RelatedAssets *RelatedAssets `json:"relatedAssets,omitempty"`
 	// Resource: A representation of the resource.
 	Resource *Resource `json:"resource,omitempty"`
@@ -4085,12 +4085,12 @@ func (s IamPolicySearchResult) MarshalJSON() ([]byte, error) {
 // access, based on roles assigned either directly to them or to the groups
 // they belong to, directly or indirectly.
 type IdentitySelector struct {
-	// Identity: Required. The identity appear in the form of principals in IAM
-	// policy binding (https://cloud.google.com/iam/reference/rest/v1/Binding). The
-	// examples of supported forms are: "user:mike@example.com",
+	// Identity: Required. The identity, specified in the form of a principal in an
+	// IAM policy binding (https://cloud.google.com/iam/reference/rest/v1/Binding).
+	// Examples of supported forms are: "user:mike@example.com",
 	// "group:admins@example.com", "domain:google.com",
-	// "serviceAccount:my-project-id@appspot.gserviceaccount.com". Notice that
-	// wildcard characters (such as * and ?) are not supported. You must give a
+	// "serviceAccount:my-project-id@appspot.gserviceaccount.com". Wildcard
+	// characters (such as `*` and `?`) aren't supported. You must provide a
 	// specific identity.
 	Identity string `json:"identity,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Identity") to
@@ -4404,24 +4404,22 @@ func (s Operation) MarshalJSON() ([]byte, error) {
 
 // Options: Contains query options.
 type Options struct {
-	// AnalyzeServiceAccountImpersonation: Optional. If true, the response will
-	// include access analysis from identities to resources via service account
-	// impersonation. This is a very expensive operation, because many derived
-	// queries will be executed. We highly recommend you use
-	// AssetService.AnalyzeIamPolicyLongrunning RPC instead. For example, if the
-	// request analyzes for which resources user A has permission P, and there's an
-	// IAM policy states user A has iam.serviceAccounts.getAccessToken permission
-	// to a service account SA, and there's another IAM policy states service
-	// account SA has permission P to a Google Cloud folder F, then user A
-	// potentially has access to the Google Cloud folder F. And those advanced
-	// analysis results will be included in
-	// AnalyzeIamPolicyResponse.service_account_impersonation_analysis. Another
-	// example, if the request analyzes for who has permission P to a Google Cloud
-	// folder F, and there's an IAM policy states user A has
-	// iam.serviceAccounts.actAs permission to a service account SA, and there's
-	// another IAM policy states service account SA has permission P to the Google
-	// Cloud folder F, then user A potentially has access to the Google Cloud
-	// folder F. And those advanced analysis results will be included in
+	// AnalyzeServiceAccountImpersonation: Optional. If `true`, the response
+	// includes access analysis from identities to resources through service
+	// account impersonation. This is a very expensive operation because many
+	// derived queries are run. Using the AssetService.AnalyzeIamPolicyLongrunning
+	// RPC instead is strongly recommended. For example, suppose a request analyzes
+	// which resources user A has permission P on. If an IAM policy grants user A
+	// the `iam.serviceAccounts.getAccessToken` permission on a service account SA,
+	// and another IAM policy grants service account SA permission P on a Google
+	// Cloud folder F, then user A potentially has access to folder F. These
+	// advanced analysis results are included in
+	// AnalyzeIamPolicyResponse.service_account_impersonation_analysis. As another
+	// example, suppose a request analyzes who has permission P on a Google Cloud
+	// folder F. If an IAM policy grants user A the `iam.serviceAccounts.actAs`
+	// permission on a service account SA, and another IAM policy grants service
+	// account SA permission P on folder F, then user A potentially has access to
+	// folder F. These advanced analysis results are included in
 	// AnalyzeIamPolicyResponse.service_account_impersonation_analysis. Only the
 	// following permissions are considered in this analysis: *
 	// `iam.serviceAccounts.actAs` * `iam.serviceAccounts.signBlob` *
@@ -5276,13 +5274,13 @@ type ResourceSearchResult struct {
 	// (https://cloud.google.com/kms/docs/reference/rest/v1/projects.locations.keyRings.cryptoKeys)
 	// name or CryptoKeyVersion
 	// (https://cloud.google.com/kms/docs/reference/rest/v1/projects.locations.keyRings.cryptoKeys.cryptoKeyVersions)
-	// name. This field only presents for the purpose of backward compatibility.
-	// Use the `kms_keys` field to retrieve Cloud KMS key information. This field
-	// is available only when the resource's Protobuf contains it and will only be
+	// name. This field is only present for backward compatibility. Use the
+	// `kms_keys` field to retrieve Cloud KMS key information. This field is
+	// available only when the resource's Protobuf contains it and is only
 	// populated for these resource types
 	// (https://cloud.google.com/asset-inventory/docs/legacy-field-names#resource_types_with_the_to_be_deprecated_kmskey_field)
-	// for backward compatible purposes. To search against the `kms_key`: * Use a
-	// field query. Example: `kmsKey:key` * Use a free text query. Example: `key`
+	// for backward compatibility. To search against the `kms_key`: * Use a field
+	// query. Example: `kmsKey:key` * Use a free text query. Example: `key`
 	KmsKey string `json:"kmsKey,omitempty"`
 	// KmsKeys: The Cloud KMS CryptoKey
 	// (https://cloud.google.com/kms/docs/reference/rest/v1/projects.locations.keyRings.cryptoKeys)
@@ -7716,13 +7714,13 @@ func (c *V1AnalyzeIamPolicyCall) AnalysisQueryConditionContextAccessTime(analysi
 }
 
 // AnalysisQueryIdentitySelectorIdentity sets the optional parameter
-// "analysisQuery.identitySelector.identity": Required. The identity appear in
-// the form of principals in IAM policy binding
-// (https://cloud.google.com/iam/reference/rest/v1/Binding). The examples of
-// supported forms are: "user:mike@example.com", "group:admins@example.com",
-// "domain:google.com",
-// "serviceAccount:my-project-id@appspot.gserviceaccount.com". Notice that
-// wildcard characters (such as * and ?) are not supported. You must give a
+// "analysisQuery.identitySelector.identity": Required. The identity, specified
+// in the form of a principal in an IAM policy binding
+// (https://cloud.google.com/iam/reference/rest/v1/Binding). Examples of
+// supported forms are: "user:mike@example.com",
+// "group:admins@example.com", "domain:google.com",
+// "serviceAccount:my-project-id@appspot.gserviceaccount.com". Wildcard
+// characters (such as `*` and `?`) aren't supported. You must provide a
 // specific identity.
 func (c *V1AnalyzeIamPolicyCall) AnalysisQueryIdentitySelectorIdentity(analysisQueryIdentitySelectorIdentity string) *V1AnalyzeIamPolicyCall {
 	c.urlParams_.Set("analysisQuery.identitySelector.identity", analysisQueryIdentitySelectorIdentity)
@@ -7731,23 +7729,22 @@ func (c *V1AnalyzeIamPolicyCall) AnalysisQueryIdentitySelectorIdentity(analysisQ
 
 // AnalysisQueryOptionsAnalyzeServiceAccountImpersonation sets the optional
 // parameter "analysisQuery.options.analyzeServiceAccountImpersonation": If
-// true, the response will include access analysis from identities to resources
-// via service account impersonation. This is a very expensive operation,
-// because many derived queries will be executed. We highly recommend you use
-// AssetService.AnalyzeIamPolicyLongrunning RPC instead. For example, if the
-// request analyzes for which resources user A has permission P, and there's an
-// IAM policy states user A has iam.serviceAccounts.getAccessToken permission
-// to a service account SA, and there's another IAM policy states service
-// account SA has permission P to a Google Cloud folder F, then user A
-// potentially has access to the Google Cloud folder F. And those advanced
-// analysis results will be included in
-// AnalyzeIamPolicyResponse.service_account_impersonation_analysis. Another
-// example, if the request analyzes for who has permission P to a Google Cloud
-// folder F, and there's an IAM policy states user A has
-// iam.serviceAccounts.actAs permission to a service account SA, and there's
-// another IAM policy states service account SA has permission P to the Google
-// Cloud folder F, then user A potentially has access to the Google Cloud
-// folder F. And those advanced analysis results will be included in
+// `true`, the response includes access analysis from identities to resources
+// through service account impersonation. This is a very expensive operation
+// because many derived queries are run. Using the
+// AssetService.AnalyzeIamPolicyLongrunning RPC instead is strongly
+// recommended. For example, suppose a request analyzes which resources user A
+// has permission P on. If an IAM policy grants user A the
+// `iam.serviceAccounts.getAccessToken` permission on a service account SA, and
+// another IAM policy grants service account SA permission P on a Google Cloud
+// folder F, then user A potentially has access to folder F. These advanced
+// analysis results are included in
+// AnalyzeIamPolicyResponse.service_account_impersonation_analysis. As another
+// example, suppose a request analyzes who has permission P on a Google Cloud
+// folder F. If an IAM policy grants user A the `iam.serviceAccounts.actAs`
+// permission on a service account SA, and another IAM policy grants service
+// account SA permission P on folder F, then user A potentially has access to
+// folder F. These advanced analysis results are included in
 // AnalyzeIamPolicyResponse.service_account_impersonation_analysis. Only the
 // following permissions are considered in this analysis: *
 // `iam.serviceAccounts.actAs` * `iam.serviceAccounts.signBlob` *
@@ -7833,14 +7830,14 @@ func (c *V1AnalyzeIamPolicyCall) AnalysisQueryResourceSelectorFullResourceName(a
 	return c
 }
 
-// ExecutionTimeout sets the optional parameter "executionTimeout": Amount of
-// time executable has to complete. See JSON representation of Duration
-// (https://developers.google.com/protocol-buffers/docs/proto3#json). If this
-// field is set with a value less than the RPC deadline, and the execution of
-// your query hasn't finished in the specified execution timeout, you will get
-// a response with partial result. Otherwise, your query's execution will
-// continue until the RPC deadline. If it's not finished until then, you will
-// get a DEADLINE_EXCEEDED error. Default is empty.
+// ExecutionTimeout sets the optional parameter "executionTimeout": The amount
+// of time the query execution has to complete. See the JSON representation of
+// Duration (https://developers.google.com/protocol-buffers/docs/proto3#json).
+// If this field is set to a value less than the RPC deadline and the query
+// hasn't finished within the specified execution timeout, you receive a
+// response with a partial result. Otherwise, query execution continues until
+// the RPC deadline. If the query hasn't finished by then, you receive a
+// `DEADLINE_EXCEEDED` error. Default is empty.
 func (c *V1AnalyzeIamPolicyCall) ExecutionTimeout(executionTimeout string) *V1AnalyzeIamPolicyCall {
 	c.urlParams_.Set("executionTimeout", executionTimeout)
 	return c
@@ -7856,9 +7853,9 @@ func (c *V1AnalyzeIamPolicyCall) ExecutionTimeout(executionTimeout string) *V1An
 // `analysis_query` as overrides. For more details of the merge behavior, refer
 // to the MergeFrom
 // (https://developers.google.com/protocol-buffers/docs/reference/cpp/google.protobuf.message#Message.MergeFrom.details)
-// page. Note that you cannot override primitive fields with default value,
-// such as 0 or empty string, etc., because we use proto3, which doesn't
-// support field presence yet.
+// page. You can't override scalar fields with their default value (such as `0`
+// or an empty string) because proto3 doesn't support field presence for these
+// fields.
 func (c *V1AnalyzeIamPolicyCall) SavedAnalysisQuery(savedAnalysisQuery string) *V1AnalyzeIamPolicyCall {
 	c.urlParams_.Set("savedAnalysisQuery", savedAnalysisQuery)
 	return c

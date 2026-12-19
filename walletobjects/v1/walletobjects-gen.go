@@ -2049,7 +2049,7 @@ type EventTicketClass struct {
 	// single device. Intended for use by select partners in limited circumstances.
 	// An example use case is a transit ticket that should be "device pinned",
 	// meaning it can be saved, viewed and used only by a single user on a single
-	// device. Contact support for additional information.
+	// device.
 	//   "multipleHolders" - Legacy alias for `MULTIPLE_HOLDERS`. Deprecated.
 	//   "oneUserAllDevices" - Legacy alias for `ONE_USER_ALL_DEVICES`. Deprecated.
 	//   "oneUserOneDevice" - Legacy alias for `ONE_USER_ONE_DEVICE`. Deprecated.
@@ -2860,7 +2860,7 @@ type FlightClass struct {
 	// single device. Intended for use by select partners in limited circumstances.
 	// An example use case is a transit ticket that should be "device pinned",
 	// meaning it can be saved, viewed and used only by a single user on a single
-	// device. Contact support for additional information.
+	// device.
 	//   "multipleHolders" - Legacy alias for `MULTIPLE_HOLDERS`. Deprecated.
 	//   "oneUserAllDevices" - Legacy alias for `ONE_USER_ALL_DEVICES`. Deprecated.
 	//   "oneUserOneDevice" - Legacy alias for `ONE_USER_ONE_DEVICE`. Deprecated.
@@ -3357,7 +3357,7 @@ type GenericClass struct {
 	// single device. Intended for use by select partners in limited circumstances.
 	// An example use case is a transit ticket that should be "device pinned",
 	// meaning it can be saved, viewed and used only by a single user on a single
-	// device. Contact support for additional information.
+	// device.
 	//   "multipleHolders" - Legacy alias for `MULTIPLE_HOLDERS`. Deprecated.
 	//   "oneUserAllDevices" - Legacy alias for `ONE_USER_ALL_DEVICES`. Deprecated.
 	//   "oneUserOneDevice" - Legacy alias for `ONE_USER_ONE_DEVICE`. Deprecated.
@@ -3815,7 +3815,7 @@ type GiftCardClass struct {
 	// single device. Intended for use by select partners in limited circumstances.
 	// An example use case is a transit ticket that should be "device pinned",
 	// meaning it can be saved, viewed and used only by a single user on a single
-	// device. Contact support for additional information.
+	// device.
 	//   "multipleHolders" - Legacy alias for `MULTIPLE_HOLDERS`. Deprecated.
 	//   "oneUserAllDevices" - Legacy alias for `ONE_USER_ALL_DEVICES`. Deprecated.
 	//   "oneUserOneDevice" - Legacy alias for `ONE_USER_ONE_DEVICE`. Deprecated.
@@ -4875,7 +4875,7 @@ type LoyaltyClass struct {
 	// single device. Intended for use by select partners in limited circumstances.
 	// An example use case is a transit ticket that should be "device pinned",
 	// meaning it can be saved, viewed and used only by a single user on a single
-	// device. Contact support for additional information.
+	// device.
 	//   "multipleHolders" - Legacy alias for `MULTIPLE_HOLDERS`. Deprecated.
 	//   "oneUserAllDevices" - Legacy alias for `ONE_USER_ALL_DEVICES`. Deprecated.
 	//   "oneUserOneDevice" - Legacy alias for `ONE_USER_ONE_DEVICE`. Deprecated.
@@ -5979,7 +5979,7 @@ type OfferClass struct {
 	// single device. Intended for use by select partners in limited circumstances.
 	// An example use case is a transit ticket that should be "device pinned",
 	// meaning it can be saved, viewed and used only by a single user on a single
-	// device. Contact support for additional information.
+	// device.
 	//   "multipleHolders" - Legacy alias for `MULTIPLE_HOLDERS`. Deprecated.
 	//   "oneUserAllDevices" - Legacy alias for `ONE_USER_ALL_DEVICES`. Deprecated.
 	//   "oneUserOneDevice" - Legacy alias for `ONE_USER_ONE_DEVICE`. Deprecated.
@@ -7504,7 +7504,7 @@ type TransitClass struct {
 	// single device. Intended for use by select partners in limited circumstances.
 	// An example use case is a transit ticket that should be "device pinned",
 	// meaning it can be saved, viewed and used only by a single user on a single
-	// device. Contact support for additional information.
+	// device.
 	//   "multipleHolders" - Legacy alias for `MULTIPLE_HOLDERS`. Deprecated.
 	//   "oneUserAllDevices" - Legacy alias for `ONE_USER_ALL_DEVICES`. Deprecated.
 	//   "oneUserOneDevice" - Legacy alias for `ONE_USER_ONE_DEVICE`. Deprecated.

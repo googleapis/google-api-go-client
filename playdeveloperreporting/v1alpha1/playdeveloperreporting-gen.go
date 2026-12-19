@@ -859,9 +859,9 @@ func (s GooglePlayDeveloperReportingV1alpha1DecimalConfidenceInterval) MarshalJS
 
 // GooglePlayDeveloperReportingV1alpha1DeviceId: Identifier of a device.
 type GooglePlayDeveloperReportingV1alpha1DeviceId struct {
-	// BuildBrand: Value of Build.BRAND.
+	// BuildBrand: Output only. Value of Build.BRAND.
 	BuildBrand string `json:"buildBrand,omitempty"`
-	// BuildDevice: Value of Build.DEVICE.
+	// BuildDevice: Output only. Value of Build.DEVICE.
 	BuildDevice string `json:"buildDevice,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "BuildBrand") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -883,11 +883,11 @@ func (s GooglePlayDeveloperReportingV1alpha1DeviceId) MarshalJSON() ([]byte, err
 
 // GooglePlayDeveloperReportingV1alpha1DeviceModelSummary: Summary of a device
 type GooglePlayDeveloperReportingV1alpha1DeviceModelSummary struct {
-	// DeviceId: Identifier of the device.
+	// DeviceId: Output only. Identifier of the device.
 	DeviceId *GooglePlayDeveloperReportingV1alpha1DeviceId `json:"deviceId,omitempty"`
-	// DeviceUri: Link to the device in Play Device Catalog.
+	// DeviceUri: Output only. Link to the device in Play Device Catalog.
 	DeviceUri string `json:"deviceUri,omitempty"`
-	// MarketingName: Display name of the device.
+	// MarketingName: Output only. Display name of the device.
 	MarketingName string `json:"marketingName,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "DeviceId") to
 	// unconditionally include in API requests. By default, fields with empty or

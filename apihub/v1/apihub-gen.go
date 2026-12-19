@@ -1298,6 +1298,15 @@ type GoogleCloudApihubV1ApigeeXTargetDetails struct {
 	// typically follows a standard alphanumeric format (e.g.,
 	// "mcp-discovery-server").
 	Proxy string `json:"proxy,omitempty"`
+	// ProxyBasePath: Optional. The base path at which the MCP server is served,
+	// for example `/payments/mcp`. The base path must: * Start with `/`. * Contain
+	// only ASCII letters, digits, `-`, `.`, `_` and `~` in each segment. * Not
+	// contain empty, `.` or `..` segments. * Not have `.well-known`
+	// (case-insensitive) as its first segment. * Be at most 255 characters long.
+	// If empty, a new proxy is served at `/mcp` and an existing MCP proxy keeps
+	// its current base path. The OAuth protected resource metadata endpoint is
+	// served at `/.well-known/oauth-protected-resource` followed by the base path.
+	ProxyBasePath string `json:"proxyBasePath,omitempty"`
 	// TargetProject: Required. The runtime project that hosts the Apigee X
 	// organization. This must be one of the runtime projects attached to the API
 	// Hub host project.

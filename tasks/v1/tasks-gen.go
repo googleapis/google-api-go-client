@@ -344,7 +344,9 @@ type Task struct {
 	// This field is omitted if the task has not been completed.
 	Completed *string `json:"completed,omitempty"`
 	// Deadline: Optional. The date by which the task should be completed. Not
-	// permitted to be set on recurring tasks. Clearing or omitting it never fails.
+	// permitted to be set on recurring tasks. In `tasks.update`, omitting
+	// `deadline` leaves an existing deadline unchanged; to clear it, pass an empty
+	// `deadline` object (`{}`). Clearing or omitting it never fails.
 	Deadline *Deadline `json:"deadline,omitempty"`
 	// Deleted: Optional. Flag indicating whether the task has been deleted. For
 	// assigned tasks this field is read-only. They can only be deleted by calling

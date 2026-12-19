@@ -2371,7 +2371,8 @@ func (s ProjectSettings) MarshalJSON() ([]byte, error) {
 // StepService.PublishXunitXmlFiles.
 type PublishXunitXmlFilesRequest struct {
 	// XunitXmlFiles: URI of the Xunit XML files to publish. The maximum size of
-	// the file this reference is pointing to is 50MB. Required.
+	// the file this reference is pointing to is 50MB. The maximum number of files
+	// per request is 20. Required.
 	XunitXmlFiles []*FileReference `json:"xunitXmlFiles,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "XunitXmlFiles") to
 	// unconditionally include in API requests. By default, fields with empty or

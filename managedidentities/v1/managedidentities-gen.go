@@ -275,7 +275,7 @@ type Backup struct {
 	CreateTime string `json:"createTime,omitempty"`
 	// Labels: Optional. Resource labels to represent user provided metadata.
 	Labels map[string]string `json:"labels,omitempty"`
-	// Name: Output only. The unique name of the Backup in the form of
+	// Name: Identifier. The unique name of the Backup in the form of
 	// `projects/{project_id}/locations/global/domains/{domain_name}/backups/{name}`
 	Name string `json:"name,omitempty"`
 	// State: Output only. The current state of the backup.
@@ -1877,7 +1877,7 @@ type Peering struct {
 	DomainResource string `json:"domainResource,omitempty"`
 	// Labels: Optional. Resource labels to represent user-provided metadata.
 	Labels map[string]string `json:"labels,omitempty"`
-	// Name: Output only. Unique name of the peering in this scope including
+	// Name: Identifier. Unique name of the peering in this scope including
 	// projects and location using the form:
 	// `projects/{project_id}/locations/global/peerings/{peering_id}`.
 	Name string `json:"name,omitempty"`
@@ -5707,7 +5707,7 @@ type ProjectsLocationsGlobalDomainsBackupsPatchCall struct {
 
 // Patch: Updates the labels for specified Backup.
 //
-//   - name: Output only. The unique name of the Backup in the form of
+//   - name: Identifier. The unique name of the Backup in the form of
 //     `projects/{project_id}/locations/global/domains/{domain_name}/backups/{name
 //     }`.
 func (r *ProjectsLocationsGlobalDomainsBackupsService) Patch(name string, backup *Backup) *ProjectsLocationsGlobalDomainsBackupsPatchCall {
@@ -7416,7 +7416,7 @@ type ProjectsLocationsGlobalPeeringsPatchCall struct {
 
 // Patch: Updates the labels for specified Peering.
 //
-//   - name: Output only. Unique name of the peering in this scope including
+//   - name: Identifier. Unique name of the peering in this scope including
 //     projects and location using the form:
 //     `projects/{project_id}/locations/global/peerings/{peering_id}`.
 func (r *ProjectsLocationsGlobalPeeringsService) Patch(name string, peering *Peering) *ProjectsLocationsGlobalPeeringsPatchCall {

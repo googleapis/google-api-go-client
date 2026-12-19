@@ -4343,9 +4343,9 @@ type Table struct {
 	// AutomatedBackupPolicy: If specified, automated backups are enabled for this
 	// table. Otherwise, automated backups are disabled.
 	AutomatedBackupPolicy *AutomatedBackupPolicy `json:"automatedBackupPolicy,omitempty"`
-	// ChangeStreamConfig: If specified, enable the change stream on this table.
-	// Otherwise, the change stream is disabled and the change stream is not
-	// retained.
+	// ChangeStreamConfig: If specified, enables the change stream on every cluster
+	// of this table with the given retention. If unset, no table-level change
+	// stream is configured.
 	ChangeStreamConfig *ChangeStreamConfig `json:"changeStreamConfig,omitempty"`
 	// ClusterStates: Output only. Map from cluster ID to per-cluster table state.
 	// If it could not be determined whether or not the table has data in a

@@ -669,6 +669,10 @@ type CodeCompilationConfig struct {
 	DefaultNotebookRuntimeOptions *NotebookRuntimeOptions `json:"defaultNotebookRuntimeOptions,omitempty"`
 	// DefaultSchema: Optional. The default schema (BigQuery dataset ID).
 	DefaultSchema string `json:"defaultSchema,omitempty"`
+	// LineageEnabled: Output only. Whether OpenLineage events are emitted for
+	// actions in this workflow. Reflects the `lineage.enabled` setting from
+	// `workflow_settings.yaml`.
+	LineageEnabled bool `json:"lineageEnabled,omitempty"`
 	// PipelineConfig: Optional. The pipeline options which defines the pipeline
 	// type and path within the Git repository.
 	PipelineConfig *PipelineConfig `json:"pipelineConfig,omitempty"`

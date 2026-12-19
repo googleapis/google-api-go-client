@@ -1,5 +1,14 @@
 # Changes
 
+## [0.320.0](https://github.com/googleapis/google-api-go-client/compare/v0.319.0...v0.320.0) (2026-12-19)
+
+
+### Features
+
+* **all:** Auto-regenerate discovery clients ([#3872](https://github.com/googleapis/google-api-go-client/issues/3872)) ([626bf05](https://github.com/googleapis/google-api-go-client/commit/626bf05adcfd7783843a9a25807f6fa7c2141f6d))
+* **all:** Auto-regenerate discovery clients ([#3875](https://github.com/googleapis/google-api-go-client/issues/3875)) ([d3f3dcb](https://github.com/googleapis/google-api-go-client/commit/d3f3dcb0b8fead0dd84a4eadcff7dd0491301314))
+* **all:** Auto-regenerate discovery clients ([#3876](https://github.com/googleapis/google-api-go-client/issues/3876)) ([85feeeb](https://github.com/googleapis/google-api-go-client/commit/85feeeb550c661cefcff29a6d8e8348e12e9240c))
+
 ## [0.319.0](https://github.com/googleapis/google-api-go-client/compare/v0.318.0...v0.319.0) (2026-12-14)
 
 

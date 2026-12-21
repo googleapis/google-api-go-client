@@ -59,6 +59,7 @@ const (
 
 var (
 	errUniverseNotSupportedMTLS = errors.New("mTLS is not supported in any universe other than googleapis.com")
+	errUniverseWithNoTemplate   = errors.New("internaloption.WithDefaultEndpointTemplate is required if option.WithUniverseDomain is not googleapis.com")
 )
 
 // getClientCertificateSourceAndEndpoint is a convenience function that invokes
@@ -73,12 +74,10 @@ func getClientCertificateSourceAndEndpoint(settings *DialSettings) (cert.Source,
 	if err != nil {
 		return nil, "", err
 	}
-	// TODO(chrisdsmith): https://github.com/googleapis/google-api-go-client/issues/2359
-	if settings.Endpoint == "" && !settings.IsUniverseDomainGDU() && settings.DefaultEndpointTemplate != "" {
-		// TODO(chrisdsmith): https://github.com/googleapis/google-api-go-client/issues/2359
-		// if settings.DefaultEndpointTemplate == "" {
-		// 	return nil, "", errors.New("internaloption.WithDefaultEndpointTemplate is required if option.WithUniverseDomain is not googleapis.com")
-		// }
+	if settings.Endpoint == "" && !settings.IsUniverseDomainGDU() {
+		if settings.DefaultEndpointTemplate == "" {
+			return nil, "", errUniverseWithNoTemplate
+		}
 		endpoint = resolvedDefaultEndpoint(settings)
 	}
 	return clientCertSource, endpoint, nil

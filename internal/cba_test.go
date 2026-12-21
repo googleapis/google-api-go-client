@@ -146,78 +146,78 @@ func TestGetGRPCTransportConfigAndEndpoint(t *testing.T) {
 		WantEndpoint  string
 	}{
 		{
-			"has client cert",
-			&DialSettings{
+			name: "has client cert",
+			InputSettings: &DialSettings{
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 				ClientCertSource:    dummyClientCertSource,
 			},
-			false,
-			validConfigResp,
-			testMTLSEndpoint,
+			envUseS2A:    false,
+			S2ARespFunc:  validConfigResp,
+			WantEndpoint: testMTLSEndpoint,
 		},
 		{
-			"no client cert, S2A address not empty",
-			&DialSettings{
+			name: "no client cert, S2A address not empty",
+			InputSettings: &DialSettings{
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 			},
-			true,
-			validConfigResp,
-			testMTLSEndpoint,
+			envUseS2A:    true,
+			S2ARespFunc:  validConfigResp,
+			WantEndpoint: testMTLSEndpoint,
 		},
 		{
-			"no client cert, S2A address not empty, EnableDirectPath == true",
-			&DialSettings{
+			name: "no client cert, S2A address not empty, EnableDirectPath == true",
+			InputSettings: &DialSettings{
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 				EnableDirectPath:    true,
 			},
-			false,
-			validConfigResp,
-			testRegularEndpoint,
+			envUseS2A:    false,
+			S2ARespFunc:  validConfigResp,
+			WantEndpoint: testRegularEndpoint,
 		},
 		{
-			"no client cert, S2A address not empty, EnableDirectPathXds == true",
-			&DialSettings{
+			name: "no client cert, S2A address not empty, EnableDirectPathXds == true",
+			InputSettings: &DialSettings{
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 				EnableDirectPathXds: true,
 			},
-			false,
-			validConfigResp,
-			testRegularEndpoint,
+			envUseS2A:    false,
+			S2ARespFunc:  validConfigResp,
+			WantEndpoint: testRegularEndpoint,
 		},
 		{
-			"no client cert, S2A address empty",
-			&DialSettings{
+			name: "no client cert, S2A address empty",
+			InputSettings: &DialSettings{
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 			},
-			false,
-			invalidConfigResp,
-			testRegularEndpoint,
+			envUseS2A:    false,
+			S2ARespFunc:  invalidConfigResp,
+			WantEndpoint: testRegularEndpoint,
 		},
 		{
-			"no client cert, S2A address not empty, override endpoint",
-			&DialSettings{
+			name: "no client cert, S2A address not empty, override endpoint",
+			InputSettings: &DialSettings{
 				DefaultMTLSEndpoint:     testMTLSEndpoint,
 				DefaultEndpointTemplate: testEndpointTemplate,
 				Endpoint:                testOverrideEndpoint,
 			},
-			false,
-			validConfigResp,
-			testOverrideEndpoint,
+			envUseS2A:    false,
+			S2ARespFunc:  validConfigResp,
+			WantEndpoint: testOverrideEndpoint,
 		},
 		{
-			"no client cert, S2A address not empty, DefaultMTLSEndpoint not set",
-			&DialSettings{
+			name: "no client cert, S2A address not empty, DefaultMTLSEndpoint not set",
+			InputSettings: &DialSettings{
 				DefaultMTLSEndpoint:     "",
 				DefaultEndpointTemplate: testEndpointTemplate,
 			},
-			false,
-			validConfigResp,
-			testRegularEndpoint,
+			envUseS2A:    false,
+			S2ARespFunc:  validConfigResp,
+			WantEndpoint: testRegularEndpoint,
 		},
 	}
 
@@ -251,97 +251,97 @@ func TestGetHTTPTransportConfigAndEndpoint_s2a(t *testing.T) {
 		DialFuncNil   bool
 	}{
 		{
-			"has client cert",
-			&DialSettings{
+			name: "has client cert",
+			InputSettings: &DialSettings{
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 				ClientCertSource:    dummyClientCertSource,
 			},
-			false,
-			validConfigResp,
-			testMTLSEndpoint,
-			true,
+			envUseS2A:    false,
+			S2ARespFunc:  validConfigResp,
+			WantEndpoint: testMTLSEndpoint,
+			DialFuncNil:  true,
 		},
 		{
-			"no client cert, S2A address not empty",
-			&DialSettings{
+			name: "no client cert, S2A address not empty",
+			InputSettings: &DialSettings{
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 			},
-			true,
-			validConfigResp,
-			testMTLSEndpoint,
-			false,
+			envUseS2A:    true,
+			S2ARespFunc:  validConfigResp,
+			WantEndpoint: testMTLSEndpoint,
+			DialFuncNil:  false,
 		},
 		{
-			"no client cert, S2A address not empty, EnableDirectPath == true",
-			&DialSettings{
+			name: "no client cert, S2A address not empty, EnableDirectPath == true",
+			InputSettings: &DialSettings{
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 				EnableDirectPath:    true,
 			},
-			false,
-			validConfigResp,
-			testRegularEndpoint,
-			true,
+			envUseS2A:    false,
+			S2ARespFunc:  validConfigResp,
+			WantEndpoint: testRegularEndpoint,
+			DialFuncNil:  true,
 		},
 		{
-			"no client cert, S2A address not empty, EnableDirectPathXds == true",
-			&DialSettings{
+			name: "no client cert, S2A address not empty, EnableDirectPathXds == true",
+			InputSettings: &DialSettings{
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 				EnableDirectPathXds: true,
 			},
-			false,
-			validConfigResp,
-			testRegularEndpoint,
-			true,
+			envUseS2A:    false,
+			S2ARespFunc:  validConfigResp,
+			WantEndpoint: testRegularEndpoint,
+			DialFuncNil:  true,
 		},
 		{
-			"no client cert, S2A address empty",
-			&DialSettings{
+			name: "no client cert, S2A address empty",
+			InputSettings: &DialSettings{
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 			},
-			false,
-			invalidConfigResp,
-			testRegularEndpoint,
-			true,
+			envUseS2A:    false,
+			S2ARespFunc:  invalidConfigResp,
+			WantEndpoint: testRegularEndpoint,
+			DialFuncNil:  true,
 		},
 		{
-			"no client cert, S2A address not empty, override endpoint",
-			&DialSettings{
+			name: "no client cert, S2A address not empty, override endpoint",
+			InputSettings: &DialSettings{
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 				Endpoint:            testOverrideEndpoint,
 			},
-			false,
-			validConfigResp,
-			testOverrideEndpoint,
-			true,
+			envUseS2A:    false,
+			S2ARespFunc:  validConfigResp,
+			WantEndpoint: testOverrideEndpoint,
+			DialFuncNil:  true,
 		},
 		{
-			"no client cert, S2A address not empty, but DefaultMTLSEndpoint is not set",
-			&DialSettings{
+			name: "no client cert, S2A address not empty, but DefaultMTLSEndpoint is not set",
+			InputSettings: &DialSettings{
 				DefaultMTLSEndpoint: "",
 				DefaultEndpoint:     testRegularEndpoint,
 			},
-			false,
-			validConfigResp,
-			testRegularEndpoint,
-			true,
+			envUseS2A:    false,
+			S2ARespFunc:  validConfigResp,
+			WantEndpoint: testRegularEndpoint,
+			DialFuncNil:  true,
 		},
 		{
-			"no client cert, S2A address not empty, custom HTTP client",
-			&DialSettings{
+			name: "no client cert, S2A address not empty, custom HTTP client",
+			InputSettings: &DialSettings{
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 				HTTPClient:          http.DefaultClient,
 			},
-			false,
-			validConfigResp,
-			testRegularEndpoint,
-			true,
+			envUseS2A:    false,
+			S2ARespFunc:  validConfigResp,
+			WantEndpoint: testRegularEndpoint,
+			DialFuncNil:  true,
 		},
 	}
 

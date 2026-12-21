@@ -7,7 +7,6 @@ package internal
 import (
 	"crypto/tls"
 	"net/http"
-	"os"
 	"testing"
 	"time"
 )
@@ -140,8 +139,9 @@ func TestGetEndpointWithClientCertSource(t *testing.T) {
 
 func TestGetGRPCTransportConfigAndEndpoint(t *testing.T) {
 	testCases := []struct {
-		Desc          string
+		name          string
 		InputSettings *DialSettings
+		envUseS2A     bool
 		S2ARespFunc   func() (string, error)
 		WantEndpoint  string
 	}{
@@ -152,6 +152,7 @@ func TestGetGRPCTransportConfigAndEndpoint(t *testing.T) {
 				DefaultEndpoint:     testRegularEndpoint,
 				ClientCertSource:    dummyClientCertSource,
 			},
+			false,
 			validConfigResp,
 			testMTLSEndpoint,
 		},
@@ -161,6 +162,7 @@ func TestGetGRPCTransportConfigAndEndpoint(t *testing.T) {
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 			},
+			true,
 			validConfigResp,
 			testMTLSEndpoint,
 		},
@@ -171,6 +173,7 @@ func TestGetGRPCTransportConfigAndEndpoint(t *testing.T) {
 				DefaultEndpoint:     testRegularEndpoint,
 				EnableDirectPath:    true,
 			},
+			false,
 			validConfigResp,
 			testRegularEndpoint,
 		},
@@ -181,6 +184,7 @@ func TestGetGRPCTransportConfigAndEndpoint(t *testing.T) {
 				DefaultEndpoint:     testRegularEndpoint,
 				EnableDirectPathXds: true,
 			},
+			false,
 			validConfigResp,
 			testRegularEndpoint,
 		},
@@ -190,6 +194,7 @@ func TestGetGRPCTransportConfigAndEndpoint(t *testing.T) {
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 			},
+			false,
 			invalidConfigResp,
 			testRegularEndpoint,
 		},
@@ -200,6 +205,7 @@ func TestGetGRPCTransportConfigAndEndpoint(t *testing.T) {
 				DefaultEndpointTemplate: testEndpointTemplate,
 				Endpoint:                testOverrideEndpoint,
 			},
+			false,
 			validConfigResp,
 			testOverrideEndpoint,
 		},
@@ -209,32 +215,37 @@ func TestGetGRPCTransportConfigAndEndpoint(t *testing.T) {
 				DefaultMTLSEndpoint:     "",
 				DefaultEndpointTemplate: testEndpointTemplate,
 			},
+			false,
 			validConfigResp,
 			testRegularEndpoint,
 		},
 	}
-	defer setupTest()()
 
 	for _, tc := range testCases {
-		httpGetMetadataMTLSConfig = tc.S2ARespFunc
-		if tc.InputSettings.ClientCertSource != nil {
-			os.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "true")
-		} else {
-			os.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "false")
-		}
-		_, endpoint, _ := GetGRPCTransportConfigAndEndpoint(tc.InputSettings)
-		if tc.WantEndpoint != endpoint {
-			t.Errorf("%s: want endpoint: [%s], got [%s]", tc.Desc, tc.WantEndpoint, endpoint)
-		}
-		// Let the cached MTLS config expire at the end of each test case.
-		time.Sleep(2 * time.Millisecond)
+		t.Run(tc.name, func(t *testing.T) {
+			defer setupTest(t)()
+			httpGetMetadataMTLSConfig = tc.S2ARespFunc
+			if tc.InputSettings.ClientCertSource != nil {
+				t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "true")
+			}
+			if tc.envUseS2A {
+				t.Setenv(googleAPIUseS2AEnv, "true")
+			}
+			_, endpoint, _ := GetGRPCTransportConfigAndEndpoint(tc.InputSettings)
+			if tc.WantEndpoint != endpoint {
+				t.Errorf("want endpoint: [%s], got [%s]", tc.WantEndpoint, endpoint)
+			}
+			// Let the cached MTLS config expire at the end of each test case.
+			time.Sleep(2 * time.Millisecond)
+		})
 	}
 }
 
 func TestGetHTTPTransportConfigAndEndpoint_s2a(t *testing.T) {
 	testCases := []struct {
-		Desc          string
+		name          string
 		InputSettings *DialSettings
+		envUseS2A     bool
 		S2ARespFunc   func() (string, error)
 		WantEndpoint  string
 		DialFuncNil   bool
@@ -246,6 +257,7 @@ func TestGetHTTPTransportConfigAndEndpoint_s2a(t *testing.T) {
 				DefaultEndpoint:     testRegularEndpoint,
 				ClientCertSource:    dummyClientCertSource,
 			},
+			false,
 			validConfigResp,
 			testMTLSEndpoint,
 			true,
@@ -256,6 +268,7 @@ func TestGetHTTPTransportConfigAndEndpoint_s2a(t *testing.T) {
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 			},
+			true,
 			validConfigResp,
 			testMTLSEndpoint,
 			false,
@@ -267,6 +280,7 @@ func TestGetHTTPTransportConfigAndEndpoint_s2a(t *testing.T) {
 				DefaultEndpoint:     testRegularEndpoint,
 				EnableDirectPath:    true,
 			},
+			false,
 			validConfigResp,
 			testRegularEndpoint,
 			true,
@@ -278,6 +292,7 @@ func TestGetHTTPTransportConfigAndEndpoint_s2a(t *testing.T) {
 				DefaultEndpoint:     testRegularEndpoint,
 				EnableDirectPathXds: true,
 			},
+			false,
 			validConfigResp,
 			testRegularEndpoint,
 			true,
@@ -288,6 +303,7 @@ func TestGetHTTPTransportConfigAndEndpoint_s2a(t *testing.T) {
 				DefaultMTLSEndpoint: testMTLSEndpoint,
 				DefaultEndpoint:     testRegularEndpoint,
 			},
+			false,
 			invalidConfigResp,
 			testRegularEndpoint,
 			true,
@@ -299,6 +315,7 @@ func TestGetHTTPTransportConfigAndEndpoint_s2a(t *testing.T) {
 				DefaultEndpoint:     testRegularEndpoint,
 				Endpoint:            testOverrideEndpoint,
 			},
+			false,
 			validConfigResp,
 			testOverrideEndpoint,
 			true,
@@ -309,6 +326,7 @@ func TestGetHTTPTransportConfigAndEndpoint_s2a(t *testing.T) {
 				DefaultMTLSEndpoint: "",
 				DefaultEndpoint:     testRegularEndpoint,
 			},
+			false,
 			validConfigResp,
 			testRegularEndpoint,
 			true,
@@ -320,50 +338,57 @@ func TestGetHTTPTransportConfigAndEndpoint_s2a(t *testing.T) {
 				DefaultEndpoint:     testRegularEndpoint,
 				HTTPClient:          http.DefaultClient,
 			},
+			false,
 			validConfigResp,
 			testRegularEndpoint,
 			true,
 		},
 	}
 
-	defer setupTest()()
-
 	for _, tc := range testCases {
-		httpGetMetadataMTLSConfig = tc.S2ARespFunc
-		if tc.InputSettings.ClientCertSource != nil {
-			os.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "true")
-		} else {
-			os.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "false")
-		}
-		_, dialFunc, endpoint, err := GetHTTPTransportConfigAndEndpoint(tc.InputSettings)
-		if err != nil {
-			t.Fatalf("%s: err: %v", tc.Desc, err)
-		}
-		if tc.WantEndpoint != endpoint {
-			t.Errorf("%s: want endpoint: [%s], got [%s]", tc.Desc, tc.WantEndpoint, endpoint)
-		}
-		if want, got := tc.DialFuncNil, dialFunc == nil; want != got {
-			t.Errorf("%s: expecting returned dialFunc is nil: [%v], got [%v]", tc.Desc, tc.DialFuncNil, got)
-		}
-		// Let MTLS config expire at end of each test case.
-		time.Sleep(2 * time.Millisecond)
+		t.Run(tc.name, func(t *testing.T) {
+			defer setupTest(t)()
+
+			httpGetMetadataMTLSConfig = tc.S2ARespFunc
+			if tc.InputSettings.ClientCertSource != nil {
+				t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "true")
+			}
+			if tc.envUseS2A {
+				t.Setenv(googleAPIUseS2AEnv, "true")
+			}
+			_, dialFunc, endpoint, err := GetHTTPTransportConfigAndEndpoint(tc.InputSettings)
+			if err != nil {
+				t.Fatalf("err: %v", err)
+			}
+			if tc.WantEndpoint != endpoint {
+				t.Errorf("want endpoint: [%s], got [%s]", tc.WantEndpoint, endpoint)
+			}
+			if want, got := tc.DialFuncNil, dialFunc == nil; want != got {
+				t.Errorf("expecting returned dialFunc is nil: [%v], got [%v]", tc.DialFuncNil, got)
+			}
+			// Let MTLS config expire at end of each test case.
+			time.Sleep(2 * time.Millisecond)
+		})
 	}
 }
 
-func setupTest() func() {
+// setupTest is invoked to clear common env variables, and returns a function to be deferred
+// in test code to restore state.
+func setupTest(t *testing.T) func() {
+	// clear env variables that can effect outcomes.
+	t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "")
+	t.Setenv(googleAPIUseS2AEnv, "")
+
+	// capture pre-test values
 	oldHTTPGet := httpGetMetadataMTLSConfig
 	oldExpiry := configExpiry
-	oldUseS2A := os.Getenv(googleAPIUseS2AEnv)
-	oldUseClientCert := os.Getenv("GOOGLE_API_USE_CLIENT_CERTIFICATE")
 
+	// Set a new expiry appropriate for testing.
 	configExpiry = time.Millisecond
-	os.Setenv(googleAPIUseS2AEnv, "true")
 
 	return func() {
 		httpGetMetadataMTLSConfig = oldHTTPGet
 		configExpiry = oldExpiry
-		os.Setenv(googleAPIUseS2AEnv, oldUseS2A)
-		os.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", oldUseClientCert)
 	}
 }
 
@@ -418,21 +443,22 @@ func TestGetHTTPTransportConfigAndEndpoint_UniverseDomain(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		if tc.ds.ClientCertSource != nil {
-			os.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "true")
-		} else {
-			os.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "false")
-		}
-		_, _, endpoint, err := GetHTTPTransportConfigAndEndpoint(tc.ds)
-		if err != nil {
-			if err != tc.wantErr {
-				t.Fatalf("%s: err: %v", tc.name, err)
+		t.Run(tc.name, func(t *testing.T) {
+			defer setupTest(t)()
+			if tc.ds.ClientCertSource != nil {
+				t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "true")
 			}
-		} else {
-			if tc.wantEndpoint != endpoint {
-				t.Errorf("%s: want endpoint: [%s], got [%s]", tc.name, tc.wantEndpoint, endpoint)
+			_, _, endpoint, err := GetHTTPTransportConfigAndEndpoint(tc.ds)
+			if err != nil {
+				if err != tc.wantErr {
+					t.Fatalf("%s: err: %v", tc.name, err)
+				}
+			} else {
+				if tc.wantEndpoint != endpoint {
+					t.Errorf("%s: want endpoint: [%s], got [%s]", tc.name, tc.wantEndpoint, endpoint)
+				}
 			}
-		}
+		})
 	}
 }
 
@@ -530,20 +556,21 @@ func TestGetGRPCTransportConfigAndEndpoint_UniverseDomain(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		if tc.ds.ClientCertSource != nil {
-			os.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "true")
-		} else {
-			os.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "false")
-		}
-		_, endpoint, err := GetGRPCTransportConfigAndEndpoint(tc.ds)
-		if err != nil {
-			if err != tc.wantErr {
-				t.Fatalf("%s: err: %v", tc.name, err)
+		t.Run(tc.name, func(t *testing.T) {
+			defer setupTest(t)()
+			if tc.ds.ClientCertSource != nil {
+				t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "true")
 			}
-		} else {
-			if tc.wantEndpoint != endpoint {
-				t.Errorf("%s: want endpoint: [%s], got [%s]", tc.name, tc.wantEndpoint, endpoint)
+			_, endpoint, err := GetGRPCTransportConfigAndEndpoint(tc.ds)
+			if err != nil {
+				if err != tc.wantErr {
+					t.Fatalf("%s: err: %v", tc.name, err)
+				}
+			} else {
+				if tc.wantEndpoint != endpoint {
+					t.Errorf("%s: want endpoint: [%s], got [%s]", tc.name, tc.wantEndpoint, endpoint)
+				}
 			}
-		}
+		})
 	}
 }

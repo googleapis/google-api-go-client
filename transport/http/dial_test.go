@@ -304,6 +304,7 @@ func TestNewClient_NonGDUSelfSignedJWT(t *testing.T) {
 				option.WithCredentialsJSON(gduSA),
 				option.WithScopes("https://www.googleapis.com/auth/cloud-platform"),
 				option.WithUniverseDomain("example.com"),
+				internaloption.WithDefaultEndpointTemplate("foo.UNIVERSE_DOMAIN"),
 				internaloption.EnableNewAuthLibrary(),
 			},
 		},

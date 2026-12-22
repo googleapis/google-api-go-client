@@ -217,10 +217,10 @@ func (rx *ResumableUpload) transferChunk(ctx context.Context, chunk io.Reader, o
 		}
 		return nil, result.finalized, ctx.Err()
 	case <-timer.C:
-		// Chunk Transfer timer fired before resultCh so we return context.DeadlineExceeded.
+		// ChunkTransferTimeout expired; cancel the active request and drain resultCh.
 		cancel()
-		// Drain resultCh.
 		result := <-resultCh
+		// Preserve an already-buffered final 2xx response instead of retrying.
 		if result.err == nil && result.finalized {
 			return result.res, true, nil
 		}

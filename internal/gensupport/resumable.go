@@ -68,24 +68,6 @@ func (rx *ResumableUpload) Progress() int64 {
 	return rx.progress
 }
 
-// doUploadRequest performs a single HTTP request to upload data.
-// off specifies the offset in rx.Media from which data is drawn.
-// size is the number of bytes in data.
-// final specifies whether data is the final chunk to be uploaded.
-func (rx *ResumableUpload) doUploadRequest(ctx context.Context, data io.Reader, off, size int64, final bool) (*http.Response, error) {
-	var contentRange string
-	if final {
-		if size == 0 {
-			contentRange = fmt.Sprintf("bytes */%v", off)
-		} else {
-			contentRange = fmt.Sprintf("bytes %v-%v/%v", off, off+size-1, off+size)
-		}
-	} else {
-		contentRange = fmt.Sprintf("bytes %v-%v/*", off, off+size-1)
-	}
-	return rx.doRequest(ctx, data, size, contentRange, final)
-}
-
 // doRequest sends a single resumable-upload HTTP POST with shared headers.
 // includeChecksum controls whether X-Goog-Hash is attached (true for final
 // chunk uploads, false for intermediate chunks and bytes */* status queries).
@@ -161,14 +143,21 @@ func (c *contextCloser) Close() error {
 // (see isBufferableSuccess) it buffers the body so mid-body errors can be
 // retried, and returns finalized == true even if buffering fails.
 func (rx *ResumableUpload) transferAttempt(ctx context.Context, chunk io.Reader, off, size int64, done, queryStatus bool) (res *http.Response, finalized bool, err error) {
-	if queryStatus {
+	var contentRange string
+	switch {
+	case queryStatus:
 		// Query upload status with zero bytes so the server replays the
 		// finalized response without re-uploading chunk data.
-		const includeChecksum = false
-		res, err = rx.doRequest(ctx, http.NoBody, 0, "bytes */*", includeChecksum)
-	} else {
-		res, err = rx.doUploadRequest(ctx, chunk, off, size, done)
+		chunk, size, done = http.NoBody, 0, false
+		contentRange = "bytes */*"
+	case done && size == 0:
+		contentRange = fmt.Sprintf("bytes */%v", off)
+	case done:
+		contentRange = fmt.Sprintf("bytes %v-%v/%v", off, off+size-1, off+size)
+	default:
+		contentRange = fmt.Sprintf("bytes %v-%v/*", off, off+size-1)
 	}
+	res, err = rx.doRequest(ctx, chunk, size, contentRange, done)
 	if err != nil || !isBufferableSuccess(res) {
 		return res, false, err
 	}

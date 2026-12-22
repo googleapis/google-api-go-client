@@ -12,6 +12,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -126,7 +127,9 @@ func (st *scriptedTransport) RoundTrip(r *http.Request) (*http.Response, error) 
 	spec := st.resps[attempt-1]
 	if spec.blockHeader {
 		<-r.Context().Done()
-		return nil, r.Context().Err()
+		if spec.body == "" {
+			return nil, r.Context().Err()
+		}
 	}
 	var reader io.Reader = strings.NewReader(spec.body)
 	switch {
@@ -208,6 +211,18 @@ func assertDecodedName(t *testing.T, resp *http.Response, want string) {
 	}
 	if decoded.Name != want {
 		t.Errorf("decoded name = %q, want %q", decoded.Name, want)
+	}
+}
+
+func assertRetryHeaders(t *testing.T, first, second http.Header) {
+	t.Helper()
+	t1, t2 := first.Get("X-Goog-Gcs-Idempotency-Token"), second.Get("X-Goog-Gcs-Idempotency-Token")
+	if t1 == "" || t1 != t2 {
+		t.Errorf("idempotency tokens = %q / %q, want identical non-empty", t1, t2)
+	}
+	h1, h2 := first.Get("X-Goog-Api-Client"), second.Get("X-Goog-Api-Client")
+	if !slices.Contains(strings.Fields(h1), "gccl-attempt-count/1") || !slices.Contains(strings.Fields(h2), "gccl-attempt-count/2") {
+		t.Errorf("X-Goog-Api-Client = %q / %q, want attempt counts 1 and 2", h1, h2)
 	}
 }
 

@@ -13,7 +13,6 @@ import (
 	"io"
 	"net/http"
 	"reflect"
-	"slices"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -747,14 +746,7 @@ func TestResumableUpload_FinalResponseBodyReset_TCP(t *testing.T) {
 	if reqs[1].header.Get(hashHeaderKey) == "" || reqs[2].header.Get(hashHeaderKey) != "" {
 		t.Errorf("hashes = %q / %q, want non-empty then empty", reqs[1].header.Get(hashHeaderKey), reqs[2].header.Get(hashHeaderKey))
 	}
-	t1, t2 := reqs[1].header.Get("X-Goog-Gcs-Idempotency-Token"), reqs[2].header.Get("X-Goog-Gcs-Idempotency-Token")
-	if t1 == "" || t1 != t2 {
-		t.Errorf("idempotency tokens = %q / %q, want identical non-empty", t1, t2)
-	}
-	h1, h2 := reqs[1].header.Get("X-Goog-Api-Client"), reqs[2].header.Get("X-Goog-Api-Client")
-	if !slices.Contains(strings.Fields(h1), "gccl-attempt-count/1") || !slices.Contains(strings.Fields(h2), "gccl-attempt-count/2") {
-		t.Errorf("X-Goog-Api-Client = %q / %q, want attempt counts 1 and 2", h1, h2)
-	}
+	assertRetryHeaders(t, reqs[1].header, reqs[2].header)
 }
 
 func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
@@ -816,6 +808,15 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 			},
 			wantRanges:   []string{"bytes 0-9/10", "bytes */*"},
 			wantUploaded: len(payload), wantAttempts: 2, wantBody: `{"name":"after-timeout"}`,
+		},
+		{
+			name:            "chunk_transfer_timeout_preserves_buffered_final_2xx",
+			transferTimeout: time.Second, deadline: 10 * time.Second,
+			resps: []mockResp{
+				{blockHeader: true, body: `{"name":"completed-at-timeout"}`},
+			},
+			wantRanges:   []string{"bytes 0-9/10"},
+			wantUploaded: len(payload), wantAttempts: 1, wantBody: `{"name":"completed-at-timeout"}`,
 		},
 		{
 			name:            "chunk_transfer_timeout_pre_header_then_mid_body_error",

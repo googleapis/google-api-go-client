@@ -207,10 +207,10 @@ func sendAndRetry(ctx context.Context, client *http.Client, req *http.Request, r
 		// transport resets retry with the same idempotency token.
 		if err == nil && req.GetBody != nil && isBufferableSuccess(resp) {
 			if err = bufferResponseBody(ctx, resp); err != nil {
-				if ctxErr := ctx.Err(); ctxErr != nil {
-					return nil, ctxErr
-				}
 				resp = nil
+				if ctx.Err() != nil {
+					break
+				}
 			}
 		}
 

@@ -12,7 +12,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"regexp"
-	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -236,14 +235,7 @@ func TestSendRequestWithRetry_ResponseBodyReset_TCP(t *testing.T) {
 	if len(reqs) != 2 {
 		t.Fatalf("attempts = %d, want 2", len(reqs))
 	}
-	t0, t1 := reqs[0].header.Get("X-Goog-Gcs-Idempotency-Token"), reqs[1].header.Get("X-Goog-Gcs-Idempotency-Token")
-	if t0 == "" || t0 != t1 {
-		t.Errorf("idempotency tokens = %q / %q, want identical non-empty", t0, t1)
-	}
-	h0, h1 := reqs[0].header.Get("X-Goog-Api-Client"), reqs[1].header.Get("X-Goog-Api-Client")
-	if !slices.Contains(strings.Fields(h0), "gccl-attempt-count/1") || !slices.Contains(strings.Fields(h1), "gccl-attempt-count/2") {
-		t.Errorf("X-Goog-Api-Client = %q / %q, want attempt counts 1 and 2", h0, h1)
-	}
+	assertRetryHeaders(t, reqs[0].header, reqs[1].header)
 	if reqs[0].body != wantReqBody || reqs[1].body != wantReqBody {
 		t.Errorf("request bodies = %q / %q, want %q", reqs[0].body, reqs[1].body, wantReqBody)
 	}

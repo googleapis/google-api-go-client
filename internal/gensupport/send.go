@@ -207,12 +207,11 @@ func sendAndRetry(ctx context.Context, client *http.Client, req *http.Request, r
 		// Buffer 2xx response bodies for retryable requests so mid-body
 		// transport resets retry with the same idempotency token.
 		if err == nil && req.GetBody != nil && isBufferableSuccess(resp) {
-			if readErr := bufferResponseBody(resp); readErr != nil {
-				if ctxErr := ctx.Err(); ctxErr != nil {
-					return nil, ctxErr
+			if err = bufferResponseBody(ctx, resp); err != nil {
+				if ctx.Err() != nil {
+					return nil, err
 				}
 				resp = nil
-				err = readErr
 			}
 		}
 
@@ -254,10 +253,13 @@ func isBufferableSuccess(resp *http.Response) bool {
 
 // bufferResponseBody reads and closes resp.Body, replacing it with an in-memory
 // reader on success so downstream decoders do not hit transport errors.
-func bufferResponseBody(resp *http.Response) error {
+func bufferResponseBody(ctx context.Context, resp *http.Response) error {
 	body, err := io.ReadAll(resp.Body)
 	resp.Body.Close()
 	if err != nil {
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return ctxErr
+		}
 		return err
 	}
 	resp.Body = io.NopCloser(bytes.NewReader(body))

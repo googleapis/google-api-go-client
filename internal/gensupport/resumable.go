@@ -85,12 +85,6 @@ func (rx *ResumableUpload) doUploadRequest(ctx context.Context, data io.Reader, 
 	return rx.doRequest(ctx, data, size, contentRange, final)
 }
 
-// doQueryRequest queries the resumable upload status so the server replays
-// the finalized HTTP 200 response without re-uploading chunk data.
-func (rx *ResumableUpload) doQueryRequest(ctx context.Context) (*http.Response, error) {
-	return rx.doRequest(ctx, http.NoBody, 0, "bytes */*", false)
-}
-
 func (rx *ResumableUpload) doRequest(ctx context.Context, data io.Reader, size int64, contentRange string, includeChecksum bool) (*http.Response, error) {
 	req, err := http.NewRequest("POST", rx.URI, data)
 	if err != nil {
@@ -163,28 +157,22 @@ func (c *contextCloser) Close() error {
 // final 2xx response bodies so mid-body transport errors can be retried.
 // finalized reports whether the server returned a final 2xx status.
 func (rx *ResumableUpload) transferAttempt(ctx context.Context, chunk io.Reader, off, size int64, done, queryStatus bool) (*http.Response, bool, error) {
-	var (
-		res *http.Response
-		err error
-	)
+	var res *http.Response
+	var err error
 	if queryStatus {
-		res, err = rx.doQueryRequest(ctx)
+		// Query upload status with zero bytes so the server replays the
+		// finalized response without re-uploading chunk data.
+		res, err = rx.doRequest(ctx, http.NoBody, 0, "bytes */*", false)
 	} else {
 		res, err = rx.doUploadRequest(ctx, chunk, off, size, done)
 	}
-	if err != nil {
+	if err != nil || !isBufferableSuccess(res) {
 		return res, false, err
 	}
-	if isBufferableSuccess(res) {
-		if readErr := bufferResponseBody(res); readErr != nil {
-			if ctxErr := ctx.Err(); ctxErr != nil {
-				return nil, true, ctxErr
-			}
-			return nil, true, readErr
-		}
-		return res, true, nil
+	if err := bufferResponseBody(ctx, res); err != nil {
+		return nil, true, err
 	}
-	return res, false, nil
+	return res, true, nil
 }
 
 // transferChunk performs a single HTTP request to upload a single chunk or,

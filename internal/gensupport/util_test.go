@@ -6,11 +6,16 @@ package gensupport
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net"
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
+	"testing/iotest"
 	"time"
 )
 
@@ -42,71 +47,240 @@ type PauseOneSecond struct{}
 
 func (bo *PauseOneSecond) Pause() time.Duration { return time.Second }
 
+func withBackoff(t *testing.T, fn func() Backoff) {
+	t.Helper()
+	old := backoff
+	backoff = fn
+	t.Cleanup(func() { backoff = old })
+}
+
+func testContext(t *testing.T, timeout time.Duration) (context.Context, context.CancelFunc) {
+	t.Helper()
+	if timeout > 0 {
+		ctx, cancel := context.WithTimeout(t.Context(), timeout)
+		t.Cleanup(cancel)
+		return ctx, cancel
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	t.Cleanup(cancel)
+	return ctx, cancel
+}
+
 type funcRoundTripper func(*http.Request) (*http.Response, error)
 
-func (f funcRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
-	return f(req)
+func (f funcRoundTripper) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
+
+type funcReader func([]byte) (int, error)
+
+func (f funcReader) Read(p []byte) (int, error) { return f(p) }
+
+type closeTrackingReader struct {
+	io.Reader
+	closed atomic.Bool
 }
 
-type cancelOnRead struct {
-	cancel context.CancelFunc
-	err    error
+func (r *closeTrackingReader) Close() error {
+	r.closed.Store(true)
+	return nil
 }
 
-func (c cancelOnRead) Read([]byte) (int, error) {
-	c.cancel()
-	return 0, c.err
+type mockResp struct {
+	status       int
+	body         string
+	bodyErr      error
+	cancelOnRead bool
+	blockBody    bool
+	blockHeader  bool
 }
 
-type blockingBodyReader struct {
-	ctx context.Context
+type scriptedTransport struct {
+	resps         []mockResp
+	cancel        context.CancelFunc
+	mu            sync.Mutex
+	attempts      int
+	ranges        []string
+	uploadedBytes int
+	trackers      []*closeTrackingReader
 }
 
-func (b blockingBodyReader) Read([]byte) (int, error) {
-	<-b.ctx.Done()
-	return 0, b.ctx.Err()
-}
-
-// headerSignalTransport closes headersReceived once the first final HTTP 200
-// response headers arrive, so TCP RST tests inject the reset deterministically
-// during body reading rather than racing with header parsing.
-type headerSignalTransport struct {
-	base            http.RoundTripper
-	headersReceived chan struct{}
-	once            sync.Once
-}
-
-func (h *headerSignalTransport) RoundTrip(req *http.Request) (*http.Response, error) {
-	resp, err := h.base.RoundTrip(req)
-	if err == nil && resp != nil && resp.StatusCode == http.StatusOK && !statusResumeIncomplete(resp) {
-		h.once.Do(func() { close(h.headersReceived) })
+func (st *scriptedTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	var bodyLen int
+	if r.Body != nil {
+		b, err := io.ReadAll(r.Body)
+		if err != nil {
+			return nil, err
+		}
+		bodyLen = len(b)
 	}
-	return resp, err
+	st.mu.Lock()
+	st.attempts++
+	idx := min(st.attempts-1, len(st.resps)-1)
+	st.ranges = append(st.ranges, r.Header.Get("Content-Range"))
+	st.uploadedBytes += bodyLen
+	st.mu.Unlock()
+
+	spec := st.resps[idx]
+	if spec.blockHeader {
+		<-r.Context().Done()
+		return nil, r.Context().Err()
+	}
+	var reader io.Reader = strings.NewReader(spec.body)
+	switch {
+	case spec.bodyErr != nil:
+		reader = iotest.ErrReader(spec.bodyErr)
+	case spec.cancelOnRead:
+		reader = funcReader(func([]byte) (int, error) {
+			st.cancel()
+			return 0, io.ErrUnexpectedEOF
+		})
+	case spec.blockBody:
+		ctx := r.Context()
+		reader = funcReader(func([]byte) (int, error) {
+			<-ctx.Done()
+			return 0, ctx.Err()
+		})
+	}
+	tr := &closeTrackingReader{Reader: reader}
+	st.mu.Lock()
+	st.trackers = append(st.trackers, tr)
+	st.mu.Unlock()
+	status := spec.status
+	if status == 0 {
+		status = http.StatusOK
+	}
+	return &http.Response{StatusCode: status, Header: http.Header{}, Body: tr}, nil
 }
 
-// hijackReset200 writes HTTP 200 headers and a partial JSON body, waits until
-// the client has parsed the headers (or ctx is done), then closes the TCP
-// connection with SO_LINGER=0 to send a real kernel TCP RST.
-func hijackReset200(t *testing.T, ctx context.Context, w http.ResponseWriter, headersReceived <-chan struct{}) {
+func (st *scriptedTransport) closedStates() []bool {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	out := make([]bool, len(st.trackers))
+	for i, tr := range st.trackers {
+		out[i] = tr.closed.Load()
+	}
+	return out
+}
+
+func assertBodyResult(t *testing.T, resp *http.Response, err, wantErr, wantCallerReadErr error, wantBody string) {
 	t.Helper()
-	hj, ok := w.(http.Hijacker)
-	if !ok {
-		t.Errorf("ResponseWriter does not implement http.Hijacker")
+	if wantErr != nil {
+		if !errors.Is(err, wantErr) {
+			t.Fatalf("error = %v, want %v", err, wantErr)
+		}
+		if resp != nil {
+			t.Errorf("resp = %v, want nil", resp)
+		}
 		return
 	}
-	conn, rw, err := hj.Hijack()
 	if err != nil {
-		t.Errorf("Hijack: %v", err)
+		t.Fatalf("error = %v, want nil", err)
+	}
+	if resp == nil {
+		t.Fatalf("resp = nil, want non-nil")
+	}
+	gotBody, readErr := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if wantCallerReadErr != nil {
+		if !errors.Is(readErr, wantCallerReadErr) {
+			t.Errorf("caller ReadAll error = %v, want %v", readErr, wantCallerReadErr)
+		}
 		return
 	}
-	_, _ = rw.WriteString("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 40\r\n\r\n{\"name\":\"part")
-	_ = rw.Flush()
-	select {
-	case <-headersReceived:
-	case <-ctx.Done():
+	if readErr != nil {
+		t.Fatalf("ReadAll(resp.Body) error = %v, want nil", readErr)
 	}
-	if tc, ok := conn.(*net.TCPConn); ok {
-		_ = tc.SetLinger(0)
+	if string(gotBody) != wantBody {
+		t.Errorf("body = %q, want %q", string(gotBody), wantBody)
 	}
-	_ = conn.Close()
+}
+
+func assertDecodedName(t *testing.T, resp *http.Response, want string) {
+	t.Helper()
+	var decoded struct {
+		Name string `json:"name"`
+	}
+	if _, err := DecodeResponseBytes(&decoded, resp); err != nil {
+		t.Fatalf("DecodeResponseBytes() error = %v, want nil", err)
+	}
+	if decoded.Name != want {
+		t.Errorf("decoded name = %q, want %q", decoded.Name, want)
+	}
+}
+
+type recordedReq struct {
+	header http.Header
+	body   string
+}
+
+// newResetServer starts an HTTP server that records each request and injects a
+// deterministic kernel TCP RST (SO_LINGER=0) mid-body on resetAttempt (1-indexed)
+// after the client parses the HTTP 200 headers. Earlier attempts return a
+// resumable 308 override; later attempts return HTTP 200 with {"name":"obj"}.
+func newResetServer(t *testing.T, resetAttempt int) (string, *http.Client, func() []recordedReq) {
+	t.Helper()
+	var (
+		mu   sync.Mutex
+		reqs []recordedReq
+		once sync.Once
+	)
+	headersReceived := make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			t.Errorf("reading request body: %v", err)
+			return
+		}
+		mu.Lock()
+		reqs = append(reqs, recordedReq{header: r.Header.Clone(), body: string(body)})
+		attempt := len(reqs)
+		mu.Unlock()
+
+		switch {
+		case attempt < resetAttempt:
+			w.Header().Set("X-Http-Status-Code-Override", "308")
+			w.WriteHeader(http.StatusOK)
+		case attempt == resetAttempt:
+			hj, ok := w.(http.Hijacker)
+			if !ok {
+				t.Errorf("ResponseWriter does not implement http.Hijacker")
+				return
+			}
+			conn, rw, err := hj.Hijack()
+			if err != nil {
+				t.Errorf("Hijack: %v", err)
+				return
+			}
+			_, _ = rw.WriteString("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 40\r\n\r\n{\"name\":\"part")
+			_ = rw.Flush()
+			select {
+			case <-headersReceived:
+			case <-t.Context().Done():
+			}
+			if tc, ok := conn.(*net.TCPConn); ok {
+				_ = tc.SetLinger(0)
+			}
+			_ = conn.Close()
+		default:
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = io.WriteString(w, `{"name":"obj"}`)
+		}
+	}))
+	t.Cleanup(srv.Close)
+
+	base := srv.Client().Transport
+	client := &http.Client{
+		Transport: funcRoundTripper(func(req *http.Request) (*http.Response, error) {
+			resp, err := base.RoundTrip(req)
+			if err == nil && resp != nil && resp.StatusCode == http.StatusOK && !statusResumeIncomplete(resp) {
+				once.Do(func() { close(headersReceived) })
+			}
+			return resp, err
+		}),
+	}
+	getReqs := func() []recordedReq {
+		mu.Lock()
+		defer mu.Unlock()
+		return append([]recordedReq(nil), reqs...)
+	}
+	return srv.URL, client, getReqs
 }

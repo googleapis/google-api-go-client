@@ -85,6 +85,9 @@ func (rx *ResumableUpload) doUploadRequest(ctx context.Context, data io.Reader, 
 	return rx.doRequest(ctx, data, size, contentRange, final)
 }
 
+// doRequest sends a single resumable-upload HTTP POST with shared headers.
+// includeChecksum controls whether X-Goog-Hash is attached (true for final
+// chunk uploads, false for intermediate chunks and bytes */* status queries).
 func (rx *ResumableUpload) doRequest(ctx context.Context, data io.Reader, size int64, contentRange string, includeChecksum bool) (*http.Response, error) {
 	req, err := http.NewRequest("POST", rx.URI, data)
 	if err != nil {
@@ -154,15 +157,16 @@ func (c *contextCloser) Close() error {
 }
 
 // transferAttempt sends a single upload or status-query request and buffers
-// final 2xx response bodies so mid-body transport errors can be retried.
-// finalized reports whether the server returned a final 2xx status.
-func (rx *ResumableUpload) transferAttempt(ctx context.Context, chunk io.Reader, off, size int64, done, queryStatus bool) (*http.Response, bool, error) {
-	var res *http.Response
-	var err error
+// bufferable final 2xx response bodies (per isBufferableSuccess) so mid-body
+// transport errors can be retried. The returned finalized bool is true only
+// when isBufferableSuccess(res) is true, meaning res.Body was already buffered
+// and the underlying transport body was closed.
+func (rx *ResumableUpload) transferAttempt(ctx context.Context, chunk io.Reader, off, size int64, done, queryStatus bool) (res *http.Response, finalized bool, err error) {
 	if queryStatus {
 		// Query upload status with zero bytes so the server replays the
 		// finalized response without re-uploading chunk data.
-		res, err = rx.doRequest(ctx, http.NoBody, 0, "bytes */*", false)
+		const includeChecksum = false
+		res, err = rx.doRequest(ctx, http.NoBody, 0, "bytes */*", includeChecksum)
 	} else {
 		res, err = rx.doUploadRequest(ctx, chunk, off, size, done)
 	}
@@ -177,8 +181,10 @@ func (rx *ResumableUpload) transferAttempt(ctx context.Context, chunk io.Reader,
 
 // transferChunk performs a single HTTP request to upload a single chunk or,
 // when queryStatus is true, query the finalized upload response. It buffers
-// final 2xx response bodies so mid-body read failures can be retried, and
-// reports whether the server already returned a final 2xx status.
+// bufferable final 2xx response bodies (per isBufferableSuccess) so mid-body
+// read failures can be retried, and returns finalized == true when the server
+// returned such a response (guaranteeing the transport body is already closed
+// so rCtx can be canceled immediately without contextCloser).
 func (rx *ResumableUpload) transferChunk(ctx context.Context, chunk io.Reader, off, size int64, done, queryStatus bool) (*http.Response, bool, error) {
 	// If no timeout is specified, perform the request synchronously without a timer.
 	if rx.ChunkTransferTimeout == 0 {

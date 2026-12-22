@@ -13,6 +13,7 @@ import (
 	"io"
 	"net/http"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -706,14 +707,17 @@ func TestUploadChecksum(t *testing.T) {
 func TestResumableUpload_FinalResponseBodyReset_TCP(t *testing.T) {
 	withBackoff(t, func() Backoff { return new(NoPauseBackoff) })
 
-	const data = "0123456789abcde" // 15 bytes (non-multiple of chunkSize so chunk 2 finalizes)
+	const (
+		chunkSize = 10
+		data      = "0123456789abcde" // 15 bytes (non-multiple of chunkSize so chunk 2 finalizes)
+	)
 	url, client, getReqs := newResetServer(t, 2)
 
 	pr := progressRecorder{}
 	rx := &ResumableUpload{
 		Client:    client,
 		URI:       url,
-		Media:     NewMediaBuffer(strings.NewReader(data), 10),
+		Media:     NewMediaBuffer(strings.NewReader(data), chunkSize),
 		MediaType: "application/octet-stream",
 		Callback:  pr.ProgressUpdate,
 	}
@@ -748,7 +752,7 @@ func TestResumableUpload_FinalResponseBodyReset_TCP(t *testing.T) {
 		t.Errorf("idempotency tokens = %q / %q, want identical non-empty", t1, t2)
 	}
 	h1, h2 := reqs[1].header.Get("X-Goog-Api-Client"), reqs[2].header.Get("X-Goog-Api-Client")
-	if !strings.Contains(h1, "gccl-attempt-count/1") || !strings.Contains(h2, "gccl-attempt-count/2") {
+	if !slices.Contains(strings.Fields(h1), "gccl-attempt-count/1") || !slices.Contains(strings.Fields(h2), "gccl-attempt-count/2") {
 		t.Errorf("X-Goog-Api-Client = %q / %q, want attempt counts 1 and 2", h1, h2)
 	}
 }
@@ -758,15 +762,15 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 	const payload = "0123456789"
 
 	tests := []struct {
-		name                             string
-		transferTimeout, deadline, ctxTO time.Duration
-		backoffFn                        func() Backoff
-		retryCfg                         *RetryConfig
-		resps                            []mockResp
-		wantRanges                       []string
-		wantUploaded, wantAttempts       int
-		wantErr                          error
-		wantBody                         string
+		name                                  string
+		transferTimeout, deadline, ctxTimeout time.Duration
+		backoffFn                             func() Backoff
+		retryCfg                              *RetryConfig
+		resps                                 []mockResp
+		wantRanges                            []string
+		wantUploaded, wantAttempts            int
+		wantErr                               error
+		wantBody                              string
 	}{
 		{
 			name: "query_recovers_after_body_reset_and_503",
@@ -775,25 +779,33 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 				{status: http.StatusServiceUnavailable},
 				{body: `{"name":"recovered"}`},
 			},
-			wantRanges: []string{"bytes 0-9/10", "bytes */*", "bytes */*"}, wantUploaded: len(payload), wantAttempts: 3, wantBody: `{"name":"recovered"}`,
+			wantRanges:   []string{"bytes 0-9/10", "bytes */*", "bytes */*"},
+			wantUploaded: len(payload), wantAttempts: 3, wantBody: `{"name":"recovered"}`,
 		},
 		{
-			name:       "non_retryable_body_error_no_retry",
-			resps:      []mockResp{{bodyErr: errPermanent}},
-			wantRanges: []string{"bytes 0-9/10"}, wantUploaded: len(payload), wantAttempts: 1, wantErr: errPermanent,
+			name:         "non_retryable_body_error_no_retry",
+			resps:        []mockResp{{bodyErr: errPermanent}},
+			wantRanges:   []string{"bytes 0-9/10"},
+			wantUploaded: len(payload), wantAttempts: 1, wantErr: errPermanent,
 		},
 		{
-			name:       "retry_never_no_retry",
-			retryCfg:   &RetryConfig{ShouldRetry: func(error) bool { return false }},
-			resps:      []mockResp{{bodyErr: io.ErrUnexpectedEOF}},
-			wantRanges: []string{"bytes 0-9/10"}, wantUploaded: len(payload), wantAttempts: 1, wantErr: io.ErrUnexpectedEOF,
+			name:         "retry_never_no_retry",
+			retryCfg:     &RetryConfig{ShouldRetry: func(error) bool { return false }},
+			resps:        []mockResp{{bodyErr: io.ErrUnexpectedEOF}},
+			wantRanges:   []string{"bytes 0-9/10"},
+			wantUploaded: len(payload), wantAttempts: 1, wantErr: io.ErrUnexpectedEOF,
 		},
 		{
-			name:       "deadline_exhausted_on_body_resets",
-			deadline:   2500 * time.Millisecond,
-			backoffFn:  func() Backoff { return new(PauseOneSecond) },
-			resps:      []mockResp{{bodyErr: io.ErrUnexpectedEOF}},
-			wantRanges: []string{"bytes 0-9/10", "bytes */*", "bytes */*"}, wantUploaded: len(payload), wantAttempts: 4, wantErr: io.ErrUnexpectedEOF,
+			name:      "deadline_exhausted_on_body_resets",
+			deadline:  2500 * time.Millisecond,
+			backoffFn: func() Backoff { return new(PauseOneSecond) },
+			resps: []mockResp{
+				{bodyErr: io.ErrUnexpectedEOF},
+				{bodyErr: io.ErrUnexpectedEOF},
+				{bodyErr: io.ErrUnexpectedEOF},
+			},
+			wantRanges:   []string{"bytes 0-9/10", "bytes */*", "bytes */*"},
+			wantUploaded: len(payload), wantAttempts: 4, wantErr: io.ErrUnexpectedEOF,
 		},
 		{
 			name:            "chunk_transfer_timeout_during_final_body_queries_status",
@@ -802,7 +814,8 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 				{blockBody: true},
 				{body: `{"name":"after-timeout"}`},
 			},
-			wantRanges: []string{"bytes 0-9/10", "bytes */*"}, wantUploaded: len(payload), wantAttempts: 2, wantBody: `{"name":"after-timeout"}`,
+			wantRanges:   []string{"bytes 0-9/10", "bytes */*"},
+			wantUploaded: len(payload), wantAttempts: 2, wantBody: `{"name":"after-timeout"}`,
 		},
 		{
 			name:            "chunk_transfer_timeout_pre_header_then_mid_body_error",
@@ -812,18 +825,21 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 				{bodyErr: io.ErrUnexpectedEOF},
 				{body: `{"name":"recovered-both"}`},
 			},
-			wantRanges: []string{"bytes 0-9/10", "bytes 0-9/10", "bytes */*"}, wantUploaded: 2 * len(payload), wantAttempts: 3, wantBody: `{"name":"recovered-both"}`,
+			wantRanges:   []string{"bytes 0-9/10", "bytes 0-9/10", "bytes */*"},
+			wantUploaded: 2 * len(payload), wantAttempts: 3, wantBody: `{"name":"recovered-both"}`,
 		},
 		{
-			name:       "context_canceled_during_final_body_read",
-			resps:      []mockResp{{cancelOnRead: true}},
-			wantRanges: []string{"bytes 0-9/10"}, wantUploaded: len(payload), wantAttempts: 1, wantErr: context.Canceled,
+			name:         "context_canceled_during_final_body_read",
+			resps:        []mockResp{{cancelOnRead: true}},
+			wantRanges:   []string{"bytes 0-9/10"},
+			wantUploaded: len(payload), wantAttempts: 1, wantErr: context.Canceled,
 		},
 		{
 			name:            "context_deadline_exceeded_during_final_body_read",
-			transferTimeout: 5 * time.Second, ctxTO: time.Second,
-			resps:      []mockResp{{blockBody: true}},
-			wantRanges: []string{"bytes 0-9/10"}, wantUploaded: len(payload), wantAttempts: 1, wantErr: context.DeadlineExceeded,
+			transferTimeout: 5 * time.Second, ctxTimeout: time.Second,
+			resps:        []mockResp{{blockBody: true}},
+			wantRanges:   []string{"bytes 0-9/10"},
+			wantUploaded: len(payload), wantAttempts: 1, wantErr: context.DeadlineExceeded,
 		},
 	}
 
@@ -836,7 +852,7 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 			withBackoff(t, bo)
 
 			synctest.Test(t, func(t *testing.T) {
-				ctx, cancel := testContext(t, tc.ctxTO)
+				ctx, cancel := testContext(t, tc.ctxTimeout)
 				st := &scriptedTransport{resps: tc.resps, cancel: cancel}
 				rx := &ResumableUpload{
 					Client:               &http.Client{Transport: st},

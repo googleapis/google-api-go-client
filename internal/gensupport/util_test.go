@@ -7,6 +7,7 @@ package gensupport
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -114,12 +115,15 @@ func (st *scriptedTransport) RoundTrip(r *http.Request) (*http.Response, error) 
 	}
 	st.mu.Lock()
 	st.attempts++
-	idx := min(st.attempts-1, len(st.resps)-1)
+	attempt := st.attempts
 	st.ranges = append(st.ranges, r.Header.Get("Content-Range"))
 	st.uploadedBytes += bodyLen
 	st.mu.Unlock()
 
-	spec := st.resps[idx]
+	if attempt > len(st.resps) {
+		return nil, fmt.Errorf("unexpected attempt %d (only %d configured)", attempt, len(st.resps))
+	}
+	spec := st.resps[attempt-1]
 	if spec.blockHeader {
 		<-r.Context().Done()
 		return nil, r.Context().Err()
@@ -222,6 +226,7 @@ func newResetServer(t *testing.T, resetAttempt int) (string, *http.Client, func(
 		mu   sync.Mutex
 		reqs []recordedReq
 		once sync.Once
+		wg   sync.WaitGroup
 	)
 	headersReceived := make(chan struct{})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -245,19 +250,34 @@ func newResetServer(t *testing.T, resetAttempt int) (string, *http.Client, func(
 				t.Errorf("ResponseWriter does not implement http.Hijacker")
 				return
 			}
+			// httptest.Server stops tracking hijacked connections, so wait for
+			// this handler explicitly in t.Cleanup before the test returns.
+			wg.Add(1)
+			defer wg.Done()
 			conn, rw, err := hj.Hijack()
 			if err != nil {
 				t.Errorf("Hijack: %v", err)
 				return
 			}
-			_, _ = rw.WriteString("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 40\r\n\r\n{\"name\":\"part")
-			_ = rw.Flush()
+			if _, err := rw.WriteString("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 40\r\n\r\n{\"name\":\"part"); err != nil {
+				t.Errorf("WriteString: %v", err)
+				_ = conn.Close()
+				return
+			}
+			if err := rw.Flush(); err != nil {
+				t.Errorf("Flush: %v", err)
+				_ = conn.Close()
+				return
+			}
 			select {
 			case <-headersReceived:
 			case <-t.Context().Done():
 			}
-			if tc, ok := conn.(*net.TCPConn); ok {
-				_ = tc.SetLinger(0)
+			tc, ok := conn.(*net.TCPConn)
+			if !ok {
+				t.Errorf("hijacked conn type = %T, want *net.TCPConn", conn)
+			} else if err := tc.SetLinger(0); err != nil {
+				t.Errorf("SetLinger(0): %v", err)
 			}
 			_ = conn.Close()
 		default:
@@ -265,7 +285,10 @@ func newResetServer(t *testing.T, resetAttempt int) (string, *http.Client, func(
 			_, _ = io.WriteString(w, `{"name":"obj"}`)
 		}
 	}))
-	t.Cleanup(srv.Close)
+	t.Cleanup(func() {
+		srv.Close()
+		wg.Wait()
+	})
 
 	base := srv.Client().Transport
 	client := &http.Client{

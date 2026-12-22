@@ -5,7 +5,6 @@
 package gensupport
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -13,6 +12,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"regexp"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -241,7 +241,7 @@ func TestSendRequestWithRetry_ResponseBodyReset_TCP(t *testing.T) {
 		t.Errorf("idempotency tokens = %q / %q, want identical non-empty", t0, t1)
 	}
 	h0, h1 := reqs[0].header.Get("X-Goog-Api-Client"), reqs[1].header.Get("X-Goog-Api-Client")
-	if !strings.Contains(h0, "gccl-attempt-count/1") || !strings.Contains(h1, "gccl-attempt-count/2") {
+	if !slices.Contains(strings.Fields(h0), "gccl-attempt-count/1") || !slices.Contains(strings.Fields(h1), "gccl-attempt-count/2") {
 		t.Errorf("X-Goog-Api-Client = %q / %q, want attempt counts 1 and 2", h0, h1)
 	}
 	if reqs[0].body != wantReqBody || reqs[1].body != wantReqBody {
@@ -319,7 +319,7 @@ func TestSendRequestWithRetry_BodyReadHandling(t *testing.T) {
 				ctx, cancel := testContext(t, tc.ctxTimeout)
 				st := &scriptedTransport{resps: tc.resps, cancel: cancel}
 
-				var reqBody io.Reader = bytes.NewReader([]byte("payload"))
+				var reqBody io.Reader = strings.NewReader("payload")
 				if tc.unbuffered {
 					reqBody = io.NopCloser(strings.NewReader("payload"))
 				}

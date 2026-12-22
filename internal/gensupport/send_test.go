@@ -5,14 +5,21 @@
 package gensupport
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
+	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/iotest"
+	"testing/synctest"
+	"time"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/googleapis/gax-go/v2/callctx"
@@ -208,4 +215,325 @@ func TestSendRequest_NilClientDisablesRedirects(t *testing.T) {
 			t.Errorf("target received %d requests, want 0", got)
 		}
 	})
+}
+
+type closeTrackingReader struct {
+	io.Reader
+	closed atomic.Bool
+}
+
+func (r *closeTrackingReader) Close() error {
+	r.closed.Store(true)
+	return nil
+}
+
+func TestSendRequestWithRetry_ResponseBodyReset_TCP(t *testing.T) {
+	oldBackoff := backoff
+	backoff = func() Backoff { return new(NoPauseBackoff) }
+	defer func() { backoff = oldBackoff }()
+
+	const (
+		wantReqBody = "multipart-upload-payload"
+		wantResp    = `{"name":"obj"}`
+	)
+
+	headersReceived := make(chan struct{})
+	var (
+		mu       sync.Mutex
+		attempts int
+		tokens   []string
+		headers  []string
+		bodies   []string
+	)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			t.Errorf("reading request body: %v", err)
+			return
+		}
+		mu.Lock()
+		attempts++
+		attempt := attempts
+		tokens = append(tokens, r.Header.Get("X-Goog-Gcs-Idempotency-Token"))
+		headers = append(headers, r.Header.Get("X-Goog-Api-Client"))
+		bodies = append(bodies, string(body))
+		mu.Unlock()
+
+		if attempt == 1 {
+			hijackReset200(t, t.Context(), w, headersReceived)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_, _ = io.WriteString(w, wantResp)
+	}))
+	defer srv.Close()
+
+	client := &http.Client{
+		Transport: &headerSignalTransport{
+			base:            srv.Client().Transport,
+			headersReceived: headersReceived,
+		},
+	}
+
+	req, err := http.NewRequest(http.MethodPost, srv.URL, strings.NewReader(wantReqBody))
+	if err != nil {
+		t.Fatalf("http.NewRequest: %v", err)
+	}
+	resp, err := SendRequestWithRetry(t.Context(), client, req, nil)
+	if err != nil {
+		t.Fatalf("SendRequestWithRetry() error = %v, want nil", err)
+	}
+	defer resp.Body.Close()
+
+	var decoded struct {
+		Name string `json:"name"`
+	}
+	if _, err := DecodeResponseBytes(&decoded, resp); err != nil {
+		t.Fatalf("DecodeResponseBytes() error = %v, want nil", err)
+	}
+	if decoded.Name != "obj" {
+		t.Errorf("decoded name = %q, want %q", decoded.Name, "obj")
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+	if attempts != 2 {
+		t.Fatalf("attempts = %d, want 2", attempts)
+	}
+	if tokens[0] == "" || tokens[0] != tokens[1] {
+		t.Errorf("idempotency tokens = %v, want non-empty identical token across retries", tokens)
+	}
+	if !strings.Contains(headers[0], "gccl-attempt-count/1") || !strings.Contains(headers[1], "gccl-attempt-count/2") {
+		t.Errorf("X-Goog-Api-Client headers = %v, want attempt counts 1 and 2", headers)
+	}
+	if bodies[0] != wantReqBody || bodies[1] != wantReqBody {
+		t.Errorf("request bodies = %q, want %q on both attempts", bodies, wantReqBody)
+	}
+}
+
+func TestSendRequestWithRetry_BodyReadHandling(t *testing.T) {
+	oldBackoff := backoff
+	backoff = func() Backoff { return new(NoPauseBackoff) }
+	defer func() { backoff = oldBackoff }()
+
+	errPermanent := errors.New("permanent decode read error")
+
+	tests := []struct {
+		name              string
+		bufferedReq       bool
+		retryCfg          *RetryConfig
+		ctxTimeout        time.Duration
+		responses         func(attempt int, r *http.Request, cancel context.CancelFunc) (*http.Response, *closeTrackingReader)
+		wantAttempts      int
+		wantGetBodyCalls  int
+		wantErr           error
+		wantNotErr        error
+		wantRespNil       bool
+		wantBody          string
+		wantClosed        []bool
+		wantCallerReadErr error
+	}{
+		{
+			name:        "retryable_unexpected_eof_recovers",
+			bufferedReq: true,
+			responses: func(attempt int, _ *http.Request, _ context.CancelFunc) (*http.Response, *closeTrackingReader) {
+				if attempt == 1 {
+					r := &closeTrackingReader{Reader: iotest.ErrReader(io.ErrUnexpectedEOF)}
+					return &http.Response{StatusCode: http.StatusOK, Body: r}, r
+				}
+				r := &closeTrackingReader{Reader: strings.NewReader(`{"name":"ok"}`)}
+				return &http.Response{StatusCode: http.StatusOK, Body: r}, r
+			},
+			wantAttempts:     2,
+			wantGetBodyCalls: 1,
+			wantBody:         `{"name":"ok"}`,
+			wantClosed:       []bool{true, true},
+		},
+		{
+			name:        "non_retryable_body_error_no_retry",
+			bufferedReq: true,
+			responses: func(_ int, _ *http.Request, _ context.CancelFunc) (*http.Response, *closeTrackingReader) {
+				r := &closeTrackingReader{Reader: iotest.ErrReader(errPermanent)}
+				return &http.Response{StatusCode: http.StatusOK, Body: r}, r
+			},
+			wantAttempts: 1,
+			wantErr:      errPermanent,
+			wantRespNil:  true,
+			wantClosed:   []bool{true},
+		},
+		{
+			name:        "custom_retry_false_no_retry",
+			bufferedReq: true,
+			retryCfg:    &RetryConfig{ShouldRetry: func(error) bool { return false }},
+			responses: func(_ int, _ *http.Request, _ context.CancelFunc) (*http.Response, *closeTrackingReader) {
+				r := &closeTrackingReader{Reader: iotest.ErrReader(io.ErrUnexpectedEOF)}
+				return &http.Response{StatusCode: http.StatusOK, Body: r}, r
+			},
+			wantAttempts: 1,
+			wantErr:      io.ErrUnexpectedEOF,
+			wantRespNil:  true,
+			wantClosed:   []bool{true},
+		},
+		{
+			name:        "unbuffered_request_skips_buffering",
+			bufferedReq: false,
+			responses: func(_ int, _ *http.Request, _ context.CancelFunc) (*http.Response, *closeTrackingReader) {
+				r := &closeTrackingReader{Reader: iotest.ErrReader(io.ErrUnexpectedEOF)}
+				return &http.Response{StatusCode: http.StatusOK, Body: r}, r
+			},
+			wantAttempts:      1,
+			wantClosed:        []bool{false},
+			wantCallerReadErr: io.ErrUnexpectedEOF,
+		},
+		{
+			name:        "status_no_content_skips_buffering",
+			bufferedReq: true,
+			responses: func(_ int, _ *http.Request, _ context.CancelFunc) (*http.Response, *closeTrackingReader) {
+				r := &closeTrackingReader{Reader: iotest.ErrReader(errPermanent)}
+				return &http.Response{StatusCode: http.StatusNoContent, Body: r}, r
+			},
+			wantAttempts:      1,
+			wantClosed:        []bool{false},
+			wantCallerReadErr: errPermanent,
+		},
+		{
+			name:        "non_2xx_status_skips_buffering",
+			bufferedReq: true,
+			responses: func(_ int, _ *http.Request, _ context.CancelFunc) (*http.Response, *closeTrackingReader) {
+				r := &closeTrackingReader{Reader: iotest.ErrReader(io.ErrUnexpectedEOF)}
+				return &http.Response{StatusCode: http.StatusNotFound, Body: r}, r
+			},
+			wantAttempts:      1,
+			wantClosed:        []bool{false},
+			wantCallerReadErr: io.ErrUnexpectedEOF,
+		},
+		{
+			name:        "context_canceled_during_body_read",
+			bufferedReq: true,
+			responses: func(_ int, _ *http.Request, cancel context.CancelFunc) (*http.Response, *closeTrackingReader) {
+				r := &closeTrackingReader{Reader: cancelOnRead{cancel: cancel, err: io.ErrUnexpectedEOF}}
+				return &http.Response{StatusCode: http.StatusOK, Body: r}, r
+			},
+			wantAttempts: 1,
+			wantErr:      context.Canceled,
+			wantNotErr:   io.ErrUnexpectedEOF,
+			wantRespNil:  true,
+			wantClosed:   []bool{true},
+		},
+		{
+			name:        "context_deadline_exceeded_during_body_read",
+			bufferedReq: true,
+			ctxTimeout:  time.Second,
+			responses: func(_ int, r *http.Request, _ context.CancelFunc) (*http.Response, *closeTrackingReader) {
+				rBody := &closeTrackingReader{Reader: blockingBodyReader{ctx: r.Context()}}
+				return &http.Response{StatusCode: http.StatusOK, Body: rBody}, rBody
+			},
+			wantAttempts: 1,
+			wantErr:      context.DeadlineExceeded,
+			wantRespNil:  true,
+			wantClosed:   []bool{true},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				var (
+					ctx    context.Context
+					cancel context.CancelFunc
+				)
+				if tc.ctxTimeout > 0 {
+					ctx, cancel = context.WithTimeout(t.Context(), tc.ctxTimeout)
+				} else {
+					ctx, cancel = context.WithCancel(t.Context())
+				}
+				defer cancel()
+
+				var (
+					attempts     int
+					getBodyCalls int
+					trackers     []*closeTrackingReader
+				)
+				client := &http.Client{
+					Transport: funcRoundTripper(func(r *http.Request) (*http.Response, error) {
+						attempts++
+						resp, tracker := tc.responses(attempts, r, cancel)
+						trackers = append(trackers, tracker)
+						return resp, nil
+					}),
+				}
+
+				var reqBody io.Reader
+				if tc.bufferedReq {
+					reqBody = bytes.NewReader([]byte("payload"))
+				} else {
+					reqBody = io.NopCloser(strings.NewReader("payload"))
+				}
+				req, err := http.NewRequest(http.MethodPost, "http://example.test/upload", reqBody)
+				if err != nil {
+					t.Fatalf("http.NewRequest: %v", err)
+				}
+				if origGetBody := req.GetBody; origGetBody != nil {
+					req.GetBody = func() (io.ReadCloser, error) {
+						getBodyCalls++
+						return origGetBody()
+					}
+				}
+
+				resp, err := SendRequestWithRetry(ctx, client, req, tc.retryCfg)
+
+				// Check underlying transport body closure before the caller reads or closes resp.Body.
+				gotClosed := make([]bool, len(trackers))
+				for i, tr := range trackers {
+					gotClosed[i] = tr.closed.Load()
+				}
+				if diff := cmp.Diff(tc.wantClosed, gotClosed); diff != "" {
+					t.Errorf("transport body closed mismatch (-want +got):\n%s", diff)
+				}
+				if getBodyCalls != tc.wantGetBodyCalls {
+					t.Errorf("req.GetBody calls = %d, want %d", getBodyCalls, tc.wantGetBodyCalls)
+				}
+
+				if tc.wantErr != nil {
+					if !errors.Is(err, tc.wantErr) {
+						t.Fatalf("SendRequestWithRetry() error = %v, want %v", err, tc.wantErr)
+					}
+					if tc.wantNotErr != nil && errors.Is(err, tc.wantNotErr) {
+						t.Errorf("SendRequestWithRetry() error = %v, must not wrap %v", err, tc.wantNotErr)
+					}
+				} else if err != nil {
+					t.Fatalf("SendRequestWithRetry() error = %v, want nil", err)
+				}
+				if tc.wantRespNil {
+					if resp != nil {
+						t.Errorf("resp = %v, want nil", resp)
+					}
+				} else {
+					if resp == nil {
+						t.Fatalf("resp = nil, want non-nil")
+					}
+					if tc.wantCallerReadErr != nil {
+						_, readErr := io.ReadAll(resp.Body)
+						if !errors.Is(readErr, tc.wantCallerReadErr) {
+							t.Errorf("caller ReadAll error = %v, want %v", readErr, tc.wantCallerReadErr)
+						}
+						resp.Body.Close()
+					} else {
+						gotBody, readErr := io.ReadAll(resp.Body)
+						resp.Body.Close()
+						if readErr != nil {
+							t.Fatalf("ReadAll(resp.Body) error = %v, want nil", readErr)
+						}
+						if string(gotBody) != tc.wantBody {
+							t.Errorf("body = %q, want %q", string(gotBody), tc.wantBody)
+						}
+					}
+				}
+				if attempts != tc.wantAttempts {
+					t.Errorf("attempts = %d, want %d", attempts, tc.wantAttempts)
+				}
+			})
+		})
+	}
 }

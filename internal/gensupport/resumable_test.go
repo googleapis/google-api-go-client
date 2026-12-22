@@ -12,9 +12,13 @@ import (
 	"hash/crc32"
 	"io"
 	"net/http"
+	"net/http/httptest"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
+	"testing/iotest"
+	"testing/synctest"
 	"time"
 )
 
@@ -700,4 +704,381 @@ func TestUploadChecksum(t *testing.T) {
 			t.Errorf("Hash header: got %q, want %q", gotChecksumHeader, tc.wantChecksumHeader)
 		}
 	}
+}
+
+func TestResumableUpload_FinalResponseBodyReset_TCP(t *testing.T) {
+	oldBackoff := backoff
+	backoff = func() Backoff { return new(NoPauseBackoff) }
+	defer func() { backoff = oldBackoff }()
+
+	const (
+		data      = "0123456789abcde" // 15 bytes (non-multiple of chunkSize so chunk 2 finalizes)
+		chunkSize = 10
+		wantResp  = `{"name":"obj"}`
+	)
+
+	type recordedReq struct {
+		contentRange string
+		bodyLen      int
+		hashHeader   string
+		token        string
+		apiClient    string
+	}
+	headersReceived := make(chan struct{})
+	var (
+		mu       sync.Mutex
+		reqs     []recordedReq
+		uploaded bytes.Buffer
+	)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			t.Errorf("reading request body: %v", err)
+			return
+		}
+		mu.Lock()
+		reqs = append(reqs, recordedReq{
+			contentRange: r.Header.Get("Content-Range"),
+			bodyLen:      len(body),
+			hashHeader:   r.Header.Get(hashHeaderKey),
+			token:        r.Header.Get("X-Goog-Gcs-Idempotency-Token"),
+			apiClient:    r.Header.Get("X-Goog-Api-Client"),
+		})
+		reqNum := len(reqs)
+		uploaded.Write(body)
+		mu.Unlock()
+
+		switch reqNum {
+		case 1:
+			w.Header().Set("X-Http-Status-Code-Override", "308")
+			w.WriteHeader(http.StatusOK)
+		case 2:
+			hijackReset200(t, t.Context(), w, headersReceived)
+		default:
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+			_, _ = io.WriteString(w, wantResp)
+		}
+	}))
+	defer srv.Close()
+
+	client := &http.Client{
+		Transport: &headerSignalTransport{
+			base:            srv.Client().Transport,
+			headersReceived: headersReceived,
+		},
+	}
+
+	pr := progressRecorder{}
+	rx := &ResumableUpload{
+		Client:    client,
+		URI:       srv.URL,
+		Media:     NewMediaBuffer(strings.NewReader(data), chunkSize),
+		MediaType: "application/octet-stream",
+		Callback:  pr.ProgressUpdate,
+	}
+	rx.Media.enableAutoChecksum = true
+
+	res, err := rx.Upload(t.Context())
+	if err != nil {
+		t.Fatalf("Upload() error = %v, want nil", err)
+	}
+	defer res.Body.Close()
+
+	var decoded struct {
+		Name string `json:"name"`
+	}
+	if _, err := DecodeResponseBytes(&decoded, res); err != nil {
+		t.Fatalf("DecodeResponseBytes() error = %v, want nil", err)
+	}
+	if decoded.Name != "obj" {
+		t.Errorf("decoded name = %q, want %q", decoded.Name, "obj")
+	}
+	if wantProgress := []int64{10, 15}; !reflect.DeepEqual(pr.updates, wantProgress) {
+		t.Errorf("progress updates = %v, want %v", pr.updates, wantProgress)
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+	if uploaded.String() != data {
+		t.Errorf("uploaded data = %q, want %q", uploaded.String(), data)
+	}
+	if len(reqs) != 3 {
+		t.Fatalf("request count = %d, want 3; reqs=%+v", len(reqs), reqs)
+	}
+	if reqs[0].contentRange != "bytes 0-9/*" || reqs[1].contentRange != "bytes 10-14/15" || reqs[2].contentRange != "bytes */*" {
+		t.Errorf("content ranges = [%q %q %q], want [bytes 0-9/* bytes 10-14/15 bytes */*]",
+			reqs[0].contentRange, reqs[1].contentRange, reqs[2].contentRange)
+	}
+	if reqs[2].bodyLen != 0 {
+		t.Errorf("query body length = %d, want 0", reqs[2].bodyLen)
+	}
+	if reqs[1].hashHeader == "" {
+		t.Errorf("final chunk missing %s header", hashHeaderKey)
+	}
+	if reqs[2].hashHeader != "" {
+		t.Errorf("status query %s header = %q, want empty", hashHeaderKey, reqs[2].hashHeader)
+	}
+	if reqs[1].token == "" || reqs[1].token != reqs[2].token {
+		t.Errorf("final chunk / query idempotency tokens = %q / %q, want identical non-empty", reqs[1].token, reqs[2].token)
+	}
+	if !strings.Contains(reqs[1].apiClient, "gccl-attempt-count/1") || !strings.Contains(reqs[2].apiClient, "gccl-attempt-count/2") {
+		t.Errorf("X-Goog-Api-Client = %q / %q, want attempt counts 1 and 2", reqs[1].apiClient, reqs[2].apiClient)
+	}
+}
+
+func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
+	errPermanent := errors.New("permanent body read error")
+	const payload = "0123456789"
+
+	tests := []struct {
+		name                 string
+		chunkTransferTimeout time.Duration
+		chunkRetryDeadline   time.Duration
+		ctxTimeout           time.Duration
+		backoffFn            func() Backoff
+		retryCfg             *RetryConfig
+		handler              func(attempt int, r *http.Request, cancel context.CancelFunc) (int, io.Reader, error)
+		wantRanges           []string
+		wantUploadedBytes    int
+		wantAttempts         int
+		wantErr              error
+		wantBody             string
+	}{
+		{
+			name: "query_recovers_after_body_reset_and_503",
+			handler: func(attempt int, _ *http.Request, _ context.CancelFunc) (int, io.Reader, error) {
+				switch attempt {
+				case 1:
+					return http.StatusOK, iotest.ErrReader(io.ErrUnexpectedEOF), nil
+				case 2:
+					return http.StatusServiceUnavailable, unexpectedReader{}, nil
+				default:
+					return http.StatusOK, strings.NewReader(`{"name":"recovered"}`), nil
+				}
+			},
+			wantRanges:        []string{"bytes 0-9/10", "bytes */*", "bytes */*"},
+			wantUploadedBytes: len(payload),
+			wantAttempts:      3,
+			wantBody:          `{"name":"recovered"}`,
+		},
+		{
+			name: "non_retryable_body_error_no_retry",
+			handler: func(_ int, _ *http.Request, _ context.CancelFunc) (int, io.Reader, error) {
+				return http.StatusOK, iotest.ErrReader(errPermanent), nil
+			},
+			wantRanges:        []string{"bytes 0-9/10"},
+			wantUploadedBytes: len(payload),
+			wantAttempts:      1,
+			wantErr:           errPermanent,
+		},
+		{
+			name:     "retry_never_no_retry",
+			retryCfg: &RetryConfig{ShouldRetry: func(error) bool { return false }},
+			handler: func(_ int, _ *http.Request, _ context.CancelFunc) (int, io.Reader, error) {
+				return http.StatusOK, iotest.ErrReader(io.ErrUnexpectedEOF), nil
+			},
+			wantRanges:        []string{"bytes 0-9/10"},
+			wantUploadedBytes: len(payload),
+			wantAttempts:      1,
+			wantErr:           io.ErrUnexpectedEOF,
+		},
+		{
+			name:               "deadline_exhausted_on_body_resets",
+			chunkRetryDeadline: 2500 * time.Millisecond,
+			backoffFn:          func() Backoff { return new(PauseOneSecond) },
+			handler: func(_ int, _ *http.Request, _ context.CancelFunc) (int, io.Reader, error) {
+				return http.StatusOK, iotest.ErrReader(io.ErrUnexpectedEOF), nil
+			},
+			wantRanges:        []string{"bytes 0-9/10", "bytes */*", "bytes */*"},
+			wantUploadedBytes: len(payload),
+			wantAttempts:      4,
+			wantErr:           io.ErrUnexpectedEOF,
+		},
+		{
+			name:                 "chunk_transfer_timeout_during_final_body_queries_status",
+			chunkTransferTimeout: time.Second,
+			chunkRetryDeadline:   10 * time.Second,
+			handler: func(attempt int, r *http.Request, _ context.CancelFunc) (int, io.Reader, error) {
+				if attempt == 1 {
+					return http.StatusOK, blockingBodyReader{ctx: r.Context()}, nil
+				}
+				return http.StatusOK, strings.NewReader(`{"name":"after-timeout"}`), nil
+			},
+			wantRanges:        []string{"bytes 0-9/10", "bytes */*"},
+			wantUploadedBytes: len(payload),
+			wantAttempts:      2,
+			wantBody:          `{"name":"after-timeout"}`,
+		},
+		{
+			name:                 "chunk_transfer_timeout_pre_header_then_mid_body_error",
+			chunkTransferTimeout: time.Second,
+			chunkRetryDeadline:   10 * time.Second,
+			handler: func(attempt int, r *http.Request, _ context.CancelFunc) (int, io.Reader, error) {
+				switch attempt {
+				case 1:
+					<-r.Context().Done()
+					return 0, nil, r.Context().Err()
+				case 2:
+					return http.StatusOK, iotest.ErrReader(io.ErrUnexpectedEOF), nil
+				default:
+					return http.StatusOK, strings.NewReader(`{"name":"recovered-both"}`), nil
+				}
+			},
+			wantRanges:        []string{"bytes 0-9/10", "bytes 0-9/10", "bytes */*"},
+			wantUploadedBytes: 2 * len(payload),
+			wantAttempts:      3,
+			wantBody:          `{"name":"recovered-both"}`,
+		},
+		{
+			name: "context_canceled_during_final_body_read",
+			handler: func(_ int, _ *http.Request, cancel context.CancelFunc) (int, io.Reader, error) {
+				return http.StatusOK, cancelOnRead{cancel: cancel, err: io.ErrUnexpectedEOF}, nil
+			},
+			wantRanges:        []string{"bytes 0-9/10"},
+			wantUploadedBytes: len(payload),
+			wantAttempts:      1,
+			wantErr:           context.Canceled,
+		},
+		{
+			name:                 "context_deadline_exceeded_during_final_body_read",
+			chunkTransferTimeout: 5 * time.Second,
+			ctxTimeout:           time.Second,
+			handler: func(_ int, r *http.Request, _ context.CancelFunc) (int, io.Reader, error) {
+				return http.StatusOK, blockingBodyReader{ctx: r.Context()}, nil
+			},
+			wantRanges:        []string{"bytes 0-9/10"},
+			wantUploadedBytes: len(payload),
+			wantAttempts:      1,
+			wantErr:           context.DeadlineExceeded,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			oldBackoff := backoff
+			if tc.backoffFn != nil {
+				backoff = tc.backoffFn
+			} else {
+				backoff = func() Backoff { return new(NoPauseBackoff) }
+			}
+			defer func() { backoff = oldBackoff }()
+
+			synctest.Test(t, func(t *testing.T) {
+				var (
+					ctx    context.Context
+					cancel context.CancelFunc
+				)
+				if tc.ctxTimeout > 0 {
+					ctx, cancel = context.WithTimeout(t.Context(), tc.ctxTimeout)
+				} else {
+					ctx, cancel = context.WithCancel(t.Context())
+				}
+				defer cancel()
+
+				var (
+					mu            sync.Mutex
+					attempts      int
+					gotRanges     []string
+					uploadedBytes int
+					bodies        = bodyTracker{}
+				)
+				client := &http.Client{
+					Transport: funcRoundTripper(func(r *http.Request) (*http.Response, error) {
+						b, err := io.ReadAll(r.Body)
+						if err != nil {
+							return nil, err
+						}
+						mu.Lock()
+						attempts++
+						attempt := attempts
+						gotRanges = append(gotRanges, r.Header.Get("Content-Range"))
+						uploadedBytes += len(b)
+						mu.Unlock()
+
+						status, reader, rtErr := tc.handler(attempt, r, cancel)
+						if rtErr != nil {
+							return nil, rtErr
+						}
+						mu.Lock()
+						tracker := &trackingCloser{Reader: reader, tracker: bodies}
+						tracker.Open()
+						mu.Unlock()
+						return &http.Response{
+							StatusCode: status,
+							Header:     http.Header{},
+							Body:       &lockedCloser{mu: &mu, ReadCloser: tracker},
+						}, nil
+					}),
+				}
+
+				rx := &ResumableUpload{
+					Client:               client,
+					URI:                  "http://example.test/upload?upload_id=1",
+					Media:                NewMediaBuffer(strings.NewReader(payload), len(payload)+1),
+					MediaType:            "text/plain",
+					Retry:                tc.retryCfg,
+					ChunkTransferTimeout: tc.chunkTransferTimeout,
+					ChunkRetryDeadline:   tc.chunkRetryDeadline,
+				}
+
+				res, err := rx.Upload(ctx)
+
+				// Verify Upload already closed all underlying transport bodies before the caller closes res.Body.
+				mu.Lock()
+				unclosed := len(bodies)
+				mu.Unlock()
+				if unclosed != 0 {
+					t.Errorf("unclosed transport response bodies after Upload(): %d, want 0", unclosed)
+				}
+
+				if tc.wantErr != nil {
+					if !errors.Is(err, tc.wantErr) {
+						t.Fatalf("Upload() error = %v, want %v", err, tc.wantErr)
+					}
+					if res != nil {
+						t.Errorf("res = %v, want nil", res)
+					}
+				} else {
+					if err != nil {
+						t.Fatalf("Upload() error = %v, want nil", err)
+					}
+					if res == nil {
+						t.Fatalf("res = nil, want non-nil")
+					}
+					gotBody, readErr := io.ReadAll(res.Body)
+					res.Body.Close()
+					if readErr != nil {
+						t.Fatalf("ReadAll(res.Body) error = %v, want nil", readErr)
+					}
+					if string(gotBody) != tc.wantBody {
+						t.Errorf("body = %q, want %q", string(gotBody), tc.wantBody)
+					}
+				}
+
+				if rx.attempts != tc.wantAttempts {
+					t.Errorf("rx.attempts = %d, want %d", rx.attempts, tc.wantAttempts)
+				}
+				mu.Lock()
+				defer mu.Unlock()
+				if !reflect.DeepEqual(gotRanges, tc.wantRanges) {
+					t.Errorf("Content-Range sequence = %v, want %v", gotRanges, tc.wantRanges)
+				}
+				if uploadedBytes != tc.wantUploadedBytes {
+					t.Errorf("uploaded bytes = %d, want %d", uploadedBytes, tc.wantUploadedBytes)
+				}
+			})
+		})
+	}
+}
+
+type lockedCloser struct {
+	mu *sync.Mutex
+	io.ReadCloser
+}
+
+func (l *lockedCloser) Close() error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.ReadCloser.Close()
 }

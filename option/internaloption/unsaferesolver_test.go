@@ -33,7 +33,7 @@ func TestNewUnsafeResolver(t *testing.T) {
 		{
 			desc: "unrelated option",
 			opts: []option.ClientOption{
-				option.WithUniverseDomain("foo"),
+				option.WithQuotaProject("blah"),
 			},
 		},
 		{

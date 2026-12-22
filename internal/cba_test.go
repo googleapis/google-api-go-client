@@ -451,10 +451,11 @@ func TestGetHTTPTransportConfigAndEndpoint_UniverseDomain(t *testing.T) {
 
 func TestGetGRPCTransportConfigAndEndpoint_UniverseDomain(t *testing.T) {
 	testCases := []struct {
-		name         string
-		ds           *DialSettings
-		wantEndpoint string
-		wantErr      error
+		name           string
+		ds             *DialSettings
+		envDisableMTLS bool
+		wantEndpoint   string
+		wantErr        error
 	}{
 		{
 			name: "google default universe (GDU), no client cert",
@@ -540,6 +541,15 @@ func TestGetGRPCTransportConfigAndEndpoint_UniverseDomain(t *testing.T) {
 			},
 			wantEndpoint: testOverrideEndpoint,
 		},
+		{
+			name: "UniverseDomain, no template, no MTLS",
+			ds: &DialSettings{
+				UniverseDomain:   testUniverseDomain,
+				ClientCertSource: dummyClientCertSource,
+			},
+			envDisableMTLS: true,
+			wantErr:        errUniverseWithNoTemplate,
+		},
 	}
 
 	for _, tc := range testCases {
@@ -547,6 +557,9 @@ func TestGetGRPCTransportConfigAndEndpoint_UniverseDomain(t *testing.T) {
 			defer setupTest(t)()
 			if tc.ds.ClientCertSource != nil {
 				t.Setenv("GOOGLE_API_USE_CLIENT_CERTIFICATE", "true")
+			}
+			if tc.envDisableMTLS {
+				t.Setenv("GOOGLE_API_USE_MTLS_ENDPOINT", "never")
 			}
 			_, endpoint, err := GetGRPCTransportConfigAndEndpoint(tc.ds)
 			if err != nil {

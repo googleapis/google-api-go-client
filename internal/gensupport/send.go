@@ -5,6 +5,7 @@
 package gensupport
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -115,6 +116,9 @@ func send(ctx context.Context, client *http.Client, req *http.Request) (*http.Re
 
 // SendRequestWithRetry sends a single HTTP request using the given client,
 // with retries if a retryable error is returned.
+// If ctx and req.GetBody are non-nil, final 2xx response bodies (except 204
+// and 308 overrides) are read into memory so mid-body errors can be retried;
+// streaming callers should not use this helper with a non-nil GetBody.
 // If ctx is non-nil, it calls all hooks, then sends the request with
 // req.WithContext, then calls any functions returned by the hooks in
 // reverse order.
@@ -194,6 +198,16 @@ func sendAndRetry(ctx context.Context, client *http.Client, req *http.Request, r
 		req.Header.Set("X-Goog-Gcs-Idempotency-Token", invocationID)
 
 		resp, err = client.Do(req.WithContext(ctx))
+		// Buffer 2xx response bodies for retryable requests so mid-body
+		// transport resets retry with the same idempotency token.
+		if err == nil && req.GetBody != nil && isBufferableSuccess(resp) {
+			if err = bufferResponseBody(ctx, resp); err != nil {
+				resp = nil
+				if ctx.Err() != nil {
+					break
+				}
+			}
+		}
 
 		var status int
 		if resp != nil {
@@ -219,6 +233,31 @@ func sendAndRetry(ctx context.Context, client *http.Client, req *http.Request, r
 		}
 	}
 	return resp, err
+}
+
+// isBufferableSuccess reports whether resp is a final 2xx response with a body
+// that can be buffered inside a retry loop.
+func isBufferableSuccess(resp *http.Response) bool {
+	return resp != nil &&
+		resp.Body != nil &&
+		resp.StatusCode >= 200 && resp.StatusCode <= 299 &&
+		resp.StatusCode != http.StatusNoContent &&
+		!statusResumeIncomplete(resp)
+}
+
+// bufferResponseBody reads and closes resp.Body, replacing it with an in-memory
+// reader on success so downstream decoders do not hit transport errors.
+func bufferResponseBody(ctx context.Context, resp *http.Response) error {
+	body, err := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if err != nil {
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return ctxErr
+		}
+		return err
+	}
+	resp.Body = io.NopCloser(bytes.NewReader(body))
+	return nil
 }
 
 // DecodeResponse decodes the body of res into target. If there is no body,

@@ -15,6 +15,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -699,5 +700,189 @@ func TestUploadChecksum(t *testing.T) {
 		if gotChecksumHeader := tr.finalHeader.Get(hashHeaderKey); gotChecksumHeader != tc.wantChecksumHeader {
 			t.Errorf("Hash header: got %q, want %q", gotChecksumHeader, tc.wantChecksumHeader)
 		}
+	}
+}
+
+func TestResumableUpload_FinalResponseBodyReset_TCP(t *testing.T) {
+	withBackoff(t, func() Backoff { return new(NoPauseBackoff) })
+
+	const (
+		chunkSize = 10
+		data      = "0123456789abcde" // 15 bytes (non-multiple of chunkSize so chunk 2 finalizes)
+	)
+	url, client, getReqs := newResetServer(t, 2)
+
+	pr := progressRecorder{}
+	rx := &ResumableUpload{
+		Client:    client,
+		URI:       url,
+		Media:     NewMediaBuffer(strings.NewReader(data), chunkSize),
+		MediaType: "application/octet-stream",
+		Callback:  pr.ProgressUpdate,
+	}
+	rx.Media.enableAutoChecksum = true
+
+	res, err := rx.Upload(t.Context())
+	if err != nil {
+		t.Fatalf("Upload() error = %v, want nil", err)
+	}
+	defer res.Body.Close()
+	assertDecodedName(t, res, "obj")
+
+	if want := []int64{10, 15}; !reflect.DeepEqual(pr.updates, want) {
+		t.Errorf("progress updates = %v, want %v", pr.updates, want)
+	}
+	reqs := getReqs()
+	if len(reqs) != 3 {
+		t.Fatalf("request count = %d, want 3", len(reqs))
+	}
+	if got := reqs[0].body + reqs[1].body + reqs[2].body; got != data || reqs[2].body != "" {
+		t.Errorf("uploaded bodies = %q + %q + %q, want %q and empty query", reqs[0].body, reqs[1].body, reqs[2].body, data)
+	}
+	gotRanges := []string{reqs[0].header.Get("Content-Range"), reqs[1].header.Get("Content-Range"), reqs[2].header.Get("Content-Range")}
+	if want := []string{"bytes 0-9/*", "bytes 10-14/15", "bytes */*"}; !reflect.DeepEqual(gotRanges, want) {
+		t.Errorf("content ranges = %v, want %v", gotRanges, want)
+	}
+	if reqs[1].header.Get(hashHeaderKey) == "" || reqs[2].header.Get(hashHeaderKey) != "" {
+		t.Errorf("hashes = %q / %q, want non-empty then empty", reqs[1].header.Get(hashHeaderKey), reqs[2].header.Get(hashHeaderKey))
+	}
+	assertRetryHeaders(t, reqs[1].header, reqs[2].header)
+}
+
+func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
+	errPermanent := errors.New("permanent body read error")
+	const payload = "0123456789"
+
+	tests := []struct {
+		name                                  string
+		transferTimeout, deadline, ctxTimeout time.Duration
+		backoffFn                             func() Backoff
+		retryCfg                              *RetryConfig
+		resps                                 []mockResp
+		wantRanges                            []string
+		wantUploaded, wantAttempts            int
+		wantErr                               error
+		wantBody                              string
+	}{
+		{
+			name: "query_recovers_after_body_reset_and_503",
+			resps: []mockResp{
+				{bodyErr: io.ErrUnexpectedEOF},
+				{status: http.StatusServiceUnavailable},
+				{body: `{"name":"recovered"}`},
+			},
+			wantRanges:   []string{"bytes 0-9/10", "bytes */*", "bytes */*"},
+			wantUploaded: len(payload), wantAttempts: 3, wantBody: `{"name":"recovered"}`,
+		},
+		{
+			name:         "non_retryable_body_error_no_retry",
+			resps:        []mockResp{{bodyErr: errPermanent}},
+			wantRanges:   []string{"bytes 0-9/10"},
+			wantUploaded: len(payload), wantAttempts: 1, wantErr: errPermanent,
+		},
+		{
+			name:         "retry_never_no_retry",
+			retryCfg:     &RetryConfig{ShouldRetry: func(error) bool { return false }},
+			resps:        []mockResp{{bodyErr: io.ErrUnexpectedEOF}},
+			wantRanges:   []string{"bytes 0-9/10"},
+			wantUploaded: len(payload), wantAttempts: 1, wantErr: io.ErrUnexpectedEOF,
+		},
+		{
+			name:      "deadline_exhausted_on_body_resets",
+			deadline:  2500 * time.Millisecond,
+			backoffFn: func() Backoff { return new(PauseOneSecond) },
+			resps: []mockResp{
+				{bodyErr: io.ErrUnexpectedEOF},
+				{bodyErr: io.ErrUnexpectedEOF},
+				{bodyErr: io.ErrUnexpectedEOF},
+			},
+			wantRanges:   []string{"bytes 0-9/10", "bytes */*", "bytes */*"},
+			wantUploaded: len(payload), wantAttempts: 4, wantErr: io.ErrUnexpectedEOF,
+		},
+		{
+			name:            "chunk_transfer_timeout_during_final_body_queries_status",
+			transferTimeout: time.Second, deadline: 10 * time.Second,
+			resps: []mockResp{
+				{blockBody: true},
+				{body: `{"name":"after-timeout"}`},
+			},
+			wantRanges:   []string{"bytes 0-9/10", "bytes */*"},
+			wantUploaded: len(payload), wantAttempts: 2, wantBody: `{"name":"after-timeout"}`,
+		},
+		{
+			name:            "chunk_transfer_timeout_preserves_buffered_final_2xx",
+			transferTimeout: time.Second, deadline: 10 * time.Second,
+			resps: []mockResp{
+				{blockHeader: true, body: `{"name":"completed-at-timeout"}`},
+			},
+			wantRanges:   []string{"bytes 0-9/10"},
+			wantUploaded: len(payload), wantAttempts: 1, wantBody: `{"name":"completed-at-timeout"}`,
+		},
+		{
+			name:            "chunk_transfer_timeout_pre_header_then_mid_body_error",
+			transferTimeout: time.Second, deadline: 10 * time.Second,
+			resps: []mockResp{
+				{blockHeader: true},
+				{bodyErr: io.ErrUnexpectedEOF},
+				{body: `{"name":"recovered-both"}`},
+			},
+			wantRanges:   []string{"bytes 0-9/10", "bytes 0-9/10", "bytes */*"},
+			wantUploaded: 2 * len(payload), wantAttempts: 3, wantBody: `{"name":"recovered-both"}`,
+		},
+		{
+			name:         "context_canceled_during_final_body_read",
+			resps:        []mockResp{{cancelOnRead: true}},
+			wantRanges:   []string{"bytes 0-9/10"},
+			wantUploaded: len(payload), wantAttempts: 1, wantErr: context.Canceled,
+		},
+		{
+			name:            "context_deadline_exceeded_during_final_body_read",
+			transferTimeout: 5 * time.Second, ctxTimeout: time.Second,
+			resps:        []mockResp{{blockBody: true}},
+			wantRanges:   []string{"bytes 0-9/10"},
+			wantUploaded: len(payload), wantAttempts: 1, wantErr: context.DeadlineExceeded,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			bo := tc.backoffFn
+			if bo == nil {
+				bo = func() Backoff { return new(NoPauseBackoff) }
+			}
+			withBackoff(t, bo)
+
+			synctest.Test(t, func(t *testing.T) {
+				ctx, cancel := testContext(t, tc.ctxTimeout)
+				st := &scriptedTransport{resps: tc.resps, cancel: cancel}
+				rx := &ResumableUpload{
+					Client:               &http.Client{Transport: st},
+					URI:                  "http://example.test/upload?upload_id=1",
+					Media:                NewMediaBuffer(strings.NewReader(payload), len(payload)+1),
+					MediaType:            "text/plain",
+					Retry:                tc.retryCfg,
+					ChunkTransferTimeout: tc.transferTimeout,
+					ChunkRetryDeadline:   tc.deadline,
+				}
+
+				res, err := rx.Upload(ctx)
+
+				for i, closed := range st.closedStates() {
+					if !closed {
+						t.Errorf("transport body %d was not closed by Upload()", i)
+					}
+				}
+				if !reflect.DeepEqual(st.ranges, tc.wantRanges) {
+					t.Errorf("Content-Range sequence = %v, want %v", st.ranges, tc.wantRanges)
+				}
+				if st.uploadedBytes != tc.wantUploaded {
+					t.Errorf("uploaded bytes = %d, want %d", st.uploadedBytes, tc.wantUploaded)
+				}
+				if rx.attempts != tc.wantAttempts {
+					t.Errorf("rx.attempts = %d, want %d", rx.attempts, tc.wantAttempts)
+				}
+				assertBodyResult(t, res, err, tc.wantErr, nil, tc.wantBody)
+			})
+		})
 	}
 }

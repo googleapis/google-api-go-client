@@ -121,10 +121,9 @@ func send(ctx context.Context, client *http.Client, req *http.Request) (*http.Re
 
 // SendRequestWithRetry sends a single HTTP request using the given client,
 // with retries if a retryable error is returned.
-// When req.GetBody is non-nil, final 2xx response bodies (excluding 204 No
-// Content and resumable 308 overrides) are buffered in memory so mid-body
-// transport errors can be retried; streaming callers should not use this
-// helper with a non-nil GetBody.
+// If ctx and req.GetBody are non-nil, final 2xx response bodies (except 204
+// and 308 overrides) are read into memory so mid-body errors can be retried;
+// streaming callers should not use this helper with a non-nil GetBody.
 // If ctx is non-nil, it calls all hooks, then sends the request with
 // req.WithContext, then calls any functions returned by the hooks in
 // reverse order.

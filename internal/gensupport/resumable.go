@@ -50,8 +50,9 @@ type ResumableUpload struct {
 	// retries should happen.
 	ChunkRetryDeadline time.Duration
 
-	// ChunkTransferTimeout configures the per-chunk transfer timeout. If a chunk upload stalls for longer than
-	// this duration, the upload will be retried.
+	// ChunkTransferTimeout configures the per-chunk transfer timeout, including
+	// reading the final 2xx response body. If a chunk upload stalls for longer
+	// than this duration, the upload will be retried.
 	ChunkTransferTimeout time.Duration
 
 	// Track current request invocation ID and attempt count for retry metrics
@@ -156,11 +157,9 @@ func (c *contextCloser) Close() error {
 	return c.ReadCloser.Close()
 }
 
-// transferAttempt sends a single upload or status-query request and buffers
-// bufferable final 2xx response bodies (per isBufferableSuccess) so mid-body
-// transport errors can be retried. The returned finalized bool is true only
-// when isBufferableSuccess(res) is true, meaning res.Body was already buffered
-// and the underlying transport body was closed.
+// transferAttempt sends one upload or status-query request. For a final 2xx
+// (see isBufferableSuccess) it buffers the body so mid-body errors can be
+// retried, and returns finalized == true even if buffering fails.
 func (rx *ResumableUpload) transferAttempt(ctx context.Context, chunk io.Reader, off, size int64, done, queryStatus bool) (res *http.Response, finalized bool, err error) {
 	if queryStatus {
 		// Query upload status with zero bytes so the server replays the
@@ -179,12 +178,9 @@ func (rx *ResumableUpload) transferAttempt(ctx context.Context, chunk io.Reader,
 	return res, true, nil
 }
 
-// transferChunk performs a single HTTP request to upload a single chunk or,
-// when queryStatus is true, query the finalized upload response. It buffers
-// bufferable final 2xx response bodies (per isBufferableSuccess) so mid-body
-// read failures can be retried, and returns finalized == true when the server
-// returned such a response (guaranteeing the transport body is already closed
-// so rCtx can be canceled immediately without contextCloser).
+// transferChunk performs a single HTTP request to upload a single chunk, or to
+// query upload status when queryStatus is true (see transferAttempt).
+// It uses a goroutine to perform the request and a timer to enforce ChunkTransferTimeout.
 func (rx *ResumableUpload) transferChunk(ctx context.Context, chunk io.Reader, off, size int64, done, queryStatus bool) (*http.Response, bool, error) {
 	// If no timeout is specified, perform the request synchronously without a timer.
 	if rx.ChunkTransferTimeout == 0 {
@@ -236,6 +232,9 @@ func (rx *ResumableUpload) transferChunk(ctx context.Context, chunk io.Reader, o
 		cancel()
 		// Drain resultCh.
 		result := <-resultCh
+		if result.err == nil && result.finalized {
+			return result.res, true, nil
+		}
 		if result.res != nil && result.res.Body != nil {
 			result.res.Body.Close()
 		}

@@ -912,16 +912,10 @@ func TestResumableUpload_ContextCloserLifetime(t *testing.T) {
 		var reqCtx context.Context
 		tr := funcRoundTripper(func(r *http.Request) (*http.Response, error) {
 			reqCtx = r.Context()
-			body := strings.NewReader("not found")
 			return &http.Response{
 				StatusCode: http.StatusNotFound,
 				Header:     http.Header{},
-				Body: io.NopCloser(funcReader(func(p []byte) (int, error) {
-					if err := reqCtx.Err(); err != nil {
-						return 0, err
-					}
-					return body.Read(p)
-				})),
+				Body:       io.NopCloser(&contextBoundReader{ctx: reqCtx, r: strings.NewReader("not found")}),
 			}, nil
 		})
 		rx := &ResumableUpload{
@@ -945,8 +939,8 @@ func TestResumableUpload_ContextCloserLifetime(t *testing.T) {
 			t.Fatalf("ReadAll() = (%q, %v), want (%q, nil)", got, err, "not found")
 		}
 		res.Body.Close()
-		if !errors.Is(reqCtx.Err(), context.Canceled) {
-			t.Errorf("reqCtx.Err() after Close = %v, want context.Canceled", reqCtx.Err())
+		if gotCause := context.Cause(reqCtx); !errors.Is(gotCause, context.Canceled) {
+			t.Errorf("context.Cause(reqCtx) after Close = %v, want context.Canceled", gotCause)
 		}
 	})
 }

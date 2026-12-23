@@ -8,9 +8,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"regexp"
+	"strings"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/googleapis/gax-go/v2/callctx"
@@ -136,5 +140,138 @@ func TestCanceledContextDoesNotPerformRequest(t *testing.T) {
 		if !errors.Is(err, context.Canceled) {
 			t.Fatalf("got %v, want %v", err, context.Canceled)
 		}
+	}
+}
+
+func TestSendRequestWithRetry_ResponseBodyReset_TCP(t *testing.T) {
+	withBackoff(t, func() Backoff { return new(NoPauseBackoff) })
+
+	const wantReqBody = "multipart-upload-payload"
+	url, client, getReqs := newResetServer(t, 1)
+
+	req, err := http.NewRequest(http.MethodPost, url, strings.NewReader(wantReqBody))
+	if err != nil {
+		t.Fatalf("http.NewRequest: %v", err)
+	}
+	resp, err := SendRequestWithRetry(t.Context(), client, req, nil)
+	if err != nil {
+		t.Fatalf("SendRequestWithRetry() error = %v, want nil", err)
+	}
+	defer resp.Body.Close()
+	assertDecodedName(t, resp, "obj")
+
+	reqs := getReqs()
+	if len(reqs) != 2 {
+		t.Fatalf("attempts = %d, want 2", len(reqs))
+	}
+	assertRetryHeaders(t, reqs[0].header, reqs[1].header)
+	if reqs[0].body != wantReqBody || reqs[1].body != wantReqBody {
+		t.Errorf("request bodies = %q / %q, want %q", reqs[0].body, reqs[1].body, wantReqBody)
+	}
+}
+
+func TestSendRequestWithRetry_BodyReadHandling(t *testing.T) {
+	withBackoff(t, func() Backoff { return new(NoPauseBackoff) })
+	errPermanent := errors.New("permanent decode read error")
+
+	tests := []struct {
+		name              string
+		unbuffered        bool
+		retryCfg          *RetryConfig
+		ctxTimeout        time.Duration
+		resps             []mockResp
+		wantAttempts      int
+		wantErr           error
+		wantBody          string
+		wantClosed        []bool
+		wantCallerReadErr error
+	}{
+		{
+			name: "retryable_unexpected_eof_recovers",
+			resps: []mockResp{
+				{bodyErr: io.ErrUnexpectedEOF},
+				{body: `{"name":"ok"}`},
+			},
+			wantAttempts: 2, wantBody: `{"name":"ok"}`, wantClosed: []bool{true, true},
+		},
+		{
+			name:         "non_retryable_body_error_no_retry",
+			resps:        []mockResp{{bodyErr: errPermanent}},
+			wantAttempts: 1, wantErr: errPermanent, wantClosed: []bool{true},
+		},
+		{
+			name:         "custom_retry_false_no_retry",
+			retryCfg:     &RetryConfig{ShouldRetry: func(error) bool { return false }},
+			resps:        []mockResp{{bodyErr: io.ErrUnexpectedEOF}},
+			wantAttempts: 1, wantErr: io.ErrUnexpectedEOF, wantClosed: []bool{true},
+		},
+		{
+			name:         "unbuffered_request_skips_buffering",
+			unbuffered:   true,
+			resps:        []mockResp{{bodyErr: io.ErrUnexpectedEOF}},
+			wantAttempts: 1, wantClosed: []bool{false}, wantCallerReadErr: io.ErrUnexpectedEOF,
+		},
+		{
+			name:         "status_no_content_skips_buffering",
+			resps:        []mockResp{{status: http.StatusNoContent, bodyErr: errPermanent}},
+			wantAttempts: 1, wantClosed: []bool{false}, wantCallerReadErr: errPermanent,
+		},
+		{
+			name:         "non_2xx_status_skips_buffering",
+			resps:        []mockResp{{status: http.StatusNotFound, bodyErr: io.ErrUnexpectedEOF}},
+			wantAttempts: 1, wantClosed: []bool{false}, wantCallerReadErr: io.ErrUnexpectedEOF,
+		},
+		{
+			name:         "context_canceled_during_body_read",
+			resps:        []mockResp{{cancelOnRead: true}},
+			wantAttempts: 1, wantErr: context.Canceled, wantClosed: []bool{true},
+		},
+		{
+			name:         "context_deadline_exceeded_during_body_read",
+			ctxTimeout:   time.Second,
+			resps:        []mockResp{{blockBody: true}},
+			wantAttempts: 1, wantErr: context.DeadlineExceeded, wantClosed: []bool{true},
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				ctx, cancel := testContext(t, tc.ctxTimeout)
+				st := &scriptedTransport{resps: tc.resps, cancel: cancel}
+
+				var reqBody io.Reader = strings.NewReader("payload")
+				if tc.unbuffered {
+					reqBody = io.NopCloser(strings.NewReader("payload"))
+				}
+				req, err := http.NewRequest(http.MethodPost, "http://example.test/upload", reqBody)
+				if err != nil {
+					t.Fatalf("http.NewRequest: %v", err)
+				}
+				var getBodyCalls int
+				if origGetBody := req.GetBody; origGetBody != nil {
+					req.GetBody = func() (io.ReadCloser, error) {
+						getBodyCalls++
+						return origGetBody()
+					}
+				}
+
+				resp, err := SendRequestWithRetry(ctx, &http.Client{Transport: st}, req, tc.retryCfg)
+
+				if diff := cmp.Diff(tc.wantClosed, st.closedStates()); diff != "" {
+					t.Errorf("transport body closed mismatch (-want +got):\n%s", diff)
+				}
+				if want := tc.wantAttempts - 1; getBodyCalls != want {
+					t.Errorf("req.GetBody calls = %d, want %d", getBodyCalls, want)
+				}
+				if st.attempts != tc.wantAttempts {
+					t.Errorf("attempts = %d, want %d", st.attempts, tc.wantAttempts)
+				}
+				if tc.wantErr != nil && err != tc.wantErr {
+					t.Errorf("error = %T(%v), want unwrapped %v", err, err, tc.wantErr)
+				}
+				assertBodyResult(t, resp, err, tc.wantErr, tc.wantCallerReadErr, tc.wantBody)
+			})
+		})
 	}
 }

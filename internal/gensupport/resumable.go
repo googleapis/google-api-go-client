@@ -50,8 +50,9 @@ type ResumableUpload struct {
 	// retries should happen.
 	ChunkRetryDeadline time.Duration
 
-	// ChunkTransferTimeout configures the per-chunk transfer timeout. If a chunk upload stalls for longer than
-	// this duration, the upload will be retried.
+	// ChunkTransferTimeout configures the per-chunk transfer timeout, including
+	// reading the final 2xx response body. If a chunk upload stalls for longer
+	// than this duration, the upload will be retried.
 	ChunkTransferTimeout time.Duration
 
 	// Track current request invocation ID and attempt count for retry metrics
@@ -67,27 +68,16 @@ func (rx *ResumableUpload) Progress() int64 {
 	return rx.progress
 }
 
-// doUploadRequest performs a single HTTP request to upload data.
-// off specifies the offset in rx.Media from which data is drawn.
-// size is the number of bytes in data.
-// final specifies whether data is the final chunk to be uploaded.
-func (rx *ResumableUpload) doUploadRequest(ctx context.Context, data io.Reader, off, size int64, final bool) (*http.Response, error) {
+// doRequest sends a single resumable-upload HTTP POST with shared headers.
+// includeChecksum controls whether X-Goog-Hash is attached (true for final
+// chunk uploads, false for intermediate chunks and bytes */* status queries).
+func (rx *ResumableUpload) doRequest(ctx context.Context, data io.Reader, size int64, contentRange string, includeChecksum bool) (*http.Response, error) {
 	req, err := http.NewRequest("POST", rx.URI, data)
 	if err != nil {
 		return nil, err
 	}
 
 	req.ContentLength = size
-	var contentRange string
-	if final {
-		if size == 0 {
-			contentRange = fmt.Sprintf("bytes */%v", off)
-		} else {
-			contentRange = fmt.Sprintf("bytes %v-%v/%v", off, off+size-1, off+size)
-		}
-	} else {
-		contentRange = fmt.Sprintf("bytes %v-%v/*", off, off+size-1)
-	}
 	req.Header.Set("Content-Range", contentRange)
 	req.Header.Set("Content-Type", rx.MediaType)
 	req.Header.Set("User-Agent", rx.UserAgent)
@@ -111,7 +101,7 @@ func (rx *ResumableUpload) doUploadRequest(ctx context.Context, data io.Reader, 
 	req.Header.Set("X-GUploader-No-308", "yes")
 
 	// Server accepts checksum only on final request through header.
-	if final && rx.Media.enableAutoChecksum {
+	if includeChecksum && rx.Media.enableAutoChecksum {
 		req.Header.Set(hashHeaderKey, fmt.Sprintf("%v=%v", crc32cPrefix, encodeUint32(rx.Media.fullObjectChecksum)))
 	}
 
@@ -138,25 +128,63 @@ func (rx *ResumableUpload) reportProgress(old, updated int64) {
 	}
 }
 
-// transferChunk performs a single HTTP request to upload a single chunk.
-// It uses a goroutine to perform the upload and a timer to enforce ChunkTransferTimeout.
-func (rx *ResumableUpload) transferChunk(ctx context.Context, chunk io.Reader, off, size int64, done bool) (*http.Response, error) {
+// contextCloser wraps an io.ReadCloser and cancels a context when closed.
+type contextCloser struct {
+	io.ReadCloser
+	cancel context.CancelFunc
+}
+
+func (c *contextCloser) Close() error {
+	defer c.cancel()
+	return c.ReadCloser.Close()
+}
+
+// transferAttempt sends one upload or status-query request. For a final 2xx
+// (see isBufferableSuccess) it buffers the body so mid-body errors can be
+// retried, and returns finalized == true even if buffering fails.
+func (rx *ResumableUpload) transferAttempt(ctx context.Context, chunk io.Reader, off, size int64, done, queryStatus bool) (res *http.Response, finalized bool, err error) {
+	var contentRange string
+	switch {
+	case queryStatus:
+		// Query upload status with zero bytes so the server replays the
+		// finalized response without re-uploading chunk data.
+		chunk, size, done = http.NoBody, 0, false
+		contentRange = "bytes */*"
+	case done && size == 0:
+		contentRange = fmt.Sprintf("bytes */%v", off)
+	case done:
+		contentRange = fmt.Sprintf("bytes %v-%v/%v", off, off+size-1, off+size)
+	default:
+		contentRange = fmt.Sprintf("bytes %v-%v/*", off, off+size-1)
+	}
+	res, err = rx.doRequest(ctx, chunk, size, contentRange, done)
+	if err != nil || !isBufferableSuccess(res) {
+		return res, false, err
+	}
+	if err := bufferResponseBody(ctx, res); err != nil {
+		return nil, true, err
+	}
+	return res, true, nil
+}
+
+// transferChunk performs a single HTTP request to upload a single chunk, or to
+// query upload status when queryStatus is true (see transferAttempt).
+// It uses a goroutine to perform the request and a timer to enforce ChunkTransferTimeout.
+func (rx *ResumableUpload) transferChunk(ctx context.Context, chunk io.Reader, off, size int64, done, queryStatus bool) (*http.Response, bool, error) {
 	// If no timeout is specified, perform the request synchronously without a timer.
 	if rx.ChunkTransferTimeout == 0 {
-		res, err := rx.doUploadRequest(ctx, chunk, off, size, done)
-		if err != nil {
-			return res, err
-		}
-		return res, nil
+		return rx.transferAttempt(ctx, chunk, off, size, done, queryStatus)
 	}
 
 	// Start a timer for the ChunkTransferTimeout duration.
 	timer := time.NewTimer(rx.ChunkTransferTimeout)
+	defer timer.Stop()
 
 	// A struct to hold the result from the goroutine.
 	type uploadResult struct {
-		res *http.Response
-		err error
+		res       *http.Response
+		finalized bool
+		err       error
 	}
 
 	// A buffered channel to receive the result of the upload.
@@ -166,13 +194,13 @@ func (rx *ResumableUpload) transferChunk(ctx context.Context, chunk io.Reader, o
 	// abort the request if the timer fires first.
 	rCtx, cancel := context.WithCancel(ctx)
 	// NOTE: We do NOT use `defer cancel()` here. The context must remain valid
-	// for the caller to read the response body of a successful request.
-	// Cancellation is handled manually on timeout paths.
+	// for the caller to read the response body of a non-buffered response, and
+	// is cancelled when the response body is closed.
 
 	// Starting the chunk upload in parallel.
 	go func() {
-		res, err := rx.doUploadRequest(rCtx, chunk, off, size, done)
-		resultCh <- uploadResult{res: res, err: err}
+		res, finalized, err := rx.transferAttempt(rCtx, chunk, off, size, done, queryStatus)
+		resultCh <- uploadResult{res: res, finalized: finalized, err: err}
 	}()
 
 	// Wait for timer to fire or result channel to have the uploadResult or ctx to be cancelled.
@@ -183,20 +211,35 @@ func (rx *ResumableUpload) transferChunk(ctx context.Context, chunk io.Reader, o
 		// Context is cancelled for the overall upload.
 		cancel()
 		// Drain resultCh.
-		<-resultCh
-		return nil, ctx.Err()
+		result := <-resultCh
+		if result.res != nil && result.res.Body != nil {
+			result.res.Body.Close()
+		}
+		return nil, result.finalized, ctx.Err()
 	case <-timer.C:
-		// Chunk Transfer timer fired before resultCh so we return context.DeadlineExceeded.
+		// ChunkTransferTimeout expired; cancel the active request and drain resultCh.
 		cancel()
-		// Drain resultCh.
-		<-resultCh
-		return nil, context.DeadlineExceeded
+		result := <-resultCh
+		// Preserve an already-buffered final 2xx response instead of retrying.
+		if result.err == nil && result.finalized {
+			return result.res, true, nil
+		}
+		if result.res != nil && result.res.Body != nil {
+			result.res.Body.Close()
+		}
+		return nil, result.finalized, context.DeadlineExceeded
 	case result := <-resultCh:
 		// Handle the result from the upload.
 		if result.err != nil {
-			return result.res, result.err
+			cancel()
+			return result.res, result.finalized, result.err
 		}
-		return result.res, nil
+		if result.res != nil && result.res.Body != nil && !result.finalized {
+			result.res.Body = &contextCloser{ReadCloser: result.res.Body, cancel: cancel}
+		} else {
+			cancel()
+		}
+		return result.res, result.finalized, nil
 	}
 }
 
@@ -222,6 +265,7 @@ func (rx *ResumableUpload) uploadChunkWithRetries(ctx context.Context, chunk io.
 	var pause time.Duration
 	var resp *http.Response
 	var err error
+	var queryFinalResponse bool
 
 	// Retry loop for a single chunk.
 	for {
@@ -271,7 +315,11 @@ func (rx *ResumableUpload) uploadChunkWithRetries(ctx context.Context, chunk io.
 			resp.Body.Close()
 		}
 
-		resp, err = rx.transferChunk(ctx, chunk, off, size, done)
+		var finalized bool
+		resp, finalized, err = rx.transferChunk(ctx, chunk, off, size, done, queryFinalResponse)
+		if finalized {
+			queryFinalResponse = true
+		}
 		status := 0
 		if resp != nil {
 			status = resp.StatusCode
@@ -279,14 +327,28 @@ func (rx *ResumableUpload) uploadChunkWithRetries(ctx context.Context, chunk io.
 		// We sent "X-GUploader-No-308: yes" (see comment elsewhere in
 		// this file), so we don't expect to get a 308.
 		if status == 308 {
+			if resp.Body != nil {
+				resp.Body.Close()
+			}
 			return nil, errors.New("unexpected 308 response status code")
 		}
 		// Chunk upload should be retried if the ChunkTransferTimeout is non-zero and err is context deadline exceeded
 		// or we encounter a retryable error.
 		if (rx.ChunkTransferTimeout != 0 && errors.Is(err, context.DeadlineExceeded)) || shouldRetry(status, err) {
+			// Do not increment rx.attempts or schedule another retry if the
+			// caller context is already done (context.DeadlineExceeded also
+			// satisfies Temporary() == true).
+			if ctx.Err() != nil {
+				if err == nil {
+					err = ctx.Err()
+				}
+				return resp, err
+			}
 			rx.attempts++
 			pause = bo.Pause()
-			chunk, _, _, _ = rx.Media.Chunk()
+			if !queryFinalResponse {
+				chunk, _, _, _ = rx.Media.Chunk()
+			}
 			continue
 		}
 		return resp, err

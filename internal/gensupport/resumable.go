@@ -131,11 +131,11 @@ func (rx *ResumableUpload) reportProgress(old, updated int64) {
 // contextCloser wraps an io.ReadCloser and cancels a context when closed.
 type contextCloser struct {
 	io.ReadCloser
-	cancel context.CancelFunc
+	cancel context.CancelCauseFunc
 }
 
 func (c *contextCloser) Close() error {
-	defer c.cancel()
+	defer c.cancel(nil)
 	return c.ReadCloser.Close()
 }
 
@@ -205,13 +205,11 @@ func (rx *ResumableUpload) transferChunk(ctx context.Context, chunk io.Reader, o
 
 	// Wait for timer to fire or result channel to have the uploadResult or ctx to be cancelled.
 	select {
-	// Note: Calling cancel will guarantee that the goroutine finishes,
-	// so these two cases will never block forever on draining the resultCh.
+	// Parent cancellation propagates its Err and Cause to rCtx before resultCh drains;
+	// timer cancellation aborts rCtx explicitly before draining resultCh.
 	case <-ctx.Done():
-		// Context is cancelled for the overall upload.
-		cancel(context.Cause(ctx))
-		// Drain resultCh.
 		result := <-resultCh
+		cancel(nil)
 		if result.res != nil && result.res.Body != nil {
 			result.res.Body.Close()
 		}
@@ -231,17 +229,12 @@ func (rx *ResumableUpload) transferChunk(ctx context.Context, chunk io.Reader, o
 		}
 		return nil, result.finalized, context.DeadlineExceeded
 	case result := <-resultCh:
-		// Handle the result from the upload.
-		if result.err != nil {
-			cancel(nil)
-			return result.res, result.finalized, result.err
-		}
-		if result.res != nil && result.res.Body != nil && !result.finalized {
-			result.res.Body = &contextCloser{ReadCloser: result.res.Body, cancel: func() { cancel(nil) }}
+		if result.err == nil && result.res != nil && result.res.Body != nil && !result.finalized {
+			result.res.Body = &contextCloser{ReadCloser: result.res.Body, cancel: cancel}
 		} else {
 			cancel(nil)
 		}
-		return result.res, result.finalized, nil
+		return result.res, result.finalized, result.err
 	}
 }
 

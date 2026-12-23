@@ -760,6 +760,7 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 		retryCfg                              *RetryConfig
 		resps                                 []mockResp
 		wantRanges                            []string
+		wantCauses                            []error
 		wantUploaded, wantAttempts            int
 		wantErr                               error
 		wantBody                              string
@@ -807,6 +808,7 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 				{body: `{"name":"after-timeout"}`},
 			},
 			wantRanges:   []string{"bytes 0-9/10", "bytes */*"},
+			wantCauses:   []error{context.DeadlineExceeded},
 			wantUploaded: len(payload), wantAttempts: 2, wantBody: `{"name":"after-timeout"}`,
 		},
 		{
@@ -816,6 +818,7 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 				{blockHeader: true, body: `{"name":"completed-at-timeout"}`},
 			},
 			wantRanges:   []string{"bytes 0-9/10"},
+			wantCauses:   []error{context.DeadlineExceeded},
 			wantUploaded: len(payload), wantAttempts: 1, wantBody: `{"name":"completed-at-timeout"}`,
 		},
 		{
@@ -827,6 +830,7 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 				{body: `{"name":"recovered-both"}`},
 			},
 			wantRanges:   []string{"bytes 0-9/10", "bytes 0-9/10", "bytes */*"},
+			wantCauses:   []error{context.DeadlineExceeded},
 			wantUploaded: 2 * len(payload), wantAttempts: 3, wantBody: `{"name":"recovered-both"}`,
 		},
 		{
@@ -836,10 +840,19 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 			wantUploaded: len(payload), wantAttempts: 1, wantErr: context.Canceled,
 		},
 		{
+			name:            "context_canceled_pre_header_with_chunk_transfer_timeout",
+			transferTimeout: 5 * time.Second,
+			resps:           []mockResp{{cancelOnHeader: true}},
+			wantRanges:      []string{"bytes 0-9/10"},
+			wantCauses:      []error{context.Canceled},
+			wantUploaded:    len(payload), wantAttempts: 1, wantErr: context.Canceled,
+		},
+		{
 			name:            "context_deadline_exceeded_during_final_body_read",
 			transferTimeout: 5 * time.Second, ctxTimeout: time.Second,
 			resps:        []mockResp{{blockBody: true}},
 			wantRanges:   []string{"bytes 0-9/10"},
+			wantCauses:   []error{context.DeadlineExceeded},
 			wantUploaded: len(payload), wantAttempts: 1, wantErr: context.DeadlineExceeded,
 		},
 	}
@@ -874,6 +887,9 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 				}
 				if !reflect.DeepEqual(st.ranges, tc.wantRanges) {
 					t.Errorf("Content-Range sequence = %v, want %v", st.ranges, tc.wantRanges)
+				}
+				if gotCauses := st.recordedCauses(); !reflect.DeepEqual(gotCauses, tc.wantCauses) {
+					t.Errorf("context causes = %v, want %v", gotCauses, tc.wantCauses)
 				}
 				if st.uploadedBytes != tc.wantUploaded {
 					t.Errorf("uploaded bytes = %d, want %d", st.uploadedBytes, tc.wantUploaded)

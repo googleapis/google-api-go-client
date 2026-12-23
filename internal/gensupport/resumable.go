@@ -192,8 +192,8 @@ func (rx *ResumableUpload) transferChunk(ctx context.Context, chunk io.Reader, o
 
 	// Create a cancellable context for the upload request. This allows us to
 	// abort the request if the timer fires first.
-	rCtx, cancel := context.WithCancel(ctx)
-	// NOTE: We do NOT use `defer cancel()` here. The context must remain valid
+	rCtx, cancel := context.WithCancelCause(ctx)
+	// NOTE: Do NOT use `defer cancel(nil)` here. The context must remain valid
 	// for the caller to read the response body of a non-buffered response, and
 	// is cancelled when the response body is closed.
 
@@ -205,11 +205,11 @@ func (rx *ResumableUpload) transferChunk(ctx context.Context, chunk io.Reader, o
 
 	// Wait for timer to fire or result channel to have the uploadResult or ctx to be cancelled.
 	select {
-	// Note: Calling cancel() will guarantee that the goroutine finishes,
+	// Note: Calling cancel will guarantee that the goroutine finishes,
 	// so these two cases will never block forever on draining the resultCh.
 	case <-ctx.Done():
 		// Context is cancelled for the overall upload.
-		cancel()
+		cancel(context.Cause(ctx))
 		// Drain resultCh.
 		result := <-resultCh
 		if result.res != nil && result.res.Body != nil {
@@ -217,8 +217,10 @@ func (rx *ResumableUpload) transferChunk(ctx context.Context, chunk io.Reader, o
 		}
 		return nil, result.finalized, ctx.Err()
 	case <-timer.C:
-		// ChunkTransferTimeout expired; cancel the active request and drain resultCh.
-		cancel()
+		// ChunkTransferTimeout expired; cancel the active request with
+		// context.DeadlineExceeded as the cause so RoundTrippers can distinguish
+		// a chunk timeout from caller cancellation, then drain resultCh.
+		cancel(context.DeadlineExceeded)
 		result := <-resultCh
 		// Preserve an already-buffered final 2xx response instead of retrying.
 		if result.err == nil && result.finalized {
@@ -231,13 +233,13 @@ func (rx *ResumableUpload) transferChunk(ctx context.Context, chunk io.Reader, o
 	case result := <-resultCh:
 		// Handle the result from the upload.
 		if result.err != nil {
-			cancel()
+			cancel(nil)
 			return result.res, result.finalized, result.err
 		}
 		if result.res != nil && result.res.Body != nil && !result.finalized {
-			result.res.Body = &contextCloser{ReadCloser: result.res.Body, cancel: cancel}
+			result.res.Body = &contextCloser{ReadCloser: result.res.Body, cancel: func() { cancel(nil) }}
 		} else {
-			cancel()
+			cancel(nil)
 		}
 		return result.res, result.finalized, nil
 	}

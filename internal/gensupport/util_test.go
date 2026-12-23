@@ -87,12 +87,13 @@ func (r *closeTrackingReader) Close() error {
 }
 
 type mockResp struct {
-	status       int
-	body         string
-	bodyErr      error
-	cancelOnRead bool
-	blockBody    bool
-	blockHeader  bool
+	status         int
+	body           string
+	bodyErr        error
+	cancelOnHeader bool
+	cancelOnRead   bool
+	blockBody      bool
+	blockHeader    bool
 }
 
 type scriptedTransport struct {
@@ -102,6 +103,7 @@ type scriptedTransport struct {
 	attempts      int
 	ranges        []string
 	uploadedBytes int
+	causes        []error
 	trackers      []*closeTrackingReader
 }
 
@@ -125,8 +127,15 @@ func (st *scriptedTransport) RoundTrip(r *http.Request) (*http.Response, error) 
 		return nil, fmt.Errorf("unexpected attempt %d (only %d configured)", attempt, len(st.resps))
 	}
 	spec := st.resps[attempt-1]
+	if spec.cancelOnHeader {
+		st.cancel()
+		<-r.Context().Done()
+		st.recordCause(context.Cause(r.Context()))
+		return nil, r.Context().Err()
+	}
 	if spec.blockHeader {
 		<-r.Context().Done()
+		st.recordCause(context.Cause(r.Context()))
 		if spec.body == "" {
 			return nil, r.Context().Err()
 		}
@@ -144,6 +153,7 @@ func (st *scriptedTransport) RoundTrip(r *http.Request) (*http.Response, error) 
 		ctx := r.Context()
 		reader = funcReader(func([]byte) (int, error) {
 			<-ctx.Done()
+			st.recordCause(context.Cause(ctx))
 			return 0, ctx.Err()
 		})
 	}
@@ -156,6 +166,18 @@ func (st *scriptedTransport) RoundTrip(r *http.Request) (*http.Response, error) 
 		status = http.StatusOK
 	}
 	return &http.Response{StatusCode: status, Header: http.Header{}, Body: tr}, nil
+}
+
+func (st *scriptedTransport) recordCause(err error) {
+	st.mu.Lock()
+	st.causes = append(st.causes, err)
+	st.mu.Unlock()
+}
+
+func (st *scriptedTransport) recordedCauses() []error {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	return slices.Clone(st.causes)
 }
 
 func (st *scriptedTransport) closedStates() []bool {

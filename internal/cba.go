@@ -75,7 +75,7 @@ func getClientCertificateSourceAndEndpoint(settings *DialSettings) (cert.Source,
 		return nil, "", err
 	}
 	if settings.Endpoint == "" && !settings.IsUniverseDomainGDU() {
-		if settings.DefaultEndpointTemplate == "" {
+		if settings.DefaultEndpointTemplate == "" && settings.DefaultEndpoint != "" {
 			return nil, "", errUniverseWithNoTemplate
 		}
 		endpoint = resolvedDefaultEndpoint(settings)

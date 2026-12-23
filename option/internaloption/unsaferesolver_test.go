@@ -37,6 +37,13 @@ func TestNewUnsafeResolver(t *testing.T) {
 			},
 		},
 		{
+			desc: "universe domain without endpoint",
+			opts: []option.ClientOption{
+				option.WithUniverseDomain("foo"),
+			},
+			wantResolvedGRPCEndpointAddress: "",
+		},
+		{
 			desc: "explicit size",
 			opts: []option.ClientOption{
 				option.WithGRPCConnectionPool(9),

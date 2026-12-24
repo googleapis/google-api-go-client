@@ -2643,10 +2643,14 @@ func (s Volume) MarshalJSON() ([]byte, error) {
 
 // VolumePool: VolumePool representation of a Cloud Filestore volume pool.
 type VolumePool struct {
-	// ActiveVolumeCount: Optional. The number of active volumes. Default: 100.
+	// ActiveVolumeCount: Optional. The number of active volumes in the pool. Must
+	// be positive if set. Default: 100. Note: The pool's total provisioned IOPS
+	// (`active_volume_count * active_volume_iops`) must be at least 3,000.
 	ActiveVolumeCount int64 `json:"activeVolumeCount,omitempty"`
-	// ActiveVolumeIops: Optional. The number of IOPs provisioned per active
-	// volume.
+	// ActiveVolumeIops: Optional. The number of IOPS provisioned per active
+	// volume. Must be between 500 and 10,000 if set. Default: 500. Note: The
+	// pool's total provisioned IOPS (`active_volume_count * active_volume_iops`)
+	// must be at least 3,000.
 	ActiveVolumeIops int64 `json:"activeVolumeIops,omitempty"`
 	// AutoFreezeDelay: Optional. How long a volume stays `WARM` after it is
 	// deactivated before it is automatically frozen (moved to `COLD`). Must be

@@ -1337,7 +1337,8 @@ type SAMLParams struct {
 	EntityId string `json:"entityId,omitempty"`
 	// SsoUri: Single sign-on URL
 	SsoUri string `json:"ssoUri,omitempty"`
-	// UserEmail: Email address of the first admin users.
+	// UserEmail: Deprecated: Use `ContactCenter.user_email` instead. Email address
+	// of the first admin users.
 	UserEmail string `json:"userEmail,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "AuthenticationContexts") to
 	// unconditionally include in API requests. By default, fields with empty or

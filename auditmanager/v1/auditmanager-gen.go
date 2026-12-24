@@ -545,6 +545,338 @@ type ProjectsLocationsStandardsControlsService struct {
 	s *Service
 }
 
+// AuditCloudControlDetail: A cloud control in a framework.
+type AuditCloudControlDetail struct {
+	// Description: Output only. The description of the cloud control.
+	Description string `json:"description,omitempty"`
+	// DisplayName: Output only. The friendly name of the cloud control.
+	DisplayName string `json:"displayName,omitempty"`
+	// MajorRevisionId: Output only. The major version of the cloud control.
+	MajorRevisionId int64 `json:"majorRevisionId,omitempty,string"`
+	// Name: Output only. The name of the cloud control, in one of the following
+	// formats: *
+	// `organizations/{organization}/locations/{location}/cloudControls/{cloud_contr
+	// ol}` *
+	// `projects/{project}/locations/{location}/cloudControls/{cloud_control}` When
+	// available, this value matches the `cloud_control_resource_name` field of the
+	// `AuditObservationDetail` messages that were evaluated for this cloud
+	// control.
+	Name string `json:"name,omitempty"`
+	// Parameters: Output only. The effective parameter values, including your
+	// overrides and default values, that were used to evaluate the cloud control.
+	Parameters []*AuditParameter `json:"parameters,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Description") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Description") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AuditCloudControlDetail) MarshalJSON() ([]byte, error) {
+	type NoMethod AuditCloudControlDetail
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// AuditCloudControlGroupDetail: A cloud control group in a framework. A cloud
+// control group associates a set of cloud controls with a control of the
+// framework.
+type AuditCloudControlGroupDetail struct {
+	// CloudControls: Output only. The cloud controls that are included in the
+	// cloud control group.
+	CloudControls []*AuditCloudControlDetail `json:"cloudControls,omitempty"`
+	// Control: Output only. The name of the industry-defined control that's
+	// associated with the cloud controls in this group, in one of the following
+	// formats: *
+	// `organizations/{organization}/locations/{location}/controls/{control}` *
+	// `projects/{project}/locations/{location}/controls/{control}` Empty if the
+	// cloud control group isn't associated with a control.
+	Control string `json:"control,omitempty"`
+	// ControlId: Output only. The identifier of the control that's associated with
+	// the cloud control group. The identifier is the same as the control report
+	// name. It isn't necessarily the same as the `{control}` segment of the
+	// `control` resource name. Empty if the cloud control group isn't associated
+	// with a control.
+	ControlId string `json:"controlId,omitempty"`
+	// Description: Output only. The description of the cloud control group.
+	Description string `json:"description,omitempty"`
+	// MajorRevisionId: Output only. The major version of the cloud control group.
+	MajorRevisionId int64 `json:"majorRevisionId,omitempty,string"`
+	// Name: Output only. The name of the cloud control group, in one of the
+	// following formats: *
+	// `organizations/{organization}/locations/{location}/cloudControlGroups/{cloud_
+	// control_group}` *
+	// `projects/{project}/locations/{location}/cloudControlGroups/{cloud_control_gr
+	// oup}`
+	Name string `json:"name,omitempty"`
+	// Type: Output only. The type of cloud control group.
+	//
+	// Possible values:
+	//   "CLOUD_CONTROL_GROUP_TYPE_UNSPECIFIED" - Default value. This value is
+	// unused.
+	//   "BUILT_IN" - A cloud control group that's provided and managed by Google.
+	//   "CUSTOM" - A cloud control group that's created and managed by you.
+	Type string `json:"type,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CloudControls") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CloudControls") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AuditCloudControlGroupDetail) MarshalJSON() ([]byte, error) {
+	type NoMethod AuditCloudControlGroupDetail
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// AuditFrameworkDetail: The compliance framework that an audit report was
+// generated for, exported to your Cloud Storage bucket as part of the audit
+// report. Use it to map each observation to the cloud controls, cloud control
+// groups, and controls of the framework.
+type AuditFrameworkDetail struct {
+	// CloudControlGroups: Output only. The cloud control groups that are included
+	// in the framework.
+	CloudControlGroups []*AuditCloudControlGroupDetail `json:"cloudControlGroups,omitempty"`
+	// CloudControls: Output only. The cloud controls that are directly included in
+	// the framework without a cloud control group.
+	CloudControls []*AuditCloudControlDetail `json:"cloudControls,omitempty"`
+	// Description: Output only. The description of the framework.
+	Description string `json:"description,omitempty"`
+	// DisplayName: Output only. The friendly name of the framework.
+	DisplayName string `json:"displayName,omitempty"`
+	// MajorRevisionId: Output only. The major version of the framework that was
+	// used for the audit report.
+	MajorRevisionId int64 `json:"majorRevisionId,omitempty,string"`
+	// Name: Output only. The name of the framework, in one of the following
+	// formats: *
+	// `organizations/{organization}/locations/{location}/frameworks/{framework}` *
+	// `projects/{project}/locations/{location}/frameworks/{framework}`
+	Name string `json:"name,omitempty"`
+	// Type: Output only. The type of framework.
+	//
+	// Possible values:
+	//   "FRAMEWORK_TYPE_UNSPECIFIED" - Default value. This value is unused.
+	//   "BUILT_IN" - A framework that's provided and managed by Google.
+	//   "CUSTOM" - A framework that's created and managed by you.
+	Type string `json:"type,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "CloudControlGroups") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "CloudControlGroups") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AuditFrameworkDetail) MarshalJSON() ([]byte, error) {
+	type NoMethod AuditFrameworkDetail
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// AuditObservationDetail: The detailed information for a single observation
+// that's exported to your Cloud Storage bucket as part of an audit report.
+type AuditObservationDetail struct {
+	// ActualValue: Output only. The actual value of the measured field on the
+	// resource.
+	ActualValue string `json:"actualValue,omitempty"`
+	// CloudControlDisplayName: Output only. The display name of the cloud control.
+	CloudControlDisplayName string `json:"cloudControlDisplayName,omitempty"`
+	// CloudControlResourceName: Output only. The resource name of the cloud
+	// control.
+	CloudControlResourceName string `json:"cloudControlResourceName,omitempty"`
+	// CustomerRemediationInstructions: Output only. Instructions to resolve the
+	// observation.
+	CustomerRemediationInstructions string `json:"customerRemediationInstructions,omitempty"`
+	// EvaluatedAssetTypeDetails: Output only. The evaluated asset types and their
+	// instances.
+	EvaluatedAssetTypeDetails []*EvaluatedAssetTypeDetail `json:"evaluatedAssetTypeDetails,omitempty"`
+	// EvaluationState: Output only. The evaluation state of the observation.
+	//
+	// Possible values:
+	//   "EVALUATION_STATE_UNSPECIFIED" - Default value. This value is unused.
+	//   "EVALUATION_STATE_COMPLIANT" - The evaluation passed.
+	//   "EVALUATION_STATE_VIOLATION" - The evaluation detected a violation.
+	//   "EVALUATION_STATE_ERROR" - An error was encountered during evaluation.
+	//   "EVALUATION_STATE_INCONCLUSIVE" - The evaluation is inconclusive. This
+	// state occurs when Audit Manager can't determine the compliance state of the
+	// control.
+	//   "EVALUATION_STATE_NOT_SUPPORTED" - The evaluation isn't supported.
+	EvaluationState string `json:"evaluationState,omitempty"`
+	// EvidencePath: Output only. The path to the evidence in your Cloud Storage
+	// bucket.
+	EvidencePath string `json:"evidencePath,omitempty"`
+	// ExpectationDescription: Output only. A human-readable description of the
+	// expectation. This field is set only for manual measurements and data
+	// extraction constraints.
+	ExpectationDescription string `json:"expectationDescription,omitempty"`
+	// ExpectedValue: Output only. The expected value of the measured field.
+	ExpectedValue string `json:"expectedValue,omitempty"`
+	// ExpressionDescription: Output only. A human-readable description of the
+	// expression that was evaluated for the observation.
+	ExpressionDescription string `json:"expressionDescription,omitempty"`
+	// MeasuredField: Output only. The hierarchy of the attribute that's measured.
+	// For example, `attribute1 -> attribute2 -> attribute3`.
+	MeasuredField string `json:"measuredField,omitempty"`
+	// MeasurementId: Output only. The unique identifier of the measurement.
+	MeasurementId string `json:"measurementId,omitempty"`
+	// MeasurementType: Output only. The source type of the measurement.
+	//
+	// Possible values:
+	//   "MEASUREMENT_TYPE_UNSPECIFIED" - Default value. This value is unused.
+	//   "REST_API" - Sourced from REST API control evaluation.
+	//   "CAI" - Sourced from Cloud Asset Inventory compliance checks.
+	//   "MULTI_ASSET" - Sourced from multi-asset control evaluation.
+	//   "CUSTOM" - Sourced from custom detector algorithm.
+	//   "MANUAL" - Sourced from manual audit guide.
+	MeasurementType string `json:"measurementType,omitempty"`
+	// ObservationId: Output only. The unique identifier of the observation.
+	ObservationId string `json:"observationId,omitempty"`
+	// ResourceName: Output only. The name of the audited resource.
+	ResourceName string `json:"resourceName,omitempty"`
+	// ResourceType: Output only. The type of the audited resource.
+	ResourceType string `json:"resourceType,omitempty"`
+	// ReviewState: Output only. The review state of the observation.
+	//
+	// Possible values:
+	//   "REVIEW_STATE_UNSPECIFIED" - Default value. This value is unused.
+	//   "REVIEW_STATE_REVIEWED" - Evaluation or evidence gathering was completed.
+	//   "REVIEW_STATE_ERROR" - An error was encountered during evaluation or
+	// evidence gathering.
+	//   "REVIEW_STATE_MANUAL_REVIEW_NEEDED" - Automated evaluation or evidence
+	// gathering isn't possible for this item, and you must complete a manual
+	// review.
+	//   "REVIEW_STATE_NOT_SUPPORTED" - A review isn't supported.
+	ReviewState string `json:"reviewState,omitempty"`
+	// ServiceName: Output only. The name of the Google Cloud service that the
+	// audited resource belongs to.
+	ServiceName string `json:"serviceName,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ActualValue") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ActualValue") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AuditObservationDetail) MarshalJSON() ([]byte, error) {
+	type NoMethod AuditObservationDetail
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// AuditObservationDetailList: A list of observation details that's exported to
+// your Cloud Storage bucket as part of an audit report.
+type AuditObservationDetailList struct {
+	// ObservationDetails: Output only. The observation details.
+	ObservationDetails []*AuditObservationDetail `json:"observationDetails,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "ObservationDetails") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "ObservationDetails") to include
+	// in API requests with the JSON null value. By default, fields with empty
+	// values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AuditObservationDetailList) MarshalJSON() ([]byte, error) {
+	type NoMethod AuditObservationDetailList
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// AuditParameter: A parameter of a cloud control, as a key-value pair. For
+// example, `{"name": "location", "parameter_value": {"string_value":
+// "us-west1"}}`.
+type AuditParameter struct {
+	// Name: Output only. The name or key of the parameter.
+	Name string `json:"name,omitempty"`
+	// ParameterValue: Output only. The value of the parameter.
+	ParameterValue *AuditParameterValue `json:"parameterValue,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Name") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Name") to include in API requests
+	// with the JSON null value. By default, fields with empty values are omitted
+	// from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AuditParameter) MarshalJSON() ([]byte, error) {
+	type NoMethod AuditParameter
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// AuditParameterValue: The value of a cloud control parameter.
+type AuditParameterValue struct {
+	// BoolValue: Output only. A boolean value.
+	BoolValue bool `json:"boolValue,omitempty"`
+	// NumberValue: Output only. A numeric value.
+	NumberValue float64 `json:"numberValue,omitempty"`
+	// OneofValue: Output only. A nested parameter, used when the value is one of
+	// several named options.
+	OneofValue *AuditParameter `json:"oneofValue,omitempty"`
+	// StringListValue: Output only. A list of string values.
+	StringListValue *AuditStringList `json:"stringListValue,omitempty"`
+	// StringValue: Output only. A string value.
+	StringValue string `json:"stringValue,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "BoolValue") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "BoolValue") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AuditParameterValue) MarshalJSON() ([]byte, error) {
+	type NoMethod AuditParameterValue
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+func (s *AuditParameterValue) UnmarshalJSON(data []byte) error {
+	type NoMethod AuditParameterValue
+	var s1 struct {
+		NumberValue gensupport.JSONFloat64 `json:"numberValue"`
+		*NoMethod
+	}
+	s1.NoMethod = (*NoMethod)(s)
+	if err := json.Unmarshal(data, &s1); err != nil {
+		return err
+	}
+	s.NumberValue = float64(s1.NumberValue)
+	return nil
+}
+
 // AuditReport: An audit report.
 type AuditReport struct {
 	// CloudControlParameterStates: Output only. Parameter values provided by the
@@ -754,6 +1086,28 @@ func (s AuditScopeReport) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// AuditStringList: A list of string values of a cloud control parameter.
+type AuditStringList struct {
+	// Values: Output only. The string values.
+	Values []string `json:"values,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Values") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Values") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s AuditStringList) MarshalJSON() ([]byte, error) {
+	type NoMethod AuditStringList
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // CancelOperationRequest: The request message for Operations.CancelOperation.
 type CancelOperationRequest struct {
 }
@@ -940,8 +1294,11 @@ func (s DestinationDetails) MarshalJSON() ([]byte, error) {
 // DownloadCertifications.
 type DownloadCertificationsRequest struct {
 	// CertificationFramework: Required. The certification framework to download.
-	// Supported values: `fedramp-20x-class-b`. Values are case-insensitive.
-	// Unsupported values return an `INVALID_ARGUMENT` error.
+	// Supported values: * `fedramp-20x-class-b` *
+	// `fedramp-cr26-google-services-certification-data` *
+	// `fedramp-cr26-workspace-certification-data` *
+	// `fedramp-cr26-emergency-test-files` Values are case-insensitive. Unsupported
+	// values return an `INVALID_ARGUMENT` error.
 	CertificationFramework string `json:"certificationFramework,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "CertificationFramework") to
 	// unconditionally include in API requests. By default, fields with empty or
@@ -1088,6 +1445,68 @@ type Enrollment struct {
 
 func (s Enrollment) MarshalJSON() ([]byte, error) {
 	type NoMethod Enrollment
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// EvaluatedAssetTypeDetail: Evaluated asset details grouped by type.
+type EvaluatedAssetTypeDetail struct {
+	// AssetId: Output only. Unique identifier of the asset.
+	AssetId string `json:"assetId,omitempty"`
+	// AssetType: Output only. Type of the asset (primary or secondary).
+	//
+	// Possible values:
+	//   "ASSET_TYPE_UNSPECIFIED" - Default value. This value is unused.
+	//   "PRIMARY" - Primary asset.
+	//   "SECONDARY" - Secondary asset.
+	AssetType string `json:"assetType,omitempty"`
+	// EvaluatedAttributeDetails: Output only. Details of the evaluated attributes
+	// of the resource.
+	EvaluatedAttributeDetails []*EvaluatedAttributeDetail `json:"evaluatedAttributeDetails,omitempty"`
+	// FilterExpression: Output only. Filter expression applied to the asset.
+	FilterExpression string `json:"filterExpression,omitempty"`
+	// ResourceNames: Output only. Names of the resources.
+	ResourceNames []string `json:"resourceNames,omitempty"`
+	// ResourceType: Output only. Type of the resource.
+	ResourceType string `json:"resourceType,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AssetId") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AssetId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EvaluatedAssetTypeDetail) MarshalJSON() ([]byte, error) {
+	type NoMethod EvaluatedAssetTypeDetail
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
+// EvaluatedAttributeDetail: Details of an evaluated attribute of a resource.
+type EvaluatedAttributeDetail struct {
+	// AttributeId: Output only. Unique identifier of the attribute.
+	AttributeId string `json:"attributeId,omitempty"`
+	// AuditedField: Output only. Name or hierarchy of the field that was audited.
+	AuditedField string `json:"auditedField,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "AttributeId") to
+	// unconditionally include in API requests. By default, fields with empty or
+	// default values are omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "AttributeId") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s EvaluatedAttributeDetail) MarshalJSON() ([]byte, error) {
+	type NoMethod EvaluatedAttributeDetail
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 

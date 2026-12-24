@@ -258,3 +258,21 @@ func seq(from, to int) []int {
 	}
 	return r
 }
+
+func TestNextPageNilPointer(t *testing.T) {
+	client := &Client{&service{end: 2}}
+	p := iterator.NewPager(client.Items(ctx), 1, "")
+	var dst *[]int
+	if _, err := p.NextPage(dst); err == nil {
+		t.Fatal("NextPage accepted a nil slice pointer")
+	}
+
+	// Retrying with a valid destination should still return the first page.
+	var items []int
+	if _, err := p.NextPage(&items); err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 1 || items[0] != 0 {
+		t.Errorf("got %v, want [0]", items)
+	}
+}

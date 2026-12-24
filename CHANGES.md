@@ -1,5 +1,21 @@
 # Changes
 
+## [0.320.0](https://github.com/googleapis/google-api-go-client/compare/v0.319.0...v0.320.0) (2026-12-24)
+
+
+### Features
+
+* **all:** Auto-regenerate discovery clients ([#3872](https://github.com/googleapis/google-api-go-client/issues/3872)) ([626bf05](https://github.com/googleapis/google-api-go-client/commit/626bf05adcfd7783843a9a25807f6fa7c2141f6d))
+* **all:** Auto-regenerate discovery clients ([#3875](https://github.com/googleapis/google-api-go-client/issues/3875)) ([d3f3dcb](https://github.com/googleapis/google-api-go-client/commit/d3f3dcb0b8fead0dd84a4eadcff7dd0491301314))
+* **all:** Auto-regenerate discovery clients ([#3876](https://github.com/googleapis/google-api-go-client/issues/3876)) ([85feeeb](https://github.com/googleapis/google-api-go-client/commit/85feeeb550c661cefcff29a6d8e8348e12e9240c))
+* **all:** Auto-regenerate discovery clients ([#3884](https://github.com/googleapis/google-api-go-client/issues/3884)) ([e0f566e](https://github.com/googleapis/google-api-go-client/commit/e0f566e061fdf8ff5063e01b4aee31e142d91ab1))
+
+
+### Bug Fixes
+
+* **gensupport:** Retry transport errors when reading final upload response body ([#3880](https://github.com/googleapis/google-api-go-client/issues/3880)) ([f47c67b](https://github.com/googleapis/google-api-go-client/commit/f47c67b334d2c724c5e841ed58d9d1eed5d3efc8))
+* **internal:** Re-enable cba template validation ([#3878](https://github.com/googleapis/google-api-go-client/issues/3878)) ([ca420cb](https://github.com/googleapis/google-api-go-client/commit/ca420cbe052b5afa733899ca7eca6620668cb194))
+
 ## [0.319.0](https://github.com/googleapis/google-api-go-client/compare/v0.318.0...v0.319.0) (2026-12-14)
 
 

@@ -341,3 +341,19 @@ func TestNewClient_NonGDUSelfSignedJWT(t *testing.T) {
 		})
 	}
 }
+
+func TestNewClient_UniverseDomainWithoutEndpoint(t *testing.T) {
+	client, endpoint, err := NewClient(t.Context(),
+		option.WithUniverseDomain("example.com"),
+		option.WithoutAuthentication(),
+	)
+	if err != nil {
+		t.Fatalf("NewClient() error = %v", err)
+	}
+	if client == nil {
+		t.Fatal("NewClient() returned nil client")
+	}
+	if endpoint != "" {
+		t.Errorf("NewClient() endpoint = %q, want empty", endpoint)
+	}
+}

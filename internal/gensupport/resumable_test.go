@@ -754,15 +754,16 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 	const payload = "0123456789"
 
 	tests := []struct {
-		name                                  string
-		transferTimeout, deadline, ctxTimeout time.Duration
-		backoffFn                             func() Backoff
-		retryCfg                              *RetryConfig
-		resps                                 []mockResp
-		wantRanges                            []string
-		wantUploaded, wantAttempts            int
-		wantErr                               error
-		wantBody                              string
+		name                                               string
+		transferTimeout, deadline, ctxTimeout, cancelAfter time.Duration
+		backoffFn                                          func() Backoff
+		retryCfg                                           *RetryConfig
+		resps                                              []mockResp
+		wantRanges                                         []string
+		wantCauses                                         []error
+		wantUploaded, wantAttempts                         int
+		wantErr                                            error
+		wantBody                                           string
 	}{
 		{
 			name: "query_recovers_after_body_reset_and_503",
@@ -807,6 +808,7 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 				{body: `{"name":"after-timeout"}`},
 			},
 			wantRanges:   []string{"bytes 0-9/10", "bytes */*"},
+			wantCauses:   []error{context.DeadlineExceeded},
 			wantUploaded: len(payload), wantAttempts: 2, wantBody: `{"name":"after-timeout"}`,
 		},
 		{
@@ -816,6 +818,7 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 				{blockHeader: true, body: `{"name":"completed-at-timeout"}`},
 			},
 			wantRanges:   []string{"bytes 0-9/10"},
+			wantCauses:   []error{context.DeadlineExceeded},
 			wantUploaded: len(payload), wantAttempts: 1, wantBody: `{"name":"completed-at-timeout"}`,
 		},
 		{
@@ -827,6 +830,7 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 				{body: `{"name":"recovered-both"}`},
 			},
 			wantRanges:   []string{"bytes 0-9/10", "bytes 0-9/10", "bytes */*"},
+			wantCauses:   []error{context.DeadlineExceeded},
 			wantUploaded: 2 * len(payload), wantAttempts: 3, wantBody: `{"name":"recovered-both"}`,
 		},
 		{
@@ -836,10 +840,19 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 			wantUploaded: len(payload), wantAttempts: 1, wantErr: context.Canceled,
 		},
 		{
+			name:            "context_canceled_pre_header_with_chunk_transfer_timeout",
+			transferTimeout: 5 * time.Second, cancelAfter: time.Second,
+			resps:        []mockResp{{blockHeader: true}},
+			wantRanges:   []string{"bytes 0-9/10"},
+			wantCauses:   []error{context.Canceled},
+			wantUploaded: len(payload), wantAttempts: 1, wantErr: context.Canceled,
+		},
+		{
 			name:            "context_deadline_exceeded_during_final_body_read",
 			transferTimeout: 5 * time.Second, ctxTimeout: time.Second,
 			resps:        []mockResp{{blockBody: true}},
 			wantRanges:   []string{"bytes 0-9/10"},
+			wantCauses:   []error{context.DeadlineExceeded},
 			wantUploaded: len(payload), wantAttempts: 1, wantErr: context.DeadlineExceeded,
 		},
 	}
@@ -854,6 +867,10 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 
 			synctest.Test(t, func(t *testing.T) {
 				ctx, cancel := testContext(t, tc.ctxTimeout)
+				if tc.cancelAfter > 0 {
+					timer := time.AfterFunc(tc.cancelAfter, cancel)
+					defer timer.Stop()
+				}
 				st := &scriptedTransport{resps: tc.resps, cancel: cancel}
 				rx := &ResumableUpload{
 					Client:               &http.Client{Transport: st},
@@ -875,6 +892,9 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 				if !reflect.DeepEqual(st.ranges, tc.wantRanges) {
 					t.Errorf("Content-Range sequence = %v, want %v", st.ranges, tc.wantRanges)
 				}
+				if !reflect.DeepEqual(st.causes, tc.wantCauses) {
+					t.Errorf("context causes = %v, want %v", st.causes, tc.wantCauses)
+				}
 				if st.uploadedBytes != tc.wantUploaded {
 					t.Errorf("uploaded bytes = %d, want %d", st.uploadedBytes, tc.wantUploaded)
 				}
@@ -885,4 +905,42 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 			})
 		})
 	}
+}
+
+func TestResumableUpload_ContextCloserLifetime(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		var reqCtx context.Context
+		tr := funcRoundTripper(func(r *http.Request) (*http.Response, error) {
+			reqCtx = r.Context()
+			return &http.Response{
+				StatusCode: http.StatusNotFound,
+				Header:     http.Header{},
+				Body:       io.NopCloser(&contextBoundReader{ctx: reqCtx, r: strings.NewReader("not found")}),
+			}, nil
+		})
+		rx := &ResumableUpload{
+			Client:               &http.Client{Transport: tr},
+			URI:                  "http://example.test/upload?upload_id=1",
+			Media:                NewMediaBuffer(strings.NewReader("payload"), 16),
+			MediaType:            "text/plain",
+			ChunkTransferTimeout: time.Second,
+		}
+		res, err := rx.Upload(t.Context())
+		if err != nil {
+			t.Fatalf("Upload() error = %v, want nil", err)
+		}
+		// Advance past ChunkTransferTimeout before reading; non-buffered body stays alive until Close.
+		time.Sleep(2 * time.Second)
+		if reqCtx.Err() != nil {
+			t.Fatalf("reqCtx.Err() before Close = %v, want nil", reqCtx.Err())
+		}
+		got, err := io.ReadAll(res.Body)
+		if err != nil || string(got) != "not found" {
+			t.Fatalf("ReadAll() = (%q, %v), want (%q, nil)", got, err, "not found")
+		}
+		res.Body.Close()
+		if gotCause := context.Cause(reqCtx); !errors.Is(gotCause, context.Canceled) {
+			t.Errorf("context.Cause(reqCtx) after Close = %v, want context.Canceled", gotCause)
+		}
+	})
 }

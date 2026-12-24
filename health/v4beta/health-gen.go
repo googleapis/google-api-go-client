@@ -8802,9 +8802,8 @@ type ShlMGetShlManifestCall struct {
 
 // GetShlManifest: Forward a manifest request for a given SHL
 //
-//   - externalShlId: External ID mapping to a ShlSharedLinkCapabilityToken
-//     object See
-//     https://docs.google.com/document/d/1Pch20pxJHRbsaMxp0EYgs3ZU0Gu7QTUznk8LhvbQvfY/edit?tab=t.0#heading=h.17wg41voij6q.
+//   - externalShlId: External ID mapping to a URL token that resolves to a SMART
+//     Health Link.
 func (r *ShlMService) GetShlManifest(externalShlId string, manifestparams *ManifestParams) *ShlMGetShlManifestCall {
 	c := &ShlMGetShlManifestCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.externalShlId = externalShlId
@@ -8908,9 +8907,8 @@ type ShlRGetCall struct {
 
 // Get: Forward a resource request for a given SHL
 //
-//   - externalShlId: External ID mapping to a ShlSharedLinkCapabilityToken
-//     object See
-//     https://docs.google.com/document/d/1Pch20pxJHRbsaMxp0EYgs3ZU0Gu7QTUznk8LhvbQvfY/edit?tab=t.0#heading=h.17wg41voij6q.
+//   - externalShlId: External ID mapping to a URL token that resolves to a SMART
+//     Health Link.
 //   - resourceToken: Encoded, encrypted message containing resource access
 //     details.
 func (r *ShlRService) Get(externalShlId string, resourceToken string) *ShlRGetCall {

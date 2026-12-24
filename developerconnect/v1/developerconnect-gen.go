@@ -1345,6 +1345,9 @@ type FileDiff struct {
 	Patch string `json:"patch,omitempty"`
 	// Path: Relative path to the file in the repository.
 	Path string `json:"path,omitempty"`
+	// PreviousPath: The previous path of the file. Only populated when `status` is
+	// "RENAMED".
+	PreviousPath string `json:"previousPath,omitempty"`
 	// Status: Status of change: "ADDED", "MODIFIED", "REMOVED", "RENAMED".
 	Status string `json:"status,omitempty"`
 	// ForceSendFields is a list of field names (e.g. "Patch") to unconditionally
@@ -2716,6 +2719,11 @@ type PullRequest struct {
 	// BaseRef: Required. The name of the target (base) branch that the changes are
 	// merged into.
 	BaseRef string `json:"baseRef,omitempty"`
+	// BaseSha: Output only. The base commit SHA. For GitHub and GitHub Enterprise,
+	// this is the tip of the base branch recorded on the pull request. For GitLab
+	// and GitLab Enterprise, this is the merge-base commit and may be empty in
+	// list responses or while diff references are still being computed.
+	BaseSha string `json:"baseSha,omitempty"`
 	// Body: Optional. The body description of the PR.
 	Body string `json:"body,omitempty"`
 	// CloseTime: Output only. When the PR was closed.
@@ -2727,9 +2735,14 @@ type PullRequest struct {
 	// Enterprise, GitLab, or GitLab Enterprise, where a pull request closed
 	// without being merged is `CLOSED`.
 	DeclineTime string `json:"declineTime,omitempty"`
+	// Draft: Output only. Whether the Pull Request is a draft. Ignored by
+	// `OpenGitRepositoryLinkPullRequest`.
+	Draft bool `json:"draft,omitempty"`
 	// HeadRef: Required. The name of the source (head) branch that contains the
 	// changes.
 	HeadRef string `json:"headRef,omitempty"`
+	// HeadSha: Output only. The commit SHA of the head (source) branch tip.
+	HeadSha string `json:"headSha,omitempty"`
 	// HtmlUrl: Output only. The HTML URL of the pull request on the SCM provider.
 	HtmlUrl string `json:"htmlUrl,omitempty"`
 	// Id: Optional. The ID of the PR, assigned by the SCM provider (for example,

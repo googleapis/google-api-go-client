@@ -246,8 +246,8 @@ type ProjectsAppsUsersService struct {
 
 // BatchGetEventsResponse: Response message for the BatchGetEvents method.
 type BatchGetEventsResponse struct {
-	// Events: The list of retrieved events. Requested event IDs that do not exist
-	// for the parent app (including IDs belonging to another app), or that lack
+	// Events: The list of retrieved events. Requested event IDs that don't exist
+	// for the parent app, including IDs belonging to another app, or that lack
 	// retained details, are expired, or were deleted, are omitted.
 	Events []*Event `json:"events,omitempty"`
 
@@ -761,8 +761,8 @@ type GenerateAlertPolicyRequest struct {
 	//   "ALERT_TYPE_REGRESSED_ISSUE" - Alert for regressed (reopened) issues.
 	AlertType string `json:"alertType,omitempty"`
 	// ChannelFormat: Optional. Channel format to generate the alert policy for.
-	// `EMAIL` renders a rich HTML template (using `language`, defaulting to the
-	// requester's language preference), and `INTEGRATION` always uses en-US with a
+	// `EMAIL` renders a rich HTML template using `language`, defaulting to the
+	// requester's language preference, and `INTEGRATION` always uses en-US with a
 	// concise Markdown template. Defaults to EMAIL behavior when unspecified.
 	//
 	// Possible values:
@@ -1853,8 +1853,8 @@ func (r *ProjectsAppsService) UpdateProfilingManagerConfig(name string, profilin
 // UpdateMask sets the optional parameter "updateMask": The list of
 // ProfilingManagerConfig fields to update (`bucket`,
 // `heap_dump_collection_enabled`). If omitted, all populated (non-default)
-// fields are updated; specify an explicit `update_mask` (or `*`) when clearing
-// a field to its default value (such as "" or `false`).
+// fields are updated; specify an explicit `update_mask` or `*` when clearing a
+// field to its default value, such as "" or `false`.
 func (c *ProjectsAppsUpdateProfilingManagerConfigCall) UpdateMask(updateMask string) *ProjectsAppsUpdateProfilingManagerConfigCall {
 	c.urlParams_.Set("updateMask", updateMask)
 	return c
@@ -1956,11 +1956,11 @@ type ProjectsAppsEventsBatchGetCall struct {
 
 // BatchGet: Fetch a batch of up to 100 events by name. Every entry in `names`
 // must match the `parent` app and project (`project` may be `-`), or the
-// entire request fails with `INVALID_ARGUMENT`. Requested event IDs that do
-// not exist for the `parent` app (including IDs belonging to another app) or
-// lack retained details (for example, not sampled for detailed storage on
-// mobile, deleted via `DeleteUserCrashReports`, or past the 90-day retention
-// window) are omitted from the response.
+// entire request fails with `INVALID_ARGUMENT`. Requested event IDs that don't
+// exist for the `parent` app, including IDs belonging to another app, or lack
+// retained details, including not sampled for detailed storage on mobile,
+// deleted using `DeleteUserCrashReports`, or past the 90-day retention window,
+// are omitted from the response.
 //
 //   - parent: The firebase application. Format:
 //     "projects/{project}/apps/{app_id}".
@@ -2189,7 +2189,7 @@ func (c *ProjectsAppsEventsListCall) FilterIssueContent(filterIssueContent strin
 }
 
 // FilterIssueErrorTypes sets the optional parameter "filter.issue.errorTypes":
-// Only counts events of the given error types. Mobile apps only; rejected with
+// Mobile apps only. Only counts events of the given error types. Rejected with
 // `INVALID_ARGUMENT` for web apps. This field matches Issue.error_type.
 //
 // Possible values:
@@ -3160,14 +3160,14 @@ type ProjectsAppsReportsGetCall struct {
 // Get: Get a report with its computed results. Reports aggregate all processed
 // events matching the requested filters within the last 90 days (defaulting to
 // the previous 7 days when `filter.interval` is omitted). On mobile apps,
-// `events_count` reflects all processed events (including events whose
-// detailed payloads were not retained), while distinct user and session counts
+// `events_count` reflects all processed events, including events whose
+// detailed payloads weren't retained, while distinct user and session counts
 // are approximate. On web apps, use `metrics_mode` to choose between observed
 // and extrapolated counts. Individual reports may cap the number of returned
-// groups or apply default filters (for example, `topIssues` defaults to `OPEN`
-// issues on mobile apps); check each report's `usage` field from `ListReports`
-// or `GetReport` for report-specific behavior and limits. For complete
-// event-level exports and reconciliation, use the Crashlytics BigQuery export
+// groups or apply default filters. Check each report's `usage` field from
+// `ListReports` or `GetReport` for report-specific behavior and limits. For
+// complete event-level exports and reconciliation, use the Crashlytics
+// BigQuery export
 // (https://firebase.google.com/docs/crashlytics/bigquery-export).
 //
 //   - name: The report name. Format:
@@ -3257,7 +3257,7 @@ func (c *ProjectsAppsReportsGetCall) FilterIssueContent(filterIssueContent strin
 }
 
 // FilterIssueErrorTypes sets the optional parameter "filter.issue.errorTypes":
-// Only counts events of the given error types. Mobile apps only; rejected with
+// Mobile apps only. Only counts events of the given error types. Rejected with
 // `INVALID_ARGUMENT` for web apps. This field matches Issue.error_type.
 //
 // Possible values:

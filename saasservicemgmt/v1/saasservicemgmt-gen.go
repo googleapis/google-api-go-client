@@ -1018,9 +1018,9 @@ func (s Provision) MarshalJSON() ([]byte, error) {
 type Release struct {
 	// Annotations: Optional. Annotations is an unstructured key-value map stored
 	// with a resource that may be set by external tools to store and retrieve
-	// arbitrary metadata. They are not queryable and should be preserved when
-	// modifying objects. More info:
-	// https://kubernetes.io/docs/user-guide/annotations
+	// arbitrary metadata. They should be preserved when modifying objects. More
+	// info:
+	// https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 	Annotations map[string]string `json:"annotations,omitempty"`
 	// ApplicationTemplateComponent: Output only. Reference to component and
 	// revision in a composite ApplicationTemplate.
@@ -1117,9 +1117,9 @@ func (s ReleaseRequirements) MarshalJSON() ([]byte, error) {
 type Rollout struct {
 	// Annotations: Optional. Annotations is an unstructured key-value map stored
 	// with a resource that may be set by external tools to store and retrieve
-	// arbitrary metadata. They are not queryable and should be preserved when
-	// modifying objects. More info:
-	// https://kubernetes.io/docs/user-guide/annotations
+	// arbitrary metadata. They should be preserved when modifying objects. More
+	// info:
+	// https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 	Annotations map[string]string `json:"annotations,omitempty"`
 	// Control: Optional. Requested change to the execution of this rollout.
 	// Default RolloutControl.action is ROLLOUT_ACTION_RUN meaning the rollout will
@@ -1154,7 +1154,7 @@ type Rollout struct {
 	Labels map[string]string `json:"labels,omitempty"`
 	// Name: Identifier. The resource name (full URI of the resource) following the
 	// standard naming scheme:
-	// "projects/{project}/locations/{location}/rollout/{rollout_id}"
+	// "projects/{project}/locations/{location}/rollouts/{rollout_id}"
 	Name string `json:"name,omitempty"`
 	// ParentRollout: Optional. Output only. The direct parent rollout that this
 	// rollout is stemming from. The resource name (full URI of the resource)
@@ -1289,9 +1289,9 @@ func (s RolloutControl) MarshalJSON() ([]byte, error) {
 type RolloutKind struct {
 	// Annotations: Optional. Annotations is an unstructured key-value map stored
 	// with a resource that may be set by external tools to store and retrieve
-	// arbitrary metadata. They are not queryable and should be preserved when
-	// modifying objects. More info:
-	// https://kubernetes.io/docs/user-guide/annotations
+	// arbitrary metadata. They should be preserved when modifying objects. More
+	// info:
+	// https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 	Annotations map[string]string `json:"annotations,omitempty"`
 	// CreateTime: Output only. The timestamp when the resource was created.
 	CreateTime string `json:"createTime,omitempty"`
@@ -1431,9 +1431,9 @@ func (s RunRolloutActionParams) MarshalJSON() ([]byte, error) {
 type Saas struct {
 	// Annotations: Optional. Annotations is an unstructured key-value map stored
 	// with a resource that may be set by external tools to store and retrieve
-	// arbitrary metadata. They are not queryable and should be preserved when
-	// modifying objects. More info:
-	// https://kubernetes.io/docs/user-guide/annotations
+	// arbitrary metadata. They should be preserved when modifying objects. More
+	// info:
+	// https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 	Annotations map[string]string `json:"annotations,omitempty"`
 	// ApplicationTemplate: Optional. Reference to composite ApplicationTemplate.
 	// When specified, the template components will be imported into their
@@ -1647,9 +1647,9 @@ func (s Status) MarshalJSON() ([]byte, error) {
 type Tenant struct {
 	// Annotations: Optional. Annotations is an unstructured key-value map stored
 	// with a resource that may be set by external tools to store and retrieve
-	// arbitrary metadata. They are not queryable and should be preserved when
-	// modifying objects. More info:
-	// https://kubernetes.io/docs/user-guide/annotations
+	// arbitrary metadata. They should be preserved when modifying objects. More
+	// info:
+	// https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 	Annotations map[string]string `json:"annotations,omitempty"`
 	// ConsumerResource: Optional. Immutable. A reference to the consumer resource
 	// this SaaS Tenant is representing. The relationship with a consumer resource
@@ -1740,9 +1740,9 @@ func (s ToMapping) MarshalJSON() ([]byte, error) {
 type Unit struct {
 	// Annotations: Optional. Annotations is an unstructured key-value map stored
 	// with a resource that may be set by external tools to store and retrieve
-	// arbitrary metadata. They are not queryable and should be preserved when
-	// modifying objects. More info:
-	// https://kubernetes.io/docs/user-guide/annotations
+	// arbitrary metadata. They should be preserved when modifying objects. More
+	// info:
+	// https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 	Annotations map[string]string `json:"annotations,omitempty"`
 	// Application: Optional. Reference to the AppHub Application this unit belongs
 	// to. All resources deployed in this Unit will be associated with the
@@ -1960,9 +1960,9 @@ func (s UnitDependency) MarshalJSON() ([]byte, error) {
 type UnitKind struct {
 	// Annotations: Optional. Annotations is an unstructured key-value map stored
 	// with a resource that may be set by external tools to store and retrieve
-	// arbitrary metadata. They are not queryable and should be preserved when
-	// modifying objects. More info:
-	// https://kubernetes.io/docs/user-guide/annotations
+	// arbitrary metadata. They should be preserved when modifying objects. More
+	// info:
+	// https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 	Annotations map[string]string `json:"annotations,omitempty"`
 	// AppParams: Optional. AppParams contains the parameters for creating an
 	// AppHub Application.
@@ -2066,9 +2066,9 @@ func (s UnitKind) MarshalJSON() ([]byte, error) {
 type UnitOperation struct {
 	// Annotations: Optional. Annotations is an unstructured key-value map stored
 	// with a resource that may be set by external tools to store and retrieve
-	// arbitrary metadata. They are not queryable and should be preserved when
-	// modifying objects. More info:
-	// https://kubernetes.io/docs/user-guide/annotations
+	// arbitrary metadata. They should be preserved when modifying objects. More
+	// info:
+	// https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 	Annotations map[string]string `json:"annotations,omitempty"`
 	// Cancel: Optional. When true, attempt to cancel the operation. Cancellation
 	// may fail if the operation is already executing. (Optional)
@@ -4541,7 +4541,7 @@ type ProjectsLocationsRolloutsPatchCall struct {
 //
 //   - name: Identifier. The resource name (full URI of the resource) following
 //     the standard naming scheme:
-//     "projects/{project}/locations/{location}/rollout/{rollout_id}".
+//     "projects/{project}/locations/{location}/rollouts/{rollout_id}".
 func (r *ProjectsLocationsRolloutsService) Patch(name string, rollout *Rollout) *ProjectsLocationsRolloutsPatchCall {
 	c := &ProjectsLocationsRolloutsPatchCall{s: r.s, urlParams_: make(gensupport.URLParams)}
 	c.name = name

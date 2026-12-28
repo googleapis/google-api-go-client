@@ -1183,6 +1183,29 @@ func (s Availability) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
+// Avatar: An avatar.
+type Avatar struct {
+	// Emoji: An emoji that represents the avatar. Only Unicode emojis are
+	// supported.
+	Emoji *Emoji `json:"emoji,omitempty"`
+	// ForceSendFields is a list of field names (e.g. "Emoji") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
+	// details.
+	ForceSendFields []string `json:"-"`
+	// NullFields is a list of field names (e.g. "Emoji") to include in API
+	// requests with the JSON null value. By default, fields with empty values are
+	// omitted from API requests. See
+	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
+	NullFields []string `json:"-"`
+}
+
+func (s Avatar) MarshalJSON() ([]byte, error) {
+	type NoMethod Avatar
+	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
+}
+
 // Button: A button. Can be a text button or an image button.
 type Button struct {
 	// ImageButton: A button with image and `onclick` action.
@@ -2438,7 +2461,8 @@ func (s ElementsImage) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// Emoji: An emoji that is used as a reaction to a message.
+// Emoji: An emoji that is used as a reaction to a message or as a space
+// avatar.
 type Emoji struct {
 	// CustomEmoji: A custom emoji.
 	CustomEmoji *CustomEmoji `json:"customEmoji,omitempty"`
@@ -7618,8 +7642,8 @@ type Space struct {
 	// SingleUserBotDm: Optional. Whether the space is a DM between a Chat app and
 	// a single human.
 	SingleUserBotDm bool `json:"singleUserBotDm,omitempty"`
-	// SpaceDetails: Optional. Details about the space including description and
-	// rules.
+	// SpaceDetails: Optional. Details about the space including description,
+	// rules, and avatar.
 	SpaceDetails *SpaceDetails `json:"spaceDetails,omitempty"`
 	// SpaceHistoryState: Optional. The message history state for messages and
 	// threads in this space.
@@ -7743,8 +7767,14 @@ func (s SpaceDataSource) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// SpaceDetails: Details about the space including description and rules.
+// SpaceDetails: Details about the space including description, rules, and
+// avatar.
 type SpaceDetails struct {
+	// Avatar: Optional. An avatar that displays next to the space's display name.
+	// Only supported for spaces where `spaceType` is `SPACE`. When unset, Google
+	// Chat displays a default monogram. Only Unicode emojis are supported; custom
+	// emoji avatars aren't supported.
+	Avatar *Avatar `json:"avatar,omitempty"`
 	// Description: Optional. A description of the space. For example, describe the
 	// space's discussion topic, functional purpose, or participants. Supports up
 	// to 4,096 characters.
@@ -7752,13 +7782,13 @@ type SpaceDetails struct {
 	// Guidelines: Optional. The space's rules, expectations, and etiquette.
 	// Supports up to 5,000 characters.
 	Guidelines string `json:"guidelines,omitempty"`
-	// ForceSendFields is a list of field names (e.g. "Description") to
-	// unconditionally include in API requests. By default, fields with empty or
-	// default values are omitted from API requests. See
+	// ForceSendFields is a list of field names (e.g. "Avatar") to unconditionally
+	// include in API requests. By default, fields with empty or default values are
+	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-ForceSendFields for more
 	// details.
 	ForceSendFields []string `json:"-"`
-	// NullFields is a list of field names (e.g. "Description") to include in API
+	// NullFields is a list of field names (e.g. "Avatar") to include in API
 	// requests with the JSON null value. By default, fields with empty values are
 	// omitted from API requests. See
 	// https://pkg.go.dev/google.golang.org/api#hdr-NullFields for more details.
@@ -8079,14 +8109,15 @@ func (s Steps) MarshalJSON() ([]byte, error) {
 // StreamContentChunk: A chunk of content within a stream message.
 type StreamContentChunk struct {
 	// AccessoryWidget: Optional. An interactive widget that appears at the bottom
-	// of a message. Only supported when committing a stream message. For details,
-	// see Add interactive widgets at the bottom of a message
+	// of a message. Only supported when committing a stream message; ignored
+	// otherwise. For details, see Add interactive widgets at the bottom of a
+	// message
 	// (https://developers.google.com/workspace/chat/create-messages#add-accessory-widgets).
 	AccessoryWidget *AccessoryWidget `json:"accessoryWidget,omitempty"`
 	// Card: Optional. A card
 	// (https://developers.google.com/workspace/chat/api/reference/rest/v1/cards).
-	// Only supported when committing a stream message. To learn how to create a
-	// message that contains cards, see Send a message
+	// Only supported when committing a stream message; ignored otherwise. To learn
+	// how to create a message that contains cards, see Send a message
 	// (https://developers.google.com/workspace/chat/create-messages). Card builder
 	// (https://addons.gsuite.google.com/uikit/builder)
 	Card *CardWithId `json:"card,omitempty"`
@@ -8097,7 +8128,8 @@ type StreamContentChunk struct {
 	// citation with the same `id`.
 	Citation *Citation `json:"citation,omitempty"`
 	// CitedSource: Optional. A source to be displayed under the message as a
-	// footer link. Only supported when committing a stream message.
+	// footer link. Only supported when committing a stream message; ignored
+	// otherwise.
 	CitedSource *CitedSource `json:"citedSource,omitempty"`
 	// Step: Optional. A step that the Chat app performed while generating the
 	// response, such as a reasoning step or tool call.
@@ -8514,7 +8546,8 @@ func (s UploadAttachmentResponse) MarshalJSON() ([]byte, error) {
 	return gensupport.MarshalJSON(NoMethod(s), s.ForceSendFields, s.NullFields)
 }
 
-// User: If your Chat app authenticates as a user
+// User: A user in Google Chat. When returned as an output from a request, if
+// your Chat app authenticates as a user
 // (https://developers.google.com/workspace/chat/authenticate-authorize-chat-user),
 // the output for a `User` resource (such as in the Messages and Memberships
 // APIs) only populates the `name` and `type` fields for both internal and
@@ -8540,7 +8573,11 @@ type User struct {
 	// and within `Membership` resources, provided the user is a member of the
 	// space or has prior affinity with the calling user.
 	DisplayName string `json:"displayName,omitempty"`
-	// DomainId: Unique identifier of the user's Google Workspace domain.
+	// DomainId: Unique, opaque identifier of the user's Google Workspace domain,
+	// rather than a human-readable domain name such as `example.com`. This field
+	// is populated only for non-anonymous human Google Workspace users. It's empty
+	// in gRPC and omitted in JSON for Chat apps, personal Google Accounts, and
+	// anonymous users.
 	DomainId string `json:"domainId,omitempty"`
 	// Email: Output only. The user's email address. When calling the Messages and
 	// Memberships APIs with user authentication
@@ -10597,31 +10634,36 @@ func (r *SpacesService) Patch(name string, space *Space) *SpacesPatchCall {
 // UpdateMask sets the optional parameter "updateMask": Required. The updated
 // field paths, comma separated if there are multiple. You can update the
 // following fields for a space: `space_details`: Updates the space's
-// description and guidelines. You must pass description and guidelines in the
-// update request as `SpaceDetails`. If you only want to update one of the
-// fields, pass the existing value for the other field. `display_name`: Only
-// supports updating the display name for spaces where `spaceType` field is
-// `SPACE`. If you receive the error message `ALREADY_EXISTS`, try a different
-// value. An existing space within the Google Workspace organization might
-// already use this display name. `space_type`: Only supports changing a
-// `GROUP_CHAT` space type to `SPACE`. Include `display_name` together with
-// `space_type` in the update mask and ensure that the specified space has a
-// non-empty display name and the `SPACE` space type. Including the
-// `space_type` mask and the `SPACE` type in the specified space when updating
-// the display name is optional if the existing space already has the `SPACE`
-// type. Trying to update the space type in other ways results in an invalid
-// argument error. `space_type` is not supported with `useAdminAccess`.
-// `space_history_state`: Updates space history settings
-// (https://support.google.com/chat/answer/7664687) by turning history on or
-// off for the space. Only supported if history settings are enabled for the
-// Google Workspace organization. To update the space history state, you must
-// omit all other field masks in your request. `space_history_state` is not
-// supported with `useAdminAccess`. `access_settings.audience`: Updates the
-// access setting (https://support.google.com/chat/answer/11971020) of who can
-// discover the space, join the space, and preview the messages in named space
-// where `spaceType` field is `SPACE`. If the existing space has a target
-// audience, you can remove the audience and restrict space access by omitting
-// a value for this field mask. To update access settings for a space, the
+// description and guidelines. Doesn't update the space's avatar. You must pass
+// description and guidelines in the update request as `SpaceDetails`. If you
+// only want to update one of the fields, pass the existing value for the other
+// field. `space_details.avatar`: Updates the space's avatar. Only supported
+// for spaces where `spaceType` is `SPACE`. Cannot be combined with upgrading a
+// `GROUP_CHAT` to a `SPACE`. To clear the avatar and revert to the default
+// monogram, include `space_details.avatar` in the update mask and omit
+// `avatar` in the request body. `display_name`: Only supports updating the
+// display name for spaces where `spaceType` field is `SPACE`. If you receive
+// the error message `ALREADY_EXISTS`, try a different value. An existing space
+// within the Google Workspace organization might already use this display
+// name. `space_type`: Only supports changing a `GROUP_CHAT` space type to
+// `SPACE`. Include `display_name` together with `space_type` in the update
+// mask and ensure that the specified space has a non-empty display name and
+// the `SPACE` space type. Including the `space_type` mask and the `SPACE` type
+// in the specified space when updating the display name is optional if the
+// existing space already has the `SPACE` type. Trying to update the space type
+// in other ways results in an invalid argument error. `space_type` is not
+// supported with `useAdminAccess`. `space_history_state`: Updates space
+// history settings (https://support.google.com/chat/answer/7664687) by turning
+// history on or off for the space. Only supported if history settings are
+// enabled for the Google Workspace organization. To update the space history
+// state, you must omit all other field masks in your request.
+// `space_history_state` is not supported with `useAdminAccess`.
+// `access_settings.audience`: Updates the access setting
+// (https://support.google.com/chat/answer/11971020) of who can discover the
+// space, join the space, and preview the messages in named space where
+// `spaceType` field is `SPACE`. If the existing space has a target audience,
+// you can remove the audience and restrict space access by omitting a value
+// for this field mask. To update access settings for a space, the
 // authenticating user must be a space manager and omit all other field masks
 // in your request. You can't update this field if the space is in import mode
 // (https://developers.google.com/workspace/chat/import-data-overview). To

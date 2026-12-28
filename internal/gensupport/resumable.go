@@ -206,7 +206,8 @@ func (rx *ResumableUpload) transferChunk(ctx context.Context, chunk io.Reader, o
 	// Wait for timer to fire or result channel to have the uploadResult or ctx to be cancelled.
 	select {
 	case <-ctx.Done():
-		// Drain resultCh before cancel(nil) so parent Err and Cause propagate to rCtx intact.
+		// ctx is done, so its child rCtx is canceled too and transferAttempt will return.
+		// Drain before cancel(nil) so rCtx keeps ctx's Err and Cause.
 		result := <-resultCh
 		cancel(nil)
 		if result.res != nil && result.res.Body != nil {

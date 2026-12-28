@@ -751,11 +751,13 @@ func TestResumableUpload_FinalResponseBodyReset_TCP(t *testing.T) {
 
 func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 	errPermanent := errors.New("permanent body read error")
+	errParentCause := errors.New("parent cancel cause")
 	const payload = "0123456789"
 
 	tests := []struct {
 		name                                               string
 		transferTimeout, deadline, ctxTimeout, cancelAfter time.Duration
+		cancelCause                                        error
 		backoffFn                                          func() Backoff
 		retryCfg                                           *RetryConfig
 		resps                                              []mockResp
@@ -848,6 +850,15 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 			wantUploaded: len(payload), wantAttempts: 1, wantErr: context.Canceled,
 		},
 		{
+			name:            "context_canceled_with_custom_cause_pre_header",
+			transferTimeout: 5 * time.Second, cancelAfter: time.Second,
+			cancelCause:  errParentCause,
+			resps:        []mockResp{{blockHeader: true}},
+			wantRanges:   []string{"bytes 0-9/10"},
+			wantCauses:   []error{errParentCause},
+			wantUploaded: len(payload), wantAttempts: 1, wantErr: context.Canceled,
+		},
+		{
 			name:            "context_deadline_exceeded_during_final_body_read",
 			transferTimeout: 5 * time.Second, ctxTimeout: time.Second,
 			resps:        []mockResp{{blockBody: true}},
@@ -866,7 +877,18 @@ func TestResumableUpload_FinalBodyReadRetries(t *testing.T) {
 			withBackoff(t, bo)
 
 			synctest.Test(t, func(t *testing.T) {
-				ctx, cancel := testContext(t, tc.ctxTimeout)
+				var (
+					ctx    context.Context
+					cancel context.CancelFunc
+				)
+				if tc.cancelCause != nil {
+					var cancelCause context.CancelCauseFunc
+					ctx, cancelCause = context.WithCancelCause(t.Context())
+					defer cancelCause(nil)
+					cancel = func() { cancelCause(tc.cancelCause) }
+				} else {
+					ctx, cancel = testContext(t, tc.ctxTimeout)
+				}
 				if tc.cancelAfter > 0 {
 					timer := time.AfterFunc(tc.cancelAfter, cancel)
 					defer timer.Stop()

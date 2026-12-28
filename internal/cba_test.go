@@ -427,6 +427,21 @@ func TestGetHTTPTransportConfigAndEndpoint_UniverseDomain(t *testing.T) {
 			wantEndpoint: testUniverseDomainEndpoint,
 			wantErr:      errUniverseNotSupportedMTLS,
 		},
+		{
+			name: "UniverseDomain, no template, no DefaultEndpoint",
+			ds: &DialSettings{
+				UniverseDomain: testUniverseDomain,
+			},
+			wantEndpoint: "",
+		},
+		{
+			name: "UniverseDomain, no template, DefaultEndpoint set",
+			ds: &DialSettings{
+				DefaultEndpoint: testRegularEndpoint,
+				UniverseDomain:  testUniverseDomain,
+			},
+			wantErr: errUniverseWithNoTemplate,
+		},
 	}
 
 	for _, tc := range testCases {
@@ -542,8 +557,18 @@ func TestGetGRPCTransportConfigAndEndpoint_UniverseDomain(t *testing.T) {
 			wantEndpoint: testOverrideEndpoint,
 		},
 		{
-			name: "UniverseDomain, no template, no MTLS",
+			name: "UniverseDomain, no template, no DefaultEndpoint, no MTLS",
 			ds: &DialSettings{
+				UniverseDomain:   testUniverseDomain,
+				ClientCertSource: dummyClientCertSource,
+			},
+			envDisableMTLS: true,
+			wantEndpoint:   "",
+		},
+		{
+			name: "UniverseDomain, no template, DefaultEndpoint set, no MTLS",
+			ds: &DialSettings{
+				DefaultEndpoint:  testRegularEndpoint,
 				UniverseDomain:   testUniverseDomain,
 				ClientCertSource: dummyClientCertSource,
 			},

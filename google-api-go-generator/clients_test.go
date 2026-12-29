@@ -5,8 +5,11 @@
 package main
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -15,11 +18,14 @@ import (
 	"net/url"
 	"reflect"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"testing/iotest"
 
+	"google.golang.org/api/googleapi"
 	// If you add a client, add a matching go:generate line below.
 	mon "google.golang.org/api/monitoring/v3"
+	"google.golang.org/api/option"
 	storage "google.golang.org/api/storage/v1"
 )
 
@@ -373,6 +379,120 @@ func TestParams(t *testing.T) {
 	if !reflect.DeepEqual(handler.reqURIs, want) {
 		t.Errorf("reqURIs = %#v, want = %#v", handler.reqURIs, want)
 	}
+}
+
+func TestStorageDownloadAcceptEncoding(t *testing.T) {
+	gzipBytes := func(t *testing.T, data []byte) []byte {
+		t.Helper()
+		var buf bytes.Buffer
+		zw := gzip.NewWriter(&buf)
+		if _, err := zw.Write(data); err != nil {
+			t.Fatalf("gzip write: %v", err)
+		}
+		if err := zw.Close(); err != nil {
+			t.Fatalf("gzip close: %v", err)
+		}
+		return buf.Bytes()
+	}
+
+	newStorageGetCall := func(t *testing.T, handler http.HandlerFunc) (*storage.ObjectsGetCall, *atomic.Int32) {
+		t.Helper()
+		var hits atomic.Int32
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			hits.Add(1)
+			handler(w, r)
+		}))
+		t.Cleanup(server.Close)
+
+		s, err := storage.NewService(
+			t.Context(),
+			option.WithHTTPClient(server.Client()),
+			option.WithEndpoint(server.URL+"/storage/v1/"),
+		)
+		if err != nil {
+			t.Fatalf("storage.NewService: %v", err)
+		}
+		call := s.Objects.Get("mybucket", "filename")
+		call.Header().Set("Accept-Encoding", "gzip")
+		return call, &hits
+	}
+
+	t.Run("download_allows_accept_encoding", func(t *testing.T) {
+		wantBytes := gzipBytes(t, []byte("compressed payload"))
+		call, hits := newStorageGetCall(t, func(w http.ResponseWriter, r *http.Request) {
+			if got := r.Header.Get("Accept-Encoding"); got != "gzip" {
+				t.Errorf("Accept-Encoding = %q, want %q", got, "gzip")
+			}
+			if got := r.URL.Query().Get("alt"); got != "media" {
+				t.Errorf("alt query param = %q, want %q", got, "media")
+			}
+			w.Header().Set("Content-Encoding", "gzip")
+			w.WriteHeader(http.StatusOK)
+			_, _ = w.Write(wantBytes)
+		})
+
+		resp, err := call.Download()
+		if err != nil {
+			t.Fatalf("Download() err = %v, want nil", err)
+		}
+		defer resp.Body.Close()
+		if resp.Uncompressed {
+			t.Errorf("resp.Uncompressed = true, want false")
+		}
+		if got := resp.Header.Get("Content-Encoding"); got != "gzip" {
+			t.Errorf("Content-Encoding = %q, want %q", got, "gzip")
+		}
+		got, err := io.ReadAll(resp.Body)
+		if err != nil {
+			t.Fatalf("io.ReadAll: %v", err)
+		}
+		if !bytes.Equal(got, wantBytes) {
+			t.Errorf("body = %x, want %x", got, wantBytes)
+		}
+		if gotHits := hits.Load(); gotHits != 1 {
+			t.Errorf("server hits = %d, want 1", gotHits)
+		}
+	})
+
+	t.Run("download_decompresses_gzip_error", func(t *testing.T) {
+		const wantErrBody = `{"error":{"code":404,"message":"No such object"}}`
+		compressedErr := gzipBytes(t, []byte(wantErrBody))
+		call, hits := newStorageGetCall(t, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Content-Encoding", "gzip")
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = w.Write(compressedErr)
+		})
+
+		_, err := call.Download()
+		var gerr *googleapi.Error
+		if !errors.As(err, &gerr) {
+			t.Fatalf("Download() err = %T(%v), want *googleapi.Error", err, err)
+		}
+		if gerr.Code != http.StatusNotFound {
+			t.Errorf("gerr.Code = %d, want %d", gerr.Code, http.StatusNotFound)
+		}
+		if gerr.Body != wantErrBody {
+			t.Errorf("gerr.Body = %q, want %q", gerr.Body, wantErrBody)
+		}
+		if gotHits := hits.Load(); gotHits != 1 {
+			t.Errorf("server hits = %d, want 1", gotHits)
+		}
+	})
+
+	t.Run("do_rejects_accept_encoding", func(t *testing.T) {
+		call, hits := newStorageGetCall(t, func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusOK)
+		})
+
+		_, err := call.Do()
+		if err == nil || !strings.Contains(err.Error(), "custom Accept-Encoding headers not allowed") {
+			t.Fatalf("Do() err = %v, want custom Accept-Encoding error", err)
+		}
+		if gotHits := hits.Load(); gotHits != 0 {
+			t.Errorf("server hits = %d, want 0", gotHits)
+		}
+	})
 }
 
 // This test verifies that the unmarshal code generated for float64s

@@ -8,6 +8,7 @@ package googleapi // import "google.golang.org/api/googleapi"
 
 import (
 	"bytes"
+	"compress/gzip"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -155,13 +156,42 @@ func CheckResponse(res *http.Response) error {
 
 }
 
+const maxErrorBodyBytes = 1 << 20
+
+// decompressGzipErrorBody returns the gzip-decompressed body (capped at
+// maxErrorBodyBytes) when res indicates a single gzip Content-Encoding that was
+// not already transparently decompressed by net/http. If body is not valid gzip
+// or decompression fails, it returns body unchanged.
+func decompressGzipErrorBody(res *http.Response, body []byte) []byte {
+	if res == nil || res.Uncompressed || len(body) == 0 {
+		return body
+	}
+	vals := res.Header.Values("Content-Encoding")
+	if len(vals) != 1 || !strings.EqualFold(strings.TrimSpace(vals[0]), "gzip") {
+		return body
+	}
+	gz, err := gzip.NewReader(bytes.NewReader(body))
+	if err != nil {
+		return body
+	}
+	defer gz.Close()
+	decompressed, err := io.ReadAll(io.LimitReader(gz, maxErrorBodyBytes))
+	if err != nil {
+		return body
+	}
+	return decompressed
+}
+
 // CheckResponseWithBody returns an error (of type *Error) if the response
 // status code is not 2xx. Distinct from CheckResponse to allow for checking
-// a previously-read body to maintain error detail content.
+// a previously-read body to maintain error detail content. When res indicates
+// a single gzip Content-Encoding and was not already transparently decompressed,
+// body is decompressed up to 1 MiB (falling back to the raw body on failure).
 func CheckResponseWithBody(res *http.Response, body []byte) error {
 	if res.StatusCode >= 200 && res.StatusCode <= 299 {
 		return nil
 	}
+	body = decompressGzipErrorBody(res, body)
 
 	jerr, err := errorReplyFromBody(body)
 	if err == nil && jerr.Error != nil {
@@ -209,13 +239,16 @@ func IsNotModified(err error) bool {
 
 // CheckMediaResponse returns an error (of type *Error) if the response
 // status code is not 2xx. Unlike CheckResponse it does not assume the
-// body is a JSON error document.
+// body is a JSON error document. When res indicates a single gzip
+// Content-Encoding and was not already transparently decompressed, the error
+// body is decompressed up to 1 MiB (falling back to the raw body on failure).
 // It is the caller's responsibility to close res.Body.
 func CheckMediaResponse(res *http.Response) error {
 	if res.StatusCode >= 200 && res.StatusCode <= 299 {
 		return nil
 	}
-	slurp, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
+	slurp, _ := io.ReadAll(io.LimitReader(res.Body, maxErrorBodyBytes))
+	slurp = decompressGzipErrorBody(res, slurp)
 	return &Error{
 		Code:   res.StatusCode,
 		Body:   string(slurp),

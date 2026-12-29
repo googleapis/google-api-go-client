@@ -5,7 +5,10 @@
 package googleapi
 
 import (
+	"bytes"
+	"compress/gzip"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/url"
@@ -387,6 +390,146 @@ func TestCheckResponseWithBody(t *testing.T) {
 		}
 		if g != nil && g.Error() != test.errText {
 			t.Errorf("CheckResponse: unexpected error message.\nGot:  %q\nwant: %q", g, test.errText)
+		}
+	}
+}
+
+func TestCheckResponseGzipError(t *testing.T) {
+	t.Parallel()
+	gzipBytes := func(t *testing.T, data []byte) []byte {
+		t.Helper()
+		var buf bytes.Buffer
+		zw := gzip.NewWriter(&buf)
+		if _, err := zw.Write(data); err != nil {
+			t.Fatalf("gzip write: %v", err)
+		}
+		if err := zw.Close(); err != nil {
+			t.Fatalf("gzip close: %v", err)
+		}
+		return buf.Bytes()
+	}
+
+	const jsonErr = `{"error":{"code":404,"message":"Not Found"}}`
+	gzJSON := gzipBytes(t, []byte(jsonErr))
+	gzOversized := gzipBytes(t, bytes.Repeat([]byte("a"), maxErrorBodyBytes+4096))
+
+	cases := []struct {
+		name         string
+		encoding     []string
+		uncompressed bool
+		body         []byte
+		wantMessage  string
+		wantBody     string
+		wantBodyLen  int
+	}{
+		{
+			name:        "gzip_json_error",
+			encoding:    []string{"gzip"},
+			body:        gzJSON,
+			wantMessage: "Not Found",
+			wantBody:    jsonErr,
+		},
+		{
+			name:        "gzip_case_insensitive_header",
+			encoding:    []string{" GZIP "},
+			body:        gzJSON,
+			wantMessage: "Not Found",
+			wantBody:    jsonErr,
+		},
+		{
+			name:        "invalid_gzip_falls_back_to_raw_json",
+			encoding:    []string{"gzip"},
+			body:        []byte(jsonErr),
+			wantMessage: "Not Found",
+			wantBody:    jsonErr,
+		},
+		{
+			name:     "truncated_gzip_falls_back_to_raw",
+			encoding: []string{"gzip"},
+			body:     gzJSON[:len(gzJSON)-4],
+			wantBody: string(gzJSON[:len(gzJSON)-4]),
+		},
+		{
+			name:         "already_uncompressed_skips_decompression",
+			encoding:     []string{"gzip"},
+			uncompressed: true,
+			body:         gzJSON,
+			wantBody:     string(gzJSON),
+		},
+		{
+			name:     "comma_separated_encodings_skipped",
+			encoding: []string{"gzip, br"},
+			body:     gzJSON,
+			wantBody: string(gzJSON),
+		},
+		{
+			name:     "multiple_encoding_headers_skipped",
+			encoding: []string{"gzip", "br"},
+			body:     gzJSON,
+			wantBody: string(gzJSON),
+		},
+		{
+			name:        "oversized_gzip_body_bounded",
+			encoding:    []string{"gzip"},
+			body:        gzOversized,
+			wantBodyLen: maxErrorBodyBytes,
+		},
+	}
+
+	checkers := []struct {
+		name      string
+		parseJSON bool
+		fn        func(*http.Response, []byte) error
+	}{
+		{
+			name:      "check_response",
+			parseJSON: true,
+			fn: func(res *http.Response, _ []byte) error {
+				return CheckResponse(res)
+			},
+		},
+		{
+			name:      "check_response_with_body",
+			parseJSON: true,
+			fn:        CheckResponseWithBody,
+		},
+		{
+			name: "check_media_response",
+			fn: func(res *http.Response, _ []byte) error {
+				return CheckMediaResponse(res)
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		for _, checker := range checkers {
+			t.Run(tc.name+"_"+checker.name, func(t *testing.T) {
+				t.Parallel()
+				res := &http.Response{
+					StatusCode:   http.StatusNotFound,
+					Header:       http.Header{"Content-Encoding": tc.encoding},
+					Uncompressed: tc.uncompressed,
+					Body:         io.NopCloser(bytes.NewReader(tc.body)),
+				}
+				err := checker.fn(res, tc.body)
+				var gerr *Error
+				if !errors.As(err, &gerr) {
+					t.Fatalf("%s() = %T(%v), want *Error", checker.name, err, err)
+				}
+				if gerr.Code != http.StatusNotFound {
+					t.Errorf("Code = %d, want %d", gerr.Code, http.StatusNotFound)
+				}
+				if checker.parseJSON && gerr.Message != tc.wantMessage {
+					t.Errorf("Message = %q, want %q", gerr.Message, tc.wantMessage)
+				}
+				if tc.wantBodyLen > 0 {
+					if len(gerr.Body) != tc.wantBodyLen {
+						t.Errorf("len(Body) = %d, want %d", len(gerr.Body), tc.wantBodyLen)
+					}
+				} else if gerr.Body != tc.wantBody {
+					t.Errorf("Body = %q, want %q", gerr.Body, tc.wantBody)
+				}
+			})
 		}
 	}
 }

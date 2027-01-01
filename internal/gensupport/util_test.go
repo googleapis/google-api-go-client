@@ -102,6 +102,7 @@ type scriptedTransport struct {
 	attempts      int
 	ranges        []string
 	uploadedBytes int
+	causes        []error
 	trackers      []*closeTrackingReader
 }
 
@@ -127,6 +128,7 @@ func (st *scriptedTransport) RoundTrip(r *http.Request) (*http.Response, error) 
 	spec := st.resps[attempt-1]
 	if spec.blockHeader {
 		<-r.Context().Done()
+		st.recordCause(context.Cause(r.Context()))
 		if spec.body == "" {
 			return nil, r.Context().Err()
 		}
@@ -144,6 +146,7 @@ func (st *scriptedTransport) RoundTrip(r *http.Request) (*http.Response, error) 
 		ctx := r.Context()
 		reader = funcReader(func([]byte) (int, error) {
 			<-ctx.Done()
+			st.recordCause(context.Cause(ctx))
 			return 0, ctx.Err()
 		})
 	}
@@ -156,6 +159,12 @@ func (st *scriptedTransport) RoundTrip(r *http.Request) (*http.Response, error) 
 		status = http.StatusOK
 	}
 	return &http.Response{StatusCode: status, Header: http.Header{}, Body: tr}, nil
+}
+
+func (st *scriptedTransport) recordCause(err error) {
+	st.mu.Lock()
+	st.causes = append(st.causes, err)
+	st.mu.Unlock()
 }
 
 func (st *scriptedTransport) closedStates() []bool {

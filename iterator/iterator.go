@@ -205,10 +205,10 @@ func (p *Pager) NextPage(slicep any) (nextPageToken string, err error) {
 	// The buffer must be empty here, so takeBuf is a no-op. We call it just to get
 	// the buffer's type.
 	wantSliceType := reflect.PtrTo(reflect.ValueOf(p.pageInfo.takeBuf()).Type())
-	if slicep == nil {
+	vslicep := reflect.ValueOf(slicep)
+	if slicep == nil || (vslicep.Type() == wantSliceType && vslicep.IsNil()) {
 		return "", errors.New("nil passed to Pager.NextPage")
 	}
-	vslicep := reflect.ValueOf(slicep)
 	if vslicep.Type() != wantSliceType {
 		return "", fmt.Errorf("slicep should be of type %s, got %T", wantSliceType, slicep)
 	}

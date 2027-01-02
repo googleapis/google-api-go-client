@@ -84,6 +84,26 @@ func mergeHeader(header http.Header, key string, vals []string, separator rune) 
 	}
 }
 
+// checkAcceptEncoding rejects custom Accept-Encoding headers on non-media
+// requests because custom values disable automatic gzip decompression in the
+// default http.Transport and break JSON response decoding. For media downloads
+// (alt=media), 2xx responses return the raw body without JSON decoding (and
+// non-2xx gzipped error bodies are handled by googleapi.CheckResponse and
+// googleapi.CheckMediaResponse), so custom Accept-Encoding headers are allowed.
+// See https://github.com/googleapis/google-api-go-client/issues/219 and
+// https://github.com/googleapis/google-api-go-client/issues/2757.
+func checkAcceptEncoding(req *http.Request) error {
+	if _, ok := req.Header["Accept-Encoding"]; !ok {
+		return nil
+	}
+	if req.URL != nil {
+		if alt := req.URL.Query()["alt"]; len(alt) == 1 && alt[0] == "media" {
+			return nil
+		}
+	}
+	return errors.New("google api: custom Accept-Encoding headers not allowed")
+}
+
 // SendRequest sends a single HTTP request using the given client.
 // If ctx is non-nil, it calls all hooks, then sends the request with
 // req.WithContext, then calls any functions returned by the hooks in
@@ -91,10 +111,8 @@ func mergeHeader(header http.Header, key string, vals []string, separator rune) 
 func SendRequest(ctx context.Context, client *http.Client, req *http.Request) (*http.Response, error) {
 	addContextHeaders(ctx, req)
 
-	// Disallow Accept-Encoding because it interferes with the automatic gzip handling
-	// done by the default http.Transport. See https://github.com/google/google-api-go-client/issues/219.
-	if _, ok := req.Header["Accept-Encoding"]; ok {
-		return nil, errors.New("google api: custom Accept-Encoding headers not allowed")
+	if err := checkAcceptEncoding(req); err != nil {
+		return nil, err
 	}
 	if ctx == nil {
 		return client.Do(req)
@@ -130,10 +148,8 @@ func send(ctx context.Context, client *http.Client, req *http.Request) (*http.Re
 func SendRequestWithRetry(ctx context.Context, client *http.Client, req *http.Request, retry *RetryConfig) (*http.Response, error) {
 	addContextHeaders(ctx, req)
 
-	// Disallow Accept-Encoding because it interferes with the automatic gzip handling
-	// done by the default http.Transport. See https://github.com/google/google-api-go-client/issues/219.
-	if _, ok := req.Header["Accept-Encoding"]; ok {
-		return nil, errors.New("google api: custom Accept-Encoding headers not allowed")
+	if err := checkAcceptEncoding(req); err != nil {
+		return nil, err
 	}
 	if ctx == nil {
 		return client.Do(req)
